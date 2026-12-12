@@ -1,22 +1,41 @@
-# On every push to main: check the code, build the game and publish it on GitHub Pages.
+# Publishes the game on GitHub Pages:
+# - main          -> https://lucid-academy.github.io/hydra/     (the game as it is)
+# - the v2 branch -> https://lucid-academy.github.io/hydra/v2/  (preview of the new graphics, "Grafika v2")
+# Pages holds one site, so every deploy builds both branches together. A push to main builds and deploys here.
+# A push to the v2 branch only asks main's copy of this workflow to run again (GitHub lets only main deploy to Pages).
+# If the v2 build fails, main still deploys; /v2/ is then left out until the next good v2 build.
 name: Deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-v6w5j1]
   workflow_dispatch:
+
+env:
+  # The branch shown at /hydra/v2/. To end the preview, empty this on main.
+  V2_BRANCH: claude/project-thread-v6w5j1
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Runs on the v2 branch: asks main to rebuild the site with the new v2 commit.
+  ask-main:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,6 +49,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      # The v2 preview: the same steps on the v2 branch, built into dist/v2 with its own save slots.
+      - name: Build the v2 preview
+        if: env.V2_BRANCH != ''
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 origin "$V2_BRANCH"
+          git worktree add ../v2 FETCH_HEAD
+          cd ../v2
+          npm ci
+          npm run art || echo "::warning::v2: npm run art failed for some pictures"
+          npm run typecheck
+          VITE_SAVE_PREFIX=v2. npm run build
+          rm -rf "$GITHUB_WORKSPACE/dist/v2"
+          cp -r dist "$GITHUB_WORKSPACE/dist/v2"
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -38,6 +73,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
