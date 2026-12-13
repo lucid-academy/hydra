@@ -117,12 +117,12 @@ const BIOME_LABEL_QUEUED_SHARE = 0.6;
  * A landmark at least this tall (pixels) turns see-through while it stands in front of the hydra, a closed threshold,
  * an encounter or a shrine. `inset` is how much of its width, on each side, is left out when checking (empty air).
  */
-const SEE_THROUGH = { minHeight: 40, alpha: 0.55, inset: 0.25 } as const;
+const SEE_THROUGH = { minHeight: 40, alpha: 0.55, overHydra: 0.3, inset: 0.25 } as const;
 /** Open thresholds lie flat on their floor, except these, which stand (the timber frame of the Old Workings). */
 const STANDING_OPEN_THRESHOLDS: readonly string[] = ['oldWorkings'];
 
 // Ground lies flat at the bottom; everything that stands up is sorted by how low on the screen it stands.
-// A faint copy of the reach line lies over all of it, and the light over that, under the glows.
+// The faint reach line and lighting cover the scenery. Surface glows and hazards sit above them.
 const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 10, reachOver: 20, light: 29, glow: 30, hint: 40 } as const;
 /**
  * The hydra is sorted as if its feet were this much further forward, so it stands over everything on its own hex
@@ -166,6 +166,7 @@ const FLAT_DECORATIONS: readonly DecorationKind[] = ['puddle'];
  */
 const LIGHTS = {
   hydra: { radius: 120, color: 0xf4f6e4, strength: 0.24 },
+  underground: { ambient: 0x526174, haloScale: 0.75, haloAlpha: 0.72 },
   /** In daylight on the surface the hydra gives hardly any light of her own. */
   hydraInDaylight: 0.04,
   glowReach: 2.2,
@@ -207,7 +208,7 @@ const PATCHES = { chance: 0.4, alpha: 0.9 } as const;
  * chamber is known, as wide as this per hex of the chamber (at least `minRadius`). A chamber of a biome not found yet,
  * within `teaserReach` hexes of what the hydra sees, glows faintly through the dark, so a new land calls from the edge.
  */
-const BIOME_LIGHT = { strength: 0.16, radiusPerHex: 4, minRadius: 40, teaserReach: 5, teaserAlpha: 0.12, teaserSize: 0.7, teaserPulseMs: 2200 } as const;
+const BIOME_LIGHT = { strength: 0.34, radiusPerHex: 4, minRadius: 40, teaserReach: 5, teaserAlpha: 0.12, teaserSize: 0.7, teaserPulseMs: 2200 } as const;
 /**
  * Hexes this far outside the view (world units) are skipped when drawing: things stand up from their feet, so more is
  * kept below the view than above it. The check runs again after the view moves this far.
@@ -235,9 +236,16 @@ const MIST = { size: 2.1, tint: '#e4ece6', alpha: [0.3, 0.68] as const, drift: 3
  * per hex, of the biome's glow greyed (`grey` of the way to `greyTint`), each a little bigger or smaller (`sizes`, times
  * a hex's width) and off the hex's middle by up to `spread` px, drifting sideways.
  */
-const SPORES = { puffs: 2, sizes: [1.3, 2] as const, spread: 6, grey: 0.6, greyTint: '#a89cb0', alpha: 0.34, drift: 5, driftMs: 3600 } as const;
+const SPORES = {
+  // Keep the denser layer at the feet. Only a thin veil passes in front of the hydra.
+  layers: [
+    { depth: DEPTH.decal, alpha: 0.46, drift: 5 },
+    { depth: DEPTH.light - 1, alpha: 0.2, drift: -5 },
+  ],
+  sizes: [1.3, 2], spread: 6, grey: 0.6, greyTint: '#a89cb0', driftMs: 3600,
+} as const;
 /** Hidden in the roots or under a spore cloud (GAME_DESIGN.md §9.2), the hydra shows this faded. */
-const HIDDEN_ALPHA = 0.6;
+const HIDDEN_ALPHA = 0.75;
 
 /** The map the last map scene showed, so going up or down a Passage fades the new one in. */
 let shownLayer: Layer | null = null;
@@ -880,11 +888,7 @@ export class MapScene extends Phaser.Scene {
       view.objectShadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale(width / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
     }
     const light = (tint: string, scale: number, alpha: number, height: number) => view.objectGlows.push(this.glow(x, feet - height, tint, scale, alpha, feet));
-    if (object.kind === 'lair') {
-      // The pool glows on the ground round it, under the hydra sitting in it, so the hydra keeps its own colours.
-      light(palette.underground.bioluminescence, 1.3, 0.45, 9);
-      view.objectGlows.at(-1)?.image.setDepth(this.standingDepth(feet) + 0.0002);
-    }
+    if (object.kind === 'lair') light(palette.underground.bioluminescence, 1.3, 0.45, 9);
     if (object.kind === 'shrine' && !object.used) light('#7fe0d6', 0.9, 0.55, 40);
     if (object.kind === 'event') light(EVENT_GLOW, 0.4, 0.35, 12);
     if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.7 : 0.5, 0.45, 6);
@@ -910,16 +914,17 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** A light at (x, y), over something whose feet are at `groundY`. */
-  private glow(x: number, y: number, tint: string, scale: number, alpha: number, groundY: number): Glow {
-    // A smooth light, as big as the pixel-art glow (map_glow) the sizes were set for.
+  private glow(x: number, y: number, tint: string, scale: number, alpha: number, groundY: number, overlay = this.onSurface): Glow {
+    // Keep an underground halo with its source so that the hydra can pass in front of it.
     const glowSize = this.textures.getFrame('map_glow').width;
+    const radius = (scale * glowSize) / 2;
     const image = this.add
       .image(x, y, LIGHT_TEXTURE)
       .setTint(color(tint))
-      .setScale((scale * glowSize) / LIGHT_TEXTURE_SIZE)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(DEPTH.glow);
-    return { image, alpha, groundY, radius: (scale * glowSize) / 2, color: color(tint) };
+      .setScale((2 * radius * (overlay ? 1 : LIGHTS.underground.haloScale)) / LIGHT_TEXTURE_SIZE)
+      .setBlendMode(overlay ? Phaser.BlendModes.ADD : Phaser.BlendModes.SCREEN)
+      .setDepth(overlay ? DEPTH.glow : this.standingDepth(groundY) + 0.0002);
+    return { image, alpha: overlay ? alpha : alpha * LIGHTS.underground.haloAlpha, groundY, radius, color: color(tint) };
   }
 
   /** A soft shadow on the ground under something standing at (x, feetY), as wide as it is (within limits). */
@@ -1042,8 +1047,10 @@ export class MapScene extends Phaser.Scene {
     for (const image of tall) {
       const bounds = image.getBounds();
       Phaser.Geom.Rectangle.Inflate(bounds, -bounds.width * SEE_THROUGH.inset, 0);
-      const hides = behind.some((other) => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.getBounds()));
-      image.setAlpha(hides ? SEE_THROUGH.alpha : 1);
+      // Check the hydra first. She may already be translucent under spores or roots.
+      const hidden = behind.find((other) => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.getBounds()));
+      const alpha = !this.onSurface && hidden === this.token ? SEE_THROUGH.overHydra : SEE_THROUGH.alpha;
+      image.setAlpha(hidden ? alpha : 1);
     }
   }
 
@@ -1155,12 +1162,12 @@ export class MapScene extends Phaser.Scene {
         if (chamber.hexes.some((k) => known.has(k))) lights.push({ x: chamber.x, y: chamber.y, radius: chamber.radius, color: chamber.color, strength: chamber.strength });
       }
     }
-    this.light.draw(lights, this.ambient());
+    this.light.draw(lights, this.ambient(), !this.onSurface);
   }
 
   /** The light where nothing shines: the underground's own; on the surface, the day's or the night's. */
-  private ambient(): number | undefined {
-    if (!this.onSurface) return undefined;
+  private ambient(): number {
+    if (!this.onSurface) return LIGHTS.underground.ambient;
     return isNight(this.run.state.turn, this.run.rules) ? SURFACE_AMBIENT.night : SURFACE_AMBIENT.day;
   }
 
@@ -1226,7 +1233,7 @@ export class MapScene extends Phaser.Scene {
       const tint = channel(16) | channel(8) | channel(0);
       const rng = new Rng(this.hexSeed(tile.hex) ^ 0x5b0e);
       const puffs: Phaser.GameObjects.Image[] = [];
-      for (let i = 0; i < SPORES.puffs; i++) {
+      for (const layer of SPORES.layers) {
         const size = (SPORES.sizes[0] + rng.next() * (SPORES.sizes[1] - SPORES.sizes[0])) * MAP_COLUMN_WIDTH;
         const px = x + rng.int(-SPORES.spread, SPORES.spread);
         const py = y - 4 + rng.int(-SPORES.spread, SPORES.spread) * 0.6;
@@ -1234,10 +1241,10 @@ export class MapScene extends Phaser.Scene {
           .image(px, py, LIGHT_TEXTURE)
           .setTint(tint)
           .setScale(size / LIGHT_TEXTURE_SIZE, (size * 0.6) / LIGHT_TEXTURE_SIZE)
-          .setDepth(DEPTH.light - 1)
+          .setDepth(layer.depth)
           .setAlpha(0);
-        this.tweens.add({ targets: puff, x: px + SPORES.drift * (i % 2 === 0 ? 1 : -1), duration: SPORES.driftMs + rng.int(0, 1200), yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: rng.int(0, 900) });
-        this.tweens.add({ targets: puff, alpha: SPORES.alpha, duration: 500 });
+        this.tweens.add({ targets: puff, x: px + layer.drift, duration: SPORES.driftMs + rng.int(0, 1200), yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: rng.int(0, 900) });
+        this.tweens.add({ targets: puff, alpha: layer.alpha, duration: 500 });
         puffs.push(puff);
       }
       this.spores.set(key, puffs);
@@ -1296,7 +1303,8 @@ export class MapScene extends Phaser.Scene {
       if (this.heat.has(key)) continue;
       const h = state.map.tiles.get(key)!.hex;
       const { x, y } = hexToPixel(LAYOUT, h);
-      const glow = this.glow(x, y - 2, HEAT.tint, HEAT.scale, HEAT.alpha, y);
+      // The heat warning must remain visible over scenery.
+      const glow = this.glow(x, y - 2, HEAT.tint, HEAT.scale, HEAT.alpha, y, true);
       glow.image.setAlpha(HEAT.alpha);
       const flicker = HEAT.flickerMs + (Math.abs(h.q * 7 + h.r * 3) % 5) * 60;
       this.tweens.add({ targets: glow.image, alpha: { from: HEAT.alpha * 0.55, to: HEAT.alpha }, duration: flicker, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
