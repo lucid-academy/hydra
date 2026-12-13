@@ -90,6 +90,8 @@ export type SurfaceKind = 'ground' | 'water' | 'rock';
 export interface GroundTexture {
   pixels: Pixels;
   kind: SurfaceKind;
+  /** Underground water and mud only: reflected light at the water's edge, as 0xRRGGBB. */
+  shoreTint?: number;
   /**
    * Rock only: the face of its cliffs seen from the front (texture_wall_<biome>), its top edge the lip and its bottom
    * the foot. Without it, cliffs show the rock texture, shaded.
@@ -157,7 +159,7 @@ const SHADOW = { darkest: 0.5, steps: 5, stepX: 1.4, stepY: 1, footDark: 0.78 };
  */
 const TERRACE = { step: 6, left: 0.66, middle: 0.52, right: 0.4, foot: 0.75, topLine: 1.4, raised: 1.1, footShade: 0.68, footReach: 4, backLip: 1.25 };
 /** Water's edge: wet ground darker, a light line on the water. */
-const SHORE = { reach: 1.5, wetGround: 0.82, waterLine: 1.18 };
+const SHORE = { reach: 1.5, wetGround: 0.82, waterLine: 1.18, shallows: 5, bank: 3 };
 /** Slow patches of lighter and darker ground, so a big area of one texture doesn't look repeated. */
 const PATCHES = { size: 40, strength: 0.09 };
 /** Painting looks this far (screen units) around a pixel, for shadows, shores and the inside of rock. */
@@ -172,6 +174,7 @@ export class GroundPainter {
     width: number;
     height: number;
     kind: SurfaceKind;
+    shoreTint?: number;
     offsetX: number;
     offsetY: number;
     wall: WallStrip | null;
@@ -193,6 +196,7 @@ export class GroundPainter {
     this.textures = textures.map((t, i) => ({
       ...calm(t.pixels, t.kind),
       kind: t.kind,
+      shoreTint: t.shoreTint,
       // Each texture starts at its own place, so two areas of different textures don't share a pattern.
       offsetX: Math.floor(hash(i, 1, spec.seed) * t.pixels.width),
       offsetY: Math.floor(hash(i, 2, spec.seed) * t.pixels.height),
@@ -274,8 +278,10 @@ export class GroundPainter {
       return id >= 0 && rock[id] === 0 && known[id] === 1 && this.water[lookTexture[id]!] === 0;
     };
     const shore = Math.max(1, Math.round(SHORE.reach * d));
-    const nearAny = (test: (x: number, y: number) => boolean, x: number, y: number): boolean =>
-      test(x - shore, y) || test(x + shore, y) || test(x, y - shore) || test(x, y + shore);
+    const shallows = Math.round(SHORE.shallows * d);
+    const bank = Math.round(SHORE.bank * d);
+    const nearAny = (test: (x: number, y: number) => boolean, x: number, y: number, reach: number): boolean =>
+      test(x - reach, y) || test(x + reach, y) || test(x, y - reach) || test(x, y + reach);
     const inner = Math.round(ROCK_TOP.innerReach * d);
     const facingStep = 2 * d;
     const terraced = this.grid.raised > 0;
@@ -397,13 +403,34 @@ export class GroundPainter {
         }
         shade *= 1 - (1 - SHADOW.darkest) * (shadow / SHADOW.steps);
         if (rockAt(x, y - d)) shade *= SHADOW.footDark;
-        // Shores: a light line on the water, wet ground beside it.
-        if (this.water[texture] === 1) {
-          if (nearAny(dryGroundAt, x, y)) shade *= SHORE.waterLine;
-        } else if (nearAny(waterAt, x, y)) {
-          shade *= SHORE.wetGround;
+        const tint = this.textures[texture]?.shoreTint;
+        const water = this.water[texture] === 1;
+        const opposite = water ? dryGroundAt : waterAt;
+        let colour = this.sample(texture, x, y);
+        if (tint === undefined) {
+          if (nearAny(opposite, x, y, shore)) shade *= water ? SHORE.waterLine : SHORE.wetGround;
+        } else if (nearAny(opposite, x, y, water ? shallows : bank)) {
+          // Low banks cast a narrow shadow. Break the wet lip and its reflection into clusters,
+          // with short horizontal glints on the water rather than a continuous outline.
+          const patch = noise(x / (5 * d), y / (3 * d), this.seed + 23);
+          const edge = nearAny(opposite, x, y, shore);
+          if (water) {
+            const ripple = noise(x / (3 * d), y, this.seed + 24);
+            if (nearAny(dryGroundAt, x, y, 1) || dryGroundAt(x - d, y - d)) {
+              shade *= 0.52;
+            } else if (ripple > 0.38 && (edge || patch + ripple > 0.8)) {
+              colour = mix(colour, tint, 0.36);
+            } else if (edge && patch > -0.3) {
+              colour = mix(colour, tint, 0.12);
+            }
+          } else {
+            shade *= edge ? 0.68 : 0.88;
+            if (patch > 0.1 && (edge || patch > 0.48)) {
+              colour = mix(colour, tint, patch > 0.55 ? 0.38 : 0.2);
+            }
+          }
         }
-        put(out.data, o, this.sample(texture, x, y), shade * this.patch(x, y));
+        put(out.data, o, colour, shade * this.patch(x, y));
       }
     }
   }
@@ -659,6 +686,13 @@ function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; wid
     data[i + 3] = 255;
   }
   return { data, width: pixels.width, height: pixels.height };
+}
+
+function mix(a: number, b: number, amount: number): number {
+  const r = (a >> 16) * (1 - amount) + (b >> 16) * amount;
+  const g = ((a >> 8) & 255) * (1 - amount) + ((b >> 8) & 255) * amount;
+  const blue = (a & 255) * (1 - amount) + (b & 255) * amount;
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(blue);
 }
 
 function put(data: Uint8ClampedArray, o: number, colour: number, shade: number): void {

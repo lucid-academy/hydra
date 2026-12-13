@@ -15,6 +15,7 @@ import type { GameData } from '../data';
 import { hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { HexLayout } from '../sim/hex';
 import type { LayerMap, Tile, Visibility } from '../sim/map';
+import { color } from './context';
 import { HD_DENSITY, useDensity } from './view';
 
 /**
@@ -364,6 +365,7 @@ function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: Hex
       textures.push({
         kind,
         pixels: hasPicture(key) ? readPixels(scene, key) : speckled(colour, key),
+        ...(biome !== data.biomes.surfaceBiome && (terrain === 'water' || terrain === 'mud') ? { shoreTint: color(def.colors.glow) } : {}),
         ...(kind === 'rock' && hasPicture(wallKey) ? { wall: readPixels(scene, wallKey) } : {}),
         ...(kind === 'rock' ? {} : { terraceFace: rockIndex }),
       });
