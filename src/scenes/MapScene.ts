@@ -893,7 +893,10 @@ export class MapScene extends Phaser.Scene {
     if (object.kind === 'event') light(EVENT_GLOW, 0.4, 0.35, 12);
     if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.7 : 0.5, 0.45, 6);
     // Under the sky a Passage is only a crack; its glow is for the dark.
-    if (object.kind === 'passage' && !this.onSurface) light('#d0e4dc', 0.8, 0.35, 8);
+    if (object.kind === 'passage' && !this.onSurface) {
+      light('#d0e4dc', 0.8, 0.35, 8);
+      view.objectExtras.push(this.add.image(x, feet, 'map_passage_light').setOrigin(0.5, 1).setDepth(this.standingDepth(feet)).setBlendMode(Phaser.BlendModes.SCREEN));
+    }
     if (object.kind === 'encounter' && object.tier >= 3) view.objectGlows.push(this.glow(x + 12, feet - 18, palette.order.orange, 0.6, 0.6, feet));
     if (object.kind === 'threshold' && object.thresholdId === 'smoulderingSeam') light(palette.order.orange, 0.6, 0.5, 8);
     if (object.kind === 'threshold' && object.thresholdId === 'sealedDoor') light(EVENT_GLOW, 0.45, 0.3, 14);

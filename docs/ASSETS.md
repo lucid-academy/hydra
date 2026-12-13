@@ -8,6 +8,8 @@ Every graphic is loaded by a key from `src/assets/manifest.json`. To replace a p
 
 A finished PNG at the exact size can also go straight into `public/images/`, with its path (relative to `public/`) as `"file"` in the manifest.
 
+The v2 map sprites live in `art/raw/v2/`. Where the original file already exists, use the `_v2` suffix on the new source, for example `map_hydra_v2.png`. The aliases in `art/aliases.json` select the new source and keep the original out of the import. Use the regular manifest key when running `npm run art -- map_hydra`.
+
 How `npm run art` treats each kind of image (`scripts/artImport.ts`):
 
 - **Textures** (`texture_*`): no background; the middle square of the picture is squashed to the listed size.
@@ -124,15 +126,16 @@ Small things that make each biome feel different. They do nothing in the game. E
 |---|---|---|
 | map_lair | 52×30 | The lair: a dark pool with a glowing yellow-green rim, reeds and old bones around it. Anchor: bottom middle, 9 px below the hex centre. |
 | map_shrine | 26×46 | A shrine of the Great Serpent: a stone pillar on a plinth, a serpent coiled round it, a glowing teal gem on top. |
-| map_passage | 40×64 | A way up to the surface: rubble on the ground under a shaft of pale light falling from a crack in the cave roof. |
+| map_passage | 40×64 | The way up to the surface. Worn stone steps climb between mossy rocks. Leave the space above them clear for the light. |
+| map_passage_light | 40×64 | Translucent rays and dust drawn in code over the underground steps, with the same anchor and visibility as the passage. |
 | map_muck | 16×10 | A glistening lump of swamp muck. |
-| map_moisture | 16×20 | A spring: a small pool with water trickling down into it from above. |
-| map_encounter_1, _2, _3 | 22×36, 36×38, 44×40 | People of the Order waiting there, with a red banner bearing a gold flame. More of them and a bigger banner the stronger the group: one soldier (tier 1), two (tier 2), three with a torch (tier 3). Tier 1 is drawn (2026-10-06: a Man-at-Arms beside a banner on a pole, as tall and narrow as GPT drew it); tiers 2 and 3 are still drawn in code. |
-| map_hydra | 26×28 | The hydra on the map: the battle body in miniature, bronze like the cover (GAME_DESIGN.md §13), with three heads on short necks and amber eyes. Drawn since 2026-10-06. The map draws it over everything on its own hex, so on its lair it sits in the pool, in front of the glowing rim. |
-| map_patrol | 26×30 | A patrol of the Order walking the underground (M3): two soldiers in red tabards, the front one holding a pole with a lit lantern hanging from it (the map adds its warm light round the lantern, at the top right). Unlike map_encounter_*, which stand still, these move: no banner, on the march, facing a little to the right. Drawn in code for now. |
-| map_messenger | 14×22 | A messenger of the Order running for the Passage (M3): one man in a red tabard mid-stride, leaning forward, a satchel at his hip and a white letter in his hand. Drawn in code for now. |
-| map_expedition | 40×38 | An expedition of the Order marching on the lair (M3): four soldiers in red tabards under a big red banner with a gold flame, the outer two with lit torches. Bigger and busier than a patrol. Drawn in code for now. |
-| map_great_burning | 40×52 | The Great Burning (M3): the expedition's soldiers and torches, and above them a Master of the Order in white robes and a gold mitre, carried high in a gilded chair under a red canopy. The tallest thing the Order brings. Drawn in code for now. |
+| map_moisture | 16×20 | A spring with a trickle of water falling into a small pool. |
+| map_encounter_1, _2, _3 | 22×36, 36×38, 44×40 | The Order under a red banner with a gold flame. One standard bearer at tier 1, two soldiers with a shield at tier 2, three with a plumed captain and a torch on the right at tier 3. |
+| map_hydra | 32×35 | The map hydra has three long, separate necks rising from a single coil, with dark bronze scales, pale throat plates, amber eyes and open jaws. The lowest coil sits at the bottom centre, in front of the lair rim. The HD image is 64×70 px. The importer gives bright clusters extra weight to retain the small details of the heads. |
+| map_patrol | 26×30 | Two soldiers of the Order in red tabards marching right without a banner. The front soldier carries a lantern at the top right. The map adds warm light around it. |
+| map_messenger | 14×22 | A running courier with a red hood, a satchel at his hip and a sealed white letter in his hand. |
+| map_expedition | 40×38 | Four soldiers in red tabards marching under a banner with a gold flame, with lit torches at both ends. |
+| map_great_burning | 40×52 | Four soldiers carrying a Master of the Order in ivory robes and a gold mitre, seated high in a gilded chair under a red canopy. The tallest group on the map. |
 | map_broodling | 14×14 | A Broodling (M3): a hatchling hydra with one small head, green and wet, glowing eye. Shown as a scout on the map and, flipped, guarding the lair round its pool. Drawn in code for now. |
 | map_egg | 6×8 | A hydra egg in the lair (M3): pale, speckled, a little luminous; up to six sit round the pool. One that is hatching wobbles (in code). Drawn in code for now. |
 
@@ -204,7 +207,7 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 | map_remains | 22×14 | Someone who died here, lying down: a skull, ribs, long bones, what is left of a satchel. Greyed out by the game once searched. |
 | map_hoard | 26×20 | Supplies somebody piled up: a wooden chest with a gold clasp, a sack, a flask of water, a bone. |
 | map_muck_rich | 22×14 | A big heap of glistening swamp muck with golden bits in it (a rich deposit; bigger than `map_muck`). |
-| map_moisture_rich | 22×26 | A spring pouring from above into a wide pool (a rich spring; bigger than `map_moisture`). |
+| map_moisture_rich | 22×26 | Two cascades spilling over mossy rock into a wide pool. The rich spring is larger than `map_moisture`. |
 
 ## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo
 
@@ -407,7 +410,7 @@ In HD the game draws soft shadows, lines and soft Mist patches in code instead, 
 | Background | transparent (magenta `#FF00FF` in the GPT image) |
 | Used in | the map: an event site (M5); it disappears once the event is done |
 
-A lone standing stone, leaning a little, with a coiled serpent spiral carved into its face and glowing faintly teal, moss and a few pale mushrooms at its foot. It must say "something happens here" without saying what. Placeholder drawn in code until the art arrives; the game adds a faint teal light at the spiral.
+A leaning stone with the Serpent's teal spiral carved into its face, moss on the edges and pale mushrooms at its foot. The game adds a faint teal light at the spiral.
 
 ## The surface (M4)
 

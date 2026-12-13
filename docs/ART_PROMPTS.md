@@ -139,6 +139,8 @@ Size: on the map the whole marker is only about 56 by 72 pixels, so: big shapes;
 
 ### `map_hydra.png`: hydra na mapie
 
+W wersji v2 użyj [promptu z okładką](ART_PROMPTS_V2.md#map_hydra_v2png) i nazwy `map_hydra_v2.png`. Poniższy wariant opisuje oryginalną grafikę.
+
 ```text
 Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
 Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
