@@ -41,7 +41,7 @@ export interface ImportRule {
 const TINTED = /^(battle_head|battle_head_jaw|battle_mist_puff|battle_shadow|battle_hex_mark|battle_hex_fill|map_glow|map_mark)$/;
 /** battle_head_<class> and battle_head_<class>_jaw (battle_head_jaw itself is the tinted jaw, handled before). */
 const CLASS_HEAD = /^battle_head_([a-z][A-Za-z]*?)(_jaw)?$/;
-const STANDING = /^(battle_body|battle_enemy_.+|map_deco_.+|map_props_.+|map_clump_.+|map_landmark_.+|map_encounter_.+|map_place_.+|map_(lair|shrine|passage|muck|moisture|hydra|remains|hoard|muck_rich|moisture_rich)|portrait_.+)$/;
+const STANDING = /^(battle_body|battle_enemy_.+|map_deco_.+|map_props_.+|map_clump_.+|map_landmark_.+|map_encounter_.+|map_place_.+|map_(lair|shrine|passage|muck|moisture|hydra|remains|hoard|muck_rich|moisture_rich|event|patrol|messenger|expedition|great_burning)|portrait_.+)$/;
 /** Sets of variants on one picture (GAME_DESIGN.md §13, "Mapa bliżej Songs of Conquest"). */
 const SET = /^(map_props_.+|map_patches_.+|map_current|map_corridor)$/;
 /** A set keeps at most this many pieces. */
@@ -152,7 +152,8 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
   if (scale > 1) notes.push(`${key}: the picture is smaller than the game image, it will look blocky`);
   const images = pieces.map((p, i) => {
     const part = rule.parts[i]!;
-    return { key: part.key, picture: finish(place(shrinkBy(p, scale), entries[part.key]!, part.align)) };
+    const sprite = shrinkBy(p, scale, part.key === 'map_hydra');
+    return { key: part.key, picture: finish(place(sprite, entries[part.key]!, part.align)) };
   });
   return { images, notes };
 }
@@ -411,7 +412,7 @@ export function centredCrop(picture: Picture, aspect: number): Box {
  * Shrinks the `box` part of a picture to width × height. Each new pixel covers a block of old ones and takes their
  * most common colour (similar colours count together); it is see-through if most of the block is.
  */
-export function shrink(source: Picture, box: Box, width: number, height: number): Picture {
+export function shrink(source: Picture, box: Box, width: number, height: number, preserveHighlights = false): Picture {
   const out = blank(width, height);
   const counts = new Map<number, { n: number; r: number; g: number; b: number }>();
   for (let oy = 0; oy < height; oy++) {
@@ -446,7 +447,16 @@ export function shrink(source: Picture, box: Box, width: number, height: number)
       }
       if (clear * 2 > total || counts.size === 0) continue;
       let best = { n: 0, r: 0, g: 0, b: 0 };
-      for (const c of counts.values()) if (c.n > best.n) best = c;
+      let bestScore = 0;
+      for (const c of counts.values()) {
+        // On the tiny map hydra, the dark outline can swallow the eyes, fangs and bronze ridges.
+        // Give brighter clusters more votes while still picking a single colour from the art.
+        const weight = preserveHighlights ? (1 + (c.r + c.g + c.b) / (255 * c.n)) ** 2 : 1;
+        if (c.n * weight > bestScore) {
+          best = c;
+          bestScore = c.n * weight;
+        }
+      }
       const o = (oy * width + ox) * 4;
       out.data[o] = Math.round(best.r / best.n);
       out.data[o + 1] = Math.round(best.g / best.n);
@@ -458,10 +468,10 @@ export function shrink(source: Picture, box: Box, width: number, height: number)
 }
 
 /** Shrinks a cleaned piece by a scale factor (its trimmed box times the scale, at least 1 pixel). */
-function shrinkBy(piece: Cleaned, scale: number): Picture {
+function shrinkBy(piece: Cleaned, scale: number, preserveHighlights = false): Picture {
   const width = Math.max(1, Math.round(piece.box.width * scale));
   const height = Math.max(1, Math.round(piece.box.height * scale));
-  return shrink(piece.picture, piece.box, width, height);
+  return shrink(piece.picture, piece.box, width, height, preserveHighlights);
 }
 
 /** The size a trimmed box gets when fitted into an entry's box, keeping its shape. */
