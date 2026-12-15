@@ -8,101 +8,145 @@ import { pixelToHex } from '../sim/hex';
 import type { Hex, HexLayout } from '../sim/hex';
 import type { Tile } from '../sim/map';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE } from './mapLight';
-import { HD_DENSITY } from './view';
+import { HD_DENSITY, useDensity } from './view';
 
-// Draw a few pixels over the art at 10 fps. Coordinates are in the source PNG, before mirroring and zoom.
+// Animate in the original PNG coordinates, before mirroring and zoom.
 type Ink = Phaser.GameObjects.Graphics;
 type Detail = (g: Ink, frame: number) => void;
 
-/** A cat-tail nods in the draught. The foot stays planted and the seed head follows the bending stem. */
-function reed(g: Ink, frame: number, x: number, y: number): void {
-  const lean = 4 * Math.sin(frame * 0.16) + 2 * Math.sin(frame * 0.29);
-  for (let i = 0; i < 7; i++) {
-    const stem = x + Math.round(lean * (i / 7) ** 2);
-    const top = y - 4 * i;
-    g.fillStyle(0x172b1c).fillRect(stem - 1, top, 3, 5);
-    g.fillStyle(0x81963a).fillRect(stem, top, 1, 5);
+// Cuts through the transparent gaps between the groups of seed heads in each 128 × 112 picture.
+const REEDS: Readonly<Record<string, { splitY: number; cuts: number[] }>> = {
+  map_clump_lairSwamp_reedbed: { splitY: 42, cuts: [0, 42, 61, 90, 128] },
+  map_clump_floodedCaves_reedbed: { splitY: 30, cuts: [0, 44, 94, 128] },
+};
+const REED_FRAMES = 32;
+
+/** Once per picture, make a shared sheet. Roots and lilies stay still. The stems bend in pixel steps
+ * and carry intact crowns, each catching the breeze a little later than the one before. */
+function reedSheet(scene: Phaser.Scene, key: string): string {
+  const name = key + '_breeze';
+  if (scene.textures.exists(name)) return name;
+  const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
+  const { splitY, cuts } = REEDS[key]!;
+  const { width, height } = source;
+  const sheet = scene.textures.createCanvas(name, width * 8, height * (REED_FRAMES / 8))!;
+  const ctx = sheet.context;
+  ctx.imageSmoothingEnabled = false;
+  for (let i = 0; i < REED_FRAMES; i++) {
+    const x = (i % 8) * width;
+    const y = Math.floor(i / 8) * height;
+    const t = (i / REED_FRAMES) * Math.PI * 2;
+    const bend = 4 * Math.sin(t) + Math.sin(2 * t);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, width, height);
+    ctx.clip();
+    ctx.drawImage(source, 0, 64, width, height - 64, x, y + 64, width, height - 64);
+    for (let row = splitY; row < 64; row += 2) {
+      const shift = Math.round(bend * (64 - row) / (64 - splitY));
+      ctx.drawImage(source, 0, row, width, 2, x + shift, y + row, width, 2);
+    }
+    for (let j = 0; j < cuts.length - 1; j++) {
+      const left = cuts[j]!;
+      const w = cuts[j + 1]! - left;
+      const top = splitY - 14;
+      const lean = 5 * Math.sin(t - j * 0.45) + 1.5 * Math.sin(2 * t + j);
+      ctx.drawImage(source, left, 0, w, top, x + left + Math.round(bend + lean), y, w, top);
+      for (let row = top; row < splitY; row += 2) {
+        const shift = Math.round(bend + lean * (splitY - row) / (splitY - top));
+        ctx.drawImage(source, left, row, w, 2, x + left + shift, y + row, w, 2);
+      }
+    }
+    ctx.restore();
+    sheet.add(i, 0, x, y, width, height);
   }
-  const tip = x + Math.round(lean);
-  g.fillStyle(0x261e10).fillRect(tip - 2, y - 35, 5, 11).fillRect(tip, y - 38, 1, 3);
-  g.fillStyle(0x805124).fillRect(tip - 1, y - 34, 3, 8);
-  g.fillStyle(0xc58a39).fillRect(tip - 1, y - 34, 1, 5).fillRect(tip, y - 33, 1, 2);
+  sheet.refresh();
+  useDensity(sheet, HD_DENSITY);
+  return name;
 }
 
-/** A broken ellipse catches the light as the ripple spreads, then the pool settles. */
-function ripple(g: Ink, frame: number, x: number, y: number, tint: number): void {
-  const age = frame % 28;
-  if (age >= 13) return;
-  const r = 2 + age;
-  const h = Math.round(r / 3);
-  g.fillStyle(tint, 0.8 * (1 - age / 13));
-  g.fillRect(x - r, y, 2, 1).fillRect(x + r - 2, y, 2, 1);
-  g.fillRect(x - h, y + h, 2 * h, 1).fillRect(x + 1, y - h, h + 1, 1);
-  if (h > 1) g.fillRect(x - r + 2, y + h - 1, h, 1).fillRect(x + r - h - 2, y - h + 1, h, 1);
+/** Two staggered wave fronts. The near lip catches the light, with a dark trough beneath. */
+function ripple(g: Ink, frame: number, x: number, y: number, tint: number, radius = 17): void {
+  for (const delay of [0, 6]) {
+    const age = (frame % 20) - delay;
+    if (age < 0 || age > 13) continue;
+    const r = Math.round(3 + (radius - 3) * Math.sin(age * 0.115));
+    const h = Math.round(r / 3);
+    const alpha = (delay ? 0.67 : 1) * (1 - (age / 14) ** 2);
+    g.fillStyle(0x102e33, 0.7 * alpha).fillRect(x - h - 1, y + h + 1, h * 2 + 3, 2);
+    g.fillStyle(tint, alpha).fillRect(x - h - 1, y + h, 2 * h + 2, 2);
+    g.fillRect(x - h + 1, y - h, 2 * h, 1);
+    if (h > 1) {
+      g.fillRect(x - r, y - 1, 2, 3).fillRect(x + r - 2, y, 2, 2);
+      g.fillRect(x - r + 2, y + h - 1, h + 1, 1).fillRect(x + r - h - 2, y - h + 1, h, 1);
+    }
+  }
+}
+
+/** Several fireflies stay close to the warm pool, bobbing and brightening out of step. */
+function firefly(g: Ink, frame: number, x: number, y: number): void {
+  const u = Math.round(x + 13 * Math.sin(frame * 0.13) + 4 * Math.sin(frame * 0.31));
+  const v = Math.round(y + 9 * Math.sin(frame * 0.17) + 3 * Math.cos(frame * 0.43));
+  const light = 0.64 + 0.36 * Math.sin(frame * 0.36);
+  g.fillStyle(0xbde732, 0.14 * light).fillRect(u - 6, v - 4, 13, 9).fillRect(u - 4, v - 6, 9, 13);
+  g.fillStyle(0xd0f544, 0.57 * light).fillRect(u - 3, v - 1, 7, 3).fillRect(u - 1, v - 3, 3, 7);
+  g.fillStyle(0xfffba6, light).fillRect(u - 1, v - 1, 3, 3);
 }
 
 /** A line of white water accelerates down a spring and breaks into spray. */
 function cascade(g: Ink, frame: number, x: number, y: number, height: number): void {
-  const age = frame % 8;
-  const drop = Math.round(height * (age / 8) ** 2);
-  g.fillStyle(0xd2fbff, 0.86).fillRect(x, y + drop, 1, 1 + Math.floor(age / 2));
+  const age = frame % 6;
+  const drop = Math.round((height - 4) * (age / 5) ** 2);
+  g.fillStyle(0x79ecff, 0.7).fillRect(x - 1, y + drop, 4, 4);
+  g.fillStyle(0xe4ffff).fillRect(x, y + drop, 2, 2 + Math.floor(age / 2));
   if (age < 4) {
-    const splash = y + height - (age === 1 ? 3 : 1);
-    g.fillRect(x - age - 1, splash, 1, 1).fillRect(x + age + 1, splash + 1, 2, 1);
+    const splash = y + height - [2, 5, 4, 1][age]!;
+    g.fillRect(x - 2 * age - 2, splash, 2, 2).fillRect(x + 2 * age + 2, splash + 1, 2, 2);
   }
 }
 
 /** A tongue of flame and the occasional loose ember, anchored to the wick or firewood. */
 function flame(g: Ink, frame: number, x: number, y: number): void {
-  const height = [5, 7, 6, 8, 5, 4, 6, 5, 7][frame % 9]!;
-  const lean = Math.round(Math.sin(frame * 0.8) * 1.5);
-  g.fillStyle(0xfd7723, 0.9).fillRect(x + lean, y - height, 2, 4);
-  g.fillStyle(0xffbf39).fillRect(x, y - height + 2, 2, height - 2);
-  g.fillStyle(0xfff1a4).fillRect(x, y - 2, 2, 2);
-  const age = frame % 23;
-  if (age < 9) g.fillStyle(0xffb03a, 1 - age / 9).fillRect(x + Math.round(2 * Math.sin(age * 0.6)), y - 8 - age, 1, 1);
-}
-
-/** A side head tests the air. Extend the painted tongue by a few pixels and draw the fork only at full reach. */
-function tongue(g: Ink, frame: number, x: number, y: number, direction: number): void {
-  const length = [2, 5, 8, 7, 8, 5, 2][frame];
-  if (!length) return;
-  for (let i = 1; i <= length; i++) {
-    const dip = Math.round(Math.sin(i * 0.45) * 2 + i * 0.2);
-    g.fillStyle(i < 4 ? 0xc6573e : 0xe27950).fillRect(x + i * direction, y + dip, 1, 1);
-    if (i === length && length >= 7) {
-      g.fillRect(x + (i + 1) * direction, y + dip - 1, 1, 1);
-      g.fillRect(x + (i + 1) * direction, y + dip + 1, 1, 1);
-    }
+  const height = [9, 12, 14, 11, 8, 10, 13, 9, 7][frame % 9]!;
+  const lean = Math.round(Math.sin(frame * 0.8) * 3);
+  g.fillStyle(0xff6a18, 0.9).fillRect(x - 3, y - 5, 8, 5).fillRect(x + lean, y - height, 2, 5);
+  g.fillRect(x - 1 + Math.round(lean / 2), y - height + 3, 4, height - 5);
+  g.fillStyle(0xffba39).fillRect(x - 1, y - 5, 4, 6).fillRect(x + lean, y - height + 3, 2, 3);
+  g.fillStyle(0xfff1a4).fillRect(x, y - Math.round(height / 2), 2, Math.round(height / 2));
+  for (const offset of [0, 7]) {
+    const age = (frame + offset) % 15;
+    const drift = Math.round(4 * Math.sin(0.45 * age + offset * 0.5) + age * 0.55);
+    g.fillStyle(0xffbd43, 1 - age / 15).fillRect(x + drift, y - 9 - age * 2, 2, 2);
   }
 }
 
 const DETAILS: Readonly<Record<string, Detail>> = {
-  map_hydra(g, frame) {
-    tongue(g, frame % 51, 59, 29, 1);
-    tongue(g, (frame + 27) % 51, 2, 32, -1);
-  },
   map_event(g, frame) {
-    // A spark follows the outside curl of the rune, then fades into the stone.
-    const age = frame % 38;
-    if (age >= 22) return;
-    const angle = 1.5 + age * 0.26;
-    const radius = 11 - age * 0.2;
-    const x = Math.round(16 + radius * Math.cos(angle));
-    const y = Math.round(27 + radius * Math.sin(angle));
-    g.fillStyle(0xc9ffec, Math.sin(Math.PI * age / 22)).fillRect(x - 1, y, 3, 1).fillRect(x, y - 1, 1, 3);
+    // A bright bead winds into the rune, leaving a short trail along the carving.
+    for (let i = 5; i >= 0; i--) {
+      const age = (frame % 32) - i;
+      if (age < 0 || age > 26) continue;
+      const angle = 1.5 + age * 0.4;
+      const radius = 11 - age * 0.4;
+      const x = Math.round(16 + radius * Math.cos(angle));
+      const y = Math.round(27 + radius * Math.sin(angle));
+      g.fillStyle(0x71ffea, 0.8 - i * 0.14).fillRect(x - 2, y - 2, 5, 5);
+      if (i === 0) g.fillStyle(0xecfff5).fillRect(x - 3, y, 7, 1).fillRect(x, y - 3, 1, 7).fillRect(x - 1, y - 1, 3, 3);
+    }
   },
   map_clump_lairSwamp_reedbed(g, frame) {
-    reed(g, frame, 19, 54);
-    reed(g, frame + 5, 76, 49);
+    ripple(g, frame, 43, 97, 0xaace68, 13);
   },
   map_clump_floodedCaves_reedbed(g, frame) {
-    reed(g, frame, 45, 46);
-    reed(g, frame + 4, 112, 52);
+    ripple(g, frame, 59, 101, 0x6bbdca, 14);
   },
   map_landmark_lairSwamp(g, frame) {
-    ripple(g, frame, 131, 157, 0xe7fc7c);
-    ripple(g, frame + 15, 71, 151, 0xc3eb59);
+    ripple(g, frame, 131, 157, 0xe7fc7c, 20);
+    ripple(g, frame + 10, 65, 151, 0xc3eb59, 13);
+    firefly(g, frame, 28, 121);
+    firefly(g, frame + 13, 57, 91);
+    firefly(g, frame + 23, 117, 103);
+    firefly(g, frame + 32, 148, 127);
   },
   map_landmark_floodedCaves(g, frame) {
     ripple(g, frame, 32, 169, 0x86eced);
@@ -110,7 +154,7 @@ const DETAILS: Readonly<Record<string, Detail>> = {
   },
   map_moisture(g, frame) {
     cascade(g, frame, 12, 13, 14);
-    ripple(g, frame, 15, 30, 0xb5f5ff);
+    ripple(g, frame, 15, 30, 0xb5f5ff, 12);
   },
   map_moisture_rich(g, frame) {
     cascade(g, frame, 14, 12, 19);
@@ -186,7 +230,7 @@ export class MapLife {
   private count = 0;
   private wait = 0;
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  private readonly details = new Map<string, { image: Phaser.GameObjects.Image; ink: Ink; draw: Detail; phase: number }>();
+  private readonly details = new Map<string, { image: Phaser.GameObjects.Image; ink: Ink; draw: Detail; phase: number; reeds?: string }>();
   private elapsed = 0;
   private frame = -1;
 
@@ -210,6 +254,7 @@ export class MapLife {
     const old = this.details.get(key);
     if (old?.image === image) return;
     if (old) {
+      if (old.reeds && old.image.active) old.image.setTexture(old.reeds);
       old.ink.destroy();
       this.details.delete(key);
     }
@@ -218,18 +263,22 @@ export class MapLife {
     if (!draw) return;
     const ink = this.scene.add.graphics().setDepth(image.depth + 0.0001).setVisible(false);
     const phase = Math.abs(Math.round(image.x * 7 + image.y * 13)) % 113;
-    this.details.set(key, { image, ink, draw, phase });
+    const reeds = REEDS[image.texture.key] ? image.texture.key : undefined;
+    this.details.set(key, { image, ink, draw, phase, reeds });
   }
 
   /** Keep each detail at its owner's depth and scale, even while the camera zooms. */
   private animateDetails(deltaMs: number): void {
     this.elapsed += deltaMs;
     const frame = Math.floor(this.elapsed / 100);
-    for (const { image, ink, draw, phase } of this.details.values()) {
+    for (const { image, ink, draw, phase, reeds } of this.details.values()) {
       const sx = image.flipX ? -image.scaleX : image.scaleX;
       ink.setPosition(image.x - sx * image.width / 2, image.y - image.displayHeight);
       ink.setScale(sx / HD_DENSITY, image.scaleY / HD_DENSITY).setAlpha(image.alpha);
-      if (frame !== this.frame || !ink.visible) draw(ink.clear().setVisible(true), frame + phase);
+      if (frame !== this.frame || !ink.visible) {
+        if (reeds) image.setTexture(reedSheet(this.scene, reeds), (frame + phase) % REED_FRAMES);
+        draw(ink.clear().setVisible(true), frame + phase);
+      }
     }
     this.frame = frame;
   }
@@ -237,7 +286,10 @@ export class MapLife {
   /** Called every frame: move the details, and now and then add a mote somewhere on the screen. */
   update(deltaMs: number): void {
     if (this.reduced?.matches) {
-      for (const { ink } of this.details.values()) ink.setVisible(false);
+      for (const { image, ink, reeds } of this.details.values()) {
+        if (reeds && image.texture.key !== reeds) image.setTexture(reeds);
+        ink.setVisible(false);
+      }
       return;
     }
     this.animateDetails(deltaMs);

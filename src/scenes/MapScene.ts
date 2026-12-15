@@ -25,6 +25,7 @@ import { hexOutlines, roundCorners } from './hexOutline';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
+import { idleHydra } from './mapHydra';
 import { biomeScenery, framesOf, hasPicture, planBigClumps } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
@@ -315,6 +316,7 @@ export class MapScene extends Phaser.Scene {
   private culled = new Set<string>();
   private culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
   private token!: Phaser.GameObjects.Image;
+  private idle!: (delta: number) => void;
   /** How much bigger the hydra and the things worth finding are drawn now (the Far view grows them). */
   private iconScale = 1;
   /** The Big World pictures each biome has, as found when the map was drawn. */
@@ -418,6 +420,7 @@ export class MapScene extends Phaser.Scene {
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1);
+    this.idle = idleHydra(this.token);
     this.tokenShadow = this.contactShadow(0, 0, this.token.width);
     this.placeToken(this.run.state.hydra.position);
     this.life = this.onSurface
@@ -995,7 +998,6 @@ export class MapScene extends Phaser.Scene {
     this.refreshChamberTeasers();
     this.playAmbience();
     this.cullOffScreen(true);
-    this.life?.showDetail('hydra', this.token);
     this.continueStory();
   }
 
@@ -1518,7 +1520,6 @@ export class MapScene extends Phaser.Scene {
     }
     this.animating = true;
     this.run.animating = true;
-    this.life?.showDetail('hydra', undefined);
     this.reach.glow.setVisible(false);
     this.reach.line.setVisible(false);
     this.reach.over.setVisible(false);
@@ -1656,6 +1657,7 @@ export class MapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.zoomGoal) this.glideZoom(delta);
+    if (!this.animating) this.idle(delta);
     this.life?.update(delta);
     this.cullOffScreen(false);
   }
