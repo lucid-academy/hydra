@@ -10,6 +10,8 @@ A finished PNG at the exact size can also go straight into `public/images/`, wit
 
 The v2 map sprites live in `art/raw/v2/`. Where the original file already exists, use the `_v2` suffix on the new source, for example `map_hydra_v2.png`. The aliases in `art/aliases.json` select the new source and keep the original out of the import. Use the regular manifest key when running `npm run art -- map_hydra`.
 
+The idle hydra and reed beds each use one PNG. The game builds their poses once and reuses them. When replacing `map_hydra`, check the neck joints in `src/scenes/mapHydra.ts` against the 64×70 HD sprite. For the two 128×112 reed beds, check the gaps between crowns in `REEDS` in `src/scenes/mapLife.ts`. After changing either, check the outline and foot position at normal zoom with `?scene=map&seed=123`.
+
 How `npm run art` treats each kind of image (`scripts/artImport.ts`):
 
 - **Textures** (`texture_*`): no background; the middle square of the picture is squashed to the listed size.
@@ -32,7 +34,7 @@ General rules for all graphics (use them in every image-generator prompt):
 
 The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored unchanged in `public/images/title_illustration.png` outside the pixel art importer. It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
 
-The eyes, drips, mist and reflections in `src/scenes/titleMotion.ts` are anchored in the original painting's pixel coordinates. Recheck them when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
+The eyes, breath, drips, mist, falling leaves, birds and reflections in `src/scenes/titleMotion.ts` are anchored in the original painting's pixel coordinates. Recheck them when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
 
 ## title_background
 

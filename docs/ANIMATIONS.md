@@ -87,6 +87,8 @@ Ilustracja Piotra pozostaje nieruchoma. Gra rysuje efekty pod tytułem i przycis
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | Mgła | kod, sześć smug wędruje z różną prędkością i zanika | – | zmienny | gry | dolina, brzeg i tafla wody | w prawo | jest |
+| Oddech hydry | kod, cztery głowy wydychają na przemian smugi pary, które rozszerzają się i unoszą | – | zmienny | gry | krawędzie pysków | w prawo i ku górze | jest |
+| Liście | kod, podmuchy niosą liście spod drzewa, w locie widać na przemian ich ciemną i jasną stronę | – | zmienny | gry | drzewo nad zamkiem | w lewo i w dół | jest |
 | Oczy i krople | kod, bursztynowy blask i przyspieszające krople | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
 | Refleksy i ptaki | kod, krótkie odblaski oraz lot z przerwami na szybowanie | – | 1672×941 px źródła | gry | woda między konarami i niebo pod tytułem | w prawo | jest |
 
@@ -96,8 +98,9 @@ Ilustracja Piotra pozostaje nieruchoma. Gra rysuje efekty pod tytułem i przycis
 |---|---|---|---|---|---|---|---|
 | Hydra idzie po mapie (map_hydra) | kod: przesuw o heks co 130 ms, przy każdym kroku przechył 5° (na zmianę w lewo i w prawo) i rozciągnięcie w górę o 7% (`SLITHER` w MapScene), kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 32×35 | – | stopy (dół środka) | bez odbicia (środkowa głowa patrzy w prawo) | jest |
 | Światła (leże, kapliczki, źródła, grzyby, pochodnie) | kod: map_glow barwione i dodawane do obrazu | – | 64×64 | – | środek | – | jest |
-| Języki hydry podczas postoju | kod, boczne głowy na zmianę wysuwają rozwidlony język | – | 32×35 | 10 | pyski | w obie strony | jest |
-| Trzciny | kod, wiatr ugina źdźbła w dwóch rodzajach szuwarów | – | 64×56 | 10 | podstawa źdźbła | jak kępa | jest |
+| Hydra podczas postoju | kod, trzy szyje zginają się niezależnie, a boczne głowy wysuwają języki. Gra składa klatki z jednego obrazka przy pierwszym wejściu na mapę | 96 | 32×35, z zapasem na ruch głów 40×40 | 12 | nieruchomy splot ogona | w obie strony | jest |
+| Trzciny | kod, grupy łodyg uginają się kolejno pod wpływem podmuchu. Korzenie i lilie pozostają w miejscu | 32 | 64×56 | 10 | podstawa kępy | jak kępa | jest |
+| Świetliki przy leżu | kod, cztery świetliki krążą nad brzegiem i przygasają w różnym rytmie | – | jak w ASSETS | 10 | skraj wody | w obie strony | jest |
 | Źródła i rozchodzące się kręgi | kod, spadająca woda i rozpryski przy źródłach, fale przy leżu i zalanej kaplicy | – | jak w ASSETS | 10 | powierzchnia wody | w dół i na boki | jest |
 | Ogień i runa | kod, płomień z iskrami nad pochodnią dużego oddziału i ogniskiem Ninefold Camp, błysk na spirali zdarzenia | – | jak w ASSETS | 10 | palenisko lub spirala | w górę lub po łuku | jest |
 | Migotanie świateł | kod: lekkie, wolne pulsowanie jasności | – | | | | | później |

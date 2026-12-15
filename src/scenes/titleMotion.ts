@@ -5,28 +5,35 @@ import { LIGHT_TEXTURE } from './mapLight';
 const EYES = [[235, 314], [376, 193], [516, 81], [469, 449], [729, 351], [773, 158], [909, 484], [934, 341]] as const;
 const DRIPS = [[245, 390], [378, 272], [509, 173], [759, 287], [718, 450], [922, 419], [483, 552], [929, 551]] as const;
 const MIST = [
-  // The far bank moves more slowly than the water at the foot of the hydra.
-  { x: 1130, y: 585, width: 240, height: 35, drift: 22 },
-  { x: 820, y: 652, width: 320, height: 68, drift: 42 },
-  { x: 1135, y: 690, width: 420, height: 72, drift: 58 },
-  { x: 425, y: 637, width: 300, height: 56, drift: 68 },
-  { x: 566, y: 746, width: 410, height: 58, drift: 82 },
-  { x: 133, y: 876, width: 340, height: 84, drift: 95 },
+  // Faster air in the foreground, a slow bank of mist in the valley.
+  { x: 1130, y: 585, width: 265, height: 52, drift: 65 },
+  { x: 810, y: 652, width: 390, height: 95, drift: 132 },
+  { x: 1140, y: 690, width: 485, height: 99, drift: 145 },
+  { x: 416, y: 637, width: 368, height: 84, drift: 179 },
+  { x: 565, y: 746, width: 475, height: 89, drift: 212 },
+  { x: 157, y: 876, width: 450, height: 111, drift: 235 },
 ];
 
-/** Overlapping wisps with feathered edges. Reuse this texture rather than repainting the fog every frame. */
+const BREATHS = [
+  // Start at the lips. The air first follows the jaw, then cools and curls upwards.
+  { x: 950, y: 384, reach: 201, drop: 52 },
+  { x: 495, y: 494, reach: 169, drop: 102 },
+  { x: 938, y: 519, reach: 192, drop: 68 },
+  { x: 260, y: 354, reach: 137, drop: 76 },
+];
+
+/** A soft, broken edge at several scales so the passing banks read against the painted fog. */
 function makeMist(scene: Phaser.Scene): void {
   if (scene.textures.exists('title_mist')) return;
-  const texture = scene.textures.createCanvas('title_mist', 400, 84)!;
+  const texture = scene.textures.createCanvas('title_mist', 320, 128)!;
   const c = texture.context;
-  c.scale(1, 0.32);
-  for (let i = 0; i < 38; i++) {
-    const x = 70 + i * 7;
-    const y = 130 + Math.sin(i * 0.5) * 29 + Math.cos(i * 3.7) * 38;
-    const radius = 44 + 19 * Math.sin(i * 1.7);
+  for (let i = 0; i < 145; i++) {
+    const x = 43 + (i * 73) % 234;
+    const y = 64 + Math.sin(x * 0.044) * 13 + Math.cos(i * 3.7) * 14;
+    const radius = 8 + (i * 13) % 29;
     const gradient = c.createRadialGradient(x, y, 0, x, y, radius);
-    gradient.addColorStop(0, 'rgba(221,231,219,0.42)');
-    gradient.addColorStop(1, 'rgba(184,200,197,0)');
+    gradient.addColorStop(0, 'rgba(230,239,229,0.44)');
+    gradient.addColorStop(1, 'rgba(177,201,200,0)');
     c.fillStyle = gradient;
     c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
@@ -34,23 +41,67 @@ function makeMist(scene: Phaser.Scene): void {
   texture.setSmoothPixelArt(false);
 }
 
-/** A small flock crossing the lit clouds, alternating short wingbeats with glides. */
+/** Two small streams of vapour overlap as one head exhales and another starts. */
+function breathing(scene: Phaser.Scene, layer: Phaser.GameObjects.Container): (t: number) => void {
+  const trails = BREATHS.map(() => Array.from({ length: 8 }, (_, j) => {
+    const wisp = scene.add.image(0, 0, 'title_mist').setFlipX(j % 2 === 0);
+    layer.add(wisp);
+    return wisp;
+  }));
+  return t => BREATHS.forEach(({ x, y, reach, drop }, i) => {
+    const age = (t + 0.55 + (BREATHS.length - i) * 1.85) % (1.85 * BREATHS.length);
+    trails[i]!.forEach((wisp, j) => {
+      const p = (age - j * 0.105) / 1.65;
+      wisp.setVisible(p > 0 && p < 1);
+      if (!wisp.visible) return;
+      const distance = 1 - (1 - p) ** 2;
+      const width = 48 + 169 * p;
+      wisp.setPosition(x + reach * distance, y + drop * distance - 69 * p * p + 15 * p * Math.sin(j * 2 + p * 5));
+      wisp.setDisplaySize(width, width * (0.33 + 0.54 * p)).setRotation(0.35 - p * 0.54 + 0.22 * Math.sin(j * 4 + p * 7));
+      wisp.setAlpha(0.5 * Math.min(1, p * 14) * (1 - p) ** 1.3);
+    });
+  });
+}
+
+/** Tapered wings fold back between the downstroke and the glide. */
 function birds(g: Phaser.GameObjects.Graphics, t: number): void {
-  for (let i = 0; i < 5; i++) {
-    const p = ((t + 3 - i * 0.76) % 25) / 15;
+  for (let i = 0; i < 6; i++) {
+    const p = ((t + 4.5 - i * 0.63) % 13) / 9.5;
     if (p < 0 || p > 1) continue;
-    const x = 1010 + p * 355;
-    const y = 407 - p * 45 + 7 * Math.sin(p * 8 + i) - (i % 3) * 10;
-    const span = 6 - i * 0.5;
-    const flap = Math.sin(t * 13 + i * 2) * Math.max(0, Math.sin(t * 2 + i));
-    g.lineStyle(1.7, 0x301f19, 0.8 * Math.min(1, p * 6, (1 - p) * 6));
-    g.beginPath();
-    g.moveTo(x - span, y - 2 + flap * 4);
-    g.lineTo(x - span * 0.55, y - 2 + flap * 1.6);
-    g.lineTo(x, y);
-    g.lineTo(x + span * 0.55, y - 2 + flap * 1.6);
-    g.lineTo(x + span, y - 2 + flap * 4);
-    g.strokePath();
+    const x = 1104 + p * 309;
+    const y = 456 - p * 123 + 9 * Math.sin(p * 7 + i) - (i % 3) * 17;
+    const span = 15 - (i % 3) * 2;
+    const beat = t * 11.6 + i * 2.4;
+    const glide = Math.min(1, Math.max(0, Math.sin(t * 1.8 + i) * 2 + 0.45));
+    const elbow = y + span * (0.32 * Math.sin(beat) * glide - 0.31);
+    const tip = y + span * (0.68 * Math.sin(beat - 0.65) * glide - 0.24);
+    g.fillStyle(0x261d1a, 0.95 * Math.min(1, p * 8, (1 - p) * 8));
+    g.fillEllipse(x, y, span * 0.42, 3.7, 8);
+    for (const sign of [-1, 1]) {
+      const mid = x + sign * span * 0.48;
+      g.fillTriangle(x, y + 1, mid, elbow - 1, mid, elbow + 2.5);
+      g.fillTriangle(mid, elbow - 1, mid, elbow + 2.5, x + sign * span, tip);
+    }
+  }
+}
+
+/** Wind carries a few ochre leaves down from the tree. Each turns edge-on and catches the light again. */
+function leaves(g: Phaser.GameObjects.Graphics, t: number): void {
+  for (let i = 0; i < 13; i++) {
+    const p = (t / (6 + i % 4) + i * 0.618) % 1;
+    const wind = t * 2.45 + i * 5;
+    const x = 1480 + i % 5 * 48 - (295 + i % 3 * 150) * p + 35 * Math.sin(wind);
+    const y = 180 + p * 643 + 39 * Math.sin(wind + 1.3);
+    const angle = 0.83 * Math.sin(wind) + p * 4;
+    const length = 6 + i % 4 * 2;
+    const dx = Math.cos(angle) * length;
+    const dy = Math.sin(angle) * length;
+    const tilt = 0.4 * Math.sin(t * 5.3 + i * 2.7);
+    const alpha = Math.min(1, p * 9, (1 - p) * 6);
+    g.fillStyle(tilt > 0 ? 0x8c4719 : 0x482510, alpha);
+    g.fillTriangle(x - dx, y - dy, x + dx, y + dy, x - dy * tilt, y + dx * tilt);
+    g.fillStyle(tilt > 0 ? 0xffc458 : 0xcd7926, alpha);
+    g.fillTriangle(x - dx, y - dy, x + dx, y + dy, x + dy * tilt, y - dx * tilt);
   }
 }
 
@@ -60,17 +111,17 @@ function water(g: Phaser.GameObjects.Graphics, t: number): void {
     if (age < 0.68) {
       // The drop stretches as it accelerates away from the jaw.
       g.fillStyle(0xffefd4, Math.sin(age * Math.PI / 0.68) * 0.87);
-      g.fillEllipse(x + age * 3, y + age * age * 178, 1.7, 2 + age * 9, 8);
+      g.fillEllipse(x + age * 3, y + age * age * 178, 2.7, 3 + age * 14, 8);
     }
   });
   // Broken glints on two narrow strips of open water, between the branches.
   for (let i = 0; i < 36; i++) {
-    const phase = (t * (0.25 + 0.03 * (i % 5)) + i * 0.79) % 1;
+    const phase = (t * (0.37 + 0.04 * (i % 5)) + i * 0.79) % 1;
     const x = i < 21 ? 482 + (i * 73) % 315 : 303 + (i * 87) % 328;
     const y = (i < 21 ? 769 : 896) + (i * 17) % 27;
     const shine = Math.sin(phase * Math.PI) ** 3;
-    g.fillStyle(i % 3 ? 0xe9ce87 : 0xd7f0e2, 0.68 * shine);
-    g.fillEllipse(x + phase * 14, y + phase * 2, (6 + i % 16) * shine, 1.7, 8);
+    g.fillStyle(i % 3 ? 0xe9ce87 : 0xd7f0e2, 0.92 * shine);
+    g.fillEllipse(x + phase * 28, y + phase * 3, (11 + i % 23) * shine, 2.4, 8);
   }
 }
 
@@ -83,8 +134,9 @@ export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Imag
     layer.add(mist);
     return mist;
   });
+  const exhale = breathing(scene, layer);
   const eyes = EYES.map(([x, y]) => {
-    const light = scene.add.image(x, y, LIGHT_TEXTURE).setDisplaySize(27, 21).setTint(0xff910a).setBlendMode(Phaser.BlendModes.ADD);
+    const light = scene.add.image(x, y, LIGHT_TEXTURE).setDisplaySize(43, 31).setTint(0xff910a).setBlendMode(Phaser.BlendModes.ADD);
     layer.add(light);
     return light;
   });
@@ -97,13 +149,15 @@ export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Imag
     if (reduced.matches) return;
     t += Math.min(delta, 100) / 1000;
     MIST.forEach(({ x, y, drift }, i) => {
-      const p = (t / (11 + i * 0.7) + i * 0.39 + 0.12) % 1;
-      veils[i]!.setPosition(x + (2 * p - 1) * drift, y + 6 * Math.sin(p * 6 + i)).setAlpha(0.39 * Math.sin(Math.PI * p));
+      const p = (t / (8.6 - i * 0.35) + i * 0.39 + 0.12) % 1;
+      veils[i]!.setPosition(x + (2 * p - 1) * drift, y + 12 * Math.sin(p * 6 + i)).setAlpha(0.54 * Math.sin(Math.PI * p));
     });
-    eyes.forEach((eye, i) => eye.setAlpha(0.09 + 0.42 * Math.max(0, Math.sin(t * 1.3 + i * 2.4)) ** 6));
+    exhale(t);
+    eyes.forEach((eye, i) => eye.setAlpha(0.065 + 0.57 * Math.max(0, Math.sin(t * 1.3 + i * 2.4)) ** 6));
     ink.clear();
     water(ink, t);
     birds(ink, t);
+    leaves(ink, t);
   };
   update(0, 0);
   scene.events.on(Phaser.Scenes.Events.UPDATE, update);
