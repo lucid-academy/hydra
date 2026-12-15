@@ -28,6 +28,12 @@ General rules for all graphics (use them in every image-generator prompt):
 - Palette (from `src/data/palette.json`): cold underground — near-black `#05090a`, deep teal `#0e3b3f`, swamp green `#2f4a2a`, sickly yellow-green bioluminescence `#c6e04a`; warm Order — gold `#d9a93b`, orange `#e0702a`, banner red `#9e2323`, fire `#ffcf5c`; mist — pale greenish grey `#a9b8a8`, semi-transparent.
 - Mood: dark fantasy with deadpan humour. Cold mist against warm firelight.
 
+## title_illustration
+
+The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored unchanged in `public/images/title_illustration.png` outside the pixel art importer. It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
+
+The eyes, drips, mist and reflections in `src/scenes/titleMotion.ts` are anchored in the original painting's pixel coordinates. Recheck them when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
+
 ## title_background
 
 | | |
@@ -36,9 +42,9 @@ General rules for all graphics (use them in every image-generator prompt):
 | Frames | 1 (static) |
 | Anchor | top-left (0, 0) |
 | Background | opaque, fills the whole screen |
-| Used in | title screen |
+| Used in | dim background of the Book of Lineages, generation and ending screens |
 
-Composition: night over a swamp. Top ~40% dark sky. On the right a hill with the castle of the Order of the Eternal Flame and a cathedral spire topped by a tiny bright flame; a few warm lit windows. Lower ~40% swamp water, murky green with teal ripples and scattered yellow-green glowing spores. Low bands of pale mist drift over the water from the left. Leave the **top centre** (about x 180–460, y 30–130) calm and dark: the game draws the title "HYDRA" and a subtitle there. Leave the **bottom centre** (about y 300–340) calm too: "Press to start" goes there.
+The original backdrop shows the Order's castle above a dark swamp, with lights in the windows and bands of mist over the water. Keep the centre calm and dark behind the book and story text.
 
 Prompt sketch: *"Pixel art, 640x360, hard pixels, no anti-aliasing. Night over a dark swamp. On a hill to the right, a gothic castle with a cathedral spire topped by a small eternal flame, a few warm orange windows. Murky green swamp water with teal ripples, yellow-green bioluminescent spores, pale greenish mist drifting low from the left. Cold palette of teal, black and swamp green against small warm gold and orange lights. Empty dark area top centre for a title."*
 
