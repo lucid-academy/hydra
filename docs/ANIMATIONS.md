@@ -80,12 +80,26 @@ Te same animacje w kodzie co u ludzi wyżej (przestępowanie, podskok w kroku, w
 | Śmierć | kod: zanika i opada | – | | | | | jest |
 | Wicie się w spoczynku | kod: lekkie kołysanie na boki | – | | | | | później |
 
+## Okładka
+
+Ilustracja Piotra pozostaje nieruchoma. Gra rysuje efekty pod tytułem i przyciskami. Po wyjściu z menu zatrzymuje animację. Przy włączonym w systemie ograniczeniu ruchu pomija efekty okładki i ruchome detale podziemi.
+
+| Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
+|---|---|---|---|---|---|---|---|
+| Mgła | kod, sześć smug wędruje z różną prędkością i zanika | – | zmienny | gry | dolina, brzeg i tafla wody | w prawo | jest |
+| Oczy i krople | kod, bursztynowy blask i przyspieszające krople | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
+| Refleksy i ptaki | kod, krótkie odblaski oraz lot z przerwami na szybowanie | – | 1672×941 px źródła | gry | woda między konarami i niebo pod tytułem | w prawo | jest |
+
 ## Mapa
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | Hydra idzie po mapie (map_hydra) | kod: przesuw o heks co 130 ms, przy każdym kroku przechył 5° (na zmianę w lewo i w prawo) i rozciągnięcie w górę o 7% (`SLITHER` w MapScene), kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 32×35 | – | stopy (dół środka) | bez odbicia (środkowa głowa patrzy w prawo) | jest |
 | Światła (leże, kapliczki, źródła, grzyby, pochodnie) | kod: map_glow barwione i dodawane do obrazu | – | 64×64 | – | środek | – | jest |
+| Języki hydry podczas postoju | kod, boczne głowy na zmianę wysuwają rozwidlony język | – | 32×35 | 10 | pyski | w obie strony | jest |
+| Trzciny | kod, wiatr ugina źdźbła w dwóch rodzajach szuwarów | – | 64×56 | 10 | podstawa źdźbła | jak kępa | jest |
+| Źródła i rozchodzące się kręgi | kod, spadająca woda i rozpryski przy źródłach, fale przy leżu i zalanej kaplicy | – | jak w ASSETS | 10 | powierzchnia wody | w dół i na boki | jest |
+| Ogień i runa | kod, płomień z iskrami nad pochodnią dużego oddziału i ogniskiem Ninefold Camp, błysk na spirali zdarzenia | – | jak w ASSETS | 10 | palenisko lub spirala | w górę lub po łuku | jest |
 | Migotanie świateł | kod: lekkie, wolne pulsowanie jasności | – | | | | | później |
 | Zmarszczki na wodzie | kod: przesuwanie kilku jaśniejszych pikseli po heksach wody | – | | | | | później |
 | Mgła wokół nieznanego (map_fog_edge) | kod: statyczna | – | 30×28 | – | | | jest |

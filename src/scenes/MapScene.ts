@@ -345,7 +345,7 @@ export class MapScene extends Phaser.Scene {
   private heat = new Map<string, Glow>();
   /** The Order's people walking the map. */
   private order!: OrderTokens;
-  /** Fireflies, drips, spores (underground only). */
+  /** Animated scenery, fireflies, drips and spores (underground only). */
   private life: MapLife | null = null;
   private chamberGlows: ChamberGlow[] = [];
   /** The map drawn: the one the hydra was on when the scene started. */
@@ -995,6 +995,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshChamberTeasers();
     this.playAmbience();
     this.cullOffScreen(true);
+    this.life?.showDetail('hydra', this.token);
     this.continueStory();
   }
 
@@ -1517,6 +1518,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.animating = true;
     this.run.animating = true;
+    this.life?.showDetail('hydra', undefined);
     this.reach.glow.setVisible(false);
     this.reach.line.setVisible(false);
     this.reach.over.setVisible(false);
@@ -1679,6 +1681,7 @@ export class MapScene extends Phaser.Scene {
     const right = view.right + CULL.side;
     const top = view.y - CULL.above;
     const bottom = view.bottom + CULL.below;
+    const known = this.known;
     for (const [key, hexView] of this.views) {
       const at = hexToPixel(LAYOUT, hexView.tile.hex);
       const off = at.x < left || at.x > right || at.y < top || at.y > bottom;
@@ -1686,6 +1689,7 @@ export class MapScene extends Phaser.Scene {
       if (off) this.culled.add(key);
       else this.culled.delete(key);
       const filter = off ? camera.id : 0;
+      this.life?.showDetail(key, !off && known.get(key) === 'visible' ? hexView.object ?? hexView.clump : undefined);
       for (const image of hexView.props) image.cameraFilter = filter;
       for (const image of hexView.shadows) image.cameraFilter = filter;
       for (const image of hexView.objectShadows) image.cameraFilter = filter;
