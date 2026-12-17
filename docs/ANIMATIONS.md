@@ -82,14 +82,15 @@ Te same animacje w kodzie co u ludzi wyżej (przestępowanie, podskok w kroku, w
 
 ## Okładka
 
-Ilustracja Piotra pozostaje nieruchoma. Gra rysuje efekty pod tytułem i przyciskami. Po wyjściu z menu zatrzymuje animację. Przy włączonym w systemie ograniczeniu ruchu pomija efekty okładki i ruchome detale podziemi.
+Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów wraz z szyjami. Dodatkowe tło widać tylko w miejscach odsłoniętych przez ruch hydry. Po wyjściu z menu animacja się zatrzymuje. Przy włączonym w systemie ograniczeniu ruchu gra pokazuje nieruchomy oryginał i pomija ruchome detale podziemi.
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
+| Głowy i szyje hydry | kod, każda szyja kołysze się u nasady, a głowa obraca się wraz z górną częścią szyi | – | 1672×941 px źródła | gry | dwa połączone punkty obrotu na każdą głowę | na boki, w górę i w dół | jest |
 | Mgła | kod, sześć smug wędruje z różną prędkością i zanika | – | zmienny | gry | dolina, brzeg i tafla wody | w prawo | jest |
-| Oddech hydry | kod, cztery głowy wydychają na przemian smugi pary, które rozszerzają się i unoszą | – | zmienny | gry | krawędzie pysków | w prawo i ku górze | jest |
+| Oddech hydry | kod, cztery głowy wydychają na przemian smugi pary, które rozszerzają się i unoszą | – | zmienny | gry | krawędzie poruszających się pysków | w prawo i ku górze | jest |
 | Liście | kod, podmuchy niosą liście spod drzewa, w locie widać na przemian ich ciemną i jasną stronę | – | zmienny | gry | drzewo nad zamkiem | w lewo i w dół | jest |
-| Oczy i krople | kod, bursztynowy blask i przyspieszające krople | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
+| Oczy i krople | kod, bursztynowy blask podąża za oczami, krople odrywają się od ruchomych pysków i przyspieszają | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
 | Refleksy i ptaki | kod, krótkie odblaski oraz lot z przerwami na szybowanie | – | 1672×941 px źródła | gry | woda między konarami i niebo pod tytułem | w prawo | jest |
 
 ## Mapa

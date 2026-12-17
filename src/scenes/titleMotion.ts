@@ -1,9 +1,9 @@
 // Positions in Piotr's 1672 × 941 painting. The camera, figures, lettering and controls all stay still.
 import * as Phaser from 'phaser';
 import { LIGHT_TEXTURE } from './mapLight';
+import { breathAge, BREATHS, HEADS, onHead } from './titleHeads';
+import { animateHydra } from './titleHydra';
 
-const EYES = [[235, 314], [376, 193], [516, 81], [469, 449], [729, 351], [773, 158], [909, 484], [934, 341]] as const;
-const DRIPS = [[245, 390], [378, 272], [509, 173], [759, 287], [718, 450], [922, 419], [483, 552], [929, 551]] as const;
 const MIST = [
   // Faster air in the foreground, a slow bank of mist in the valley.
   { x: 1130, y: 585, width: 265, height: 52, drift: 65 },
@@ -12,14 +12,6 @@ const MIST = [
   { x: 416, y: 637, width: 368, height: 84, drift: 179 },
   { x: 565, y: 746, width: 475, height: 89, drift: 212 },
   { x: 157, y: 876, width: 450, height: 111, drift: 235 },
-];
-
-const BREATHS = [
-  // Start at the lips. The air first follows the jaw, then cools and curls upwards.
-  { x: 950, y: 384, reach: 201, drop: 52 },
-  { x: 495, y: 494, reach: 169, drop: 102 },
-  { x: 938, y: 519, reach: 192, drop: 68 },
-  { x: 260, y: 354, reach: 137, drop: 76 },
 ];
 
 /** A soft, broken edge at several scales so the passing banks read against the painted fog. */
@@ -48,12 +40,13 @@ function breathing(scene: Phaser.Scene, layer: Phaser.GameObjects.Container): (t
     layer.add(wisp);
     return wisp;
   }));
-  return t => BREATHS.forEach(({ x, y, reach, drop }, i) => {
-    const age = (t + 0.55 + (BREATHS.length - i) * 1.85) % (1.85 * BREATHS.length);
+  return t => BREATHS.forEach(({ head, lips, reach, drop, delay }, i) => {
+    const age = breathAge(delay, t);
     trails[i]!.forEach((wisp, j) => {
       const p = (age - j * 0.105) / 1.65;
       wisp.setVisible(p > 0 && p < 1);
       if (!wisp.visible) return;
+      const [x, y] = onHead(head, lips, t - p * 1.65);
       const distance = 1 - (1 - p) ** 2;
       const width = 48 + 169 * p;
       wisp.setPosition(x + reach * distance, y + drop * distance - 69 * p * p + 15 * p * Math.sin(j * 2 + p * 5));
@@ -106,9 +99,10 @@ function leaves(g: Phaser.GameObjects.Graphics, t: number): void {
 }
 
 function water(g: Phaser.GameObjects.Graphics, t: number): void {
-  DRIPS.forEach(([x, y], i) => {
+  HEADS.forEach((head, i) => {
     const age = (t + i * 1.1) % (2.1 + i * 0.16);
     if (age < 0.68) {
+      const [x, y] = onHead(head, head.drip, t - age);
       // The drop stretches as it accelerates away from the jaw.
       g.fillStyle(0xffefd4, Math.sin(age * Math.PI / 0.68) * 0.87);
       g.fillEllipse(x + age * 3, y + age * age * 178, 2.7, 3 + age * 14, 8);
@@ -128,6 +122,7 @@ function water(g: Phaser.GameObjects.Graphics, t: number): void {
 export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Image): void {
   const scale = cover.displayWidth / 1672;
   const layer = scene.add.container(cover.x - cover.displayWidth / 2, cover.y - cover.displayHeight / 2).setScale(scale);
+  const moveHydra = animateHydra(scene, layer);
   makeMist(scene);
   const veils = MIST.map(({ x, y, width, height }, i) => {
     const mist = scene.add.image(x, y, 'title_mist').setDisplaySize(width, height).setFlipX(i % 2 === 0);
@@ -135,8 +130,8 @@ export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Imag
     return mist;
   });
   const exhale = breathing(scene, layer);
-  const eyes = EYES.map(([x, y]) => {
-    const light = scene.add.image(x, y, LIGHT_TEXTURE).setDisplaySize(43, 31).setTint(0xff910a).setBlendMode(Phaser.BlendModes.ADD);
+  const eyes = HEADS.map(() => {
+    const light = scene.add.image(0, 0, LIGHT_TEXTURE).setDisplaySize(43, 31).setTint(0xff910a).setBlendMode(Phaser.BlendModes.ADD);
     layer.add(light);
     return light;
   });
@@ -144,22 +139,28 @@ export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Imag
   layer.add(ink);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let t = 0;
-  const update = (_now: number, delta: number): void => {
+  const update = (): void => {
     layer.setVisible(!reduced.matches);
     if (reduced.matches) return;
-    t += Math.min(delta, 100) / 1000;
+    // Phaser smooths the first few seconds towards 60 fps. Use elapsed time so
+    // the heads still move at full speed on a slower phone, capping long pauses.
+    t += Math.min(scene.game.loop.rawDelta, 100) / 1000;
     MIST.forEach(({ x, y, drift }, i) => {
       const p = (t / (8.6 - i * 0.35) + i * 0.39 + 0.12) % 1;
       veils[i]!.setPosition(x + (2 * p - 1) * drift, y + 12 * Math.sin(p * 6 + i)).setAlpha(0.54 * Math.sin(Math.PI * p));
     });
+    moveHydra(t);
     exhale(t);
-    eyes.forEach((eye, i) => eye.setAlpha(0.065 + 0.57 * Math.max(0, Math.sin(t * 1.3 + i * 2.4)) ** 6));
+    HEADS.forEach((head, i) => {
+      eyes[i]!.setPosition(...onHead(head, head.eye, t))
+        .setAlpha(0.065 + 0.57 * Math.max(0, Math.sin(t * 1.3 + i * 2.4)) ** 6);
+    });
     ink.clear();
     water(ink, t);
     birds(ink, t);
     leaves(ink, t);
   };
-  update(0, 0);
+  update();
   scene.events.on(Phaser.Scenes.Events.UPDATE, update);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, update));
 }

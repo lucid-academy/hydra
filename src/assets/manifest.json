@@ -2,6 +2,7 @@
   "images": {
     "title_background": { "file": null, "width": 640, "height": 360 },
     "title_illustration": { "file": "images/title_illustration.png", "width": 640, "height": 360 },
+    "title_sky": { "file": "images/title_sky.webp", "width": 640, "height": 360 },
     "texture_ground_lairSwamp_water": { "file": "images/texture_ground_lairSwamp_water.png", "width": 96, "height": 67 },
     "texture_ground_lairSwamp_mud": { "file": "images/texture_ground_lairSwamp_mud.png", "width": 96, "height": 67 },
     "texture_ground_floodedCaves_water": { "file": "images/texture_ground_floodedCaves_water.png", "width": 96, "height": 67 },

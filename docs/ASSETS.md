@@ -34,7 +34,13 @@ General rules for all graphics (use them in every image-generator prompt):
 
 The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored unchanged in `public/images/title_illustration.png` outside the pixel art importer. It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
 
-The eyes, breath, drips, mist, falling leaves, birds and reflections in `src/scenes/titleMotion.ts` are anchored in the original painting's pixel coordinates. Recheck them when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
+Hand-traced masks isolate all eight heads and their necks. Eye glows follow the heads, and breath and drops start at the moving mouths. With reduced motion enabled, the game shows the static original.
+
+The masks and pivots in `src/scenes/titleHeads.ts` and the effects in `src/scenes/titleMotion.ts` use the painting's pixel coordinates. Recheck their alignment when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
+
+## title_sky
+
+`public/images/title_sky.webp` is an opaque 1672×941 background, one frame, aligned to the same centred crop as `title_illustration`. Only the gaps exposed by the moving heads and necks show this layer. See the [source PNG](../art/raw/v2/key_art_title_sky.png) and [prompt](../art/raw/v2/TITLE.md).
 
 ## title_background
 
