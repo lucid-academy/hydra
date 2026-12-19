@@ -26,8 +26,8 @@ import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
 import { idleHydra } from './mapHydra';
-import { biomeScenery, framesOf, hasPicture, planBigClumps } from './mapScenery';
-import type { BiomeScenery } from './mapScenery';
+import { biomeScenery, framesOf, hasPicture, mapObjectScale, patchFrame, planBigClumps, propScale } from './mapScenery';
+import type { BigClump, BiomeScenery } from './mapScenery';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
 import { lineages } from './LineageKeeper';
@@ -77,8 +77,6 @@ const VIEW_SWITCH_MS = 350;
 const ICON_GROWTH_MAX = 1.6;
 /** A zoom up to this much closer than the Far view still counts as Far. */
 const FAR_VIEW_LEEWAY = 1.25;
-/** Objects that keep their size however far the view: they lie on or fill their hex. */
-const FLAT_OBJECTS: ReadonlyArray<MapObject['kind']> = ['threshold', 'lair'];
 /** The player's own zoom, kept for the rest of the game (null: the usual one). */
 let playerZoom: number | null = null;
 /** Hexes seen before but out of sight now are drawn this much darker. */
@@ -195,15 +193,13 @@ const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha:
 
 /** Decorations come in clumps around an anchor hex (a ring of mushrooms, a heap of bones), not sprinkled evenly. */
 const CLUMP = { pieces: [3, 7] as const, perChamberHexes: 9, loneChance: 0.12, favouriteShare: 0.7 };
-/** Props from a biome's sheet are drawn this much smaller than the sheet's own size, so they sit inside their hex. */
-const PROP_SCALE = 0.7;
 /**
  * One small decoration: an older one by its kind (map_deco_<kind>), or a frame of the biome's props sheet
  * (map_props_<biome>) once it has one.
  */
 type Piece = DecorationKind | number;
 /** Flat patches on the ground (map_patches_<biome>): how often an open hex gets one, and how strong they are. */
-const PATCHES = { chance: 0.4, alpha: 0.9 } as const;
+const PATCHES = { chance: 0.4, alpha: 0.75 } as const;
 /**
  * Each biome's own light in its chambers (GAME_DESIGN.md §9.2, §13): a faint wash of its glow colour once any of the
  * chamber is known, as wide as this per hex of the chamber (at least `minRadius`). A chamber of a biome not found yet,
@@ -231,7 +227,7 @@ const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.18 };
  * Mist on the surface (GAME_DESIGN.md §5.6): a soft cloud over each hex that has it, more opaque the longer it lasts
  * (`alpha` from thin to thick), drifting a little; the size of a cloud, times a hex's width.
  */
-const MIST = { size: 2.1, tint: '#e4ece6', alpha: [0.3, 0.68] as const, drift: 3, driftMs: 2600 } as const;
+const MIST = { size: 2.1, tint: '#d3e2da', alpha: [0.23, 0.5] as const, drift: 3, driftMs: 2600 } as const;
 /**
  * Spore clouds of the Fungal Deeps (GAME_DESIGN.md §9.2), drawn over the hexes the hydra sees now: a few soft puffs
  * per hex, of the biome's glow greyed (`grey` of the way to `greyTint`), each a little bigger or smaller (`sizes`, times
@@ -246,7 +242,7 @@ const SPORES = {
   sizes: [1.3, 2], spread: 6, grey: 0.6, greyTint: '#a89cb0', driftMs: 3600,
 } as const;
 /** Hidden in the roots or under a spore cloud (GAME_DESIGN.md §9.2), the hydra shows this faded. */
-const HIDDEN_ALPHA = 0.75;
+const HIDDEN_ALPHA = 0.82;
 
 /** The map the last map scene showed, so going up or down a Passage fades the new one in. */
 let shownLayer: Layer | null = null;
@@ -284,7 +280,7 @@ interface HexView {
   propGlows: Glow[];
   objectKey: string | null;
   object: Phaser.GameObjects.Image | null;
-  objectGlows: Glow[];
+  objectGlows: (Glow & { dx: number; height: number })[];
   /** Soft shadows under the props and the object. */
   shadows: Phaser.GameObjects.Image[];
   /** The object's shadow, and for a place the wider patch it stands on. */
@@ -476,7 +472,7 @@ export class MapScene extends Phaser.Scene {
     makeLaneTextures(this);
     const clumps = this.onSurface ? new Map<string, Piece[]>() : this.planClumps();
     const bigClumps = this.onSurface ? [] : planBigClumps(this.run.state.map, this.run.state.seed, (biome) => this.sceneryOf(biome));
-    const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c.key]));
+    const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c]));
     const covered = new Set(bigClumps.flatMap((c) => c.covers.map(hexKey)));
     this.chamberGlows = this.onSurface ? [] : this.planChamberGlows();
     const carried = this.onSurface ? new Map<string, Hex>() : this.carriedAlong();
@@ -524,10 +520,10 @@ export class MapScene extends Phaser.Scene {
         if (this.onSurface) this.decorateSurface(view, x, y);
         else {
           this.drawLane(view, x, y, carried.get(key));
-          this.patchGround(view, x, y);
+          if (!tile.lane && !carried.has(key)) this.patchGround(view, x, y);
           const big = bigAt.get(key);
           if (big) this.putBigClump(view, x, y, big);
-          else if (!covered.has(key)) this.decorate(view, x, y, clumps.get(key));
+          else if (!covered.has(key) && !tile.lane && !carried.has(key)) this.decorate(view, x, y, clumps.get(key));
         }
       }
       this.views.set(hexKey(tile.hex), view);
@@ -639,7 +635,7 @@ export class MapScene extends Phaser.Scene {
       let rareUsed = false;
       const spots = [anchor, ...hexNeighbors(anchor)].filter((h) => {
         const t = map.tiles.get(hexKey(h));
-        return t !== undefined && t.terrain !== 'rock' && t.object === null;
+        return t !== undefined && t.terrain !== 'rock' && t.biome === biome && t.object === null && !t.lane;
       });
       if (spots.length === 0) continue;
       const count = rng.int(CLUMP.pieces[0], CLUMP.pieces[1]);
@@ -692,27 +688,35 @@ export class MapScene extends Phaser.Scene {
     const rng = new Rng(this.hexSeed(view.tile.hex));
     const pieces = clump ?? (rng.chance(CLUMP.loneChance) ? [rng.pick(choices)] : []);
     const inWater = view.tile.terrain === 'water';
+    const used = new Set<Piece>();
+    const side = rng.chance(0.5) ? 1 : -1;
     for (let piece of pieces) {
       if (typeof piece === 'number') {
         // Props from the sheet: some stand in water (reeds, lilies), the others on dry ground.
         const fitting = inWater ? scenery.propsInWater : scenery.propsOnGround;
-        if (!fitting.includes(piece)) {
-          if (fitting.length === 0) continue;
-          piece = rng.pick(fitting);
+        if (!fitting.includes(piece) || used.has(piece)) {
+          const fresh = fitting.filter(frame => !used.has(frame) && !scenery.rareProps.includes(frame));
+          if (fresh.length === 0) continue;
+          piece = rng.pick(fresh);
         }
       } else if (inWater && piece !== 'reeds') {
         // Only reeds grow out of water.
         if (!biome.decorations.includes('reeds')) continue;
         piece = 'reeds';
       }
-      const px = x + rng.int(-9, 9);
-      const py = y + rng.int(-4, 5);
+      if (used.has(piece)) continue;
+      // Give each silhouette a separate footing, even after swapping a dry
+      // prop for a reed or a lily. The third, smaller piece sits in front.
+      const offset = used.size === 0 ? -6 : used.size === 1 ? 6 : 0;
+      const px = x + (pieces.length === 1 ? rng.int(-8, 8) : side * offset + rng.int(-2, 2));
+      const py = y + (used.size === 2 ? 5 : rng.int(-4, 2));
+      used.add(piece);
       const sheet = typeof piece === 'number';
       const prop = (sheet ? this.add.image(px, py, `map_props_${view.tile.biome}`, piece) : this.add.image(px, py, `map_deco_${piece}`))
         .setOrigin(0.5, 1)
         .setFlipX(rng.chance(0.5))
         .setDepth(this.standingDepth(py));
-      if (sheet) prop.setScale(PROP_SCALE);
+      if (typeof piece === 'number') prop.setScale(propScale(view.tile.biome, piece, rng) * (used.size === 3 ? 0.75 : 1));
       view.props.push(prop);
       const flat = !sheet && FLAT_DECORATIONS.includes(piece as DecorationKind);
       if (!flat) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
@@ -784,8 +788,11 @@ export class MapScene extends Phaser.Scene {
     if (patches === 0) return;
     const rng = new Rng(this.hexSeed(view.tile.hex) ^ 0x9a7c);
     if (!rng.chance(PATCHES.chance)) return;
+    const frame = patchFrame(view.tile.biome, view.tile.terrain === 'water', patches, rng);
+    if (frame === undefined) return;
     const patch = this.add
-      .image(x + rng.int(-6, 6), y + rng.int(-3, 3), `map_patches_${view.tile.biome}`, rng.int(0, patches - 1))
+      .image(x + rng.int(-3, 3), y + rng.int(-2, 2), `map_patches_${view.tile.biome}`, frame)
+      .setScale(rng.int(64, 86) / 100)
       .setFlipX(rng.chance(0.5))
       .setAlpha(PATCHES.alpha)
       .setDepth(DEPTH.decal);
@@ -793,25 +800,31 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** A big clump (a wood of stalagmites, a heap of skulls) standing on its hex against the back wall. */
-  private putBigClump(view: HexView, x: number, y: number, key: string): void {
+  private putBigClump(view: HexView, x: number, y: number, { key, scale }: BigClump): void {
     const feet = y + MAP_FEET_BELOW_HEX_CENTER;
-    const clump = this.add.image(x, feet, key).setOrigin(0.5, 1).setFlipX(new Rng(this.hexSeed(view.tile.hex)).chance(0.5)).setDepth(this.standingDepth(feet));
+    const clump = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(scale).setFlipX(new Rng(this.hexSeed(view.tile.hex)).chance(0.5)).setDepth(this.standingDepth(feet));
     view.props.push(clump);
     view.clump = clump;
-    view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.width * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
+    view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.displayWidth * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
   }
 
   /** On the surface: trees in the woods, now and then something lying in a field, reeds by the river. */
   private decorateSurface(view: HexView, x: number, y: number): void {
     const biome = getContext(this).data.biomes.biomes[view.tile.biome];
     const rng = new Rng(this.hexSeed(view.tile.hex));
-    const put = (key: string, px: number, py: number, shadow: boolean): void => {
-      const prop = this.add.image(px, py, key).setOrigin(0.5, 1).setDepth(this.standingDepth(py));
+    const put = (key: string, px: number, py: number, shadow: boolean, scale = 1): void => {
+      const prop = this.add.image(px, py, key).setOrigin(0.5, 1).setScale(scale).setDepth(this.standingDepth(py));
       view.props.push(prop);
-      if (shadow) view.shadows.push(this.contactShadow(px, py, prop.width));
+      if (shadow) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
     };
     if (view.tile.terrain === 'forest') {
-      for (let i = rng.int(SURFACE_DECOR.trees[0], SURFACE_DECOR.trees[1]); i > 0; i--) put('map_tree', x + rng.int(-9, 9), y + rng.int(-4, 6), true);
+      // Leave space between the two rear trunks. A short sapling may grow in front.
+      const count = rng.int(...SURFACE_DECOR.trees);
+      for (let i = 0; i < count; i++) {
+        const px = x + (i === 0 ? -7 : i === 1 ? 7 : 0) + rng.int(-2, 2);
+        const py = y + (i === 2 ? 6 : rng.int(-4, 2));
+        put('map_tree', px, py, true, i === 2 ? 0.63 : rng.int(76, 110) / 100);
+      }
       return;
     }
     if (!biome || biome.decorations.length === 0 || !rng.chance(SURFACE_DECOR.loneChance)) return;
@@ -883,24 +896,26 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
-    view.object = this.add.image(x, feet, key).setOrigin(0.5, 1).setDepth(this.standingDepth(feet));
+    view.object = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
     // A closed threshold fills its hex, so it has no shadow of its own.
-    if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.width));
+    if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.displayWidth));
     if (object.kind === 'place') {
-      const width = Math.min(view.object.width * PLACE_FOOTING.share, PLACE_FOOTING.max);
+      const width = Math.min(view.object.displayWidth * PLACE_FOOTING.share, PLACE_FOOTING.max);
       view.objectShadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale(width / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
     }
-    const light = (tint: string, scale: number, alpha: number, height: number) => view.objectGlows.push(this.glow(x, feet - height, tint, scale, alpha, feet));
-    if (object.kind === 'lair') light(palette.underground.bioluminescence, 1.3, 0.45, 9);
+    const light = (tint: string, scale: number, alpha: number, height: number, dx = 0) => {
+      view.objectGlows.push({ ...this.glow(x, feet, tint, scale, alpha, feet), dx, height });
+    };
+    if (object.kind === 'lair') light(palette.underground.bioluminescence, 1.1, 0.34, 9);
     if (object.kind === 'shrine' && !object.used) light('#7fe0d6', 0.9, 0.55, 40);
     if (object.kind === 'event') light(EVENT_GLOW, 0.4, 0.35, 12);
-    if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.7 : 0.5, 0.45, 6);
+    if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.57 : 0.43, 0.34, 4);
     // Under the sky a Passage is only a crack; its glow is for the dark.
     if (object.kind === 'passage' && !this.onSurface) {
       light('#d0e4dc', 0.8, 0.35, 8);
       view.objectExtras.push(this.add.image(x, feet, 'map_passage_light').setOrigin(0.5, 1).setDepth(this.standingDepth(feet)).setBlendMode(Phaser.BlendModes.SCREEN));
     }
-    if (object.kind === 'encounter' && object.tier >= 3) view.objectGlows.push(this.glow(x + 12, feet - 18, palette.order.orange, 0.6, 0.6, feet));
+    if (object.kind === 'encounter' && object.tier >= 3) light(palette.order.orange, 0.6, 0.6, 22, 12);
     if (object.kind === 'threshold' && object.thresholdId === 'smoulderingSeam') light(palette.order.orange, 0.6, 0.5, 8);
     if (object.kind === 'threshold' && object.thresholdId === 'sealedDoor') light(EVENT_GLOW, 0.45, 0.3, 14);
     if (object.kind === 'place') {
@@ -912,11 +927,11 @@ export class MapScene extends Phaser.Scene {
       // Its guard stands beside it, a step in front.
       const guard = this.add.image(x + 12, feet + 2, `map_encounter_${Math.min(3, object.tier)}`).setOrigin(0.5, 1).setDepth(this.standingDepth(feet + 2));
       view.objectExtras.push(guard);
-      view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width));
+      view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width * mapObjectScale(guard.texture.key, 1)));
     }
     if (object.kind === 'castle') light(palette.order.fire, 0.8, 0.55, 46);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
-    if (this.iconScale !== 1) this.growObject(view);
+    this.growObject(view);
   }
 
   /** A light at (x, y), over something whose feet are at `groundY`. */
@@ -974,9 +989,11 @@ export class MapScene extends Phaser.Scene {
         // The mycelium tells where the Order's people are, even out of sight.
         const ghost = whispered && object?.kind === 'encounter' && state !== 'visible';
         view.whispered = ghost;
+        // Dim the luminous nest behind the bronze heads while the hydra rests.
+        const home = object?.kind === 'lair' && hexEquals(this.run.state.hydra.position, view.tile.hex);
         view.object
           .setVisible(known || ghost)
-          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : tint)
+          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : tint)
           .setAlpha(ghost ? WHISPERED_ALPHA : 1);
       }
       for (const extra of view.objectExtras) extra.setVisible(known).setTint(tint);
@@ -1044,18 +1061,18 @@ export class MapScene extends Phaser.Scene {
       const object = view.tile.object;
       if (!object || !view.object?.visible) continue;
       if ((object.kind === 'place' || object.kind === 'castle' || object.kind === 'settlement') && view.object.height >= SEE_THROUGH.minHeight) tall.push(view.object);
-      else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
+      else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' ||
+        object.kind === 'event' || object.kind === 'muck' || object.kind === 'moisture' || object.kind === 'hoard' ||
+        (object.kind === 'remains' && !object.looted) || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
     }
-    this.ground.seeThrough(
-      behind.map((image) => ({ bounds: image.getBounds(), depth: image.depth })),
-      SEE_THROUGH.alpha,
-    );
+    const protectedAreas = behind.map((image) => ({ image, bounds: image.getBounds(), depth: image.depth }));
+    this.ground.seeThrough(protectedAreas, SEE_THROUGH.alpha);
     for (const image of tall) {
       const bounds = image.getBounds();
       Phaser.Geom.Rectangle.Inflate(bounds, -bounds.width * SEE_THROUGH.inset, 0);
       // Check the hydra first. She may already be translucent under spores or roots.
-      const hidden = behind.find((other) => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.getBounds()));
-      const alpha = !this.onSurface && hidden === this.token ? SEE_THROUGH.overHydra : SEE_THROUGH.alpha;
+      const hidden = protectedAreas.find(other => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.bounds));
+      const alpha = !this.onSurface && hidden?.image === this.token ? SEE_THROUGH.overHydra : SEE_THROUGH.alpha;
       image.setAlpha(hidden ? alpha : 1);
     }
   }
@@ -1197,7 +1214,8 @@ export class MapScene extends Phaser.Scene {
           .image(x, y, LIGHT_TEXTURE)
           .setTint(color(MIST.tint))
           .setScale((MIST.size * MAP_COLUMN_WIDTH) / LIGHT_TEXTURE_SIZE, (MIST.size * MAP_COLUMN_WIDTH * 0.7) / LIGHT_TEXTURE_SIZE)
-          .setDepth(DEPTH.light - 1)
+          // Keep overlapping banks at ground level so the hydra and sentries remain legible.
+          .setDepth(DEPTH.decal)
           .setAlpha(0);
         const seed = Math.abs(tile.hex.q * 7 + tile.hex.r * 13) % 7;
         this.tweens.add({ targets: cloud, x: x + MIST.drift, duration: MIST.driftMs + seed * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: seed * 150 });
@@ -1804,10 +1822,12 @@ export class MapScene extends Phaser.Scene {
 
   /** The object on a hex at the size the view wants (flat ones lie on the ground and keep theirs). */
   private growObject(view: HexView): void {
-    const kind = view.tile.object?.kind;
-    if (!view.object || !kind || FLAT_OBJECTS.includes(kind)) return;
-    view.object.setScale(this.iconScale);
-    for (const extra of view.objectExtras) extra.setScale(this.iconScale);
+    const image = view.object;
+    if (!image) return;
+    const scale = mapObjectScale(image.texture.key, this.iconScale);
+    image.setScale(scale);
+    for (const extra of view.objectExtras) extra.setScale(mapObjectScale(extra.texture.key, this.iconScale));
+    for (const glow of view.objectGlows) glow.image.setPosition(image.x + glow.dx * scale, image.y - glow.height * scale);
   }
 
   /**

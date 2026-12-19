@@ -2,7 +2,7 @@
 
 These 13 transparent source images were generated with the built-in OpenAI image tool in Codex. The hydra uses Piotr’s cover as a reference. The soldiers use the [original standard bearer](../map_enemy_manAtArms.png). The remaining sprites were made from text.
 
-Run `npm run art` to rebuild the HD files in `public/images/`. Source filenames ending in `_v2` replace earlier art through [the aliases file](../../aliases.json). Keep the original illustrations intact.
+The original hydra and deposit prompts below document the first pass. See [the current map art](MAP.md) for their replacements and the additional map sprites. Run `npm run art` to rebuild the HD files selected by [the aliases file](../../aliases.json).
 
 ## Hydra
 

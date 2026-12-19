@@ -11,6 +11,7 @@ import { visibilityOf } from '../sim/turn';
 import type { OrderSighting, OrderUnit, RunEvent, RunState } from '../sim/turn';
 import { FONT } from '../ui/fonts';
 import type { Light } from './mapLight';
+import { mapObjectScale } from './mapScenery';
 
 /** What the map lends the tokens: where a hex's feet are, how deep things standing there are drawn, their shadows. */
 export interface OrderDrawing {
@@ -95,7 +96,7 @@ export class OrderTokens {
   lights(): Light[] {
     const lights: Light[] = [];
     for (const token of this.live.values()) {
-      if (token.image.visible && token.image.texture.key === 'map_patrol') lights.push({ x: token.image.x + 6, y: token.image.y - LANTERN.height, ...LANTERN });
+      if (token.image.visible && token.image.texture.key === 'map_patrol') lights.push({ x: token.image.x + 6 * token.image.scaleX, y: token.image.y - LANTERN.height * token.image.scaleY, ...LANTERN });
     }
     for (const ghost of this.ghosts.values()) lights.push({ x: ghost.image.x, y: ghost.image.y - 8, ...GHOST.light });
     return lights;
@@ -151,11 +152,11 @@ export class OrderTokens {
     return running > 0;
   }
 
-  /** Draws every picture this much bigger (1 = as drawn); new ones take it too. */
+  /** Keep walking units and last-seen images at the same scale as garrisons. */
   setIconScale(scale: number): void {
     if (scale === this.iconScale) return;
     this.iconScale = scale;
-    for (const token of [...this.live.values(), ...this.ghosts.values()]) token.image.setScale(scale);
+    for (const token of [...this.live.values(), ...this.ghosts.values()]) token.image.setScale(mapObjectScale(token.image.texture.key, scale));
     for (const image of this.brood) image.setScale(scale);
   }
 
@@ -195,8 +196,9 @@ export class OrderTokens {
   private tokenFor(unit: Pick<OrderUnit, 'id' | 'tier'> & { kind: OrderUnit['kind'] | 'scout' }): Token {
     let token = this.live.get(unit.id);
     if (!token) {
-      const image = this.scene.add.image(0, 0, imageKey(unit.kind, unit.tier)).setOrigin(0.5, 1).setScale(this.iconScale);
-      token = { image, shadow: this.drawing.shadow(0, 0, image.width) };
+      const key = imageKey(unit.kind, unit.tier);
+      const image = this.scene.add.image(0, 0, key).setOrigin(0.5, 1).setScale(mapObjectScale(key, this.iconScale));
+      token = { image, shadow: this.drawing.shadow(0, 0, image.width * mapObjectScale(key, 1)) };
       this.live.set(unit.id, token);
     }
     return token;
@@ -222,16 +224,16 @@ export class OrderTokens {
       const key = imageKey(sighting.kind, sighting.tier);
       let ghost = this.ghosts.get(sighting.unitId);
       if (ghost && ghost.key !== key) {
-        ghost.image.setTexture(key);
+        ghost.image.setTexture(key).setScale(mapObjectScale(key, this.iconScale));
         ghost.key = key;
       }
       if (!ghost) {
-        const image = this.scene.add.image(0, 0, key).setOrigin(0.5, 1).setScale(this.iconScale).setAlpha(GHOST.alpha).setTint(GHOST.tint);
+        const image = this.scene.add.image(0, 0, key).setOrigin(0.5, 1).setScale(mapObjectScale(key, this.iconScale)).setAlpha(GHOST.alpha).setTint(GHOST.tint);
         const label = this.scene.add
           .text(0, 0, '', { fontFamily: FONT.text, fontSize: '8px', color: '#c8c8d8', backgroundColor: '#05090acc', padding: { x: 2, y: 0 } })
           .setOrigin(0.5, 0)
           .setDepth(this.drawing.hintDepth);
-        ghost = { image, shadow: this.drawing.shadow(0, 0, image.width).setAlpha(GHOST.alpha), label, key };
+        ghost = { image, shadow: this.drawing.shadow(0, 0, image.width * mapObjectScale(key, 1)).setAlpha(GHOST.alpha), label, key };
         this.ghosts.set(sighting.unitId, ghost);
       }
       this.put(ghost, sighting.at);

@@ -41,7 +41,7 @@ export interface ImportRule {
 const TINTED = /^(battle_head|battle_head_jaw|battle_mist_puff|battle_shadow|battle_hex_mark|battle_hex_fill|map_glow|map_mark)$/;
 /** battle_head_<class> and battle_head_<class>_jaw (battle_head_jaw itself is the tinted jaw, handled before). */
 const CLASS_HEAD = /^battle_head_([a-z][A-Za-z]*?)(_jaw)?$/;
-const STANDING = /^(battle_body|battle_enemy_.+|map_deco_.+|map_props_.+|map_clump_.+|map_landmark_.+|map_encounter_.+|map_place_.+|map_(lair|shrine|passage|muck|moisture|hydra|remains|hoard|muck_rich|moisture_rich|event|patrol|messenger|expedition|great_burning)|portrait_.+)$/;
+const STANDING = /^(battle_body|battle_enemy_.+|map_deco_.+|map_props_.+|map_clump_.+|map_landmark_.+|map_encounter_.+|map_place_.+|map_settlement_.+|map_(tree|castle|castle_open|passage_down|flame_shrine|flame_shrine_out|find|relight|broodling|lair|shrine|passage|muck|moisture|hydra|remains|hoard|muck_rich|moisture_rich|event|patrol|messenger|expedition|great_burning)|portrait_.+)$/;
 /** Sets of variants on one picture (GAME_DESIGN.md §13, "Mapa bliżej Songs of Conquest"). */
 const SET = /^(map_props_.+|map_patches_.+|map_current|map_corridor)$/;
 /** A set keeps at most this many pieces. */

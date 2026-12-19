@@ -248,7 +248,11 @@ describe('importing pictures', () => {
     expect(ruleFor('battle_head_jaw').grey).toBe(true);
     expect(ruleFor('map_place_sunkenOak').parts[0]!.align).toBe('bottom');
     expect(ruleFor('map_muck_rich').parts[0]!.align).toBe('bottom');
-    for (const key of ['map_event', 'map_patrol', 'map_messenger', 'map_expedition', 'map_great_burning']) {
+    for (const key of [
+      'map_event', 'map_patrol', 'map_messenger', 'map_expedition', 'map_great_burning', 'map_broodling',
+      'map_settlement_mill', 'map_settlement_watchtower', 'map_castle', 'map_castle_open', 'map_flame_shrine',
+      'map_flame_shrine_out', 'map_relight', 'map_passage_down', 'map_find', 'map_tree',
+    ]) {
       expect(ruleFor(key).parts[0]!.align).toBe('bottom');
     }
     expect(ruleFor('map_threshold_saltPlug').parts[0]!.align).toBe('bottom');

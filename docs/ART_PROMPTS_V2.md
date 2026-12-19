@@ -114,7 +114,7 @@ Size: the biggest prop about 48 by 56 art pixels, the smallest 10 to 14 art pixe
 
 ### `map_hydra_v2.png`
 
-Wzorem jest hydra z okładki. Na mapie zachowujemy trzy głowy, żeby każda była czytelna z daleka. Plik w `art/raw/v2/` zastępuje na mapie starszą ilustrację przez wpis w `art/aliases.json`. Klucz w grze i w poleceniu `npm run art -- map_hydra` pozostaje bez zmian.
+Poniższy prompt opisuje pierwszą wersję. Obecna Hydra ma trzy głowy, wspólny tułów i masywne łapy. [Aktualne źródła i prompty](../art/raw/v2/MAP.md) obejmują też złoża, budowle i powierzchnię. Polecenie `npm run art -- map_hydra` wybiera plik `map_hydra_beast.png` zgodnie z wpisem w `art/aliases.json`.
 
 ```text
 [stały blok stylu v2]

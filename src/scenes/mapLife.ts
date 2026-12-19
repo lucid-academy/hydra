@@ -93,15 +93,18 @@ function firefly(g: Ink, frame: number, x: number, y: number): void {
   g.fillStyle(0xfffba6, light).fillRect(u - 1, v - 1, 3, 3);
 }
 
-/** A line of white water accelerates down a spring and breaks into spray. */
-function cascade(g: Ink, frame: number, x: number, y: number, height: number): void {
-  const age = frame % 6;
-  const drop = Math.round((height - 4) * (age / 5) ** 2);
-  g.fillStyle(0x79ecff, 0.7).fillRect(x - 1, y + drop, 4, 4);
-  g.fillStyle(0xe4ffff).fillRect(x, y + drop, 2, 2 + Math.floor(age / 2));
-  if (age < 4) {
-    const splash = y + height - [2, 5, 4, 1][age]!;
-    g.fillRect(x - 2 * age - 2, splash, 2, 2).fillRect(x + 2 * age + 2, splash + 1, 2, 2);
+/** A small gas bubble in the wet clay. Its highlight splits as the bubble bursts. */
+function bubble(g: Ink, frame: number, x: number, y: number): void {
+  const age = frame % 36;
+  if (age >= 10) return;
+  if (age < 7) {
+    const radius = 1 + Math.floor(age / 3);
+    g.fillStyle(0x592620).fillRect(x - radius, y - radius, 2 * radius, radius + 1);
+    g.fillStyle(0xc16a38).fillRect(x - radius, y - radius, 2 * radius - 1, 1);
+    g.fillStyle(0xffcf81).fillRect(x - 1, y - radius, 1, 1);
+  } else {
+    const offset = age - 5;
+    g.fillStyle(0xe59158, (10 - age) / 3).fillRect(x - offset, y, 2, 1).fillRect(x + offset, y, 2, 1);
   }
 }
 
@@ -152,14 +155,16 @@ const DETAILS: Readonly<Record<string, Detail>> = {
     ripple(g, frame, 32, 169, 0x86eced);
     ripple(g, frame + 12, 87, 181, 0x86eced);
   },
-  map_moisture(g, frame) {
-    cascade(g, frame, 12, 13, 14);
-    ripple(g, frame, 15, 30, 0xb5f5ff, 12);
-  },
+  // Rings stay on the flat water between the stones, even at maximum zoom.
+  map_moisture: (g, frame) => ripple(g, frame, 18, 9, 0xabffff, 8),
   map_moisture_rich(g, frame) {
-    cascade(g, frame, 14, 12, 19);
-    cascade(g, frame + 3, 28, 17, 14);
-    ripple(g, frame, 19, 35, 0xb5f5ff);
+    ripple(g, frame, 21, 11, 0xabffff, 10);
+    ripple(g, frame + 10, 39, 9, 0x92edef, 4);
+  },
+  map_muck: (g, frame) => bubble(g, frame, 20, 10),
+  map_muck_rich(g, frame) {
+    bubble(g, frame, 17, 15);
+    bubble(g, frame + 18, 24, 11);
   },
   map_encounter_3: (g, frame) => flame(g, frame, 69, 35),
   map_place_ninefoldCamp: (g, frame) => flame(g, frame, 36, 56),
