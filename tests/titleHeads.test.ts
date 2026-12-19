@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BREATHS, HEADS, onHead, pose, type Point } from '../src/scenes/titleHeads';
+import { BREATHS, HEADS, onHead, pose, saliva, type Point } from '../src/scenes/titleHeads';
 
 function distance([x, y]: Point, [a, b]: Point): number {
   return Math.hypot(x - a, y - b);
@@ -37,6 +37,20 @@ describe('painted title hydra', () => {
       const before = onHead(head, lips, t - 0.001);
       const after = onHead(head, lips, t + 0.001);
       expect(distance(before, after)).toBeLessThan(0.25);
+    }
+  });
+
+  it('pins each strand to its moving jaw and releases the bead from its tip', () => {
+    for (const head of HEADS) {
+      const release = 6 - saliva(head, 6).age;
+      const before = saliva(head, release - 0.0001);
+      const after = saliva(head, release + 0.0001);
+      expect(distance(before.tip, after.drop!)).toBeLessThan(0.1);
+      const later = saliva(head, release + 0.2);
+      expect(later.jaw).toEqual(onHead(head, head.drip, release + 0.2));
+      expect(distance(later.tip, later.jaw)).toBeLessThan(distance(before.tip, before.jaw));
+      expect(later.drop![1]).toBeGreaterThan(after.drop![1]);
+      expect(saliva(head, release + 0.8).drop).toBeUndefined();
     }
   });
 });

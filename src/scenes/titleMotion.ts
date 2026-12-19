@@ -99,15 +99,6 @@ function leaves(g: Phaser.GameObjects.Graphics, t: number): void {
 }
 
 function water(g: Phaser.GameObjects.Graphics, t: number): void {
-  HEADS.forEach((head, i) => {
-    const age = (t + i * 1.1) % (2.1 + i * 0.16);
-    if (age < 0.68) {
-      const [x, y] = onHead(head, head.drip, t - age);
-      // The drop stretches as it accelerates away from the jaw.
-      g.fillStyle(0xffefd4, Math.sin(age * Math.PI / 0.68) * 0.87);
-      g.fillEllipse(x + age * 3, y + age * age * 178, 2.7, 3 + age * 14, 8);
-    }
-  });
   // Broken glints on two narrow strips of open water, between the branches.
   for (let i = 0; i < 36; i++) {
     const phase = (t * (0.37 + 0.04 * (i % 5)) + i * 0.79) % 1;
