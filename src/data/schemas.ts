@@ -74,6 +74,7 @@ export const balanceSchema = section({
   }),
   undergroundGenerator: section({
     lairRadius: z.number().int().min(1),
+    swampReach: z.number().int().min(0),
     lairExits: intRange(1),
     ringCenterOffset: z.number().min(0),
     edgeWobble: z.number().min(0),

@@ -74,8 +74,10 @@ export interface UndergroundGeneratorSettings {
   lairBiome: BiomeSettings;
   /** Every biome by id, the lair's included. */
   biomes: Readonly<Record<string, BiomeSettings>>;
-  /** Radius of the lair's swamp. */
+  /** Radius of the open clearing at the lair. */
   lairRadius: number;
+  /** The swamp continues into the first ring for at least this many steps from the lair. */
+  swampReach: number;
   /** Wide ways out of the lair into ring 1. */
   lairExits: Range;
   /** The rings' middle can be this far from the lair, so a ring is narrow on one side and wide on the other. */
