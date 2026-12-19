@@ -44,6 +44,7 @@ export function generatorSettingsFrom(data: GameData): UndergroundGeneratorSetti
     lairBiome: biome(biomes.lairBiome),
     biomes: Object.fromEntries(Object.keys(biomes.biomes).filter((id) => id !== biomes.surfaceBiome).map((id) => [id, biome(id)])),
     lairRadius: gen.lairRadius,
+    swampReach: gen.swampReach,
     lairExits: gen.lairExits,
     ringCenterOffset: gen.ringCenterOffset,
     edgeWobble: gen.edgeWobble,

@@ -15,6 +15,7 @@ import type { GameData } from '../data';
 import { hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { HexLayout } from '../sim/hex';
 import type { LayerMap, Tile, Visibility } from '../sim/map';
+import { color } from './context';
 import { HD_DENSITY, useDensity } from './view';
 
 /**
@@ -360,10 +361,16 @@ function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: Hex
       const grounds: Readonly<Record<string, string | undefined>> = def.colors.grounds ?? {};
       const colour = kind === 'rock' ? def.colors.rock : (grounds[terrain] ?? (kind === 'water' ? def.colors.water : def.colors.ground));
       const hasPicture = (k: string) => scene.textures.exists(k) && (data.manifest.images[k]?.file ?? null) !== null;
-      const wallKey = `texture_wall_${biome}`;
+      // Exposed outcrops share the mossy rock of the lair until they have their own art.
+      const surfaceRock = biome === data.biomes.surfaceBiome && kind === 'rock';
+      const pictureKey = surfaceRock && !hasPicture(key) ? rockTextureKey(data.biomes.lairBiome) : key;
+      const wallKey = surfaceRock && !hasPicture(`texture_wall_${biome}`)
+        ? `texture_wall_${data.biomes.lairBiome}`
+        : `texture_wall_${biome}`;
       textures.push({
         kind,
-        pixels: hasPicture(key) ? readPixels(scene, key) : speckled(colour, key),
+        pixels: hasPicture(pictureKey) ? readPixels(scene, pictureKey) : speckled(colour, key),
+        ...(biome !== data.biomes.surfaceBiome && (terrain === 'water' || terrain === 'mud') ? { shoreTint: color(def.colors.glow) } : {}),
         ...(kind === 'rock' && hasPicture(wallKey) ? { wall: readPixels(scene, wallKey) } : {}),
         ...(kind === 'rock' ? {} : { terraceFace: rockIndex }),
       });

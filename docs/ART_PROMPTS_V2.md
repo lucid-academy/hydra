@@ -112,14 +112,15 @@ Size: the biggest prop about 48 by 56 art pixels, the smallest 10 to 14 art pixe
 
 ## Wariant B: postacie na mapie
 
-### `map_hydra.png`
+### `map_hydra_v2.png`
+
+Poniższy prompt opisuje pierwszą wersję. Obecna Hydra ma trzy głowy, wspólny tułów i masywne łapy. [Aktualne źródła i prompty](../art/raw/v2/MAP.md) obejmują też złoża, budowle i powierzchnię. Polecenie `npm run art -- map_hydra` wybiera plik `map_hydra_beast.png` zgodnie z wpisem w `art/aliases.json`.
 
 ```text
 [stały blok stylu v2]
 
-Request: one game sprite, centred, on the flat magenta background. Attached is the hydra's battle body: draw THE SAME hydra as the player's piece on the map.
-Subject: the giant swamp hydra as a game piece: a mound of bronze coils with three heads on thick necks, one looking left, one right, one up and forward, small glowing amber eyes (#d3a224). Old bronze scales (#342513, #64461f, #907246) in a near-black net, cream belly plates (#c1b18e), strands of dark olive moss, wet highlights on the scales. Menacing, more snake than dragon, never cute. Lowest coil at the bottom middle.
-Size: 52 by 56 art pixels: one bold silhouette, the three heads clearly heads.
+Draw one centred map sprite of the swamp hydra from the attached cover. Use three long S-shaped necks, with open space between them. The middle head rises highest, facing right. The outer heads turn away from each other. Give each head a swept-back crest of black spines, a bright amber eye, open jaws and ivory fangs. Dark bronze scales, cream throat plates and strands of olive moss. The necks fill the upper two thirds, with one heavy coil at the bottom middle.
+Use a bold silhouette that reads at 64 by 70 art pixels. Keep the background transparent.
 ```
 
 ### `map_patrol.png`

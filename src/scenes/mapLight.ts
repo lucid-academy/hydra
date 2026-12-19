@@ -86,17 +86,20 @@ export class MapLight {
       .setBlendMode(twiceMultiply(scene));
   }
 
-  /** Draws the light again, from these lights, over `ambient` where nothing shines. */
-  draw(lights: readonly Light[], ambient: number = LIGHT.ambient): void {
+  /** Draws the lights over the ambient colour. Underground, project them onto the sloping map plane. */
+  draw(lights: readonly Light[], ambient: number = LIGHT.ambient, underground = false): void {
     const texture = this.texture;
     texture.clear();
     texture.fill(ambient, 1);
     for (const light of lights) {
+      const scale = (light.radius * 2) / LIGHT_TEXTURE_SIZE / LIGHT.cell;
       texture.stamp(LIGHT_TEXTURE, undefined, (light.x - this.area.x) / LIGHT.cell, (light.y - this.area.y) / LIGHT.cell, {
-        scale: (light.radius * 2) / LIGHT_TEXTURE_SIZE / LIGHT.cell,
+        scaleX: scale,
+        scaleY: underground ? scale * 0.7 : scale,
         tint: light.color,
         alpha: light.strength,
-        blendMode: Phaser.BlendModes.ADD,
+        // Screen adds less light to already bright spots where several pools overlap.
+        blendMode: underground ? Phaser.BlendModes.SCREEN : Phaser.BlendModes.ADD,
       });
     }
     texture.render();

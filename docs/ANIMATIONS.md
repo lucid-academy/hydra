@@ -80,16 +80,35 @@ Te same animacje w kodzie co u ludzi wyżej (przestępowanie, podskok w kroku, w
 | Śmierć | kod: zanika i opada | – | | | | | jest |
 | Wicie się w spoczynku | kod: lekkie kołysanie na boki | – | | | | | później |
 
+## Okładka
+
+Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów wraz z szyjami. Dodatkowe tło widać tylko w miejscach odsłoniętych przez ruch hydry. Po wyjściu z menu animacja się zatrzymuje. Przy włączonym w systemie ograniczeniu ruchu gra pokazuje nieruchomy oryginał i pomija ruchome detale podziemi.
+
+| Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
+|---|---|---|---|---|---|---|---|
+| Głowy i szyje hydry | kod, każda szyja kołysze się u nasady, a głowa obraca się wraz z górną częścią szyi | – | 1672×941 px źródła | gry | dwa połączone punkty obrotu na każdą głowę | na boki, w górę i w dół | jest |
+| Mgła | kod, sześć smug wędruje z różną prędkością i zanika | – | zmienny | gry | dolina, brzeg i tafla wody | w prawo | jest |
+| Oddech hydry | kod, cztery głowy wydychają na przemian smugi pary, które rozszerzają się i unoszą | – | zmienny | gry | krawędzie poruszających się pysków | w prawo i ku górze | jest |
+| Liście | kod, podmuchy niosą liście spod drzewa, w locie widać na przemian ich ciemną i jasną stronę | – | zmienny | gry | drzewo nad zamkiem | w lewo i w dół | jest |
+| Oczy i krople | kod, bursztynowy blask podąża za oczami, nici śliny poruszają się razem ze szczękami, a krople po oderwaniu przyspieszają | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
+| Refleksy i ptaki | kod, krótkie odblaski oraz lot z przerwami na szybowanie | – | 1672×941 px źródła | gry | woda między konarami i niebo pod tytułem | w prawo | jest |
+
 ## Mapa
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
-| Hydra idzie po mapie (map_hydra) | kod: przesuw o heks co 130 ms, przy każdym kroku przechył 5° (na zmianę w lewo i w prawo) i rozciągnięcie w górę o 7% (`SLITHER` w MapScene), kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 26×28 | – | stopy (dół środka) | bez odbicia (obrazek prawie symetryczny) | jest |
+| Hydra idzie po mapie (map_hydra) | kod: przesuw o heks co 130 ms, przy każdym kroku przechył 5° (na zmianę w lewo i w prawo) i rozciągnięcie w górę o 7% (`SLITHER` w MapScene), kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 32×32 | – | stopy (dół środka) | bez odbicia (środkowa głowa patrzy w prawo) | jest |
 | Światła (leże, kapliczki, źródła, grzyby, pochodnie) | kod: map_glow barwione i dodawane do obrazu | – | 64×64 | – | środek | – | jest |
+| Hydra podczas postoju | kod, trzy szyje zginają się niezależnie, a boczne głowy wysuwają języki. Gra składa klatki z jednego obrazka przy pierwszym wejściu na mapę | 96 | 32×32, z zapasem na ruch głów 40×40 | 12 | nieruchome łapy i tułów | w obie strony | jest |
+| Trzciny | kod, grupy łodyg uginają się kolejno pod wpływem podmuchu. Korzenie i lilie pozostają w miejscu | 32 | 64×56 | 10 | podstawa kępy | jak kępa | jest |
+| Świetliki przy leżu | kod, cztery świetliki krążą nad brzegiem i przygasają w różnym rytmie | – | jak w ASSETS | 10 | skraj wody | w obie strony | jest |
+| Oczka wody i fale | kod, kręgi rozchodzą się między kamieniami w płytkiej wodzie, przy leżu i zalanej kaplicy | – | jak w ASSETS | 10 | powierzchnia wody | na boki | jest |
+| Złoża błota | kod, bąbel na mokrej glinie pęka, na bogatym złożu bąble pojawiają się na przemian | – | jak w ASSETS | 10 | powierzchnia złoża | w górę | jest |
+| Ogień i runa | kod, płomień z iskrami nad pochodnią dużego oddziału i ogniskiem Ninefold Camp, błysk na spirali zdarzenia | – | jak w ASSETS | 10 | palenisko lub spirala | w górę lub po łuku | jest |
 | Migotanie świateł | kod: lekkie, wolne pulsowanie jasności | – | | | | | później |
 | Zmarszczki na wodzie | kod: przesuwanie kilku jaśniejszych pikseli po heksach wody | – | | | | | później |
 | Mgła wokół nieznanego (map_fog_edge) | kod: statyczna | – | 30×28 | – | | | jest |
-| Hydra niesiona prądem (Undertow) | kod: przesuw o heks co 80 ms, szybciej niż chód | – | 26×28 | – | stopy (dół środka) | – | jest |
+| Hydra niesiona prądem (Undertow) | kod: przesuw o heks co 80 ms, szybciej niż chód | – | 32×32 | – | stopy (dół środka) | – | jest |
 | Przeciąg przy ukrytym progu (map_draught) | kod: smugi dryfują 4 px w bok i pulsują (przezroczystość 0,45–1, 1,4 s w każdą stronę) | – | 24×16 | – | środek, 4 px nad środkiem heksa | – | jest |
 | Echo miejsca (map_echo) | kod: unosi się o 3 px i pulsuje (0,35–1, 0,9 s), znika, gdy hydra zobaczy źródło | – | 16×16 | – | środek, 16 px nad środkiem heksa | – | jest |
 | Wysoki punkt orientacyjny prześwituje | kod: przezroczystość 0,55, gdy zasłania hydrę, zamknięty próg, spotkanie albo kapliczkę | – | | – | | – | jest |

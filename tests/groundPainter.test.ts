@@ -12,20 +12,31 @@ const RADIUS = 3;
 const ORIGIN = { x: -130, y: -110 };
 const SIZE = { width: 520, height: 420 };
 
-function flat(red: number, green: number, blue: number, kind: GroundTexture['kind']): GroundTexture {
-  const data = new Uint8ClampedArray(4 * 4 * 4);
+function flat(red: number, green: number, blue: number, kind: GroundTexture['kind'], size = 4): GroundTexture {
+  const data = new Uint8ClampedArray(size * size * 4);
   for (let i = 0; i < data.length; i += 4) data.set([red, green, blue, 255], i);
-  return { kind, pixels: { width: 4, height: 4, data } };
+  return { kind, pixels: { width: size, height: size, data } };
+}
+
+function stripedWall(): Pixels {
+  const wall = flat(65, 80, 95, 'rock', 64).pixels;
+  for (let i = 0; i < wall.data.length; i += 4) wall.data[i] = (i / 4) % wall.width;
+  return wall;
 }
 
 const GROUND = 0;
 const MOSS = 1;
 const WATER = 2;
 const ROCK = 3;
-const TEXTURES = [flat(120, 100, 70, 'ground'), flat(60, 110, 50, 'ground'), flat(40, 80, 110, 'water'), flat(90, 90, 95, 'rock')];
+const TEXTURES = [
+  flat(120, 100, 70, 'ground'),
+  { ...flat(60, 110, 50, 'ground'), shoreTint: 0xc6e04a },
+  { ...flat(40, 80, 110, 'water'), shoreTint: 0x7fd0e0 },
+  flat(90, 90, 95, 'rock'),
+];
 
 /** A small map: moss everywhere, a rock in the middle, a ground hex and a water hex beside it. Known: what `known` says. */
-function makePainter(known: (h: Hex) => boolean, seed = 7): { painter: GroundPainter; grid: HexGrid } {
+function makePainter(known: (h: Hex) => boolean, seed = 7, wall?: Pixels): { painter: GroundPainter; grid: HexGrid } {
   const grid = new HexGrid(RADIUS + 3);
   for (const h of hexesInRange({ q: 0, r: 0 }, RADIUS)) {
     const texture = h.q === 0 && h.r === 0 ? ROCK : h.q === 1 && h.r === 0 ? GROUND : h.q === -1 && h.r === 1 ? WATER : MOSS;
@@ -35,7 +46,7 @@ function makePainter(known: (h: Hex) => boolean, seed = 7): { painter: GroundPai
   const painter = new GroundPainter(
     { layout: LAYOUT, density: DENSITY, lift: LIFT, originX: ORIGIN.x, originY: ORIGIN.y, width: SIZE.width, height: SIZE.height, seed },
     grid,
-    TEXTURES,
+    TEXTURES.map((t) => (t.kind === 'rock' && wall ? { ...t, wall } : t)),
   );
   return { painter, grid };
 }
@@ -108,6 +119,66 @@ describe('painting the map ground', () => {
     expect(grid.known[behind]).toBe(1);
   });
 
+  it('lights the lip of a textured wall and cools its contact shadow', () => {
+    const { painter, grid } = makePainter(() => true, 7, flat(80, 80, 80, 'rock', 64).pixels);
+    const picture = paintAll(painter);
+    const [x, centre] = pixelOf(0, 0);
+    let foot = centre;
+    while (painter.idAt(x, foot + 1) === grid.index(0, 0)) foot++;
+    const channel = (up: number, c: number) => picture.data[((foot - up) * picture.width + x) * 4 + c]!;
+    const middle = channel((LIFT * DENSITY) / 2, 1);
+    expect(channel(LIFT * DENSITY - 1, 1)).toBeGreaterThan(middle);
+    expect(channel(0, 1)).toBeLessThan(middle);
+    expect(channel(0, 2)).toBeGreaterThan(channel(0, 0));
+  });
+
+  it('drops isolated specks when shrinking the wall without blending away its colours', () => {
+    const wall = flat(80, 80, 80, 'rock', 3 * LIFT * DENSITY).pixels;
+    const clean = paintAll(makePainter(() => true, 7, wall).painter);
+    // Alternate bright and dark outliers so the picture's overall contrast adjustment stays the same.
+    for (let y = 0; y < wall.height; y += 3) {
+      for (let x = 0; x < wall.width; x += 3) {
+        const speck = x % 6 === 0 ? 160 : 0;
+        wall.data.set([speck, speck, speck], ((y + 1) * wall.width + x + 1) * 4);
+      }
+    }
+    expect(differences(clean.data, paintAll(makePainter(() => true, 7, wall).painter).data)).toBe(0);
+  });
+
+  it('keeps textured cliffs hidden until revealed and repaints them seamlessly', () => {
+    const known = (h: Hex) => h.q !== 0 || h.r !== 0;
+    const { painter, grid } = makePainter(known, 7, stripedWall());
+    const picture = paintAll(painter);
+    expect(differences(picture.data, paintAll(makePainter(known).painter).data)).toBe(0);
+    grid.setKnown(0, 0, true);
+    painter.paint(painter.changedRect(0, 0), picture, 0, 0);
+    expect(differences(picture.data, paintAll(painter).data)).toBe(0);
+  });
+
+  it('only adds bank shadows and reflected light once the shore is known', () => {
+    const { painter, grid } = makePainter((h) => h.q === -1 && h.r === 1);
+    const water = grid.index(-1, 1);
+    const alone = paintAll(painter);
+    // Reveal the moss immediately in front of the water and repaint just the affected region.
+    grid.setKnown(-1, 2, true);
+    const revealed = paintAll(painter);
+    const partial = { ...alone, data: alone.data.slice() };
+    painter.paint(painter.changedRect(-1, 2), partial, 0, 0);
+    expect(differences(partial.data, revealed.data)).toBe(0);
+
+    let darker = 0;
+    let lighter = 0;
+    for (let i = 0; i < SIZE.width * SIZE.height; i++) {
+      if (painter.idAt(i % SIZE.width, Math.floor(i / SIZE.width)) !== water) continue;
+      const green = i * 4 + 1;
+      const change = revealed.data[green]! - alone.data[green]!;
+      if (change < -20) darker++;
+      if (change > 20) lighter++;
+    }
+    expect(darker).toBeGreaterThan(0);
+    expect(lighter).toBeGreaterThan(0);
+  });
+
   it('always paints the same map the same way, and another seed differently', () => {
     const first = paintAll(makePainter(() => true).painter);
     const again = paintAll(makePainter(() => true).painter);
@@ -116,8 +187,8 @@ describe('painting the map ground', () => {
     expect(differences(other.data, first.data)).toBeGreaterThan(0);
   });
 
-  it('paints the same in pieces as all at once', () => {
-    const { painter } = makePainter(() => true);
+  it.each([undefined, stripedWall()])('paints shores and cliffs the same in pieces as all at once (%#)', (wall) => {
+    const { painter } = makePainter(() => true, 7, wall);
     const whole = paintAll(painter);
     const pieces = { width: SIZE.width, height: SIZE.height, data: new Uint8ClampedArray(SIZE.width * SIZE.height * 4) };
     for (const [x0, y0, x1, y1] of [
@@ -178,8 +249,8 @@ describe('painting the map ground', () => {
     expect(differences(pieces.data, whole.data)).toBe(0);
   });
 
-  it("paints a rock's own picture with just its pixels, all inside its rectangle", () => {
-    const { painter, grid } = makePainter(() => true);
+  it.each([undefined, flat(65, 80, 95, 'rock', 64).pixels])("paints a rock's own picture with just its pixels, all inside its rectangle (%#)", (wall) => {
+    const { painter, grid } = makePainter(() => true, 7, wall);
     const rock = grid.index(0, 0);
     const whole = paintAll(painter);
     const block = paintAll(painter, rock);

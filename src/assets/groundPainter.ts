@@ -90,6 +90,8 @@ export type SurfaceKind = 'ground' | 'water' | 'rock';
 export interface GroundTexture {
   pixels: Pixels;
   kind: SurfaceKind;
+  /** Underground water and mud only: reflected light at the water's edge, as 0xRRGGBB. */
+  shoreTint?: number;
   /**
    * Rock only: the face of its cliffs seen from the front (texture_wall_<biome>), its top edge the lip and its bottom
    * the foot. Without it, cliffs show the rock texture, shaded.
@@ -97,6 +99,12 @@ export interface GroundTexture {
   wall?: Pixels;
   /** Ground only: the texture (by index) a terrace's face of this ground shows, e.g. its biome's rock. Its own, darker, without. */
   terraceFace?: number;
+}
+
+/** One tile of the wall at its painted height, packed as 0xRRGGBB. */
+interface WallStrip {
+  width: number;
+  colours: Uint32Array;
 }
 
 export interface GroundSpec {
@@ -141,8 +149,8 @@ const CALM: Record<SurfaceKind, { contrast: number; maxBrightness: number; brigh
 const ROCK_TOP = { shade: 0.6, inner: 0.72, frontEdge: 1.45, backEdge: 0.7, innerReach: 9 };
 /** Cliffs: lit from the left, dark on the right, darker at the foot, a bright line along the top. */
 const CLIFF = { left: 0.66, middle: 0.52, right: 0.4, foot: 0.75, topLine: 1.25 };
-/** A cliff painted from a wall picture keeps the picture's own light, shaded only a little by which way it faces. */
-const WALL = { left: 1, middle: 0.9, right: 0.78, topLine: 1.15 };
+/** Underground walls: a chipped lip, an undercut below it, and cold shadow where the stone meets the floor. */
+const WALL = { left: 1.18, middle: 1, right: 0.76, rim: 1.42, undercut: 0.64, base: 0.62, contact: 0.32 };
 /** Ground in the shadow of rock (to its lower right), how dark at most and how far it reaches (screen units). */
 const SHADOW = { darkest: 0.5, steps: 5, stepX: 1.4, stepY: 1, footDark: 0.78 };
 /**
@@ -151,7 +159,7 @@ const SHADOW = { darkest: 0.5, steps: 5, stepX: 1.4, stepY: 1, footDark: 0.78 };
  */
 const TERRACE = { step: 6, left: 0.66, middle: 0.52, right: 0.4, foot: 0.75, topLine: 1.4, raised: 1.1, footShade: 0.68, footReach: 4, backLip: 1.25 };
 /** Water's edge: wet ground darker, a light line on the water. */
-const SHORE = { reach: 1.5, wetGround: 0.82, waterLine: 1.18 };
+const SHORE = { reach: 1.5, wetGround: 0.82, waterLine: 1.18, shallows: 5, bank: 3 };
 /** Slow patches of lighter and darker ground, so a big area of one texture doesn't look repeated. */
 const PATCHES = { size: 40, strength: 0.09 };
 /** Painting looks this far (screen units) around a pixel, for shadows, shores and the inside of rock. */
@@ -166,9 +174,10 @@ export class GroundPainter {
     width: number;
     height: number;
     kind: SurfaceKind;
+    shoreTint?: number;
     offsetX: number;
     offsetY: number;
-    wall: { data: Uint8ClampedArray; width: number; height: number } | null;
+    wall: WallStrip | null;
     terraceFace: number;
   }>;
   /** Which hex each pixel lies in (borders already wandering), worked out in tiles of 64×64 pixels when first needed. */
@@ -187,10 +196,11 @@ export class GroundPainter {
     this.textures = textures.map((t, i) => ({
       ...calm(t.pixels, t.kind),
       kind: t.kind,
+      shoreTint: t.shoreTint,
       // Each texture starts at its own place, so two areas of different textures don't share a pattern.
       offsetX: Math.floor(hash(i, 1, spec.seed) * t.pixels.width),
       offsetY: Math.floor(hash(i, 2, spec.seed) * t.pixels.height),
-      wall: t.wall ? calm(t.wall, 'rock') : null,
+      wall: t.wall && this.liftPx > 0 ? wallStrip(t.wall, this.liftPx) : null,
       terraceFace: t.terraceFace ?? i,
     }));
     this.water = Uint8Array.from(textures, (t) => (t.kind === 'water' ? 1 : 0));
@@ -268,8 +278,10 @@ export class GroundPainter {
       return id >= 0 && rock[id] === 0 && known[id] === 1 && this.water[lookTexture[id]!] === 0;
     };
     const shore = Math.max(1, Math.round(SHORE.reach * d));
-    const nearAny = (test: (x: number, y: number) => boolean, x: number, y: number): boolean =>
-      test(x - shore, y) || test(x + shore, y) || test(x, y - shore) || test(x, y + shore);
+    const shallows = Math.round(SHORE.shallows * d);
+    const bank = Math.round(SHORE.bank * d);
+    const nearAny = (test: (x: number, y: number) => boolean, x: number, y: number, reach: number): boolean =>
+      test(x - reach, y) || test(x + reach, y) || test(x, y - reach) || test(x, y + reach);
     const inner = Math.round(ROCK_TOP.innerReach * d);
     const facingStep = 2 * d;
     const terraced = this.grid.raised > 0;
@@ -280,6 +292,8 @@ export class GroundPainter {
       const id = idAt(x, y);
       return id >= 0 && rock[id] === 0 && known[id] === 1 ? level[id]! : -1;
     };
+    // Sample in map pixels so the cap and face share the same chipped edge, even across chunks.
+    const chipAt = (x: number, y: number): number => Math.round(2 * noise(x / (4 * d), y / (3 * d), this.seed + 11));
 
     for (let y = y0; y < y1; y++) {
       for (let x = x0; x < x1; x++) {
@@ -292,11 +306,22 @@ export class GroundPainter {
             clear(out.data, o);
             continue;
           }
+          const top = y + lift;
+          const texture = lookTexture[id]!;
+          const wall = this.textures[texture]?.wall;
           let shade = ROCK_TOP.shade;
-          if (!rockAt(x, y + lift + d)) shade *= ROCK_TOP.frontEdge;
-          else if (!rockAt(x, y + lift - d)) shade *= ROCK_TOP.backEdge;
-          if (rockAt(x - inner, y + lift) && rockAt(x + inner, y + lift) && rockAt(x, y + lift - inner) && rockAt(x, y + lift + inner)) shade *= ROCK_TOP.inner;
-          put(out.data, o, this.sample(lookTexture[id]!, x, y + lift), shade * this.patch(x, y + lift));
+          // Light catches the upper-left bevel only where it faces known open ground.
+          const lit = wall && groundLevel(x - facingStep, top - facingStep) >= 0;
+          if (wall && (lit || !rockAt(x, top + facingStep))) {
+            const chip = chipAt(x, top);
+            shade = (lit ? 1.1 : 0.9) + chip * 0.15;
+            if (lit && chip >= 0 && !rockAt(x - 1, top - 1)) shade *= WALL.rim;
+          } else {
+            if (!rockAt(x, top + d)) shade *= ROCK_TOP.frontEdge;
+            else if (!rockAt(x, top - d)) shade *= ROCK_TOP.backEdge;
+            if (rockAt(x - inner, top) && rockAt(x + inner, top) && rockAt(x, top - inner) && rockAt(x, top + inner)) shade *= ROCK_TOP.inner;
+          }
+          put(out.data, o, this.sample(texture, x, top), shade * this.patch(x, top));
           continue;
         }
 
@@ -315,9 +340,16 @@ export class GroundPainter {
           const facing = (rockAt(x - facingStep, y + foot) ? 1 : 0) - (rockAt(x + facingStep, y + foot) ? 1 : 0);
           const wall = this.textures[lookTexture[id]!]?.wall;
           if (wall) {
-            let wallShade = facing < 0 ? WALL.left : facing > 0 ? WALL.right : WALL.middle;
-            if (foot === lift - 1) wallShade *= WALL.topLine;
-            put(out.data, o, this.sampleWall(wall, x, lift - 1 - foot), wallShade);
+            const down = lift - 1 - foot;
+            const chip = chipAt(x, y + foot);
+            const lip = Math.max(1, d + chip);
+            let shade = facing < 0 ? WALL.left : facing > 0 ? WALL.right : WALL.middle;
+            shade *= 1 + chip * 0.1;
+            if (down === 0) shade *= chip >= 0 ? WALL.rim : 1.12;
+            else if (foot < d) shade *= WALL.contact;
+            else if (foot < 3 * d + chip) shade *= WALL.base;
+            else if (down >= lip && down < lip + d) shade *= WALL.undercut;
+            putWall(out.data, o, wall.colours[down * wall.width + (x % wall.width)]!, shade);
             continue;
           }
           let shade = facing < 0 ? CLIFF.left : facing > 0 ? CLIFF.right : CLIFF.middle;
@@ -371,13 +403,34 @@ export class GroundPainter {
         }
         shade *= 1 - (1 - SHADOW.darkest) * (shadow / SHADOW.steps);
         if (rockAt(x, y - d)) shade *= SHADOW.footDark;
-        // Shores: a light line on the water, wet ground beside it.
-        if (this.water[texture] === 1) {
-          if (nearAny(dryGroundAt, x, y)) shade *= SHORE.waterLine;
-        } else if (nearAny(waterAt, x, y)) {
-          shade *= SHORE.wetGround;
+        const tint = this.textures[texture]?.shoreTint;
+        const water = this.water[texture] === 1;
+        const opposite = water ? dryGroundAt : waterAt;
+        let colour = this.sample(texture, x, y);
+        if (tint === undefined) {
+          if (nearAny(opposite, x, y, shore)) shade *= water ? SHORE.waterLine : SHORE.wetGround;
+        } else if (nearAny(opposite, x, y, water ? shallows : bank)) {
+          // Low banks cast a narrow shadow. Break the wet lip and its reflection into clusters,
+          // with short horizontal glints on the water rather than a continuous outline.
+          const patch = noise(x / (5 * d), y / (3 * d), this.seed + 23);
+          const edge = nearAny(opposite, x, y, shore);
+          if (water) {
+            const ripple = noise(x / (3 * d), y, this.seed + 24);
+            if (nearAny(dryGroundAt, x, y, 1) || dryGroundAt(x - d, y - d)) {
+              shade *= 0.52;
+            } else if (ripple > 0.38 && (edge || patch + ripple > 0.8)) {
+              colour = mix(colour, tint, 0.36);
+            } else if (edge && patch > -0.3) {
+              colour = mix(colour, tint, 0.12);
+            }
+          } else {
+            shade *= edge ? 0.68 : 0.88;
+            if (patch > 0.1 && (edge || patch > 0.48)) {
+              colour = mix(colour, tint, patch > 0.55 ? 0.38 : 0.2);
+            }
+          }
         }
-        put(out.data, o, this.sample(texture, x, y), shade * this.patch(x, y));
+        put(out.data, o, colour, shade * this.patch(x, y));
       }
     }
   }
@@ -567,18 +620,6 @@ export class GroundPainter {
     return (t.data[i]! << 16) | (t.data[i + 1]! << 8) | t.data[i + 2]!;
   }
 
-  /**
-   * A wall picture's colour on a cliff, `down` pixels below its lip: the whole picture, top to bottom, fits the
-   * cliff's height, and it repeats along the cliff at the same scale.
-   */
-  private sampleWall(wall: { data: Uint8ClampedArray; width: number; height: number }, x: number, down: number): number {
-    const scale = wall.height / this.liftPx;
-    const ty = Math.min(wall.height - 1, Math.floor((down + 0.5) * scale));
-    const tx = ((Math.floor(x * scale) % wall.width) + wall.width) % wall.width;
-    const i = (ty * wall.width + tx) * 4;
-    return (wall.data[i]! << 16) | (wall.data[i + 1]! << 8) | wall.data[i + 2]!;
-  }
-
   /** Slow lighter and darker patches over the ground. */
   private patch(x: number, y: number): number {
     const d = this.spec.density;
@@ -597,6 +638,32 @@ export class GroundPainter {
 }
 
 // ------------------------------------------------------------------ helpers
+
+/**
+ * Reduce each biome's wall once, before bending it around the cliffs. Pick the pixel of median brightness in
+ * each source block: this drops isolated specks without blurring the pixel art or mixing new colours into it.
+ */
+function wallStrip(pixels: Pixels, height: number): WallStrip {
+  const { data } = calm(pixels, 'rock');
+  const width = Math.max(1, Math.round(pixels.width * height / pixels.height));
+  const colours = new Uint32Array(width * height);
+  const block: number[] = [];
+  const brightness = (i: number) => data[i]! + 2 * data[i + 1]! + data[i + 2]!;
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.floor(y * pixels.height / height);
+    const y1 = Math.max(y0 + 1, Math.floor((y + 1) * pixels.height / height));
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.floor(x * pixels.width / width);
+      const x1 = Math.max(x0 + 1, Math.floor((x + 1) * pixels.width / width));
+      block.length = 0;
+      for (let sy = y0; sy < y1; sy++) for (let sx = x0; sx < x1; sx++) block.push((sy * pixels.width + sx) * 4);
+      block.sort((a, b) => brightness(a) - brightness(b));
+      const i = block[block.length >> 1]!;
+      colours[y * width + x] = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
+    }
+  }
+  return { width, colours };
+}
 
 /** A texture with less contrast, and darkened if on average it is brighter than its kind allows. */
 function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; width: number; height: number } {
@@ -621,10 +688,26 @@ function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; wid
   return { data, width: pixels.width, height: pixels.height };
 }
 
+function mix(a: number, b: number, amount: number): number {
+  const r = (a >> 16) * (1 - amount) + (b >> 16) * amount;
+  const g = ((a >> 8) & 255) * (1 - amount) + ((b >> 8) & 255) * amount;
+  const blue = (a & 255) * (1 - amount) + (b & 255) * amount;
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(blue);
+}
+
 function put(data: Uint8ClampedArray, o: number, colour: number, shade: number): void {
   data[o] = ((colour >> 16) & 255) * shade;
   data[o + 1] = ((colour >> 8) & 255) * shade;
   data[o + 2] = (colour & 255) * shade;
+  data[o + 3] = 255;
+}
+
+/** A little reflected blue-green light remains in the deepest shadows. */
+function putWall(data: Uint8ClampedArray, o: number, colour: number, shade: number): void {
+  const shadow = Math.max(0, 1 - shade);
+  data[o] = ((colour >> 16) & 255) * shade * (1 - 0.22 * shadow);
+  data[o + 1] = ((colour >> 8) & 255) * shade + 5 * shadow;
+  data[o + 2] = (colour & 255) * shade + 9 * shadow;
   data[o + 3] = 255;
 }
 
