@@ -222,7 +222,7 @@ const CORRIDOR_TEXTURE = 'map_lane_corridor';
 /** Big clumps (map_clump_*) stand on a shadow this share of their width. */
 const BIG_CLUMP_SHADOW = 0.7;
 /** On the surface: trees on every forest hex (from, to), and how often an open hex gets a lone decoration. */
-const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.18 };
+const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.12 };
 /**
  * Mist on the surface (GAME_DESIGN.md §5.6): a soft cloud over each hex that has it, more opaque the longer it lasts
  * (`alpha` from thin to thick), drifting a little; the size of a cloud, times a hex's width.
@@ -829,7 +829,10 @@ export class MapScene extends Phaser.Scene {
     }
     if (!biome || biome.decorations.length === 0 || !rng.chance(SURFACE_DECOR.loneChance)) return;
     const kind = view.tile.terrain === 'water' ? 'reeds' : rng.pick(biome.decorations.filter((k) => k !== 'reeds'));
-    if (kind) put(`map_deco_${kind}`, x + rng.int(-9, 9), y + rng.int(-4, 5), !FLAT_DECORATIONS.includes(kind));
+    if (!kind) return;
+    // At village scale a full-height sprout would be as tall as a cottage.
+    const scale = (kind === 'sprout' ? rng.int(36, 54) : rng.int(55, 80)) / 100;
+    put(`map_deco_${kind}`, x + rng.int(-9, 9), y + rng.int(-4, 5), !FLAT_DECORATIONS.includes(kind), scale);
   }
 
   /** Image key of an object as it is now, or null when nothing is drawn (a hidden threshold looks like plain rock). */
