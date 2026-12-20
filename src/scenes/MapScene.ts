@@ -21,7 +21,7 @@ import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
-import { hexOutlines, roundCorners } from './hexOutline';
+import { MapReach } from './mapReach';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
@@ -130,16 +130,10 @@ const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 
 const TOKEN_IN_FRONT = 7;
 
 /**
- * The line around everywhere the hydra can go. Corners rounded this many times; a soft glow under a thin line
- * (widths in screen units). The line lies on the ground, so rock in front of it hides it; a faint copy over everything
- * standing keeps its shape visible there.
- */
-const REACH_LINE = { rounding: 3, glowWidth: 4, glowAlpha: 0.2, width: 1.25, alpha: 0.9, overWidth: 1, overAlpha: 0.3 } as const;
-/**
  * With a mouse: the way to the hex under the pointer, as dots this far apart (starting this far from the hydra),
  * and a ring this big around the hex at its end (screen units).
  */
-const PATH_DOTS = { spacing: 6, radius: 1.1, start: 8, ringWidth: 20, ringHeight: 12, alpha: 0.9 } as const;
+const PATH_DOTS = { spacing: 6, radius: 1.1, start: 8, ringWidth: 20, ringHeight: 12, stroke: 1.25, alpha: 0.9 } as const;
 /** Shadows under things standing on the ground, this share of their width (screen units, within min and max). */
 const CONTACT_SHADOW = { share: 0.6, min: 8, max: 40 } as const;
 /**
@@ -299,7 +293,7 @@ export class MapScene extends Phaser.Scene {
   private ground!: MapGround;
   private light!: MapLight;
   /** The line around everywhere the hydra can go, a soft glow and a thin line over it. */
-  private reach!: { glow: Phaser.GameObjects.Graphics; line: Phaser.GameObjects.Graphics; over: Phaser.GameObjects.Graphics };
+  private reach!: MapReach;
   /** The way to the hex under the mouse. */
   private path!: Phaser.GameObjects.Graphics;
   /** The travel plan: the hex picked with a first click (the second one sets off), its dots and the turns it takes. */
@@ -442,6 +436,7 @@ export class MapScene extends Phaser.Scene {
       this.run.off('events', onEvents);
       this.ground.destroy();
       this.light.destroy();
+      this.reach.destroy();
     });
 
     this.refresh();
@@ -487,11 +482,7 @@ export class MapScene extends Phaser.Scene {
       getContext(this).params.terraces,
     );
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
-    this.reach = {
-      glow: this.add.graphics().setDepth(DEPTH.mark).setBlendMode(Phaser.BlendModes.ADD),
-      line: this.add.graphics().setDepth(DEPTH.mark),
-      over: this.add.graphics().setDepth(DEPTH.reachOver),
-    };
+    this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
     this.path = this.add.graphics().setDepth(DEPTH.mark);
     this.journey = null;
     this.journeyDots = this.add.graphics().setDepth(DEPTH.mark);
@@ -1082,24 +1073,9 @@ export class MapScene extends Phaser.Scene {
 
   /** One line around everywhere the hydra can go (and the hex it stands on), with rounded corners; none when it can't move. */
   private drawReach(keys: readonly string[]): void {
-    const { glow, line, over } = this.reach;
-    glow.clear().setVisible(true);
-    line.clear().setVisible(true);
-    over.clear().setVisible(true);
-    if (keys.length === 0) return;
-    const { hydra } = this.run.state;
+    if (keys.length === 0) return this.reach.hide();
     const map = this.shown;
-    const hexes = [hydra.position, ...keys.map((key) => map.tiles.get(key)!.hex)];
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
-    glow.lineStyle(REACH_LINE.glowWidth, colour, REACH_LINE.glowAlpha);
-    line.lineStyle(REACH_LINE.width, colour, REACH_LINE.alpha);
-    over.lineStyle(REACH_LINE.overWidth, colour, REACH_LINE.overAlpha);
-    for (const outline of hexOutlines(hexes, LAYOUT)) {
-      const points = roundCorners(outline, REACH_LINE.rounding).map((p) => new Phaser.Math.Vector2(p.x, p.y));
-      glow.strokePoints(points, true, true);
-      line.strokePoints(points, true, true);
-      over.strokePoints(points, true, true);
-    }
+    this.reach.draw([this.run.state.hydra.position, ...keys.map((key) => map.tiles.get(key)!.hex)], LAYOUT);
   }
 
   /** With a mouse: dots along the way the hydra would walk to the hex under the pointer, and a ring around it. */
@@ -1163,7 +1139,7 @@ export class MapScene extends Phaser.Scene {
       walked += length;
     }
     const last = points[points.length - 1]!;
-    g.lineStyle(REACH_LINE.width, colour, alphaOf(way.length - 1));
+    g.lineStyle(PATH_DOTS.stroke, colour, alphaOf(way.length - 1));
     g.strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
   }
 
@@ -1541,9 +1517,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.animating = true;
     this.run.animating = true;
-    this.reach.glow.setVisible(false);
-    this.reach.line.setVisible(false);
-    this.reach.over.setVisible(false);
+    this.reach.hide();
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
@@ -1636,9 +1610,7 @@ export class MapScene extends Phaser.Scene {
     if (!walking) return;
     this.animating = true;
     this.run.animating = true;
-    this.reach.glow.setVisible(false);
-    this.reach.line.setVisible(false);
-    this.reach.over.setVisible(false);
+    this.reach.hide();
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
@@ -1815,6 +1787,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Things worth finding grow against the ground when the view is far (GAME_DESIGN.md §5.9). */
   private growIcons(): void {
+    this.reach.zoom(this.zoomNow());
     const scale = Math.min(ICON_GROWTH_MAX, Math.max(1, 1 / this.zoomNow()));
     if (Math.abs(scale - this.iconScale) < 0.01) return;
     this.iconScale = scale;

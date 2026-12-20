@@ -132,6 +132,43 @@ describe('painting the map ground', () => {
     expect(channel(0, 2)).toBeGreaterThan(channel(0, 0));
   });
 
+  it('fades only the outer silhouette of a raised rock and restores its rim as the ground ahead is revealed', () => {
+    const { painter, grid } = makePainter((h) => h.q === 0 && h.r === 0, 7, stripedWall());
+    const rock = grid.index(0, 0);
+    const picture = paintAll(painter, rock);
+    const [x, centre] = pixelOf(0, 0);
+    const rgb = (p: Pixels, y: number) => {
+      const offset = (y * SIZE.width + x) * 4;
+      return [...p.data.slice(offset, offset + 3)];
+    };
+    let top = centre, foot = centre;
+    while (alphaAt(picture, x, top - 1)) top--;
+    while (alphaAt(picture, x, foot + 1)) foot++;
+    // Both the elevated top and the cliff meet the background without revealing the floor.
+    expect(rgb(picture, top)).toEqual([5, 9, 10]);
+    expect(rgb(picture, foot)).toEqual([5, 9, 10]);
+    expect(rgb(picture, top + 3)[1]!).toBeLessThan(rgb(picture, top + 12)[1]!);
+    // A hidden cliff beside it must have no effect, even when painting from a chunk seam.
+    grid.setLook(1, 0, { texture: ROCK, rock: true });
+    const split = paintAll(painter);
+    const right = { x0: x, y0: 0, x1: SIZE.width, y1: SIZE.height };
+    painter.paint(right, split, 0, 0);
+    expect(differences(split.data, picture.data)).toBe(0);
+    grid.setLook(1, 0, { texture: GROUND, rock: false });
+    const full = paintAll(makePainter(() => true, 7, stripedWall()).painter);
+    const middle = Math.floor((top + foot) / 2);
+    expect(rgb(picture, middle)).toEqual(rgb(full, middle));
+
+    for (const h of hexesInRange({ q: 0, r: 0 }, 1)) {
+      if (h.r === 0 && h.q === 0) continue;
+      grid.setKnown(h.q, h.r, true);
+      painter.paint(painter.changedRect(h.q, h.r), picture, 0, 0, rock);
+      expect(differences(picture.data, paintAll(painter, rock).data)).toBe(0);
+    }
+    expect(rgb(picture, foot)).toEqual(rgb(full, foot));
+    expect(rgb(picture, foot)).not.toEqual([5, 9, 10]);
+  });
+
   it('drops isolated specks when shrinking the wall without blending away its colours', () => {
     const wall = flat(80, 80, 80, 'rock', 3 * LIFT * DENSITY).pixels;
     const clean = paintAll(makePainter(() => true, 7, wall).painter);

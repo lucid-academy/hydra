@@ -263,7 +263,28 @@ export class GroundPainter {
     const bw = x1 - x0 + 2 * margin;
     const bh = y1 - y0 + lift + 2 * margin;
     const ids = new Int32Array(bw * bh);
-    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) ids[by * bw + bx] = this.idAt(bx0 + bx, by0 + by);
+    let hasRock = false, hasDark = false;
+    for (let by = 0; by < bh; by++) {
+      for (let bx = 0; bx < bw; bx++) {
+        const id = this.idAt(bx0 + bx, by0 + by);
+        ids[by * bw + bx] = id;
+        if (id < 0 || !known[id]) hasDark = true;
+        else if (rock[id]) hasRock = true;
+      }
+    }
+    // Standing cliffs sit above the map's darkness layer. Fade their outer silhouette into
+    // the same dark colour, without making them transparent or dimming internal walls.
+    const edge = hasRock && hasDark ? distanceToDark(ids, bw, bh, this.grid, lift, margin) : null;
+    const fadeRock = (x: number, y: number, o: number): void => {
+      if (!edge) return;
+      const distance = edge[(y - by0) * bw + x - bx0]!;
+      if (distance >= margin * 3) return;
+      const t = (distance - 3) / (margin * 3 - 3);
+      const light = t * t * (3 - 2 * t);
+      out.data[o] = 5 + (out.data[o]! - 5) * light;
+      out.data[o + 1] = 9 + (out.data[o + 1]! - 9) * light;
+      out.data[o + 2] = 10 + (out.data[o + 2]! - 10) * light;
+    };
     const idAt = (x: number, y: number): number => ids[(y - by0) * bw + (x - bx0)]!;
     const rockAt = (x: number, y: number): boolean => {
       const id = idAt(x, y);
@@ -322,6 +343,7 @@ export class GroundPainter {
             if (rockAt(x - inner, top) && rockAt(x + inner, top) && rockAt(x, top - inner) && rockAt(x, top + inner)) shade *= ROCK_TOP.inner;
           }
           put(out.data, o, this.sample(texture, x, top), shade * this.patch(x, top));
+          fadeRock(x, y, o);
           continue;
         }
 
@@ -350,12 +372,14 @@ export class GroundPainter {
             else if (foot < 3 * d + chip) shade *= WALL.base;
             else if (down >= lip && down < lip + d) shade *= WALL.undercut;
             putWall(out.data, o, wall.colours[down * wall.width + (x % wall.width)]!, shade);
+            fadeRock(x, y, o);
             continue;
           }
           let shade = facing < 0 ? CLIFF.left : facing > 0 ? CLIFF.right : CLIFF.middle;
           shade *= CLIFF.foot + (1 - CLIFF.foot) * ((foot + 0.5) / lift);
           if (foot === lift - 1) shade *= CLIFF.topLine;
           put(out.data, o, this.sample(lookTexture[id]!, x, y), shade);
+          fadeRock(x, y, o);
           continue;
         }
 
@@ -686,6 +710,39 @@ function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; wid
     data[i + 3] = 255;
   }
   return { data, width: pixels.width, height: pixels.height };
+}
+
+/** Chamfer distance to unexplored space, in thirds of a pixel (3 straight, 4 diagonal).
+ * The margin around each paint box covers the entire fade, including at chunk seams. */
+function distanceToDark(ids: Int32Array, width: number, height: number, grid: HexGrid, lift: number, margin: number): Uint8Array {
+  const distance = new Uint8Array(ids.length);
+  const front = new Int32Array(width).fill(height + lift);
+  // Scan upwards. A known cliff projects over all pixels up to `lift` above its foot.
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = width - 1; x >= 0; x--) {
+      const i = y * width + x;
+      const id = ids[i]!;
+      if (id >= 0 && grid.known[id]) {
+        if (grid.rock[id]) front[x] = y;
+      } else if (front[x]! > y + lift) continue;
+      // The outside row and columns are entirely within the padding.
+      if (x === 0 || x === width - 1 || y === height - 1) distance[i] = 3;
+      else distance[i] = Math.min(
+        margin * 3, distance[i + 1]! + 3, distance[i + width]! + 3,
+        distance[i + width - 1]! + 4, distance[i + width + 1]! + 4,
+      );
+    }
+  }
+  for (let y = 1; y < height; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = y * width + x;
+      if (distance[i]) distance[i] = Math.min(
+        distance[i]!, distance[i - 1]! + 3, distance[i - width]! + 3,
+        distance[i - width - 1]! + 4, distance[i - width + 1]! + 4,
+      );
+    }
+  }
+  return distance;
 }
 
 function mix(a: number, b: number, amount: number): number {
