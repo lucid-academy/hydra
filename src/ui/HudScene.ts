@@ -10,6 +10,7 @@ import { color, getContext } from '../scenes/context';
 import { requireRun } from '../scenes/RunController';
 import type { RunController } from '../scenes/RunController';
 import { SceneKey } from '../scenes/sceneKeys';
+import type { MapScene } from '../scenes/MapScene';
 import { fitScreenCamera } from '../scenes/view';
 import { hexKey } from '../sim/hex';
 import { FONT } from './fonts';
@@ -49,7 +50,6 @@ import { GameMenu } from './GameMenu';
 import { lineages } from '../scenes/LineageKeeper';
 import { onKeyDown } from './keys';
 import { Minimap } from './Minimap';
-import type { MapView } from '../save/settings';
 import { PlacePanel } from './PlacePanel';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
@@ -171,7 +171,7 @@ export class HudScene extends Phaser.Scene {
     this.surfaceText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     this.landText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     onKeyDown(this, (event) => {
-      if (this.run.talking) return;
+      if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista) return;
       // Esc opens and closes the menu (with a panel open, it leaves the panel instead).
       if (event.key === 'Escape' && (this.menu.visible || !this.placePanel.visible)) {
         this.menu.toggle();
@@ -593,9 +593,16 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** The map screen's view controls, when it is running. */
-  private mapView(): { viewNow: () => MapView; toggleView: () => void; zoomStep: (direction: 1 | -1) => void } | null {
-    if (!this.scene.isActive(SceneKey.Map)) return null;
-    return this.scene.get(SceneKey.Map) as unknown as { viewNow: () => MapView; toggleView: () => void; zoomStep: (direction: 1 | -1) => void };
+  private mapView(): MapScene | null {
+    return this.scene.isActive(SceneKey.Map) ? this.scene.get(SceneKey.Map) as MapScene : null;
+  }
+
+  /** Don't let the minimap or buttons show through a vista or a speaker's portrait.
+   * Keep the scene running so any queued encounter panel is ready when they leave. */
+  override update(): void {
+    const visible = !this.run.talking && !this.mapView()?.showingVista;
+    this.cameras.main.setVisible(visible);
+    this.input.enabled = visible;
   }
 
   /** The view button offers the other view: Zoom out when near, Zoom in when far. */

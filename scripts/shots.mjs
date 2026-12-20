@@ -146,6 +146,10 @@ const SHOTS = [
   { name: 'title-debug', query: '?seed=123&debug=1', viewport: DESKTOP, scene: 'title' },
   { name: 'title-phone-landscape', query: '?seed=123', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'title' },
   { name: 'map-start', query: '?seed=123&scene=map&debug=1', viewport: DESKTOP, scene: 'map' },
+  ...['rootTangle', 'floodedCaves', 'oldCrypts', 'saltMines', 'fungalDeeps'].map((biome) => ({
+    name: `discovery-${biome}`, query: `?seed=123&scene=map&vista=${biome}`, viewport: DESKTOP, scene: 'map',
+    act: (page) => page.waitForTimeout(1700),
+  })),
   { name: 'map-after-moves', query: '?seed=123&scene=map&debug=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await moveFarthest(page);
     // A walk can use up the whole turn's movement.

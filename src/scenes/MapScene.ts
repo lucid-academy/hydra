@@ -22,6 +22,8 @@ import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
 import { MapReach } from './mapReach';
+import { landCard } from './landCard';
+import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
@@ -325,7 +327,12 @@ export class MapScene extends Phaser.Scene {
   private inputZone!: Phaser.GameObjects.Zone;
   /** Biome names waiting to be shown, one after another (two at once would overlap). */
   private biomeNames: string[] = [];
-  private showingBiomeName = false;
+  private card: ReturnType<typeof landCard> | null = null;
+
+  /** The HUD and its controls step aside for the full illustration. */
+  get showingVista(): boolean {
+    return this.card?.full ?? false;
+  }
   /** Ends the land's card on screen at once (a tap skips it), or null when none is shown. */
   private endBiomeName: (() => void) | null = null;
   /** The battle is about to start: the map takes no more taps. */
@@ -358,7 +365,7 @@ export class MapScene extends Phaser.Scene {
       this.scene.start(SceneKey.Generation);
       return;
     }
-    const { near, reveal, say, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
+    const { near, reveal, say, vista, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
     if (firstTime && surface) this.run.surfaceForTest();
     if (firstTime && getContext(this).params.castle !== null) this.run.castleForTest(getContext(this).params.castle!);
     if (firstTime && night) this.run.nightForTest();
@@ -390,7 +397,9 @@ export class MapScene extends Phaser.Scene {
     this.chosenView = null;
     this.press = null;
     this.biomeNames = [];
-    this.showingBiomeName = false;
+    // Preview only the artwork. Never record the land in the hydra's story or her Book.
+    if (firstTime && vista && hasPicture(this, getContext(this).data, `discovery_${vista}`)) this.biomeNames.push(vista);
+    this.card = null;
     this.endBiomeName = null;
     this.leaving = false;
     this.cameras.main.setBackgroundColor(color(getContext(this).data.palette.underground.black));
@@ -1015,7 +1024,7 @@ export class MapScene extends Phaser.Scene {
   /** A dialogue, a battle or the ending waits for the name of a new land to go: the map takes no moves meanwhile. */
   private storyWaits(): boolean {
     const { state } = this.run;
-    return this.showingBiomeName && (this.run.nextDialogue() !== null || !!state.pendingBattle || !!state.won);
+    return this.showingVista || (this.card !== null && (this.run.nextDialogue() !== null || !!state.pendingBattle || !!state.won));
   }
 
   /**
@@ -1026,7 +1035,7 @@ export class MapScene extends Phaser.Scene {
     const { run } = this;
     if (this.animating || run.talking || this.leaving || run.state.pendingEvent || run.state.over) return;
     // The name of a new land first; the heads talk about it (and the battle starts) after.
-    if (this.showingBiomeName) return;
+    if (this.card) return;
     if (run.nextDialogue()) {
       run.talking = true;
       this.path.clear();
@@ -1339,63 +1348,30 @@ export class MapScene extends Phaser.Scene {
 
   private showNextBiomeName(): void {
     const biomeId = this.biomeNames.shift();
-    if (biomeId === undefined || this.showingBiomeName || this.run.talking) {
+    if (biomeId === undefined || this.card || this.run.talking) {
       if (biomeId !== undefined) this.biomeNames.unshift(biomeId);
       return;
     }
-    const { biomes, text } = getContext(this).data;
-    const biome = biomes.biomes[biomeId];
+    const biome = getContext(this).data.biomes.biomes[biomeId];
     if (!biome) return;
-    this.showingBiomeName = true;
     const keeper = lineages(this);
     const firstEver = !(keeper.profile.knowledge.landsFound ?? []).some((l) => l.biome === biomeId);
     playCue(this, 'map', firstEver ? 'newLand' : 'landEntered');
-    // The camera zooms even what doesn't scroll (2× on phones), so the card is placed and sized to undo that.
-    // Low on the screen, clear of the HUD's messages at the top.
-    const middle = SCREEN.height - (firstEver ? 120 : 64);
-    const parts: Phaser.GameObjects.GameObject[] = [];
-    const pin = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Rectangle>(thing: T, x: number, y: number): T => {
-      const at = pinnedToScreen(this, x, y);
-      thing.setPosition(at.x, at.y).setScale(at.scale).setScrollFactor(0).setDepth(100).setAlpha(0);
-      parts.push(thing);
-      return thing;
-    };
-    const vista = `discovery_${biomeId}`;
-    if (firstEver && hasPicture(this, getContext(this).data, vista)) {
-      // The land's wide view fills the whole screen, like a title card; the name stands in its lower third.
-      pin(this.add.image(0, 0, vista).setOrigin(0.5, 0.5), SCREEN.width / 2, SCREEN.height / 2);
-    } else if (firstEver) {
-      // Without its vista: a dark band across the screen, the land's glow behind the name.
-      pin(this.add.rectangle(0, 0, SCREEN.width, 74, color('#05090a'), 0.8).setOrigin(0.5, 0.5), SCREEN.width / 2, middle);
-      pin(this.add.image(0, 0, LIGHT_TEXTURE).setTint(color(biome.colors.glow)).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(360, 70), SCREEN.width / 2, middle);
+    const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const card = landCard(this, biomeId, firstEver, motion);
+    this.card = card;
+    if (card.full) {
+      this.press = null;
+      this.pinch = null;
+      this.zoomGoal = null;
+      this.path.clear();
     }
-    const nameStyle = firstEver
-      ? { fontFamily: FONT.title, fontSize: '24px', color: '#f0e8d8', stroke: '#05090a', strokeThickness: 4 }
-      : { fontFamily: FONT.title, fontSize: '15px', color: '#e8e0d0', backgroundColor: '#05090acc', padding: { x: 8, y: 3 } };
-    const title = pin(this.add.text(0, 0, biome.displayName, nameStyle).setOrigin(0.5, firstEver ? 1 : 0), SCREEN.width / 2, firstEver ? middle + 4 : middle);
-    if (firstEver) this.spreadTitle(title);
-    this.revealLand(biomeId, biome.colors.glow, firstEver);
-    if (firstEver) {
-      if (biome.discoveryLine) {
-        pin(
-          this.add.text(0, 0, biome.discoveryLine, { fontFamily: FONT.story, fontSize: '11px', fontStyle: 'italic', color: '#d8d0c0', stroke: '#05090a', strokeThickness: 3, align: 'center', wordWrap: { width: 420 } }).setOrigin(0.5, 0),
-          SCREEN.width / 2,
-          middle + 8,
-        );
-      }
-      pin(this.add.text(0, 0, text.lineages.landDiscovered, { fontFamily: FONT.text, fontSize: '9px', color: getContext(this).data.palette.order.gold, stroke: '#05090a', strokeThickness: 3 }).setOrigin(0.5, 0), SCREEN.width / 2, middle + 26);
+    this.coverScreen();
+    if (motion) {
+      if (firstEver) this.spreadTitle(card.title);
+      this.revealLand(biomeId, biome.colors.glow, firstEver);
     }
-    // The land's own rule (GAME_DESIGN.md §9.2), under all that: the hydra learns it the moment it starts to matter.
     const rule = biome.mapRule?.text;
-    if (rule) {
-      pin(
-        this.add
-          .text(0, 0, rule, { fontFamily: FONT.text, fontSize: '9px', color: '#d8e0d0', backgroundColor: '#05090acc', padding: { x: 6, y: 3 }, align: 'center', wordWrap: { width: 380 } })
-          .setOrigin(0.5, 0),
-        SCREEN.width / 2,
-        middle + (firstEver ? 42 : 26),
-      );
-    }
     const queued = this.biomeNames.length > 0 ? BIOME_LABEL_QUEUED_SHARE : 1;
     const hold = ((firstEver ? BIOME_LABEL_MS * 1.6 : BIOME_LABEL_MS) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
     let ended = false;
@@ -1403,14 +1379,15 @@ export class MapScene extends Phaser.Scene {
       if (ended) return;
       ended = true;
       chain.stop();
-      for (const part of parts) part.destroy();
-      this.showingBiomeName = false;
+      card.layer.destroy();
+      if (card.full) this.press = null;
+      this.card = null;
       this.endBiomeName = null;
       this.showNextBiomeName();
       this.continueStory();
     };
     const chain = this.tweens.chain({
-      targets: parts,
+      targets: card.layer,
       tweens: [
         { alpha: 1, duration: firstEver ? 700 : 400 },
         { alpha: 1, duration: hold - 900 },
@@ -1875,11 +1852,12 @@ export class MapScene extends Phaser.Scene {
     }, ZOOM_SAVE_DELAY_MS);
   }
 
-  /** Stretches the input zone over the whole screen, whatever the camera's zoom. */
+  /** Anchor the input zone and any discovery to the screen through zoom and resize. */
   private coverScreen(): void {
     if (!this.inputZone) return;
     const corner = pinnedToScreen(this, 0, 0);
     this.inputZone.setPosition(corner.x, corner.y).setSize(SCREEN.width * corner.scale, SCREEN.height * corner.scale);
+    this.card?.layer.setPosition(corner.x, corner.y).setScale(corner.scale);
   }
 
   private panTo(h: Hex, force = false): void {
@@ -1914,6 +1892,9 @@ export class MapScene extends Phaser.Scene {
     this.inputZone = zone;
     this.coverScreen();
 
+    onKeyDown(this, (event) => {
+      if (this.showingVista && !event.repeat && [' ', 'Enter', 'Escape'].includes(event.key)) this.endBiomeName?.();
+    });
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       // A second finger coming down starts a pinch, never a tap.
       const twoFingers = Boolean(this.input.pointer1?.isDown && this.input.pointer2?.isDown);
@@ -1924,13 +1905,14 @@ export class MapScene extends Phaser.Scene {
     if (this.input.manager.pointersTotal < 3) this.input.addPointer(1);
     this.pinch = null;
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-      if (dy === 0) return;
+      if (dy === 0 || this.showingVista) return;
       // A wheel that counts in lines (some mice, Firefox) turns as far as about 33 px a line.
       const lines = (pointer.event as WheelEvent | undefined)?.deltaMode === 1;
       const pixels = Phaser.Math.Clamp(lines ? dy * MAP_ZOOM.pixelsPerWheelLine : dy, -MAP_ZOOM.maxWheelPixels, MAP_ZOOM.maxWheelPixels);
       this.zoomSmoothly(Math.exp(-pixels * MAP_ZOOM.perWheelPixel), pointer.x, pointer.y);
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.showingVista) return;
       const [one, two] = [this.input.pointer1, this.input.pointer2];
       if (one?.isDown && two?.isDown) {
         const apart = Phaser.Math.Distance.Between(one.x, one.y, two.x, two.y);
@@ -1959,7 +1941,7 @@ export class MapScene extends Phaser.Scene {
       const press = this.press;
       this.press = null;
       if (!press || press.dragging || this.animating || this.run.talking || this.leaving) return;
-      // While a dialogue or a battle waits for the name of a new land, a tap skips the name.
+      // A tap on a vista dismisses it without also acting on the map beneath.
       if (this.storyWaits()) {
         this.endBiomeName?.();
         return;

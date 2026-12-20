@@ -93,6 +93,20 @@ Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów
 | Oczy i krople | kod, bursztynowy blask podąża za oczami, nici śliny poruszają się razem ze szczękami, a krople po oderwaniu przyspieszają | – | 1672×941 px źródła | gry | oczy i pyski ośmiu głów | w dół | jest |
 | Refleksy i ptaki | kod, krótkie odblaski oraz lot z przerwami na szybowanie | – | 1672×941 px źródła | gry | woda między konarami i niebo pod tytułem | w prawo | jest |
 
+## Odkrycie biomu
+
+Pierwsze wejście rodu do nowego biomu otwiera panoramę. Opis zostaje na ekranie do końca animacji lub do kliknięcia. Spacja, Enter i Escape też zamykają panoramę. Przyciski mapy i minimapa znikają na czas panoramy i rozmowy. Kolejne pokolenia widzą na mapie krótszy podpis.
+
+W `src/scenes/landMotion.ts` efekty są rysowane 16 razy na sekundę we współrzędnych oryginalnej grafiki 1280×720. Przy zmianie ilustracji sprawdź pozycje kropli, świec i odbić. Ustawienie ograniczenia ruchu wyłącza efekty panoramy, rozsuwanie liter i falę światła na mapie.
+
+| Podgląd bez zapisu | Ruch |
+|---|---|
+| `?scene=map&vista=rootTangle` | Żywica kapie z trzech korzeni. |
+| `?scene=map&vista=floodedCaves` | Ze stalaktytów spadają krople. Po wodzie rozchodzą się kręgi, faluje odbicie dzwonnicy. |
+| `?scene=map&vista=oldCrypts` | Płomienie świec i ich blask zmieniają się w różnym rytmie. |
+| `?scene=map&vista=saltMines` | Krótkie błyski na krawędziach kryształów. |
+| `?scene=map&vista=fungalDeeps` | Zarodniki opadają spod kapeluszy i dryfują w powietrzu. |
+
 ## Mapa
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |

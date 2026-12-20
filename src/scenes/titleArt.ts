@@ -63,6 +63,15 @@ function lettering(c: Ink, title: string): void {
 
   // The pupil sits on the same centre line as the two swept-back horns.
   c.translate(-1.5, 33);
+  serpentEye(c);
+}
+
+/** The same small gilt mark separates the title from its line on a discovery. */
+export function discoverySeal(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  return plate(scene, 'discovery_eye', 220, 14, serpentEye);
+}
+
+function serpentEye(c: Ink): void {
   for (const sign of [-1, 1]) {
     c.save();
     c.scale(sign, 1);
