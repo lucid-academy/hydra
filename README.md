@@ -4,6 +4,8 @@ Browser roguelite: you are a hydra from an underground swamp, fighting the Order
 
 Play: https://lucid-academy.github.io/hydra/
 
+[Play the HD map preview](https://lucid-academy.github.io/hydra-astra-preview/) in a browser. This separate playtest stores progress in its own save slots. [Inspect the hydra at maximum zoom](https://lucid-academy.github.io/hydra-astra-preview/?scene=map&seed=123&zoom=3) or [start beside the Sunken Oak](https://lucid-academy.github.io/hydra-astra-preview/?scene=map&seed=123&near=sunkenOak&zoom=1.6) without saving.
+
 - Design: [GAME_DESIGN.md](GAME_DESIGN.md)
 - Working rules: [CLAUDE.md](CLAUDE.md)
 - Graphics spec: [docs/ASSETS.md](docs/ASSETS.md)
