@@ -2,6 +2,7 @@
 
 import * as Phaser from 'phaser';
 import { FONT } from './fonts';
+import { bezel } from './metalwork';
 import { playCue } from '../audio/SoundBoard';
 
 export interface ButtonStyle {
@@ -11,21 +12,23 @@ export interface ButtonStyle {
   border: number;
   textColor: string;
   fontSize?: string;
+  brass?: 'small' | 'primary';
 }
 
 export class Button extends Phaser.GameObjects.Container {
-  private readonly background: Phaser.GameObjects.Rectangle;
+  private readonly background: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image;
   private readonly label: Phaser.GameObjects.Text;
   private enabled = true;
 
   constructor(scene: Phaser.Scene, x: number, y: number, text: string, style: ButtonStyle, onPress: () => void) {
     super(scene, x, y);
-    this.background = scene.add
-      .rectangle(0, 0, style.width, style.height, style.fill)
-      .setStrokeStyle(1, style.border)
-      .setInteractive({ useHandCursor: true });
+    const primary = style.brass === 'primary';
+    this.background = style.brass
+      ? bezel(scene, style.width, style.height, primary)
+      : scene.add.rectangle(0, 0, style.width, style.height, style.fill).setStrokeStyle(1, style.border);
+    this.background.setInteractive({ useHandCursor: true });
     this.label = scene.add
-      .text(0, 0, text, { fontFamily: FONT.text, fontSize: style.fontSize ?? '11px', color: style.textColor })
+      .text(0, 0, text, { fontFamily: primary ? FONT.title : FONT.text, fontSize: style.fontSize ?? '11px', color: style.textColor })
       .setOrigin(0.5);
     this.add([this.background, this.label]);
     this.setSize(style.width, style.height);

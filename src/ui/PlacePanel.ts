@@ -3,8 +3,9 @@
 // one that can't be done now is greyed out, with the reason under it.
 
 import type * as Phaser from 'phaser';
-import type { GameData } from '../data';
-import { color } from '../scenes/context';
+import { discoverySeal } from '../scenes/titleArt';
+import { locationPage, TEXT_X } from './locationArt';
+import type { LocationArt } from './locationArt';
 import { Button } from './Button';
 import { FONT } from './fonts';
 import { SCREEN } from '../scaling';
@@ -19,6 +20,7 @@ export interface PlacePanelAction {
 
 /** Everything the panel shows. The HUD builds it from the run state and the data files. */
 export interface PlacePanelView {
+  art: LocationArt;
   /** "A landmark", "A threshold"... */
   kind: string;
   name: string;
@@ -32,9 +34,8 @@ export interface PlacePanelView {
   leave: string | null;
 }
 
-const WIDTH = 380;
-const ACTION = { width: 330, height: 20, gap: 4 };
-const LEAVE = { width: 110, height: 22 };
+const WIDTH = 336;
+const LEAVE = { width: 126, height: 24 };
 
 /** Where the panel's buttons are on screen (game pixels), for tests. */
 export interface PlacePanelButtons {
@@ -50,7 +51,6 @@ export class PlacePanel {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly data: GameData,
     private readonly onAction: (id: string) => void,
     private readonly onLeave: () => void,
   ) {
@@ -73,56 +73,54 @@ export class PlacePanel {
   }
 
   private build(view: PlacePanelView): void {
-    const { palette } = this.data;
-    const { width, height } = SCREEN;
     const { add } = this.scene;
     this.container.removeAll(true);
 
     // Laid out top to bottom first; the box is sized to fit and everything is then moved to centre it.
-    const parts: Phaser.GameObjects.GameObject[] = [];
-    let y = 8;
+    const parts: (Phaser.GameObjects.Text | Phaser.GameObjects.Image)[] = [];
+    const compact = view.actions.length >= 5;
+    let y = 0;
     const line = (text: string, size: number, fill: string, gapAfter: number, font: string = FONT.story): Phaser.GameObjects.Text => {
-      const t = add.text(0, y, text, { fontFamily: font, fontSize: `${size}px`, color: fill, align: 'center', wordWrap: { width: WIDTH - 30 } }).setOrigin(0.5, 0);
+      const t = add.text(0, y, text, { fontFamily: font, fontSize: `${size}px`, color: fill, align: 'center', wordWrap: { width: WIDTH } }).setOrigin(0.5, 0);
       parts.push(t);
       y += t.height + gapAfter;
       return t;
     };
-    line(view.kind, 10, palette.order.gold, 2, FONT.title);
-    line(view.name, 15, '#e8e0d0', 6, FONT.title);
-    line(view.text, 10, '#c8c0b0', 6);
-    if (view.status) line(view.status, 10, '#d8d0c0', 4);
-    if (view.result) line(view.result, 10, palette.underground.bioluminescence, 6);
-    y += 2;
+    line(view.kind, 11, '#dec089', 2, FONT.title);
+    line(view.name, compact ? 17 : 21, '#ffe2a3', 1, FONT.title);
+    parts.push(discoverySeal(this.scene).setPosition(0, y + 3).setScale(0.18));
+    y += compact ? 10 : 16;
+    line(view.text, compact ? 11 : 12, '#f2e7d2', 6);
+    if (view.status) line(view.status, 11, '#becec8', 5, FONT.text);
+    if (view.result) line(view.result, 11, '#c9e494', 6);
+    y += compact ? 0 : 6;
 
-    const style = { width: ACTION.width, height: ACTION.height, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#ffffff', fontSize: '10px' };
+    const style = { width: WIDTH, height: compact ? 21 : 25, fill: 0x103538, border: 0xa6804c, textColor: '#fff3d4', fontSize: '11px' };
     const actionButtons: Button[] = [];
     for (const action of view.actions) {
-      const button = new Button(this.scene, 0, y + ACTION.height / 2, action.label, style, () => this.onAction(action.id)).setEnabled(action.enabled);
+      const button = new Button(this.scene, 0, y + style.height / 2, action.label, style, () => this.onAction(action.id)).setEnabled(action.enabled);
+      if (!action.enabled) button.setAlpha(0.58);
       actionButtons.push(button);
-      y += ACTION.height + ACTION.gap;
+      y += style.height + 4;
       if (action.why) {
-        const why = add.text(0, y - 2, action.why, { fontFamily: FONT.text, fontSize: '9px', color: palette.order.orange }).setOrigin(0.5, 0);
-        parts.push(why);
-        y += why.height + ACTION.gap;
+        y -= 3;
+        line(action.why, 10, '#eda968', 4, FONT.text);
       }
     }
     y += 4;
     const leave = view.leave
       ? new Button(this.scene, 0, y + LEAVE.height / 2, view.leave, { ...style, width: LEAVE.width, height: LEAVE.height, fill: 0x1a1f20, border: 0x5a6a6a, fontSize: '11px' }, () => this.onLeave())
       : null;
-    y += leave ? LEAVE.height + 8 : 4;
+    y += leave ? LEAVE.height : 0;
 
-    const boxHeight = Math.min(height - 8, y);
-    // Full-screen dimmer: also stops taps from reaching the map while the panel is open.
-    const dim = add.rectangle(0, 0, width, height, 0x000000, 0.55).setInteractive();
-    const box = add.rectangle(0, 0, WIDTH, boxHeight, color(palette.underground.black), 0.96).setStrokeStyle(1, color(palette.order.gold));
-    const shift = -boxHeight / 2;
+    const boxHeight = Math.min(SCREEN.height - 12, Math.max(256, y + 32));
+    // Some combinations of eggs, inherited mutations and unavailable actions take extra lines.
+    const scale = Math.min(1, (boxHeight - 22) / y);
     const all = [...parts, ...actionButtons, ...(leave ? [leave] : [])];
     for (const part of all) {
-      const placed = part as unknown as { y: number };
-      placed.y = Math.round(placed.y + shift);
+      part.setPosition(TEXT_X, Math.round((part.y - y / 2) * scale)).setScale(part.scaleX * scale);
     }
-    this.container.add([dim, box, ...all]);
+    this.container.add([...locationPage(this.scene, view.art, boxHeight), ...all]);
     const screen = (b: Button) => ({ x: this.container.x + b.x, y: this.container.y + b.y });
     this.buttons = {
       leave: leave ? screen(leave) : null,

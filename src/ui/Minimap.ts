@@ -47,8 +47,14 @@ export class Minimap {
     const panel = scene.add
       .rectangle(left, top, width, height, color(data.palette.underground.black), 0.85)
       .setOrigin(0, 0)
-      .setStrokeStyle(1, 0x2c3a3a)
+      .setStrokeStyle(0.6, 0x856d48)
       .setInteractive();
+    const corners = scene.add.graphics().lineStyle(1, 0xc3a066);
+    for (const sx of [1, -1]) for (const sy of [1, -1]) {
+      const x = sx === 1 ? left : left + width;
+      const y = sy === 1 ? top : bottom;
+      corners.beginPath().moveTo(x + sx * 7, y).lineTo(x, y).lineTo(x, y + sy * 7).strokePath();
+    }
     panel.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       // Pointer positions are canvas pixels; the HUD's camera turns them into screen units (they differ in HD).
       const at = scene.cameras.main.getWorldPoint(pointer.x, pointer.y);

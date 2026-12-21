@@ -3,39 +3,13 @@ import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
 import { SCREEN } from '../scaling';
 import { FONT } from '../ui/fonts';
+import { gilt, plate } from '../ui/metalwork';
 import { makeSoftTextures, LIGHT_TEXTURE } from './mapLight';
 import { animateCover } from './titleMotion';
 
 type Ink = CanvasRenderingContext2D;
 const SKY_X = 438;
 const MENU_Y = 319;
-
-/** Reuse the same small, smooth textures on returning from the Book of Lineages. */
-function plate(scene: Phaser.Scene, key: string, width: number, height: number, paint: (c: Ink) => void): Phaser.GameObjects.Image {
-  const scale = 4;
-  if (!scene.textures.exists(key)) {
-    const texture = scene.textures.createCanvas(key, width * scale, height * scale)!;
-    const c = texture.context;
-    c.save();
-    c.scale(scale, scale);
-    c.translate(width / 2, height / 2);
-    paint(c);
-    c.restore();
-    texture.refresh();
-    texture.setSmoothPixelArt(false);
-  }
-  return scene.add.image(0, 0, key).setScale(1 / scale);
-}
-
-function gilt(c: Ink, top: number, bottom: number): CanvasGradient {
-  const gold = c.createLinearGradient(0, top, 0, bottom);
-  gold.addColorStop(0, '#fff3bf');
-  gold.addColorStop(0.35, '#f3c477');
-  gold.addColorStop(0.58, '#ae6528');
-  gold.addColorStop(0.84, '#efbc67');
-  gold.addColorStop(1, '#ffe4a3');
-  return gold;
-}
 
 function lettering(c: Ink, title: string): void {
   c.font = '63px ' + FONT.title;

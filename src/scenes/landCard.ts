@@ -1,7 +1,8 @@
-// The first discovery has a full vista. Later generations see a short caption over the map.
+// The first discovery has a full vista. Later generations see an illustrated strip over the map.
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { FONT } from '../ui/fonts';
+import { returnBanner } from '../ui/locationArt';
 import { color, getContext } from './context';
 import { LIGHT_TEXTURE } from './mapLight';
 import { hasPicture } from './mapScenery';
@@ -71,8 +72,8 @@ export function landCard(scene: Phaser.Scene, biomeId: string, firstEver: boolea
     return { full, layer, title };
   }
 
-  const panel = { backgroundColor: '#05090acc', padding: { x: 8, y: 3 } };
-  const title = label(biome.displayName, 305, { fontFamily: FONT.title, fontSize: '15px', color: '#e8e0d0', ...panel });
-  if (rule) label(rule, 332, { fontFamily: FONT.text, fontSize: '9px', color: '#d8e0d0', ...panel, wordWrap: { width: 380 } });
+  layer.add(returnBanner(scene, biomeId).setPosition(CENTRE, 302));
+  const title = label(biome.displayName, rule ? 288 : 302, { fontFamily: FONT.title, fontSize: '17px', color: '#ffe3a2' }).setX(CENTRE + 53);
+  if (rule) label(rule, 315, { fontFamily: FONT.text, fontSize: '10px', color: '#d8e0d0', wordWrap: { width: 264 } }).setX(CENTRE + 53);
   return { full, layer, title };
 }

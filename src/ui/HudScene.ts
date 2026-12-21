@@ -46,11 +46,13 @@ import type { EventOutcome } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { playCue } from '../audio/SoundBoard';
 import { Button } from './Button';
+import { resourceIcon } from './metalwork';
 import { GameMenu } from './GameMenu';
 import { lineages } from '../scenes/LineageKeeper';
 import { onKeyDown } from './keys';
 import { Minimap } from './Minimap';
 import { PlacePanel } from './PlacePanel';
+import { eventArt } from './locationArt';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { exposePlacePanel } from '../testHooks';
@@ -128,19 +130,18 @@ export class HudScene extends Phaser.Scene {
     // Top bar. Interactive, so taps on it don't reach the map below.
     this.add.rectangle(0, 0, width, BAR_HEIGHT, color(palette.underground.black), 0.85).setOrigin(0, 0).setInteractive();
     this.info = this.add.text(MENU_BUTTON.width + 10, 3, '', { ...mono, color: '#d8e4d0' });
-    // Resources: a small coloured square and the amount.
-    const resourceColors = { muck: '#8a5a2a', moisture: '#3f9fb8', bones: '#d8d0c0' } as const;
+    this.add.rectangle(0, BAR_HEIGHT, width, 0.55, 0xa6804c, 0.62).setOrigin(0);
     this.resourceTexts = Object.fromEntries(
       (['muck', 'moisture', 'bones'] as const).map((r) => {
         const x = RESOURCE_X[r];
-        this.add.rectangle(x, 5, 6, 6, color(resourceColors[r])).setOrigin(0, 0);
-        return [r, this.add.text(x + 9, 3, '', { ...mono, color: '#d8e4d0' })];
+        resourceIcon(this, r).setPosition(x + 2, BAR_HEIGHT / 2);
+        return [r, this.add.text(x + 11, 3, '', { ...mono, color: '#ede2c9' })];
       }),
     ) as Record<'muck' | 'moisture' | 'bones', Phaser.GameObjects.Text>;
 
     const alertX = width - ALERT_BAR_WIDTH - 36;
     this.add.text(alertX - 4, 3, text.hud.alert, { ...mono, color: palette.order.gold }).setOrigin(1, 0);
-    this.add.rectangle(alertX, 4, ALERT_BAR_WIDTH, 8, 0x000000).setOrigin(0, 0).setStrokeStyle(1, color(palette.order.gold));
+    this.add.rectangle(alertX, 4, ALERT_BAR_WIDTH, 8, 0x221717).setOrigin(0, 0).setStrokeStyle(0.6, 0xa6804c);
     this.alertFill = this.add.rectangle(alertX + 1, 5, 0, 6, color(palette.order.orange)).setOrigin(0, 0);
     this.alertValue = this.add.text(alertX + ALERT_BAR_WIDTH + 4, 3, '', { ...mono, color: palette.order.gold });
     // Where the Order starts doing more (GAME_DESIGN.md §8): a notch on the bar for each stage.
@@ -156,7 +157,7 @@ export class HudScene extends Phaser.Scene {
       width - 50,
       height - 20,
       text.hud.endTurn,
-      { width: 88, height: 28, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#e8f0e0', fontSize: '12px' },
+      { width: 88, height: 28, brass: 'primary', fill: 0x123937, border: 0xa6804c, textColor: '#fff1c9', fontSize: '11px' },
       () => this.run.endTurn(),
     );
     const words = getContext(this).data.surface.texts;
@@ -194,13 +195,12 @@ export class HudScene extends Phaser.Scene {
       this.minimap.left + VIEW_BUTTON.width / 2,
       this.minimap.top - VIEW_BUTTON.height / 2 - 2,
       '',
-      { ...VIEW_BUTTON, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#e8f0e0', fontSize: '9px' },
+      { ...VIEW_BUTTON, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#efe0c2', fontSize: '9px' },
       () => this.mapView()?.toggleView(),
     );
     this.shrinePanel = new ShrinePanel(this, getContext(this).data, () => this.run.acceptBlessing(), () => this.run.refuseBlessing());
     this.placePanel = new PlacePanel(
       this,
-      getContext(this).data,
       (id) => {
         if (id === WORK_THRESHOLD) this.run.workThreshold();
         else if (id === PASSAGE) this.run.usePassage();
@@ -217,7 +217,8 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5, 1);
     this.toasts = [];
     this.placeResult = null;
-    exposePlacePanel(() => (this.placePanel.visible ? this.placePanel.buttons : null));
+    // A queued panel isn't clickable while a discovery or a dialogue covers the map.
+    exposePlacePanel(() => (this.input.enabled && !this.run.talking && !this.mapView()?.showingVista && this.placePanel.visible ? this.placePanel.buttons : null));
     this.menu = new GameMenu(this, MENU_DEPTH, {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
       inBattle: false,
@@ -228,7 +229,7 @@ export class HudScene extends Phaser.Scene {
         this.scene.start(SceneKey.Title);
       },
     });
-    new Button(this, MENU_BUTTON.width / 2 + 3, BAR_HEIGHT / 2, text.menu.button, { ...MENU_BUTTON, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#e8f0e0' }, () => this.menu.open());
+    new Button(this, MENU_BUTTON.width / 2 + 3, BAR_HEIGHT / 2, text.menu.button, { ...MENU_BUTTON, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#efe0c2' }, () => this.menu.open());
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -630,8 +631,9 @@ export class HudScene extends Phaser.Scene {
     this.conditionsText.setText(hydra.conditions.map((c) => `${world.conditions[c.id]?.name ?? c.id} (${c.turnsLeft})`).join('  '));
     this.conditionsText.setVisible(hydra.conditions.length > 0);
     // Panels wait until the map has finished showing the walk there.
-    const shrine = pendingShrine && !this.run.animating && !this.run.talking ? map.tiles.get(hexKey(pendingShrine))?.object : null;
-    this.shrinePanel.show(shrine?.kind === 'shrine' ? (shrine.mark ? { mark: shrine.mark } : { blessingId: shrine.blessingId }) : null);
+    const shrineTile = pendingShrine && !this.run.animating && !this.run.talking ? map.tiles.get(hexKey(pendingShrine)) : null;
+    const shrine = shrineTile?.object;
+    this.shrinePanel.show(shrine?.kind === 'shrine' ? (shrine.mark ? { mark: shrine.mark } : { blessingId: shrine.blessingId }) : null, shrineTile?.biome);
     if (!pendingPlace || (this.placeResult && this.placeResult.at !== hexKey(pendingPlace))) this.placeResult = null;
     this.placePanel.show(this.run.animating || this.run.talking ? null : this.placeView());
     const share = (alert - balance.alert.min) / (balance.alert.max - balance.alert.min);
@@ -715,6 +717,7 @@ export class HudScene extends Phaser.Scene {
     const check = canUsePassage(state, rules);
     const up = state.hydra.layer === 'underground';
     return {
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: up ? 'map_passage' : 'map_passage_down' },
       kind: up ? surface.texts.wayUp : surface.texts.wayDown,
       name: passage?.name ?? '',
       text: passage?.text ?? '',
@@ -741,6 +744,7 @@ export class HudScene extends Phaser.Scene {
     const open = state.surface.castle.opened;
     const left = Math.max(1, shrinesToOpen(state, rules) - (state.surface.map.shrines.length - shrinesBurning(state)));
     return {
+      art: { biome: 'surface' },
       kind: words.kind,
       name: open && part ? part.name : (surface.places['castle']?.name ?? ''),
       text: open && part ? part.text : fill(words.shut, { left }),
@@ -790,6 +794,7 @@ export class HudScene extends Phaser.Scene {
     const cost = this.lootText(rules.brood.eggCost).replace(/\+/g, '');
     const why = (check: LairCheck) => (check.can ? null : check.why === 'cost' ? data.text.event.cantAfford : check.why === 'notInLair' ? null : words[check.why]);
     return {
+      art: { biome: data.biomes.lairBiome, figure: 'dialogue_oldMotherToad' },
       kind: words.kind,
       name: words.name,
       text: words.text,
@@ -824,6 +829,7 @@ export class HudScene extends Phaser.Scene {
       const priced = (cost: Loot) => this.lootText(cost).replace(/\+/g, '');
       const said = (o: EventOutcome) => [o.text, this.effectsText(o)].filter((part) => part).join(' ');
       return {
+        art: eventArt(event.id, event.conditions.biomes?.[0] ?? tileHere(state, state.hydra.position)!.biome),
         kind: event.quest ? fill(words.questKind, { quest: event.quest }) : words.kind,
         name: event.title,
         // A later scene of the event: what came of the last choice leads on.
@@ -870,6 +876,7 @@ export class HudScene extends Phaser.Scene {
       const data = world.places[placeId];
       if (!data) return null;
       return {
+        art: { biome: data.biome ?? place.biome, figure: data.type === 'landmark' ? undefined : `map_place_${placeId}` },
         kind: text.place.kinds[data.type],
         name: data.name,
         text: data.text,
@@ -896,9 +903,11 @@ export class HudScene extends Phaser.Scene {
       const { thresholdId, dug, digsNeeded } = threshold.object;
       const data = world.thresholds[thresholdId];
       if (!data) return null;
+      const art = { biome: threshold.biome, figure: `map_threshold_${thresholdId}` };
       if (data.sealed) {
         // A step of a mini quest: each way needs something found along it, and says what is missing.
         return {
+          art,
           kind: text.place.kinds.threshold,
           name: data.name,
           text: data.text,
@@ -915,6 +924,7 @@ export class HudScene extends Phaser.Scene {
       const headClass = data.open?.headClass ?? null;
       const label = data.dig?.label ?? (data.open ? `[${className(data.open.headClass)}] ${data.open.label}` : null);
       return {
+        art,
         kind: text.place.kinds.threshold,
         name: data.name,
         text: data.text,
