@@ -302,6 +302,21 @@ const drawShrine: PlaceholderDrawer = (scene, key, width, height) => {
   finish(g, key, width, height);
 };
 
+/** Stairs under the shaft of light if the underground Passage picture failed to load. */
+const drawPassage: PlaceholderDrawer = (scene, key, width, height) => {
+  const g = scene.make.graphics({}, false);
+  const cx = width / 2;
+  for (let i = 0; i < 7; i++) {
+    const y = height - 23 + 3 * i;
+    const half = 6 + i;
+    px(g, '#0f1718', cx - half - 1, y - 1, half * 2 + 2, 5);
+    px(g, '#49514e', cx - half, y, half * 2, 3);
+    px(g, '#a9987a', cx - half, y, half * 2, 1);
+    px(g, '#ffe4a3', cx - half + 2, y, half - 1, 1);
+  }
+  finish(g, key, width, height);
+};
+
 /** A break in the roof lights the upper steps. Keep the shaft translucent over the cave behind it. */
 const drawPassageLight: PlaceholderDrawer = (scene, key, width, height) => {
   const g = scene.make.graphics({}, false);
@@ -501,6 +516,7 @@ export const mapPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> 
   map_fog_edge: drawFogEdge,
   map_lair: drawLair,
   map_shrine: drawShrine,
+  map_passage: drawPassage,
   map_passage_light: drawPassageLight,
   map_muck: drawMuck,
   map_moisture: drawMoisture,

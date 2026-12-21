@@ -27,6 +27,8 @@ function reedSheet(scene: Phaser.Scene, key: string): string {
   const name = key + '_breeze';
   if (scene.textures.exists(name)) return name;
   const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
+  // The cut lines and the movement are authored in the original 128 × 112 grid.
+  const factor = source.width / 128;
   const { splitY, cuts } = REEDS[key]!;
   const { width, height } = source;
   const sheet = scene.textures.createCanvas(name, width * 8, height * (REED_FRAMES / 8))!;
@@ -36,24 +38,26 @@ function reedSheet(scene: Phaser.Scene, key: string): string {
     const x = (i % 8) * width;
     const y = Math.floor(i / 8) * height;
     const t = (i / REED_FRAMES) * Math.PI * 2;
-    const bend = 4 * Math.sin(t) + Math.sin(2 * t);
+    const bend = factor * (4 * Math.sin(t) + Math.sin(2 * t));
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, width, height);
     ctx.clip();
-    ctx.drawImage(source, 0, 64, width, height - 64, x, y + 64, width, height - 64);
-    for (let row = splitY; row < 64; row += 2) {
-      const shift = Math.round(bend * (64 - row) / (64 - splitY));
+    const base = 64 * factor;
+    const split = splitY * factor;
+    ctx.drawImage(source, 0, base, width, height - base, x, y + base, width, height - base);
+    for (let row = split; row < base; row += 2) {
+      const shift = Math.round(bend * (base - row) / (base - split));
       ctx.drawImage(source, 0, row, width, 2, x + shift, y + row, width, 2);
     }
     for (let j = 0; j < cuts.length - 1; j++) {
-      const left = cuts[j]!;
-      const w = cuts[j + 1]! - left;
-      const top = splitY - 14;
-      const lean = 5 * Math.sin(t - j * 0.45) + 1.5 * Math.sin(2 * t + j);
+      const left = cuts[j]! * factor;
+      const w = cuts[j + 1]! * factor - left;
+      const top = split - 14 * factor;
+      const lean = factor * (5 * Math.sin(t - j * 0.45) + 1.5 * Math.sin(2 * t + j));
       ctx.drawImage(source, left, 0, w, top, x + left + Math.round(bend + lean), y, w, top);
-      for (let row = top; row < splitY; row += 2) {
-        const shift = Math.round(bend + lean * (splitY - row) / (splitY - top));
+      for (let row = top; row < split; row += 2) {
+        const shift = Math.round(bend + lean * (split - row) / (split - top));
         ctx.drawImage(source, left, row, w, 2, x + left + shift, y + row, w, 2);
       }
     }
@@ -61,7 +65,8 @@ function reedSheet(scene: Phaser.Scene, key: string): string {
     sheet.add(i, 0, x, y, width, height);
   }
   sheet.refresh();
-  useDensity(sheet, HD_DENSITY);
+  useDensity(sheet, HD_DENSITY * factor);
+  sheet.setSmoothPixelArt(false);
   return name;
 }
 
@@ -70,27 +75,27 @@ function ripple(g: Ink, frame: number, x: number, y: number, tint: number, radiu
   for (const delay of [0, 6]) {
     const age = (frame % 20) - delay;
     if (age < 0 || age > 13) continue;
-    const r = Math.round(3 + (radius - 3) * Math.sin(age * 0.115));
-    const h = Math.round(r / 3);
+    const r = 3 + (radius - 3) * Math.sin(age * 0.115);
+    const h = r / 3;
     const alpha = (delay ? 0.67 : 1) * (1 - (age / 14) ** 2);
-    g.fillStyle(0x102e33, 0.7 * alpha).fillRect(x - h - 1, y + h + 1, h * 2 + 3, 2);
-    g.fillStyle(tint, alpha).fillRect(x - h - 1, y + h, 2 * h + 2, 2);
-    g.fillRect(x - h + 1, y - h, 2 * h, 1);
-    if (h > 1) {
-      g.fillRect(x - r, y - 1, 2, 3).fillRect(x + r - 2, y, 2, 2);
-      g.fillRect(x - r + 2, y + h - 1, h + 1, 1).fillRect(x + r - h - 2, y - h + 1, h, 1);
+    // The outer wave is strongest at its near lip. Leave gaps where it catches no light.
+    g.lineStyle(0.9, 0x102e33, 0.52 * alpha).strokeEllipse(x, y + 0.8, 2 * r, 2 * h);
+    for (const [start, end, strength] of [[0.35, 2.45, 0.92], [3.4, 5.85, 0.55]] as const) {
+      g.lineStyle(0.9, tint, alpha * strength).beginPath();
+      g.moveTo(x + r * Math.cos(start), y + h * Math.sin(start));
+      for (let a = start + 0.2; a < end; a += 0.2) g.lineTo(x + r * Math.cos(a), y + h * Math.sin(a));
+      g.strokePath();
     }
   }
 }
 
 /** Several fireflies stay close to the warm pool, bobbing and brightening out of step. */
 function firefly(g: Ink, frame: number, x: number, y: number): void {
-  const u = Math.round(x + 13 * Math.sin(frame * 0.13) + 4 * Math.sin(frame * 0.31));
-  const v = Math.round(y + 9 * Math.sin(frame * 0.17) + 3 * Math.cos(frame * 0.43));
+  const u = x + 13 * Math.sin(frame * 0.13) + 4 * Math.sin(frame * 0.31);
+  const v = y + 9 * Math.sin(frame * 0.17) + 3 * Math.cos(frame * 0.43);
   const light = 0.64 + 0.36 * Math.sin(frame * 0.36);
-  g.fillStyle(0xbde732, 0.14 * light).fillRect(u - 6, v - 4, 13, 9).fillRect(u - 4, v - 6, 9, 13);
-  g.fillStyle(0xd0f544, 0.57 * light).fillRect(u - 3, v - 1, 7, 3).fillRect(u - 1, v - 3, 3, 7);
-  g.fillStyle(0xfffba6, light).fillRect(u - 1, v - 1, 3, 3);
+  for (let r = 7; r >= 2; r--) g.fillStyle(0xc9f244, light * (0.46 / r)).fillCircle(u, v, r);
+  g.fillStyle(0xfffba6, light).fillCircle(u, v, 1.15);
 }
 
 /** A small gas bubble in the wet clay. Its highlight splits as the bubble bursts. */

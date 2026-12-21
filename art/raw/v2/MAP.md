@@ -6,7 +6,9 @@ These five source images were made with the built-in OpenAI image generator in C
 
 Draw one wingless, heavily built quadrupedal hydra in dark 16-bit pixel art. Three distinct heads fan out on short arching necks from one broad armoured chest. Brace the beast low on muscular front legs with enormous ivory talons. The highest head roars to the right, with both outer heads lower and looking outwards. Leave daylight between the heads. Match the cover's swept black spines, warm gold over bronze scales, pale throat plates, glowing amber eyes, red mouths and fangs. Three-quarter strategy view, light from the upper left. Square transparent canvas. No scenery, wings or coils. Preserve the silhouette at map scale.
 
-The whole image maps to `map_hydra`. The game builds the idle poses from the 64 × 64 HD sprite. Keep the toe positions fixed and check the neck joints in [mapHydra.ts](../../../src/scenes/mapHydra.ts) if the silhouette changes.
+The whole image maps to `map_hydra`. The game draws each idle pose from a 384 × 384 sprite on a single padded 480 × 480 canvas. Keep the toe positions fixed and check the neck joints in [mapHydra.ts](../../../src/scenes/mapHydra.ts) if the silhouette changes.
+
+The importer and loader share [the same pixel densities](../../../src/assets/density.ts). Fixed screens use two pixels per layout unit. Map artwork uses four to twelve, with more detail for the hero than for background scenery. A 32-unit hero takes up 384 pixels at maximum canvas scale and 3× wheel zoom. The logical size and foot anchor stay fixed. New files must pass the frame dimension checks in `tests/density.test.ts`.
 
 ## [Ground deposits](key_art_deposits.png)
 

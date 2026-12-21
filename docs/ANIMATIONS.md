@@ -113,7 +113,7 @@ W `src/scenes/landMotion.ts` efekty są rysowane 16 razy na sekundę we współr
 |---|---|---|---|---|---|---|---|
 | Hydra idzie po mapie (map_hydra) | kod: przesuw o heks co 130 ms, przy każdym kroku przechył 5° (na zmianę w lewo i w prawo) i rozciągnięcie w górę o 7% (`SLITHER` w MapScene), kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 32×32 | – | stopy (dół środka) | bez odbicia (środkowa głowa patrzy w prawo) | jest |
 | Światła (leże, kapliczki, źródła, grzyby, pochodnie) | kod: map_glow barwione i dodawane do obrazu | – | 64×64 | – | środek | – | jest |
-| Hydra podczas postoju | kod, trzy szyje zginają się niezależnie, a boczne głowy wysuwają języki. Gra składa klatki z jednego obrazka przy pierwszym wejściu na mapę | 96 | 32×32, z zapasem na ruch głów 40×40 | 12 | nieruchome łapy i tułów | w obie strony | jest |
+| Hydra podczas postoju | Trzy szyje zginają się niezależnie, a boczne głowy wysuwają języki. Gra składa bieżącą klatkę z jednego obrazka 384×384 px. Cykl trwa 8 sekund. | 160 | 32×32, z zapasem na ruch głów 40×40 | 20 | nieruchome łapy i tułów | w obie strony | jest |
 | Trzciny | kod, grupy łodyg uginają się kolejno pod wpływem podmuchu. Korzenie i lilie pozostają w miejscu | 32 | 64×56 | 10 | podstawa kępy | jak kępa | jest |
 | Świetliki przy leżu | kod, cztery świetliki krążą nad brzegiem i przygasają w różnym rytmie | – | jak w ASSETS | 10 | skraj wody | w obie strony | jest |
 | Oczka wody i fale | kod, kręgi rozchodzą się między kamieniami w płytkiej wodzie, przy leżu i zalanej kaplicy | – | jak w ASSETS | 10 | powierzchnia wody | na boki | jest |

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkCrossReferences, loadGameData } from '../src/data';
 import { balanceSchema, combosSchema, worldSchema } from '../src/data/schemas';
 import { DataError, validateData } from '../src/data/validate';
-import { placeholderFor } from '../src/assets/placeholders';
+import { optionalPicture, placeholderFor } from '../src/assets/placeholders';
 import { isTerrainTextureKey } from '../src/assets/terrain';
 
 describe('data files', () => {
@@ -20,6 +20,16 @@ describe('data files', () => {
 });
 
 describe('map graphics', () => {
+  it('can draw every essential map object when its file fails to load', () => {
+    const { images } = loadGameData().manifest;
+    for (const key of Object.keys(images)) {
+      if (key.startsWith('map_') && !optionalPicture(key)) expect(placeholderFor(key), key).toBeDefined();
+    }
+    expect(optionalPicture('map_landmark_rootTangle')).toBe(true);
+    expect(optionalPicture('map_place_sunkenOak')).toBe(false);
+    expect(optionalPicture('map_passage')).toBe(false);
+  });
+
   it('every biome has its ground, rock and decoration images in the manifest', () => {
     const { manifest, biomes } = loadGameData();
     const missing: string[] = [];
