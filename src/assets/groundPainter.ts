@@ -107,6 +107,9 @@ interface WallStrip {
   colours: Uint32Array;
 }
 
+/** Close views get six source pixels per world unit. Only the visible area needs this extra layer. */
+export const GROUND_DETAIL = 3;
+
 export interface GroundSpec {
   layout: HexLayout;
   /** Pixels per screen unit (2 in HD). */
@@ -177,7 +180,9 @@ export class GroundPainter {
     shoreTint?: number;
     offsetX: number;
     offsetY: number;
+    mean: [number, number, number];
     wall: WallStrip | null;
+    closeWall: WallStrip | null;
     terraceFace: number;
   }>;
   /** Which hex each pixel lies in (borders already wandering), worked out in tiles of 64×64 pixels when first needed. */
@@ -201,6 +206,7 @@ export class GroundPainter {
       offsetX: Math.floor(hash(i, 1, spec.seed) * t.pixels.width),
       offsetY: Math.floor(hash(i, 2, spec.seed) * t.pixels.height),
       wall: t.wall && this.liftPx > 0 ? wallStrip(t.wall, this.liftPx) : null,
+      closeWall: t.wall && this.liftPx > 0 ? wallStrip(t.wall, this.liftPx * GROUND_DETAIL, GROUND_DETAIL) : null,
       terraceFace: t.terraceFace ?? i,
     }));
     this.water = Uint8Array.from(textures, (t) => (t.kind === 'water' ? 1 : 0));
@@ -473,6 +479,83 @@ export class GroundPainter {
   }
 
   /**
+   * Resolve a small area of an existing painting at close zoom. Keep its lighting and exact footprint,
+   * but restore the fine wall art and add smaller ripples, pebbles and fissures to the painted materials.
+   * The same pass works on a flat chunk and on a sorted rock cut from a sheet. Neither reveals new pixels.
+   */
+  detail(out: Pixels, x0: number, y0: number, source: Pixels, sx = 0, sy = 0): void {
+    const scale = GROUND_DETAIL;
+    const width = out.width / scale;
+    const height = out.height / scale;
+    const { rock, known, texture } = this.grid;
+    const pixels = out.data;
+    const base = source.data;
+    const lift = this.liftPx;
+    // As rows advance, only one new row of rock can become the foot in front of this one.
+    const front = new Int32Array(width).fill(-1);
+    const cliff = new Int32Array(width).fill(-1);
+    pixels.fill(0);
+    for (let row = -lift; row < height; row++) {
+      const y = row + y0;
+      for (let col = 0; col < width; col++) {
+        const x = col + x0;
+        const head = this.idAt(x, y + lift);
+        if (head >= 0 && rock[head] && known[head]) {
+          front[col] = row + lift;
+          cliff[col] = head;
+        }
+        if (row < 0) continue;
+        const o = ((sy + row) * source.width + sx + col) * 4;
+        if (!base[o + 3]) continue;
+        const foot = front[col]! - row;
+        const id = foot >= 0 ? cliff[col]! : this.idAt(x, y);
+        const material = this.textures[texture[id]!]!;
+        const wall = foot >= 0 && foot < lift && material.wall;
+        const red = base[o]!, green = base[o + 1]!, blue = base[o + 2]!;
+        const start = (row * out.width + col) * scale * 4;
+        if (wall && material.closeWall) {
+          const fine = material.closeWall;
+          const down = lift - 1 - foot;
+          const colour = wall.colours[down * wall.width + x % wall.width]!;
+          // Estimate illumination from the original sample. At the outer edge even a bright
+          // strand of moss fades to the same black as the cliff beneath it.
+          const light = Math.max(0, Math.min(1.6, (red + 2 * green + blue - 33) / Math.max(32, luma(colour) - 33)));
+          for (let dy = 0; dy < scale; dy++) {
+            const pos = (down * scale + dy) * fine.width + (x * scale) % fine.width;
+            for (let dx = 0; dx < scale; dx++) {
+              const sample = fine.colours[pos + dx]!;
+              const i = start + (dy * out.width + dx) * 4;
+              pixels[i] = red + ((sample >> 16) - (colour >> 16)) * light;
+              pixels[i + 1] = green + (((sample >> 8) & 255) - ((colour >> 8) & 255)) * light;
+              pixels[i + 2] = blue + ((sample & 255) - (colour & 255)) * light;
+              pixels[i + 3] = 255;
+            }
+          }
+          continue;
+        }
+        // Cross two scales of the very same material. Retain the large painted forms,
+        // with smaller clusters of the original texture following the same palette.
+        const tx = ((x + material.offsetX) * scale) % material.width;
+        const ty = ((y + material.offsetY) * scale) % material.height;
+        const light = Math.min(1, Math.max(0, (red + 2 * green + blue - 33) / 90));
+        const grain = (material.kind === 'water' ? 0.62 : 0.43) * light;
+        const data = material.data;
+        for (let dy = 0; dy < scale; dy++) {
+          const line = ((ty + dy) % material.height) * material.width;
+          for (let dx = 0; dx < scale; dx++) {
+            const j = (line + (tx + dx) % material.width) * 4;
+            const i = start + (dy * out.width + dx) * 4;
+            pixels[i] = red + (data[j]! - material.mean[0]) * grain;
+            pixels[i + 1] = green + (data[j + 1]! - material.mean[1]) * grain;
+            pixels[i + 2] = blue + (data[j + 2]! - material.mean[2]) * grain;
+            pixels[i + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+
+  /**
    * How dark the ground shows, in squares of `cell` screen units (`across` × `down` of them, row by row): the darkness
    * (`levels`, by hex index) of the hex whose colour shows in the middle of each square, 1 where none does.
    * Far from any change of darkness that is simply the darkness of the hexes around; only near one is each pixel's
@@ -667,9 +750,9 @@ export class GroundPainter {
  * Reduce each biome's wall once, before bending it around the cliffs. Pick the pixel of median brightness in
  * each source block: this drops isolated specks without blurring the pixel art or mixing new colours into it.
  */
-function wallStrip(pixels: Pixels, height: number): WallStrip {
+function wallStrip(pixels: Pixels, height: number, scale = 1): WallStrip {
   const { data } = calm(pixels, 'rock');
-  const width = Math.max(1, Math.round(pixels.width * height / pixels.height));
+  const width = scale * Math.max(1, Math.round(pixels.width * height / pixels.height / scale));
   const colours = new Uint32Array(width * height);
   const block: number[] = [];
   const brightness = (i: number) => data[i]! + 2 * data[i + 1]! + data[i + 2]!;
@@ -690,7 +773,7 @@ function wallStrip(pixels: Pixels, height: number): WallStrip {
 }
 
 /** A texture with less contrast, and darkened if on average it is brighter than its kind allows. */
-function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; width: number; height: number } {
+function calm(pixels: Pixels, kind: SurfaceKind): Pixels & { mean: [number, number, number] } {
   const { contrast, maxBrightness, brightness } = CALM[kind];
   const count = pixels.width * pixels.height;
   let [r, g, b] = [0, 0, 0];
@@ -709,8 +792,10 @@ function calm(pixels: Pixels, kind: SurfaceKind): { data: Uint8ClampedArray; wid
     data[i + 2] = (b + (pixels.data[i + 2]! - b) * contrast) * scale;
     data[i + 3] = 255;
   }
-  return { data, width: pixels.width, height: pixels.height };
+  return { data, width: pixels.width, height: pixels.height, mean: [r * scale, g * scale, b * scale] };
 }
+
+const luma = (colour: number) => (colour >> 16) + 2 * ((colour >> 8) & 255) + (colour & 255);
 
 /** Chamfer distance to unexplored space, in thirds of a pixel (3 straight, 4 diagonal).
  * The margin around each paint box covers the entire fade, including at chunk seams. */

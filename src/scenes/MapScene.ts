@@ -135,14 +135,14 @@ const TOKEN_IN_FRONT = 7;
  * With a mouse: the way to the hex under the pointer, as dots this far apart (starting this far from the hydra),
  * and a ring this big around the hex at its end (screen units).
  */
-const PATH_DOTS = { spacing: 6, radius: 1.1, start: 8, ringWidth: 20, ringHeight: 12, stroke: 1.25, alpha: 0.9 } as const;
+const PATH_DOTS = { spacing: 5.5, radius: 0.95, start: 8, ringWidth: 20, ringHeight: 12, stroke: 0.75, alpha: 0.94, colour: 0xffe6a8 } as const;
 /** Shadows under things standing on the ground, this share of their width (screen units, within min and max). */
 const CONTACT_SHADOW = { share: 0.6, min: 8, max: 40 } as const;
 /**
  * A travel plan (as in Heroes): dots to the hex picked, bright as far as the hydra gets this turn and faint after,
  * a bigger dot where each turn ends, and how many turns the journey takes by the ring at its end.
  */
-const JOURNEY = { laterAlpha: 0.4, turnEndRadius: 2.2 } as const;
+const JOURNEY = { laterAlpha: 0.5, turnEndRadius: 2.1 } as const;
 /**
  * Places stand on a wider, fainter patch of shadow too (this share of their width, this dark), so they sit in the
  * ground rather than on it.
@@ -298,6 +298,7 @@ export class MapScene extends Phaser.Scene {
   private reach!: MapReach;
   /** The way to the hex under the mouse. */
   private path!: Phaser.GameObjects.Graphics;
+  private pathWeight = 1;
   /** The travel plan: the hex picked with a first click (the second one sets off), its dots and the turns it takes. */
   private journey: Hex | null = null;
   private journeyDots!: Phaser.GameObjects.Graphics;
@@ -496,7 +497,7 @@ export class MapScene extends Phaser.Scene {
     this.journey = null;
     this.journeyDots = this.add.graphics().setDepth(DEPTH.mark);
     this.journeyTurns = this.add
-      .text(0, 0, '', { fontFamily: FONT.title, fontSize: '10px', color: getContext(this).data.palette.underground.bioluminescence })
+      .text(0, 0, '', { fontFamily: FONT.title, fontSize: '10px', color: '#ffe6a8', stroke: '#081211', strokeThickness: 2 })
       .setOrigin(0, 1)
       .setDepth(DEPTH.hint)
       .setVisible(false);
@@ -1113,17 +1114,22 @@ export class MapScene extends Phaser.Scene {
     }
     const { turns, path } = journey;
     this.dotsAlong(dots, path, (step) => (turns[step] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha));
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
     for (let i = 0; i < path.length - 1; i++) {
       if (turns[i] === turns[i + 1]) continue;
       const end = hexToPixel(LAYOUT, path[i]!);
-      dots.fillStyle(colour, turns[i] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha).fillCircle(end.x, end.y, JOURNEY.turnEndRadius);
+      this.pathDot(dots, end.x, end.y, JOURNEY.turnEndRadius, turns[i] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha);
     }
     const days = turns[turns.length - 1]! + 1;
     if (days > 1) {
       const last = hexToPixel(LAYOUT, path[path.length - 1]!);
-      this.journeyTurns.setText(String(days)).setPosition(last.x + PATH_DOTS.ringWidth / 2, last.y).setVisible(true);
+      this.journeyTurns.setText(String(days)).setScale(this.pathWeight).setPosition(last.x + PATH_DOTS.ringWidth / 2, last.y).setVisible(true);
     }
+  }
+
+  /** A fine dark edge keeps a trail visible over light rock and water. */
+  private pathDot(g: Phaser.GameObjects.Graphics, x: number, y: number, radius: number, alpha: number): void {
+    g.fillStyle(0x081211, 0.77 * alpha).fillCircle(x, y, (radius + 0.55) * this.pathWeight);
+    g.fillStyle(PATH_DOTS.colour, alpha).fillCircle(x, y, radius * this.pathWeight);
   }
 
   /**
@@ -1132,7 +1138,6 @@ export class MapScene extends Phaser.Scene {
    */
   private dotsAlong(g: Phaser.GameObjects.Graphics, way: readonly Hex[], alphaOf: (step: number) => number): void {
     const points = [this.run.state.hydra.position, ...way].map((h) => hexToPixel(LAYOUT, h));
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
     let along = PATH_DOTS.start;
     let walked = 0;
     const end = points.slice(1).reduce((sum, p, i) => sum + Phaser.Math.Distance.BetweenPoints(points[i]!, p), 0) - PATH_DOTS.ringWidth / 2;
@@ -1140,16 +1145,18 @@ export class MapScene extends Phaser.Scene {
       const from = points[i - 1]!;
       const to = points[i]!;
       const length = Phaser.Math.Distance.BetweenPoints(from, to);
-      g.fillStyle(colour, alphaOf(i - 1));
+      const alpha = alphaOf(i - 1);
       for (; along <= walked + length && along < end; along += PATH_DOTS.spacing) {
         const t = (along - walked) / length;
-        g.fillCircle(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, PATH_DOTS.radius);
+        this.pathDot(g, from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, PATH_DOTS.radius, alpha);
       }
       walked += length;
     }
     const last = points[points.length - 1]!;
-    g.lineStyle(PATH_DOTS.stroke, colour, alphaOf(way.length - 1));
-    g.strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
+    const alpha = alphaOf(way.length - 1);
+    const stroke = PATH_DOTS.stroke * this.pathWeight;
+    g.lineStyle(stroke * 2.3, 0x081211, 0.6 * alpha).strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
+    g.lineStyle(stroke, PATH_DOTS.colour, alpha).strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
   }
 
   /** Draws the light again: the hydra's, every glow in sight or remembered, and the encounters the mycelium tells about. */
@@ -1765,6 +1772,13 @@ export class MapScene extends Phaser.Scene {
   /** Things worth finding grow against the ground when the view is far (GAME_DESIGN.md §5.9). */
   private growIcons(): void {
     this.reach.zoom(this.zoomNow());
+    // Thin the trail when zoomed in. Replan only when its visible weight changes.
+    const weight = Math.round(6 / Math.sqrt(this.zoomNow())) / 6;
+    if (weight !== this.pathWeight) {
+      this.pathWeight = weight;
+      this.path.clear();
+      if (this.journey) this.drawJourney();
+    }
     const scale = Math.min(ICON_GROWTH_MAX, Math.max(1, 1 / this.zoomNow()));
     if (Math.abs(scale - this.iconScale) < 0.01) return;
     this.iconScale = scale;

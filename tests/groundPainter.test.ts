@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GroundPainter, HexGrid } from '../src/assets/groundPainter';
+import { GROUND_DETAIL, GroundPainter, HexGrid } from '../src/assets/groundPainter';
 import type { GroundTexture } from '../src/assets/groundPainter';
 import type { Pixels } from '../src/assets/terrain';
 import { hexesInRange, hexToPixel } from '../src/sim/hex';
@@ -72,6 +72,45 @@ function differences(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
 }
 
 describe('painting the map ground', () => {
+  it('resolves details from the wall strip but keeps the same silhouette on a chunk and its sorted rock', () => {
+    const { painter, grid } = makePainter((h) => h.r >= 0, 7, stripedWall());
+    const rock = grid.index(0, 0);
+    const ground = paintAll(painter);
+    const block = paintAll(painter, rock);
+    const scale = GROUND_DETAIL;
+    const detail = (source: Pixels, x: number, y: number, w: number, h: number) => {
+      const width = w * scale, height = h * scale;
+      const pixels = { width, height, data: new Uint8ClampedArray(width * height * 4) };
+      painter.detail(pixels, x, y, source, x, y);
+      return pixels;
+    };
+    const x = 225, y = 175;
+    const enlarged = detail(ground, x, y, 80, 90);
+    const sorted = detail(block, x, y, 80, 90);
+    const right = detail(ground, x + 40, y, 40, 90);
+    let incorrect = 0, finer = 0, seen = 0;
+    for (let row = 0; row < enlarged.height; row++) {
+      for (let col = 0; col < enlarged.width; col++) {
+        const o = 4 * (row * enlarged.width + col);
+        const sx = x + Math.floor(col / scale), sy = y + Math.floor(row / scale);
+        if (alphaAt(enlarged, col, row) !== alphaAt(ground, sx, sy)) incorrect++;
+        if (alphaAt(sorted, col, row) !== alphaAt(block, sx, sy)) incorrect++;
+        if (alphaAt(sorted, col, row)) {
+          seen++;
+          for (let c = 0; c < 4; c++) if (sorted.data[o + c] !== enlarged.data[o + c]) incorrect++;
+          if (col % scale && enlarged.data[o] !== enlarged.data[o - 4]) finer++;
+        }
+        if (col >= right.width) {
+          const j = 4 * (row * right.width + col - right.width);
+          for (let c = 0; c < 4; c++) if (right.data[j + c] !== enlarged.data[o + c]) incorrect++;
+        }
+      }
+    }
+    expect(incorrect).toBe(0);
+    expect(finer).toBeGreaterThan(100);
+    expect(seen).toBeGreaterThan(1000);
+  });
+
   it('paints nothing the hydra does not know', () => {
     const { painter } = makePainter(() => false);
     const pixels = paintAll(painter);
