@@ -117,7 +117,10 @@ Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powier
 - Leże zostaje na -1. Zakon słabnie z głębokością: im niżej, tym mniej go widać.
 - Każde pokolenie zaczyna od -1. Pamięć rodu (§12) odkrywa znane już przejścia w dół.
 - Głębsze mapy mają tę samą skalę co -1 (§5.1, „Skala”). Jeśli to będzie problem z wydajnością, poziomy wczytują się osobno.
-- Zejście nie jest dostępne od razu (§4); istnieje droga na skróty dla bystrego gracza (`TODO(design)`).
+- Zejście nie jest dostępne od razu (§4). Zwykłą drogę na -2 otwiera przetrwany Great Burning; niższe poziomy otwierają klucze z questów na poziomie wyżej (decyzja Piotra z 2026-12-22). Szczegóły kluczy: `TODO(design)`.
+- **Skrót dla bystrego gracza:** Cinder Scar. Hydra zwabia Cinderkin czymś gorącym, a rój przetapia skałę w dół, z pominięciem zwykłej drogi (decyzja Piotra z 2026-12-22). Ile poziomów da się tak przeskoczyć i co jest „gorące”: `TODO(design)`.
+- **Powrót:** hydra może wracać na wyższy poziom tym samym przejściem, bo leże jest na -1 (decyzja Piotra z 2026-12-22).
+- **Biomy poziomów** (decyzja Piotra z 2026-12-22): każdy głębszy poziom ma swój główny biom: -2 kopalnie kultystów, -3 popielne żyły, -4 ule-katedry Cinderkin, -5 ruiny miast The Hushed. Biomy zazębiają się między sąsiednimi poziomami: Fungal Deeps bywa na -1 i -2, Salt Mines także na -2, bo łączą się z kultystami. Dzięki temu mapy są ciekawsze. Biomy nadal muszą być duże i spójne, a nie porozrywane na drobne kawałki. Nazwy angielskie nowych biomów: `TODO(design)`.
 - Treść poziomów:
 
 | Poziom | Co gracz tu poznaje |
@@ -602,7 +605,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
-- **Poziomy głębokości (§5.1):** jaka droga na skróty w dół dla bystrego gracza; jakie biomy na poziomach -2 do -5; co dokładnie robi Zakon niżej; czy można wrócić na wyższy poziom.
+- **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -5; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
 - **Odrost (pomysł Piotra po playteście M1b):** nowe głowy są mniejsze i na początku zadają połowę obrażeń, żeby odrost nie dawał od razu siły. Głowy potem rosną, i dlatego z czasem hydra jest mocna. Do ustalenia: od czego rosną (doświadczenie z walk, błogosławieństwa, czas). Decyzja Piotra z 2026-10-23: jeszcze nie wprowadzamy; najpierw gra z pełnym składem klas.
