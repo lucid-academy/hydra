@@ -201,6 +201,18 @@ export function runRulesFrom(data: GameData): RunRules {
     },
     experience: experienceRulesFrom(data),
     surface: surfaceRulesFrom(data),
+    depths: {
+      stairsDownRing: data.depths.stairsDownRing,
+      stairsMovement: data.depths.stairsMovement,
+      levels: data.depths.levels.map((l) => ({
+        level: l.level,
+        name: l.name,
+        opensWith: l.opensWith,
+        landingBiome: l.landingBiome,
+        encounterTierBonus: l.encounterTierBonus,
+        rings: l.rings.map((r) => ({ mainBiomes: r.mainBiomes, patchBiomes: weighted(r.patchBiomes) })),
+      })),
+    },
     castle: {
       gate: { shrinesOut: data.castle.gate.shrinesOut, staysOpen: data.castle.gate.staysOpen },
       parts: data.castle.parts.list.map((p) => ({ id: p.id, groupId: p.group, eternalFlame: p.eternalFlame })),

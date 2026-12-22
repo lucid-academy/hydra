@@ -11,7 +11,7 @@ import type { Lineage, Profile } from '../sim/lineage';
 import type { RunState } from '../sim/turn';
 
 export const PROFILE_FORMAT = 2;
-export const RUN_FORMAT = 9;
+export const RUN_FORMAT = 10;
 
 /** The run of the living hydra, with whose it is (a lineage's number and the hydra's generation). */
 export interface SavedRun {
@@ -195,6 +195,11 @@ export function readRun(text: string | null): SavedRun | null {
     if (!isObject(state.hydra) || !Array.isArray(state.hydra.heads) || !isObject(state.story) || typeof state.turn !== 'number') return null;
     // The surface (M4): its own map and what the hydra knows of it.
     if (!isObject(state.surface) || !isObject(state.surface.map) || !(state.surface.map.tiles instanceof Map) || !(state.surface.visibility instanceof Map)) return null;
+    // The deeper levels (GAME_DESIGN.md §5.1): each made level has its own map and what the hydra knows of it.
+    if (!isObject(state.depths) || !isObject(state.depths.levels)) return null;
+    for (const level of Object.values(state.depths.levels)) {
+      if (!isObject(level) || !isObject(level.map) || !(level.map.tiles instanceof Map) || !(level.visibility instanceof Map)) return null;
+    }
     return { lineage: saved.lineage, generation: saved.generation, state: state as unknown as RunState };
   } catch {
     return null;

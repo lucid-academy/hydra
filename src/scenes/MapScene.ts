@@ -16,7 +16,8 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { encountersRevealed, hiddenUnlessWithin, isNight, knownDraughts, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { encountersRevealed, hiddenUnlessWithin, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
@@ -368,6 +369,7 @@ export class MapScene extends Phaser.Scene {
     }
     const { near, reveal, say, vista, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
     if (firstTime && surface) this.run.surfaceForTest();
+    if (firstTime && !surface && getContext(this).params.depth !== null) this.run.depthForTest(getContext(this).params.depth!);
     if (firstTime && getContext(this).params.castle !== null) this.run.castleForTest(getContext(this).params.castle!);
     if (firstTime && night) this.run.nightForTest();
     if (firstTime && getContext(this).params.mutations.length > 0) this.run.mutationsForTest(getContext(this).params.mutations);
@@ -468,6 +470,11 @@ export class MapScene extends Phaser.Scene {
     return visibilityOf(this.run.state, this.layer);
   }
 
+  /** The underground level drawn (level -1 under the surface), with its hints. */
+  private get level(): UndergroundLevel {
+    return levelOf(this.run.state, this.layer);
+  }
+
   private get onSurface(): boolean {
     return this.layer === 'surface';
   }
@@ -476,7 +483,7 @@ export class MapScene extends Phaser.Scene {
     this.scenery = new Map();
     makeLaneTextures(this);
     const clumps = this.onSurface ? new Map<string, Piece[]>() : this.planClumps();
-    const bigClumps = this.onSurface ? [] : planBigClumps(this.run.state.map, this.run.state.seed, (biome) => this.sceneryOf(biome));
+    const bigClumps = this.onSurface ? [] : planBigClumps(this.level.map, this.run.state.seed, (biome) => this.sceneryOf(biome));
     const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c]));
     const covered = new Set(bigClumps.flatMap((c) => c.covers.map(hexKey)));
     this.chamberGlows = this.onSurface ? [] : this.planChamberGlows();
@@ -535,7 +542,7 @@ export class MapScene extends Phaser.Scene {
   /** The chambers' own lights (and the lair swamp's), in their biome's glow colour. */
   private planChamberGlows(): ChamberGlow[] {
     const { biomes } = getContext(this).data;
-    const map = this.run.state.map;
+    const map = this.level.map;
     const lairSwamp = [...map.tiles.values()].filter((t) => t.region === 'lair' && t.terrain !== 'rock').map((t) => t.hex);
     return [...map.layout.chambers.map((c) => c.hexes), lairSwamp].flatMap((hexes) => {
       if (hexes.length === 0) return [];
@@ -565,7 +572,8 @@ export class MapScene extends Phaser.Scene {
   /** The background sound of where the hydra is: underground, of the biome she is in. */
   private playAmbience(): void {
     const { hydra } = this.run.state;
-    setAmbience(this, hydra.layer, hydra.layer === 'underground' ? this.run.state.map.tiles.get(hexKey(hydra.position))?.biome : undefined);
+    const below = hydra.layer !== 'surface';
+    setAmbience(this, below ? 'underground' : 'surface', below ? this.shown.tiles.get(hexKey(hydra.position))?.biome : undefined);
   }
 
   /** Chambers of biomes not found yet glow through the dark near what the hydra sees; found ones stop. */
@@ -865,6 +873,9 @@ export class MapScene extends Phaser.Scene {
         return this.onSurface ? 'map_passage_down' : 'map_passage';
       case 'castle':
         return this.run.state.surface.castle.opened ? 'map_castle_open' : 'map_castle';
+      case 'stairs':
+        // Down: an arch over steps into the dark; up: steps with daylight of the level above on them.
+        return object.down ? 'map_stairs_down' : 'map_stairs_up';
       default:
         return `map_${object.kind}`;
     }
@@ -919,6 +930,11 @@ export class MapScene extends Phaser.Scene {
       light('#d0e4dc', 0.8, 0.35, 8);
       view.objectExtras.push(this.add.image(x, feet, 'map_passage_light').setOrigin(0.5, 1).setDepth(this.standingDepth(feet)).setBlendMode(Phaser.BlendModes.SCREEN));
     }
+    if (object.kind === 'stairs' && !object.down) {
+      light('#d0e4dc', 0.8, 0.35, 8);
+      view.objectExtras.push(this.add.image(x, feet, 'map_passage_light').setOrigin(0.5, 1).setDepth(this.standingDepth(feet)).setBlendMode(Phaser.BlendModes.SCREEN));
+    }
+    if (object.kind === 'stairs' && object.down) light('#c8503a', 0.7, 0.4, 6);
     if (object.kind === 'encounter' && object.tier >= 3) light(palette.order.orange, 0.6, 0.6, 22, 12);
     if (object.kind === 'threshold' && object.thresholdId === 'smoulderingSeam') light(palette.order.orange, 0.6, 0.5, 8);
     if (object.kind === 'threshold' && object.thresholdId === 'sealedDoor') light(EVENT_GLOW, 0.45, 0.3, 14);
@@ -1241,7 +1257,7 @@ export class MapScene extends Phaser.Scene {
     const wanted = sporeCloudKeys(state, seen, rules);
     for (const key of wanted) {
       if (this.spores.has(key)) continue;
-      const tile = state.map.tiles.get(key)!;
+      const tile = this.shown.tiles.get(key)!;
       const { x, y } = hexToPixel(LAYOUT, tile.hex);
       const glow = color(biomes.biomes[tile.biome]?.colors.glow ?? '#c65bd6');
       const grey = color(SPORES.greyTint);
@@ -1298,8 +1314,9 @@ export class MapScene extends Phaser.Scene {
     }
 
     const echoKeys = new Set<string>();
-    for (const echo of state.echoes) {
-      if (state.visibility.has(hexKey(echo.source))) continue;
+    const level = this.level;
+    for (const echo of level.echoes) {
+      if (level.visibility.has(hexKey(echo.source))) continue;
       const key = hexKey(echo.mark);
       echoKeys.add(key);
       if (this.echoes.has(key)) continue;
@@ -1316,11 +1333,11 @@ export class MapScene extends Phaser.Scene {
     }
 
     const hotKeys = new Set<string>();
-    for (const [key, lastTurn] of Object.entries(state.hotUntil)) {
-      if (lastTurn < state.turn || !state.visibility.has(key)) continue;
+    for (const [key, lastTurn] of Object.entries(level.hotUntil)) {
+      if (lastTurn < state.turn || !level.visibility.has(key)) continue;
       hotKeys.add(key);
       if (this.heat.has(key)) continue;
-      const h = state.map.tiles.get(key)!.hex;
+      const h = level.map.tiles.get(key)!.hex;
       const { x, y } = hexToPixel(LAYOUT, h);
       // The heat warning must remain visible over scenery.
       const glow = this.glow(x, y - 2, HEAT.tint, HEAT.scale, HEAT.alpha, y, true);
@@ -1895,7 +1912,7 @@ export class MapScene extends Phaser.Scene {
     return (
       (object?.kind === 'threshold' && object.state === 'closed') ||
       object?.kind === 'castle' ||
-      ((object?.kind === 'place' || object?.kind === 'lair' || object?.kind === 'passage') && hexEquals(h, hydra.position))
+      ((object?.kind === 'place' || object?.kind === 'lair' || object?.kind === 'passage' || object?.kind === 'stairs') && hexEquals(h, hydra.position))
     );
   }
 

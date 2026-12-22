@@ -62,15 +62,24 @@ export type MapObject =
   /** A village, a mill, a watchtower or a camp of the Order (surface.json settlements). Camps send the Order out. */
   | { kind: 'settlement'; settlementId: string }
   /** Something lying on the surface (surface.json finds): picked up by walking over it. */
-  | { kind: 'find'; findId: string; looted: boolean };
+  | { kind: 'find'; findId: string; looted: boolean }
+  /**
+   * Stairs between two depth levels of the underground (GAME_DESIGN.md §5.1, depths.json): `down` leads one level
+   * deeper, otherwise one level up (where the hydra came down).
+   */
+  | { kind: 'stairs'; down: boolean };
 
 export type ObjectKind = MapObject['kind'];
 
 /** Which part of the underground a hex lies in, or the surface. */
 export type Region = 'lair' | 'ring' | 'band' | 'outside' | 'surface';
 
-/** The two maps of the world (GAME_DESIGN.md §5.1), joined by the Passages. */
-export type Layer = 'underground' | 'surface';
+/**
+ * The maps of the world (GAME_DESIGN.md §5.1): the underground (depth level -1, with the lair), the surface above it,
+ * joined by the Passages, and the deeper levels (-2 to -5) below, joined by stairs. `deep` is whichever deeper level
+ * the hydra is on (RunState.depths.level).
+ */
+export type Layer = 'underground' | 'surface' | 'deep';
 
 export interface Tile {
   readonly hex: Hex;

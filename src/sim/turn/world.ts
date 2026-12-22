@@ -7,6 +7,7 @@ import { hexesSeenFrom, updateVisibility } from '../map';
 import type { HexMap, Layer, LayerMap, Loot, MapObject, Tile, Visibility } from '../map';
 import { Rng } from '../rng';
 import { biomeRuleHere, sightBlockedBy } from './biomeRules';
+import { levelOf } from './levels';
 import { headMaxHp, mutationTotal } from './mutations';
 import type { HeardEcho, PlaceAction, RunEvent, RunRules, RunState } from './types';
 
@@ -33,19 +34,19 @@ export function isWaiting(state: RunState): boolean {
   return state.over || state.won || state.pendingBattle !== null || state.pendingShrine !== null || state.pendingPlace !== null || state.pendingEvent !== null;
 }
 
-/** A hex of the underground. */
+/** A hex of the underground level the hydra is on (level -1 when she is on the surface). */
 export function tileAt(state: RunState, h: Hex): Tile | undefined {
-  return state.map.tiles.get(hexKey(h));
+  return levelOf(state).map.tiles.get(hexKey(h));
 }
 
 /** The map of a layer: the hydra's, unless another is named. */
 export function mapOf(state: RunState, layer: Layer = state.hydra.layer): LayerMap {
-  return layer === 'surface' ? state.surface.map : state.map;
+  return layer === 'surface' ? state.surface.map : levelOf(state, layer).map;
 }
 
 /** What the hydra knows of a layer's map: the one she is on, unless another is named. */
 export function visibilityOf(state: RunState, layer: Layer = state.hydra.layer): Visibility {
-  return layer === 'surface' ? state.surface.visibility : state.visibility;
+  return layer === 'surface' ? state.surface.visibility : levelOf(state, layer).visibility;
 }
 
 export function tileOn(state: RunState, layer: Layer, h: Hex): Tile | undefined {
@@ -126,7 +127,7 @@ export function arriveAt(state: RunState, step: Hex, rules: RunRules, events: Ru
     tile.object = null;
     events.push({ type: 'hoardTaken', at: step, loot: object.loot });
   } else if (object?.kind === 'encounter') {
-    state.pendingBattle = { at: step, layer: 'underground', groupId: object.groupId };
+    state.pendingBattle = { at: step, layer: state.hydra.layer, groupId: object.groupId };
     return { stop: true, discovered };
   } else if (object?.kind === 'shrine' && !object.used) {
     state.pendingShrine = step;
@@ -198,22 +199,22 @@ export function noteSightings(state: RunState): void {
 
 /** Landmarks close enough are seen even through rock: their hex becomes known. */
 function sightLandmarks(state: RunState, rules: RunRules, events: RunEvent[]): void {
-  for (const tile of lastingTiles(state.map).places) {
+  for (const tile of lastingTiles(levelOf(state).map).places) {
     const key = hexKey(tile.hex);
-    if (state.visibility.has(key) || !rules.places[tile.object.placeId]?.landmark) continue;
+    if (levelOf(state).visibility.has(key) || !rules.places[tile.object.placeId]?.landmark) continue;
     if (hexDistance(state.hydra.position, tile.hex) > rules.landmarkSightRange) continue;
-    state.visibility.set(key, 'remembered');
+    levelOf(state).visibility.set(key, 'remembered');
     events.push({ type: 'landmarkSighted', at: tile.hex, placeId: tile.object.placeId });
   }
 }
 
 /** A hidden threshold gives itself away with a draught on the open hexes next to it, once one of them is in sight. */
 function feelDraughts(state: RunState, events: RunEvent[]): void {
-  for (const tile of lastingTiles(state.map).thresholds) {
+  for (const tile of lastingTiles(levelOf(state).map).thresholds) {
     const key = hexKey(tile.hex);
-    if (tile.object.state !== 'hidden' || state.draughtsFelt.includes(key)) continue;
-    if (!draughtHexes(state, tile.hex).some((h) => state.visibility.get(hexKey(h)) === 'visible')) continue;
-    state.draughtsFelt.push(key);
+    if (tile.object.state !== 'hidden' || levelOf(state).draughtsFelt.includes(key)) continue;
+    if (!draughtHexes(state, tile.hex).some((h) => levelOf(state).visibility.get(hexKey(h)) === 'visible')) continue;
+    levelOf(state).draughtsFelt.push(key);
     events.push({ type: 'draughtFelt', at: tile.hex, thresholdId: tile.object.thresholdId });
   }
 }
@@ -229,9 +230,9 @@ export function draughtHexes(state: RunState, at: Hex): Hex[] {
 /** Hidden thresholds whose draught can be seen on known hexes (for drawing the hints). */
 export function knownDraughts(state: RunState): Hex[] {
   const hexes: Hex[] = [];
-  for (const tile of lastingTiles(state.map).thresholds) {
+  for (const tile of lastingTiles(levelOf(state).map).thresholds) {
     if (tile.object.state !== 'hidden') continue;
-    for (const h of draughtHexes(state, tile.hex)) if (state.visibility.has(hexKey(h))) hexes.push(h);
+    for (const h of draughtHexes(state, tile.hex)) if (levelOf(state).visibility.has(hexKey(h))) hexes.push(h);
   }
   return hexes;
 }
@@ -240,11 +241,11 @@ export function knownDraughts(state: RunState): Hex[] {
 function hearEchoes(state: RunState, rules: RunRules, events: RunEvent[]): void {
   // The Old Crypts carry sound (GAME_DESIGN.md §9.2).
   const echoRange = rules.echoRange * (biomeRuleHere(state, rules)?.echoRangeTimes ?? 1) + mutationTotal(state.hydra, rules, 'echoRange');
-  for (const source of state.map.layout.echoSources) {
-    if (state.visibility.has(hexKey(source.at)) || state.echoes.some((e) => hexEquals(e.source, source.at))) continue;
+  for (const source of levelOf(state).map.layout.echoSources) {
+    if (levelOf(state).visibility.has(hexKey(source.at)) || levelOf(state).echoes.some((e) => hexEquals(e.source, source.at))) continue;
     if (hexDistance(state.hydra.position, source.at) > echoRange) continue;
     const echo: HeardEcho = { source: source.at, mark: nearestSeenHex(state, source.at), placeId: source.placeId, biome: source.biome };
-    state.echoes.push(echo);
+    levelOf(state).echoes.push(echo);
     events.push({ type: 'echoHeard', echo });
   }
 }
@@ -252,9 +253,9 @@ function hearEchoes(state: RunState, rules: RunRules, events: RunEvent[]): void 
 /** The open hex in sight nearest to `to` (the hydra's own hex if none is nearer). */
 function nearestSeenHex(state: RunState, to: Hex): Hex {
   let best = state.hydra.position;
-  for (const [key, seen] of state.visibility) {
+  for (const [key, seen] of levelOf(state).visibility) {
     if (seen !== 'visible') continue;
-    const tile = state.map.tiles.get(key)!;
+    const tile = levelOf(state).map.tiles.get(key)!;
     if (tile.terrain === 'rock') continue;
     if (hexDistance(tile.hex, to) < hexDistance(best, to)) best = tile.hex;
   }
@@ -369,11 +370,11 @@ export function boreTunnel(state: RunState, rules: RunRules, from: Hex, rng: Rng
 
   const end = rng.pick(ends);
   const path: Hex[] = [];
-  for (let key: string | null = hexKey(end); key !== null; key = cameFrom.get(key) ?? null) path.unshift(state.map.tiles.get(key)!.hex);
+  for (let key: string | null = hexKey(end); key !== null; key = cameFrom.get(key) ?? null) path.unshift(levelOf(state).map.tiles.get(key)!.hex);
   const lastTurn = state.turn + bore.hotTurns - 1;
   for (const h of path) {
     tileAt(state, h)!.terrain = 'mud';
-    state.hotUntil[hexKey(h)] = lastTurn;
+    levelOf(state).hotUntil[hexKey(h)] = lastTurn;
   }
   // Its threshold: the band hex nearest the middle of the tunnel.
   const middle = (path.length - 1) / 2;
@@ -392,12 +393,12 @@ export function boreTunnel(state: RunState, rules: RunRules, from: Hex, rng: Rng
     dug: 0,
     digsNeeded: 0,
   };
-  lasting.delete(state.map);
+  lasting.delete(levelOf(state).map);
   // The glow of the molten rock shows the way: the tunnel and the ground around it become known.
   for (const h of path) {
     for (const n of [h, ...hexNeighbors(h)]) {
       const key = hexKey(n);
-      if (state.map.tiles.has(key) && !state.visibility.has(key)) state.visibility.set(key, 'remembered');
+      if (levelOf(state).map.tiles.has(key) && !levelOf(state).visibility.has(key)) levelOf(state).visibility.set(key, 'remembered');
     }
   }
   return { path, at: gate };
@@ -405,7 +406,7 @@ export function boreTunnel(state: RunState, rules: RunRules, from: Hex, rng: Rng
 
 /** Stepping on a hex of a Cinder Bore that still burns costs body HP (never the last of it). */
 function burnIfHot(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): void {
-  const lastTurn = state.hotUntil[hexKey(at)];
+  const lastTurn = levelOf(state).hotUntil[hexKey(at)];
   if (lastTurn === undefined || lastTurn < state.turn || !rules.bore || rules.bore.burn <= 0) return;
   const before = state.hydra.bodyHp;
   state.hydra.bodyHp = Math.max(1, before - rules.bore.burn);
@@ -414,10 +415,10 @@ function burnIfHot(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]
 
 /** A turn has passed: hexes of a Cinder Bore that burnt their last turn cool down. */
 export function coolTunnels(state: RunState, events: RunEvent[]): void {
-  const cooled = Object.keys(state.hotUntil).filter((key) => state.hotUntil[key]! < state.turn);
+  const cooled = Object.keys(levelOf(state).hotUntil).filter((key) => levelOf(state).hotUntil[key]! < state.turn);
   if (cooled.length === 0) return;
-  for (const key of cooled) delete state.hotUntil[key];
-  if (Object.keys(state.hotUntil).length === 0) events.push({ type: 'tunnelCooled' });
+  for (const key of cooled) delete levelOf(state).hotUntil[key];
+  if (Object.keys(levelOf(state).hotUntil).length === 0) events.push({ type: 'tunnelCooled' });
 }
 
 // ---------------------------------------------------------------- places
@@ -471,13 +472,13 @@ export function leavePlace(state: RunState): RunEvent[] {
 
 /** The nearest hidden threshold of the underground opens, and the map shows where it is (`from`: a hex of either map). */
 export function revealNearestHidden(state: RunState, from: Hex, events: RunEvent[]): Hex | null {
-  const hidden = lastingTiles(state.map).thresholds.filter((t) => t.object.state === 'hidden');
+  const hidden = lastingTiles(levelOf(state).map).thresholds.filter((t) => t.object.state === 'hidden');
   if (hidden.length === 0) return null;
   const nearest = hidden.reduce((best, t) => (hexDistance(t.hex, from) < hexDistance(best.hex, from) ? t : best));
   openThreshold(nearest);
   for (const h of [nearest.hex, ...hexNeighbors(nearest.hex)]) {
     const key = hexKey(h);
-    if (state.map.tiles.has(key) && !state.visibility.has(key)) state.visibility.set(key, 'remembered');
+    if (levelOf(state).map.tiles.has(key) && !levelOf(state).visibility.has(key)) levelOf(state).visibility.set(key, 'remembered');
   }
   events.push({ type: 'thresholdRevealed', at: nearest.hex, thresholdId: nearest.object.thresholdId });
   return nearest.hex;
@@ -540,7 +541,7 @@ export function encountersRevealed(state: RunState, rules: RunRules): boolean {
 
 /** Is a battle here too quiet for the Order to hear (near the Silent Bell)? */
 export function battleSilenced(state: RunState, at: Hex, rules: RunRules): boolean {
-  return lastingTiles(state.map).places.some((tile) => {
+  return lastingTiles(levelOf(state).map).places.some((tile) => {
     const radius = rules.places[tile.object.placeId]?.silencesBattlesWithin;
     return radius !== null && radius !== undefined && hexDistance(tile.hex, at) <= radius;
   });

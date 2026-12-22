@@ -1497,6 +1497,44 @@ export const manifestSchema = z
   .strict();
 
 export type Balance = z.infer<typeof balanceSchema>;
+/** The depth levels below -1 (depths.json, GAME_DESIGN.md §5.1). */
+export const depthsSchema = section({
+  stairsDownRing: z.number().int().min(1),
+  stairsMovement: z.number().int().min(0),
+  levels: z
+    .array(
+      section({
+        level: z.number().int().min(2).max(5),
+        name: z.string().min(1),
+        opensWith: z.enum(['greatBurning', 'always']),
+        landingBiome: z.string().min(1),
+        encounterTierBonus: z.number().int(),
+        rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
+      }),
+    )
+    .min(1),
+  texts: section({
+    stairsDownName: z.string().min(1),
+    stairsDownText: z.string().min(1),
+    stairsUpName: z.string().min(1),
+    stairsUpText: z.string().min(1),
+    kindDown: z.string().min(1),
+    kindUp: z.string().min(1),
+    goDown: z.string().min(1),
+    goUp: z.string().min(1),
+    sealed: z.string().min(1),
+    noMovement: z.string().min(1),
+    wentDown: z.string().min(1),
+    wentUp: z.string().min(1),
+    levelLabel: z.string().min(1),
+  }),
+}).superRefine((data, ctx) => {
+  data.levels.forEach((l, i) => {
+    if (l.level !== i + 2) ctx.addIssue({ code: 'custom', path: ['levels', i, 'level'], message: `levels go down one by one from 2 (-2): expected ${i + 2}` });
+  });
+});
+
+export type DepthsData = z.infer<typeof depthsSchema>;
 export type HeadsData = z.infer<typeof headsSchema>;
 export type EnemiesData = z.infer<typeof enemiesSchema>;
 export type CombosData = z.infer<typeof combosSchema>;

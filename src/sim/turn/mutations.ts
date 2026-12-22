@@ -3,6 +3,7 @@
 
 import { hexesSeenFrom, updateVisibility } from '../map';
 import { biomeRuleHere, sightBlockedBy } from './biomeRules';
+import { levelOf } from './levels';
 import type { Hydra, MutationEffects, RunEvent, RunRules, RunState } from './types';
 
 type Effect = keyof MutationEffects;
@@ -36,8 +37,8 @@ function applyLasting(state: RunState, effects: MutationEffects, rules: RunRules
   }
   if (effects.sight) {
     hydra.sightRange = Math.max(1, hydra.sightRange + effects.sight);
-    // What she sees on the map she is on (the run's own state for the underground, its surface for the surface).
-    const here = hydra.layer === 'surface' ? state.surface : state;
+    // What she sees on the map she is on (the underground level she is on, or the surface).
+    const here = hydra.layer === 'surface' ? state.surface : levelOf(state);
     const range = hydra.sightRange + (biomeRuleHere(state, rules)?.sight ?? 0);
     updateVisibility(here.visibility, hexesSeenFrom(here.map, hydra.position, range, rules.terrain, sightBlockedBy(state, hydra.layer, rules)));
   }

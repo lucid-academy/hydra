@@ -1,17 +1,18 @@
 // Each biome's own rule on the map (GAME_DESIGN.md §9.2, the Big World): salt glare, roots that hide the hydra, crypts
 // that carry sound, spore clouds nobody sees through. The numbers live in biomes.json (mapRule); the currents of the
-// Flooded Caves are fast lanes (lanes.ts). Rules hold on the underground only.
+// Flooded Caves are fast lanes (lanes.ts). Rules hold under the ground only (every depth level).
 
 import { hexKey } from '../hex';
 import type { Hex } from '../hex';
 import type { Layer, Tile } from '../map';
 import { hash2, smoothNoise2 } from '../noise';
+import { isBelow, levelOf } from './levels';
 import type { BiomeMapRule, RunRules, RunState } from './types';
 
 /** The rule of the biome a hex of a layer lies in, or null (the surface, the lair's swamp, a biome without one). */
 export function biomeRuleAt(state: RunState, layer: Layer, h: Hex, rules: RunRules): BiomeMapRule | null {
-  if (layer !== 'underground') return null;
-  const tile = state.map.tiles.get(hexKey(h));
+  if (!isBelow(layer)) return null;
+  const tile = levelOf(state, layer).map.tiles.get(hexKey(h));
   return (tile && rules.biomeRules[tile.biome]) ?? null;
 }
 
@@ -40,14 +41,15 @@ export function sporeCloudOver(state: RunState, tile: Tile | undefined, rules: R
 /** Keys of the underground hexes under a spore cloud this turn, among those given (for drawing them). */
 export function sporeCloudKeys(state: RunState, keys: Iterable<string>, rules: RunRules): Set<string> {
   const covered = new Set<string>();
-  for (const key of keys) if (sporeCloudOver(state, state.map.tiles.get(key), rules)) covered.add(key);
+  for (const key of keys) if (sporeCloudOver(state, levelOf(state).map.tiles.get(key), rules)) covered.add(key);
   return covered;
 }
 
 /** What blocks sight on a layer besides rock: spore clouds, underground. */
 export function sightBlockedBy(state: RunState, layer: Layer, rules: RunRules): ((h: Hex) => boolean) | undefined {
-  if (layer !== 'underground' || !Object.values(rules.biomeRules).some((r) => r.sporeClouds)) return undefined;
-  return (h) => sporeCloudOver(state, state.map.tiles.get(hexKey(h)), rules);
+  if (!isBelow(layer) || !Object.values(rules.biomeRules).some((r) => r.sporeClouds)) return undefined;
+  const { map } = levelOf(state, layer);
+  return (h) => sporeCloudOver(state, map.tiles.get(hexKey(h)), rules);
 }
 
 /**
@@ -57,7 +59,7 @@ export function sightBlockedBy(state: RunState, layer: Layer, rules: RunRules): 
 export function hiddenUnlessWithin(state: RunState, rules: RunRules): number {
   const rule = biomeRuleHere(state, rules);
   if (!rule) return Infinity;
-  const tile = state.map.tiles.get(hexKey(state.hydra.position));
+  const tile = levelOf(state).map.tiles.get(hexKey(state.hydra.position));
   let within = Infinity;
   if (rule.hiding && tile && rule.hiding.grounds.includes(tile.terrain)) within = Math.min(within, rule.hiding.seenWithin);
   if (rule.sporeClouds && sporeCloudOver(state, tile, rules)) within = Math.min(within, rule.sporeClouds.seenWithin);

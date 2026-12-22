@@ -9,3 +9,5 @@ export * from './experience';
 export * from './surface';
 export * from './castle';
 export * from './biomeRules';
+export * from './levels';
+export * from './depths';

@@ -223,7 +223,11 @@
     "rootTangle": "remains",
     "oldCrypts": "remains",
     "saltMines": "richDeposit",
-    "fungalDeeps": "remains"
+    "fungalDeeps": "remains",
+    "discordantWorkings": "remains",
+    "ashVeins": "richDeposit",
+    "hiveCathedrals": "richDeposit",
+    "hushedRuins": "remains"
   },
 
   "echoes": {
@@ -232,7 +236,11 @@
     "rootTangle": "Roots creak ahead, like an old house settling.",
     "oldCrypts": "You smell old incense.",
     "saltMines": "The air ahead turns dry and tastes of tears.",
-    "fungalDeeps": "Something glows, faintly purple."
+    "fungalDeeps": "Something glows, faintly purple.",
+    "discordantWorkings": "Somewhere ahead, someone hums the same three notes. Wrongly.",
+    "ashVeins": "A warm draught, smelling of struck matches.",
+    "hiveCathedrals": "A deep, many-legged hum, like a choir that has never met.",
+    "hushedRuins": "Far ahead, a tuning fork rings once, for no one."
   },
 
   "conditions": {

@@ -13,6 +13,7 @@ import { beginAssault, castlePartWon, reachCastle } from './castle';
 import { gainExperience } from './experience';
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
+import { layStairsDown, lowestLevel, newDepths, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
 import { eventArrived, meetEnemies, newStory, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
@@ -107,6 +108,7 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
     order: newOrder(seed, rules),
     lair: { eggs: [], defenders: 0, scouts: [], nextId: 1, eggHidden: false },
     surface: newSurface(seed, map, rules),
+    depths: newDepths(),
   };
   if (heritage) {
     state.story.flags.push(...heritage.flags);
@@ -118,6 +120,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   newLair(state, rules);
   state.lair.eggHidden = heritage?.hiddenEgg ?? false;
   placeMark(state, rules);
+  // The stairs down to level -2 (GAME_DESIGN.md §5.1), in their own stream of numbers so the rest of the world stays the same.
+  if (lowestLevel(rules) > 1) layStairsDown(map, (seed ^ 0x57a125) >>> 0, rules);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.
@@ -332,6 +336,10 @@ function openPanelAt(state: RunState, at: Hex, rules: RunRules, events: RunEvent
     state.pendingPlace = at;
     events.push({ type: 'passageReached', at, layer: state.hydra.layer });
   }
+  if (object?.kind === 'stairs') {
+    state.pendingPlace = at;
+    events.push({ type: 'stairsReached', at, down: object.down });
+  }
 }
 
 /** New hexes seen raise the Alert a little; the story notices a biome entered for the first time. */
@@ -391,6 +399,19 @@ export function usePassage(state: RunState, rules: RunRules): RunEvent[] {
 }
 
 /**
+ * Down (or up) the stairs she stands on, to another depth level (GAME_DESIGN.md §5.1, depths.ts). She looks around
+ * where she comes out; something waiting right there is a battle.
+ */
+export function useStairs(state: RunState, rules: RunRules): RunEvent[] {
+  const events = takeStairs(state, rules);
+  if (events.length === 0) return events;
+  const discovered = lookAround(state, rules, events);
+  noticeDiscoveries(state, rules, discovered, [state.hydra.position], events);
+  battleAhead(state, rules, events);
+  return events;
+}
+
+/**
  * The player taps a place or a threshold to deal with it. The place the hydra stands on: its panel opens.
  * A closed threshold it knows: the hydra walks next to it the cheapest way (if it can this turn), and its panel opens.
  * Anything else: nothing happens.
@@ -398,7 +419,7 @@ export function usePassage(state: RunState, rules: RunRules): RunEvent[] {
 export function inspect(state: RunState, target: Hex, rules: RunRules): RunEvent[] {
   if (isWaiting(state) || !visibilityOf(state).has(hexKey(target))) return [];
   const object = tileHere(state, target)?.object;
-  if ((object?.kind === 'place' || object?.kind === 'lair' || object?.kind === 'passage') && hexEquals(target, state.hydra.position)) {
+  if ((object?.kind === 'place' || object?.kind === 'lair' || object?.kind === 'passage' || object?.kind === 'stairs') && hexEquals(target, state.hydra.position)) {
     const events: RunEvent[] = [];
     openPanelAt(state, target, rules, events);
     return events;

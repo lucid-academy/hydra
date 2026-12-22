@@ -517,6 +517,7 @@ export const mapPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> 
   map_lair: drawLair,
   map_shrine: drawShrine,
   map_passage: drawPassage,
+  map_stairs_up: drawPassage,
   map_passage_light: drawPassageLight,
   map_muck: drawMuck,
   map_moisture: drawMoisture,
