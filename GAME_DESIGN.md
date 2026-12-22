@@ -6,7 +6,9 @@
 
 Grasz hydrą z podziemnego bagna. Rycerze Zakonu Wiecznego Ognia z zamku na wzgórzu chcą ją spalić, a jej bagno wypalić do suchej ziemi. Hydra eksploruje podziemia, rośnie w siłę, rozmnaża się i broni leża. Gdy okrzepnie, wychodzi na powierzchnię pod osłoną mgły, gasi kapliczki Płomienia i odpycha ludzi. Przy tym kolejne pokolenia hydry odkrywają po kawałku tajemnicę Wielkiego Węża, który zaczął mówić do jej głów. Gra ma kilka zakończeń; zgaszenie Wiecznego Płomienia i przejęcie powierzchni to jedno z nich.
 
-Gatunek: fabularny roguelite z pokoleniami, z naciskiem na odkrywanie świata: eksplorację, mini questy i tajemnicę Węża. (Decyzja Piotra z 2026-10-04; wcześniej nacisk był na bitwy.) Warstwa strategiczna to turowa mapa heksagonalna z odkrywaniem terenu jak w Cywilizacji. Walka to osobne starcia w czasie rzeczywistym z pauzą, jak w Tomb Guard: rzadsze, ale ważne. Mroczne fantasy z absurdalnym humorem, pixel art, gra w przeglądarce, wszystkie teksty w grze po angielsku.
+Gatunek: fabularny roguelite z pokoleniami, z naciskiem na odkrywanie świata: eksplorację, mini questy i tajemnicę Węża. (Decyzja Piotra z 2026-10-04; wcześniej nacisk był na bitwy.) Warstwa strategiczna to turowa mapa heksagonalna z odkrywaniem terenu jak w Cywilizacji. Walka to osobne starcia w czasie rzeczywistym z pauzą, jak w Tomb Guard: rzadsze, ale ważne.
+
+**Główna oś gry: eksploracja i odkrywanie lore** (decyzja Piotra z 2026-12-22). Bitwy są na drugim planie, a ich model trzeba będzie przy okazji trochę zmienić, żeby nie były głównym wątkiem. Gra ma jednak grać aktywnie, a nie tylko zwiedzać: spotkania (kultyści, Cinderkin, Zakon) dają wybory, a walka jest jedną z możliwości. Docelowo gra może mieć 2–3 tryby albo poziomy trudności, np. fabularny z małą ilością walki i agresywny z walką i combosami głów (§16). Mroczne fantasy z absurdalnym humorem, pixel art, gra w przeglądarce, wszystkie teksty w grze po angielsku.
 
 ### Filary (każda decyzja projektowa wspiera przynajmniej jeden)
 
@@ -615,6 +617,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
+- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy.
 - **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -6; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
