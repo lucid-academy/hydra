@@ -44,6 +44,10 @@ Rzeczy jeszcze nierozstrzygnięte (`TODO(design)` w `GAME_DESIGN.md`): angielski
 
 ---
 
+## Nowe klucze z budowy poziomów (2026-12-22)
+
+Wątek budujący poziomy dodał klucze, których jeszcze nie ma w promptach wyżej. Ich wymiary i opis są w `docs/ASSETS.md`; prompty pisz według zasad z briefu i `AGENTS.md`: `map_cultists` (obóz albo grupa Discordant na mapie), `map_cinderkin` (samotny robal), `map_cinder_shaft` (szyb), sprite'y bitewne `battle_enemy_discordantBrother`, `battle_enemy_oneCoilZealot`, `battle_enemy_cinderMite`, `battle_enemy_cinderDrone` oraz kafle `map_ground_`, `map_rock_` i `battle_tile_` dla `songChannels`. Kultyści w bitwie też nie mają trąb.
+
 ## Brief for Astra
 
 You are drawing for the stage "Głębiny" (the depths): six underground levels, -1 to -6, each its own generated map. **Read `AGENTS.md` first** (the world rules that are easy to get wrong), then `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości"). If anything in this file seems to contradict them, they win. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
