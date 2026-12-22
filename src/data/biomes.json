@@ -100,6 +100,13 @@
       "decorations": ["pebbles", "bones"],
       "ground": { "mud": 0.5, "salt": 0.3, "water": 0.2 },
       "colors": { "ground": "#2d3230", "detail": "#4c5550", "water": "#163033", "rock": "#262b2a", "glow": "#d9a93b" }
+    },
+    "songChannels": {
+      "displayName": "Song Channels",
+      "discoveryLine": "Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.",
+      "decorations": ["pebbles", "pebbles"],
+      "ground": { "mud": 0.55, "salt": 0.35, "water": 0.1 },
+      "colors": { "ground": "#2a2d33", "detail": "#454a55", "water": "#14202c", "rock": "#1c1f26", "glow": "#9ab8d8" }
     }
   }
 }

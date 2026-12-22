@@ -67,7 +67,7 @@ export type MapObject =
    * Stairs between two depth levels of the underground (GAME_DESIGN.md §5.1, depths.json): `down` leads one level
    * deeper, otherwise one level up (where the hydra came down).
    */
-  | { kind: 'stairs'; down: boolean };
+  | { kind: 'stairs'; down: boolean; /** A Cinderkin shaft: goes down even where the stairs are sealed. */ shaft?: boolean };
 
 export type ObjectKind = MapObject['kind'];
 

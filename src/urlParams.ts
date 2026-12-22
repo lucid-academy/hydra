@@ -95,7 +95,7 @@ export interface UrlParams {
   ults: boolean;
   /** Start on the surface. */
   surface: boolean;
-  /** Start on this depth level (2 to 5), or null for level -1. */
+  /** Start on this depth level (2 to 6), or null for level -1. */
   depth: number | null;
   /** Start at nightfall. */
   night: boolean;
@@ -146,7 +146,7 @@ export function parseUrlParams(search: string): UrlParams {
     mutations: list('mutations'),
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
-    depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 5 ? Number(params.get('depth')) : null,
+    depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 6 ? Number(params.get('depth')) : null,
     night: params.get('night') === '1' || params.get('night') === 'true',
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,

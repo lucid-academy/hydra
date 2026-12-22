@@ -2,7 +2,7 @@
 
 import type { BiomeSettings, PlaceSettings, SurfaceGeneratorSettings, UndergroundGeneratorSettings } from '../sim/map';
 import type { LineageRules } from '../sim/lineage';
-import type { EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules } from '../sim/turn';
+import type { DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules } from '../sim/turn';
 import { experienceRulesFrom } from './battleRules';
 import type { GameData } from './index';
 import type { AmountData, Balance, EventChoiceData, EventOutcomeData, OrderData } from './schemas';
@@ -22,7 +22,7 @@ export function generatorSettingsFrom(data: GameData): UndergroundGeneratorSetti
   };
   const groupsByTier: Record<number, Array<{ id: string; weight: number }>> = {};
   // Groups only the Order brings (orderOnly) never wait on the map.
-  for (const g of enemies.encounterGroups) if (!g.orderOnly) (groupsByTier[g.tier] ??= []).push({ id: g.id, weight: g.weight });
+  for (const g of enemies.encounterGroups) if (!g.orderOnly && !g.eventOnly) (groupsByTier[g.tier] ??= []).push({ id: g.id, weight: g.weight });
   const places: PlaceSettings[] = [
     ...Object.entries(world.places).map(([id, p]) => ({
       id,
@@ -109,6 +109,11 @@ export function generatorSettingsFrom(data: GameData): UndergroundGeneratorSetti
       oldWorkings: { extraEncounters: oldWorkings.extraEncounters },
     },
   };
+}
+
+/** An event put on a depth level by name (depths.json sites). */
+function site(s: { event: string; rings: number[]; count?: number }): DepthSite {
+  return { eventId: s.event, rings: s.rings, count: s.count ?? 1 };
 }
 
 export function runRulesFrom(data: GameData): RunRules {
@@ -204,10 +209,14 @@ export function runRulesFrom(data: GameData): RunRules {
     depths: {
       stairsDownRing: data.depths.stairsDownRing,
       stairsMovement: data.depths.stairsMovement,
+      levelOneSites: (data.depths.levelOneSites ?? []).map(site),
       levels: data.depths.levels.map((l) => ({
         level: l.level,
         name: l.name,
         opensWith: l.opensWith,
+        opensWithFlag: l.opensWithFlag ?? null,
+        sites: (l.sites ?? []).map(site),
+        randomEventSites: l.randomEventSites ?? null,
         landingBiome: l.landingBiome,
         encounterTierBonus: l.encounterTierBonus,
         rings: l.rings.map((r) => ({ mainBiomes: r.mainBiomes, patchBiomes: weighted(r.patchBiomes) })),
@@ -340,6 +349,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
       dialogue: o.dialogue ?? null,
       newHead: o.newHead ?? null,
       bore: o.bore === true,
+      shaft: o.shaft === true,
       mutation: o.mutation ?? null,
       ranges,
       then: o.then ? stage(o.then.choices, o.then.drawChoices) : null,
@@ -385,6 +395,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
       choices: e.choices.map(choice),
       drawChoices: e.drawChoices ?? null,
       byLeadOnly: e.byLeadOnly === true,
+      mapFigure: e.mapFigure ?? null,
     })),
     biomeNames: Object.fromEntries(Object.entries(data.biomes.biomes).map(([id, b]) => [id, b.displayName])),
     headClassNames: Object.fromEntries(Object.entries(data.heads.classes).map(([id, c]) => [id, c.displayName])),
