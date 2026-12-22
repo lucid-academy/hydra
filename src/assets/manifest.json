@@ -235,6 +235,8 @@
     "map_moisture_rich": { "file": "images/map_moisture_rich.png", "width": 24, "height": 10 },
     "map_draught": { "file": null, "width": 24, "height": 16 },
     "map_echo": { "file": null, "width": 16, "height": 16 },
+    "map_track_print": { "file": null, "width": 7, "height": 6 },
+    "map_track_ripple": { "file": null, "width": 16, "height": 8 },
     "map_event": { "file": "images/map_event.png", "width": 16, "height": 24 },
     "map_cultists": { "file": null, "width": 26, "height": 24 },
     "map_cinderkin": { "file": null, "width": 28, "height": 16 },

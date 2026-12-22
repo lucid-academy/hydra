@@ -1592,6 +1592,41 @@ export const SOUND_CUES = {
   battle: ['headHits', 'hydraHurt', 'severed', 'regrown', 'cauterized', 'combo', 'skill', 'devoured', 'enemyKilled', 'brazierOut', 'flameDoused', 'flameOut', 'won', 'lost'],
 } as const;
 const cueList = <T extends readonly [string, ...string[]]>(names: T) => z.partialRecord(z.enum(names), z.string().min(1));
+const trackKind = z.enum(['print', 'faint', 'ripple', 'none']);
+
+/** How the hydra walks on the map, and the tracks she leaves (src/data/hydraWalk.json). Only the look. */
+export const hydraWalkSchema = section({
+  walk: section({
+    stepMs: z.number().int().min(30),
+    rampSteps: z.number().min(0),
+    lurch: z.number().min(0).max(0.95),
+    bobPixels: z.number().min(0),
+    landingSquash: z.number().min(0).max(0.3),
+    rollDegrees: z.number().min(0),
+    legLiftPixels: z.number().min(0).max(6),
+    headNodDegrees: z.number().min(0),
+  }),
+  carried: section({ stepMs: z.number().int().min(30), swayDegrees: z.number().min(0) }),
+  tracks: section({
+    byTerrain: section({
+      water: trackKind,
+      mud: trackKind,
+      roots: trackKind,
+      salt: trackKind,
+      rock: trackKind,
+      field: trackKind,
+      forest: trackKind,
+      hill: trackKind,
+    }),
+    printAlpha: share,
+    faintAlpha: share,
+    rippleAlpha: share,
+    stayMs: z.number().int().min(0),
+    fadeMs: z.number().int().min(1),
+    maxMarks: z.number().int().min(0),
+  }),
+});
+
 export const soundsSchema = section({
   defaultVolume: share,
   minGapSeconds: z.number().min(0),
@@ -1635,3 +1670,4 @@ export const soundsSchema = section({
   ),
 });
 export type SoundsData = z.infer<typeof soundsSchema>;
+export type HydraWalkData = z.infer<typeof hydraWalkSchema>;
