@@ -4,7 +4,7 @@ Codex (GPT Astra) reads this file automatically. Claude reads `CLAUDE.md`; the r
 
 ## Read before you draw or write anything
 
-1. `GAME_DESIGN.md` §1 "Świat" (the world and its peoples), §5.1 "Poziomy głębokości" (the five depth levels), §13 (visual style) and §14 (humour). The document is in Polish; it is the source of truth. If a prompt, brief or picture you are given contradicts it, the document wins: follow the document and say what you changed.
+1. `GAME_DESIGN.md` §1 "Świat" (the world and its peoples), §5.1 "Poziomy głębokości" (the six depth levels), §13 (visual style) and §14 (humour). The document is in Polish; it is the source of truth. If a prompt, brief or picture you are given contradicts it, the document wins: follow the document and say what you changed.
 2. The prompt file for the job (for example `docs/ART_PROMPTS_DEPTHS.md`). A prompt describes a picture; it does not change the lore.
 3. Piotr's reference sketches in `art/concept/codex/`.
 
