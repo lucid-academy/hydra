@@ -1,0 +1,251 @@
+# Prompty do grafik: Głębiny (poziomy -1 do -5)
+
+Prompty dla Astry do etapu „Głębiny” (`GAME_DESIGN.md` §1, §4, §5.1, §15; decyzje Piotra z 2026-12-22): kultyści The Discordant, ślady The Hushed, Cinderkin (robale) i cztery nowe biomy głębszych poziomów. Grafiki trafiają najpierw do podglądu v2, tak jak reszta pracy Astry.
+
+Co tu jest, w kolejności robienia:
+
+| Część | Poziom | Ile obrazków | Po co najpierw |
+|---|---|---|---|
+| A. The Discordant | -1, -2 | 6 mapa + 3 portrety | kultyści są pierwszym nowym wątkiem i pojawiają się już na -1 |
+| B. Przejścia między poziomami | wszystkie | 3 | bez nich nie da się zejść ani wrócić |
+| C. Biom -2: kopalnie kultystów | -2 | 11 | pierwszy nowy poziom |
+| D. Biom -3: popielne żyły i ślady Cinderkin | -3 | 11 + 3 ślady | |
+| E. Biom -4: ule-katedry i Cinderkin | -4 | 11 + 3 Cinderkin | |
+| F. Biom -5: ruiny miast The Hushed | -5 | 11 + 2 | |
+| G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
+
+Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
+
+Rzeczy jeszcze nierozstrzygnięte (`TODO(design)` w `GAME_DESIGN.md`): angielskie nazwy nowych biomów, wygląd jednostek kultystów w bitwie i to, czy Cinderkin walczą. Dlatego:
+- nazwy plików nowych biomów są robocze (`cultMines`, `ashVeins`, `hiveCathedrals`, `hushedRuins`); gdy Piotr wybierze nazwy, wystarczy wpis w `art/aliases.json`, bez rysowania od nowa;
+- tu są tylko grafiki mapy, portrety do dialogów i strony kodeksu, bez sprite'ów bitewnych.
+
+---
+
+## Brief for Astra
+
+You are drawing for the stage "Głębiny" (the depths): five underground levels, -1 to -5, each its own generated map. Read `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości") before you start. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
+
+Rules for every picture here:
+
+1. **Same set as your v2 map art.** Match `map_hydra_beast.png`, `key_art_map_objects.png` and the v2 biome art: the same three-quarter strategy view about 45° above the ground, light from the upper left, crisp clustered pixels on a regular grid, 4–6 flat tones per material, cool teal shadows, warm highlights, a one-pixel dark outline (near-black teal, never pure black), no anti-aliasing, blur or soft gradients. Never painterly (except the portraits and codex pages, which say so), never a 3D render, never cute.
+2. **Sizes are layout units.** A size below like "24×28" is the box in the game's layout units; the file has `artDensity(key)` pixels per unit (`src/assets/density.ts`: 4 for `map_clump_` and `map_landmark_`, 6 for `map_props_` and `map_patches_`, 8 for other `map_` keys, 2 for everything else). Textures follow the existing `texture_ground_…` / `texture_rock_…` / `texture_wall_…` sizes. New files must pass `tests/density.test.ts`.
+3. **Kinds of picture** follow the Big World table in `docs/ASSETS.md`: sheets of props and patches with clear gaps between pieces, clumps on 2–3 hexes, a landmark about 3 hexes wide, a wall strip that repeats sideways, flat seamless top-down ground textures, a wide discovery vista with everything important in the middle band. Transparent background for sprites and sheets; textures, walls and vistas fill the picture edge to edge.
+4. **Darker the deeper.** Each level is darker and stranger than the one above. The Order's warm colours almost vanish below -2 (it grows weaker with depth). The light down there belongs to the new things: cultist lamps on -1/-2, ember glow on -3, molten orange of the Cinderkin on -4, cold turquoise of the Hushed runes on -5. Keep the ground low in contrast so the hydra and objects read on top.
+5. **Hushed look** (shared by C–G): dark bronze and verdigris machinery, brass horns and bell mouths like gramophones, pipes, pressure drums, arcades and bridges, serpent spirals and coiled-snake knots as their only ornament, turquoise runes. Their statues and masks have closed eyes, a long narrow nose and **no mouth** (like the Sealed Door you drew). The Hushed themselves are only ever hinted: tall robed figures with long serpent-like heads, seen from afar or as carvings, never a clear close-up (`GAME_DESIGN.md` §13).
+6. **Cinderkin look** (D, E): insects of hot rock that eat heat, after Piotr's render `art/concept/codex/cinderkin_render.png`: a low, wide, many-legged beetle body of dark cracked basalt plates with spikes, molten orange-yellow lava glowing in every crack, lava dripping from the jaws. Redo it as pixel art in our set; do not copy the render's 3D look. Their hives are cathedrals of cooled black lava.
+7. **No text** on any map picture. Codex pages may have illegible pseudo-handwriting only.
+8. After importing, check each picture in the game (screenshots) the same way as the v2 art, and list new keys with sizes in `docs/ASSETS.md`.
+
+---
+
+## A. The Discordant: kultyści (-1, -2)
+
+Ludzie (górnicy, grabarze), którzy słyszą strzępki pieśni Węża i od tego wariują. Trzy odłamy z §1: **Wakers** chcą obudzić Węża, **the Ninefold** wspierają hydrę, **the One Coil** atakują ją jako aberrację („wąż jest tylko jeden”). Każdy kultysta idzie własną drogą: jedni się okaleczają, inni upodabniają do węża, inni chcą złączyć się z muzyką. Na mapie chodzą małymi grupami.
+
+### `map_cultists_wakers.png`: Wakers na mapie (24×32)
+
+```text
+One isolated map unit for the strategy map: a small band of THREE Wakers, cultists of the Discordant who want to wake the sleeping Great Serpent. Former miners in patched, earth-brown hooded robes over mining leathers, one with a dented miner's helmet, all three facing slightly right in a tight staggered group, three clearly separate heads. The leader holds up a big dented brass hand-horn shaped like a gramophone bell, pointing it at the ground as if listening to the rock; the second carries a hand bell on a stick; the third a lantern with a sickly yellow-green flame. Thin strips of cloth wound round their ears, a coiled-snake spiral daubed in white on one robe. Wild, sleepless, devoted, not evil-looking. Feet on one line at the bottom middle. Readable at 24 by 32 units.
+```
+
+### `map_cultists_ninefold.png`: Ninefold na mapie (24×32)
+
+```text
+One isolated map unit: a small band of THREE Ninefold, cultists of the Discordant who worship the hydra. Grave-diggers and swamp folk in mossy green-grey hooded robes, facing slightly right in a tight staggered group, three clearly separate heads. The front one carries a tall pole with a ragged green banner showing nine little serpent heads on long necks in pale cream; the others wear crude carved wooden masks shaped like serpent heads pushed up on their foreheads, one carries a basket of offerings (fish, bones). Hopeful, a little ridiculous, earnest. Feet on one line at the bottom middle. Readable at 24 by 32 units.
+```
+
+### `map_cultists_oneCoil.png`: One Coil na mapie (24×32)
+
+```text
+One isolated map unit: a small band of THREE One Coil, the Discordant zealots who hunt the hydra as an abomination because "there is only one serpent". Gaunt figures in tight grey-black wrappings bound round and round their bodies like a single coiling rope, heads shaved and scarred with spiral cuts, facing slightly right in a tight staggered group, three clearly separate heads. They carry long iron hooks and a coil of heavy chain; the leader holds up a dark disc with ONE single coiled-serpent spiral on it in dull bronze. No fire, no Order colours. Menacing, quiet, disciplined. Feet on one line at the bottom middle. Readable at 24 by 32 units.
+```
+
+### `map_place_wakersHorn.png`: miejsce Wakers, róg w skale (40×40)
+
+```text
+One isolated map place: a Wakers' listening post. A huge crude horn hammered together by cultists from scavenged copper sheets and rivets, its wide bell mouth pressed into a cave wall of dark rock, its narrow end on a timber trestle, propped with mine timbers and tied with rope. Around its foot: a sleeping mat, a ring of melted candles with tiny yellow-green flames, a scatter of scribbled pages pinned down by stones, a bucket. A crude imitation of the ancient Hushed sound machines, made by people who do not understand them. Base at the bottom middle, about two hexes wide.
+```
+
+### `map_place_oneCoilShrine.png`: miejsce One Coil (36×36)
+
+```text
+One isolated map place: a One Coil shrine. A single standing stone wrapped tightly from bottom to top in one long rusted chain, ending in a hook at the top; at its foot a ring of small stones, a few severed carved wooden serpent heads (from the Ninefold's masks) thrown in a heap, and a flat slab with ONE carved spiral. Grim and tidy, no fire, no glow except a faint cold pale light on the chain. Base at the bottom middle.
+```
+
+### `map_place_discordantChoir.png`: zbiórka kultystów przy szczelinie (48×36)
+
+```text
+One isolated map place, low and wide: a Discordant gathering spot at a crack in the cave floor where the Serpent's song can be heard. A long dark fissure with faint concentric rings of pale light rising from it (sound made visible), around it a half-circle of seven small empty kneeling cushions and stubby candles, one brass ear-trumpet left on the ground, chalk spirals and circles drawn on the rock floor like the rite in the codex sketch. No people. Base at the bottom middle, about two and a half hexes wide.
+```
+
+### Portrety do dialogów (malowane, nie pixel art)
+
+Każda postać, która mówi w dialogu, ma malowany portret (§13), jak głowy i Old Mother Toad: mocne kontury, płaskie plamy koloru, ostre światło, przezroczyste tło, postać patrzy w prawo, popiersie do pasa. Pliki do `art/concept/portraits/` i `public/portraits/` (jak `oldMotherToad`), klucze `dialogue_<id>`. Wzór stylu: `art/concept/portraits/` i okładka.
+
+```text
+Painted character portrait for the dialogue screen of "Hydra", matching the attached head portraits and Old Mother Toad: bold dark contour lines, flat areas of colour, hard dramatic light from the upper left, cold teal shadows, in the spirit of Hades. Waist-up, the character faces right, transparent background, no frame, no text.
+```
+
+then add one of:
+
+- `dialogue_waker.png`: *"Brother Aldous, a Waker of the Discordant: a gaunt former miner in his fifties, earth-brown hooded robe over a leather mining apron, a dented brass ear-trumpet hanging on a cord round his neck, strips of cloth wound round one ear, sleepless red-rimmed eyes wide with joy, chalk spiral drawn on his forehead, holding a hand bell. Deeply sincere and slightly unhinged."*
+- `dialogue_ninefold.png`: *"Sister Maud, a Ninefold cultist who worships the hydra: a stout grave-digger woman in a mossy green-grey robe, a carved wooden serpent-head mask pushed up on her head, nine tiny painted serpent heads on a necklace, a shovel on her shoulder, a fish offered in her other hand, a hopeful, earnest face."*
+- `dialogue_oneCoil.png`: *"Warden Thessaly of the One Coil: a tall shaven-headed figure bound from neck to waist in one grey-black wrapping coiled round and round, spiral scars on the scalp, a long iron hook held upright, a dark disc with one coiled serpent on a chain at the chest, calm, cold, absolutely certain."*
+
+(Imiona są robocze, `TODO(design)`: Piotr może je zmienić przed wejściem do gry.)
+
+---
+
+## B. Przejścia między poziomami
+
+Zejście w dół już ma obrazek (`map_passage_down`, schody w twoim arkuszu obiektów) i The Hushed Stair (`map_place_hushedStair`). Brakuje drogi w górę i skrótu przez Cinder Scar.
+
+### `map_passage_up.png`: droga na wyższy poziom (32×36)
+
+```text
+One isolated map object: the way back up to the level above. A steep ramp of rough-cut stone steps climbing into a dark opening in a rock face, a rope hand-line pegged along one side, the top of the steps catching a faint pale-green glow from the swamp level above (not sunlight, it is still underground). Clearly a way UP, the opposite of the passage down. Base at the bottom middle.
+```
+
+### `map_passage_cinderShaft.png`: skrót Cinder Scar, przetopiony szyb w dół (40×32)
+
+```text
+One isolated map object, low and wide: a round shaft melted straight down through the rock by a Cinderkin swarm. A ragged circular hole two hexes wide, its rim of glassy black obsidian that ran like wax and froze in drips, the inner walls glowing deep orange to dark red deeper down, faint heat shimmer drawn as a few wavy pixels above it, a few cooling cinders scattered round the rim. Dangerous and inviting. Base at the bottom middle.
+```
+
+### `map_passage_cinderShaft_cold.png`: ten sam szyb po wystygnięciu (40×32)
+
+```text
+The same melted shaft as the attached picture, many turns later: the glow is gone, the rim is cold black glass with grey ash in the drips, only one faint ember deep inside. Same size, shape and position, so the game can swap the two.
+```
+
+---
+
+## Wspólny początek promptów biomów (C–F)
+
+Każdy biom ma ten sam zestaw co biomy Wielkiego świata (`docs/ART_PROMPTS.md`, „Wielki świat”, i `docs/ASSETS.md`, „The Big World”):
+
+| Plik | Rozmiar (jednostki) | Co to jest |
+|---|---|---|
+| `texture_ground_<biom>_<a>`, `texture_ground_<biom>_<b>` | jak obecne tekstury | dwa rodzaje podłoża, płasko z góry, bez szwów |
+| `texture_rock_<biom>` | jak obecne | wierzch litej skały |
+| `texture_wall_<biom>` | 96×32 | ściana uskoku z przodu, powtarzana w bok |
+| `map_props_<biom>` | 24×28 na sztukę | arkusz 8 drobiazgów |
+| `map_patches_<biom>` | 40×20 na sztukę | arkusz 6 płaskich plam |
+| `map_clump_<biom>_<nazwa>` ×3 | 64×56 | gęsta grupa na 2–3 heksy |
+| `map_landmark_<biom>` | 88×96 | punkt orientacyjny na ok. 3 heksy |
+| `discovery_<biom>` | 640×240 | widok krainy przy odkryciu |
+
+Na początku każdego promptu biomu dopisz to zdanie, a resztę formy (arkusz, kępa, tekstura) weź z odpowiadającego promptu Flooded Caves w `docs/ART_PROMPTS.md`:
+
+```text
+This picture belongs to a deeper underground level of "Hydra", below the hydra's swamp: same style, camera and pixel grid as the attached map art, but darker and stranger, with the light coming only from the sources named below.
+```
+
+---
+
+## C. Biom -2: kopalnie kultystów (`cultMines`)
+
+Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń. Drewno, tory, łańcuchy, prowizoryczne rogi do słuchania, ślady życia ludzi, którzy przestali wychodzić na górę. Zazębia się z Salt Mines i Fungal Deeps (§5.1), więc ma kolor pośredni: szarobrązowe drewno i skała, żółtozielone lampki kultystów, gdzieniegdzie sól. Zasada biomu na mapie: `TODO(design)`.
+
+- `texture_ground_cultMines_floor.png`: *packed dark grey-brown mine floor with old cart ruts, crushed stone, splinters of timber, a few dropped iron nails; low contrast.*
+- `texture_ground_cultMines_slag.png`: *heaps of loose dark grey spoil and slag from digging, rough and uneven, a few rusty glints; should look slow to cross.*
+- `texture_rock_cultMines.png`: *dark grey shale with pick marks in rows and thin rust-red seams, one solid mass.*
+- `texture_wall_cultMines.png`: *a mine face shored with old timber props and crossbeams every so often, pick-scarred shale between them, a rope and a hook here and there, a stripe of chalk spirals scrawled along it; repeats sideways.*
+- `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a short piece of rail track; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a small copper ear-trumpet nailed to a post; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
+- `map_patches_cultMines.png`, six patches: *1. a spill of dark slag; 2. old rail ties half buried; 3. a pale crust of salt; 4. chalk spirals drawn on the floor; 5. a puddle of rusty water; 6. scattered candle stubs and wax drips.*
+- `map_clump_cultMines_headframe.png`: *a timber mine headframe over a dark shaft, with a winch wheel, ropes and a hanging bucket, a lantern on a beam.*
+- `map_clump_cultMines_hornarray.png`: *a row of five crude listening horns of hammered copper and tin of different sizes, on timber stands, all pointing their bell mouths at the rock, tied with rope, like the codex sketch of the Hushed horns but made by amateurs.*
+- `map_clump_cultMines_dormitory.png`: *a cramped cultist camp in a side gallery: patched tents and hammocks strung between mine props, a cookpot over a small fire, laundry on a line, a hand-painted spiral banner.*
+- `map_landmark_cultMines.png`, **The Listening Engine**: *the cultists' great work: an enormous patched-together copy of a Hushed sound machine built into a mine face, a scaffold of timber and stolen Order iron holding a fan of six huge copper horns pointing down into the rock, a crank wheel, a small pulpit for the one who listens, dozens of candles and lanterns in yellow-green, chalk spirals everywhere. Ambitious, ramshackle and slightly wrong.*
+- `discovery_cultMines.png`: *a deep mine gallery receding into darkness, timber props in a long row, rails, hundreds of tiny yellow-green lanterns along ledges, the silhouettes of horns and scaffolds in the distance, faint rings of sound-light rising from a crack in the floor.*
+
+---
+
+## D. Biom -3: popielne żyły (`ashVeins`) i pierwsze ślady Cinderkin
+
+Gorąca skała, popiół, ciemny bazalt z żyłami żaru. Tu gracz znajduje pierwsze tunele Cinderkin, jeszcze bez kontaktu, i pierwsze ślady The Hushed. Światło: żar z pęknięć, pomarańczowy i ciemnoczerwony, przygaszony. Zasada biomu: `TODO(design)`.
+
+- `texture_ground_ashVeins_ash.png`: *soft grey-black volcanic ash with faint footprint dimples and a few dull embers, low contrast.*
+- `texture_ground_ashVeins_crust.png`: *cracked black basalt crust with thin glowing orange veins in the cracks (#e0702a to #9e2323), dim; should look hot to walk on.*
+- `texture_rock_ashVeins.png`: *dark grey-black basalt with rusty streaks and a few dim ember seams.*
+- `texture_wall_ashVeins.png`: *a wall of layered basalt and ash strata, a few glowing seams running sideways, soot stains above them.*
+- `map_props_ashVeins.png`: *1. a basalt spire (tallest); 2. a crack venting a thin wisp of heat; 3. a lump of glassy obsidian; 4. a charred bone; 5. a small heap of cinders glowing; 6. a broken piece of bronze pipe with a spiral boss (a Hushed trace); 7. a melted puddle of black glass; 8. three ash-covered pebbles (smallest).*
+- `map_patches_ashVeins.png`: *1. a drift of pale ash; 2. a web of glowing cracks; 3. black glass slick; 4. scorched ring; 5. scattered cinders; 6. a faint turquoise spiral rune half-buried in ash (Hushed).*
+- `map_clump_ashVeins_spires.png`: *a dense group of basalt spires and broken columns, glowing seams at their feet.*
+- `map_clump_ashVeins_vents.png`: *a field of small vents and fumaroles, crusts of yellow sulphur, heat haze pixels, one vent glowing.*
+- `map_clump_ashVeins_buriedPipes.png`: *great bronze pipes of the Hushed sticking out of the ash at angles like the ribs of a buried beast, green with verdigris, one ending in a horn bell, a faint turquoise rune on one of them.*
+- `map_landmark_ashVeins`, **The Shed Husk**: *the empty shed shell of a giant Cinderkin, the size of a house, lying on its side half-buried in ash: cracked basalt plates, hollow leg casings, the split along its back where the creature climbed out, cold, a faint red glow still deep inside. The first sign that something enormous lives below.*
+- `discovery_ashVeins.png`: *a vast dark cavern of ash dunes and basalt spires, rivers of dim ember light running through cracks in the floor, perfectly round tunnel mouths of melted glass in the far walls, and half-buried bronze pipes of an unknown builder.*
+
+### Ślady Cinderkin do zbadania (znaleziska na mapie)
+
+- `map_trace_cinderTunnel.png` (40×32): *the mouth of a perfectly round tunnel melted into a rock face, its rim of rippled black glass, cold now, a trail of scorch marks leading into it, too round to be dug by anything with hands.*
+- `map_trace_shedCarapace.png` (24×20): *one shed leg casing and a few back plates of a Cinderkin lying in the ash, dark basalt, hollow, a faint ember inside.*
+- `map_trace_cinderEggs.png` (24×20): *a clutch of five smooth egg-shaped stones nestled in warm ash, black with thin glowing orange cracks, one already split open and empty.*
+
+---
+
+## E. Biom -4: ule-katedry (`hiveCathedrals`) i Cinderkin
+
+Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które nikt nie zaprojektował, bo rój je wylał. Tu jest kontakt z robalami (eventy i dialogi, bez bitew). Światło: mocny roztopiony pomarańcz w szczelinach, reszta czarna. Zasada biomu: `TODO(design)`.
+
+- `texture_ground_hiveCathedrals_flow.png`: *black ropy pahoehoe lava, coiled and folded, dim orange light in a few creases.*
+- `texture_ground_hiveCathedrals_comb.png`: *a floor of honeycomb-like cells of cooled black glass, uneven and organic (not a regular grid, no hexagons), some cells glowing orange.*
+- `texture_rock_hiveCathedrals.png`: *black glassy lava rock with orange glints.*
+- `texture_wall_hiveCathedrals.png`: *a wall of poured black lava formed into crude ribbed arches and dripping columns, as if a gothic cathedral had been made of candle wax, orange light inside the recesses.*
+- `map_props_hiveCathedrals.png`: *1. a dripping lava spire like a gothic pinnacle (tallest); 2. a small ember-cell with something curled inside; 3. a lava drip frozen mid-fall; 4. a cluster of glowing larva-shaped stones; 5. a melted Order helmet half-sunk in black glass; 6. a broken rib of a lava arch; 7. a pool of molten orange; 8. three glowing cinders (smallest).*
+- `map_patches_hiveCathedrals.png`: *1. a skin of cooling lava; 2. glowing cell-pattern; 3. black glass slick; 4. a scorch trail of many legs; 5. drift of red-grey ash; 6. orange pool edge.*
+- `map_clump_hiveCathedrals_spires.png`: *a dense group of tall dripping lava spires like a cathedral roof, glowing at the bases.*
+- `map_clump_hiveCathedrals_nursery.png`: *banks of glowing egg-cells in black glass walls, warm orange light, a few small Cinderkin larvae curled inside.*
+- `map_clump_hiveCathedrals_melted.png`: *the remains of a Hushed bronze machine half-swallowed by poured lava, its horn mouth and pipes sticking out of black glass, eaten for its heat.*
+- `map_landmark_hiveCathedrals`, **The Queen's Nave**: *the heart of a hive: a towering cathedral of poured black lava with a pointed façade, buttresses like insect legs, a great round window of glowing orange cells, molten light pouring out of its doorway, Cinderkin crawling on its walls as tiny glowing dots.*
+- `discovery_hiveCathedrals.png`: *an immense cavern filled with lava cathedrals rising from a lake of black glass, their windows glowing orange, swarms of tiny ember-lights in the air like sparks, the darkness above pierced by dripping lava spires.*
+
+### Cinderkin na mapie i w dialogu
+
+- `map_cinderkin_drone.png` (28×20): *ONE Cinderkin, a low wide beetle of hot rock after the attached render, redone as pixel art: dark cracked basalt plates, a row of back spikes, six thick legs, molten orange-yellow glowing in every crack, lava dripping from the jaws, facing right. Feet on one line at the bottom middle.*
+- `map_cinderkin_swarm.png` (40×28): *a tight swarm of FIVE Cinderkin of different sizes crawling over each other to the right, the same design as the drone, their glow pooling together. One compact silhouette.*
+- `dialogue_cinderkinQueen.png` (malowany portret, jak w części A): *the Cinderkin Queen, a colossal insect of black basalt and molten rock, seen from the front-right, a crown-like crest of spikes, many-faceted eyes glowing white-hot, mandibles dripping lava, her body fading into darkness below the frame. Alien, ancient, not evil, simply hungry.* (Czy Cinderkin mówią i jak: `TODO(design)`; portret przyda się też do eventu.)
+
+---
+
+## F. Biom -5: ruiny miast The Hushed (`hushedRuins`)
+
+Pierwsze fragmenty zaginionych miast (§5.1). Wzór: szkice Piotra (`art/concept/codex/hushed_city_two.png`, `hushed_engines_three.png`, `hushed_horns_and_hall.png`), luźno Dwemerowie z Morrowind. Miasto jest martwe i ciche: zimny brąz, zielona patyna, mosiężne rogi, mosty i akwedukty nad przepaścią, para, która już nie bucha. Jedyne światło to turkusowe runy (#3fb8a6 do #9ff0e0) i czasem resztka ciepła w maszynie. Zasada biomu: `TODO(design)`.
+
+- `texture_ground_hushedRuins_paving.png`: *worn flagstones of dark green-grey stone with thin inlaid bronze lines forming spirals, dust and fallen grit, a few faint turquoise rune glints.*
+- `texture_ground_hushedRuins_condensate.png`: *a still, shallow sheet of dark water over paving, condensed steam, reflecting faint turquoise light.*
+- `texture_rock_hushedRuins.png`: *dressed dark stone blocks fused with the cave rock, verdigris streaks.*
+- `texture_wall_hushedRuins.png`: *the front of a Hushed terrace: an arcade of tall narrow arches with serpent-knot keystones, bronze pipes running along it, one horn mouth every few arches, turquoise runes, dark empty windows.*
+- `map_props_hushedRuins.png`: *1. a tall broken bronze pipe ending in a horn bell (tallest); 2. a statue of a robed serpent-headed figure, mask with closed eyes and no mouth; 3. a fallen pressure gauge; 4. a small brass bell on a stand; 5. a coiled-serpent knot ornament on a plinth; 6. a valve wheel; 7. a cracked glass vial with a dried turquoise residue; 8. a handful of bronze cogs (smallest).*
+- `map_patches_hushedRuins.png`: *1. inlaid bronze spiral in the floor; 2. scattered tesserae; 3. verdigris stain; 4. a shallow pool of condensate; 5. fallen pipe fragments; 6. a faint ring of turquoise runes.*
+- `map_clump_hushedRuins_organ.png`: *a forest of tall bronze organ pipes and horn mouths rising from one base, some bent and broken, verdigris, a faint turquoise hum line at the base.*
+- `map_clump_hushedRuins_aqueduct.png`: *two or three spans of a broken arched bridge or aqueduct with a big pipe on top, ending in mid-air.*
+- `map_clump_hushedRuins_houses.png`: *a cluster of tall narrow domed houses of dark stone with bronze roofs and round windows, stacked on terraces, empty.*
+- `map_landmark_hushedRuins`, **The Great Resonator**: *after Piotr's sketches: a colossal sound-steam machine, a great spherical pressure drum with a spiral face, towers of pipes and chimneys around it, a fan of enormous horn mouths, walkways and stairs climbing it, everything cold and silent, a single turquoise rune glowing on the drum, a thin thread of steam from one valve: the only thing still alive.*
+- `discovery_hushedRuins.png`: *a lost underground city across a chasm: terraces of domed towers, arched bridges and aqueducts, giant horn machines and pipes, everything bronze and stone, silent, faint turquoise runes, mist from below, no living soul.*
+
+### Spotkania z The Hushed (tylko ślady)
+
+- `map_place_hushedMask.png` (24×28): *a huge stone mask of a Hushed fallen face-up in the rubble, long narrow face, closed eyes, long nose, smooth chin with no mouth, turquoise runes round the edge, like the Sealed Door you drew.*
+- `map_place_quietRoom.png` (40×36): *a small round domed chamber of the Hushed, its door ajar, inside a ring of empty stone seats facing a single bronze horn in the middle, absolute stillness, one faint turquoise glow.*
+
+---
+
+## G. Strony kodeksu (styl notatnika da Vinci)
+
+Szkice Piotra są stronami kodeksu i ekranami odkrycia, nie grafikami mapy (§5.1). Znalezienie strzępu notatek jest nagrodą. To nie pixel art: malowane w stylu załączonych szkiców. Pliki do `art/concept/codex/<id>.png`, jedna strona na obrazek, pionowo (3:4). Jak i gdzie gra je pokaże, ustali wątek budowy „Głębin”.
+
+```text
+One single page from an old explorer's codex, in the exact style of the attached sketches: sepia ink drawing on aged, stained, torn-edged parchment, in the manner of Leonardo da Vinci's notebooks, with construction lines, measurement scales, circles and small diagrams around the main drawing, and illegible handwritten notes in an unknown script. No readable text. Portrait page, 3:4.
+```
+
+then one of:
+
+1. `codex_cinderkinAnatomy`: *a dissection study of a Cinderkin: the beetle from the side and from above, one plate lifted to show the glowing inner channels, a leg in detail, notes on heat.*
+2. `codex_cinderTunnel`: *a cross-section through rock showing a perfectly round melted tunnel descending through strata, a tiny swarm drawn at its end, and a measured circle showing its diameter.*
+3. `codex_hushedMask`: *studies of a Hushed mask from the front and in profile: closed eyes, long nose, no mouth, the inside showing small tubes like an instrument.*
+4. `codex_listeningEngine`: *the Discordant's attempt at a sound machine: a crude horn array on timber, beside it a faint sketch of the true Hushed machine it imitates, with corrections and crossings-out.*
+5. `codex_depthsMap`: *a cutaway of the underworld as five layers stacked down to the coiled Great Serpent at the centre of the world: swamp, mines, ash, lava cathedrals, a buried city, with small icons in each.*
+6. `codex_ninefoldProphecy`: *a cultist's crude drawing of a nine-headed hydra crowned in rings of sound, surrounded by kneeling figures, drawn by an unsteady hand on a page torn from a mine ledger.*
