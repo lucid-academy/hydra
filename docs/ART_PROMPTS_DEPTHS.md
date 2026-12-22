@@ -1,4 +1,4 @@
-# Prompty do grafik: Głębiny (poziomy -1 do -5)
+# Prompty do grafik: Głębiny (poziomy -1 do -6)
 
 Prompty dla Astry do etapu „Głębiny” (`GAME_DESIGN.md` §1, §4, §5.1, §15; decyzje Piotra z 2026-12-22): kultyści The Discordant, ślady The Hushed, Cinderkin (robale) i cztery nowe biomy głębszych poziomów. Grafiki trafiają najpierw do podglądu v2, tak jak reszta pracy Astry.
 
@@ -21,7 +21,7 @@ Strona `codex_ninefoldProphecy` (kultyści klęczą przed hydrą) zostaje: Piotr
 
 Dwie grafiki poprawił Claude ręcznie (oryginały też w archiwum): z arkusza `map_props_cultMines` zniknęła trąbka na słupie (został hak), a z `map_place_discordantChoir` trąbka leżąca na ziemi.
 
-**Kolejność poziomów -4 i -5 jest zamieniona** (decyzja Piotra z 2026-12-22): -4 to ruiny miast The Hushed, -5 to ule-katedry Cinderkin najbliżej jądra. Grafiki tych biomów zostają, zmienia się tylko poziom, na którym stoją.
+**Poziomów jest teraz sześć** (decyzja Piotra z 2026-12-22, wieczór): -3 ślady, **-4 kanały pieśni (nowy, część H)**, -5 ruiny miast The Hushed, -6 ule-katedry Cinderkin najbliżej jądra. Miasta mają być odległym endgame. Grafiki miast i uli zostają, zmienia się tylko poziom, na którym stoją.
 
 Co tu jest, w kolejności robienia:
 
@@ -31,8 +31,9 @@ Co tu jest, w kolejności robienia:
 | B. Przejścia między poziomami | wszystkie | 4 | bez nich nie da się zejść ani wrócić |
 | C. Biom -2: kopalnie kultystów | -2 | 12 | pierwszy nowy poziom |
 | D. Biom -3: popielne żyły i ślady Cinderkin | -3 | 12 + 3 ślady | |
-| E. Biom -5: ule-katedry i Cinderkin | -5 | 11 + 3 Cinderkin | |
-| F. Biom -4: ruiny miast The Hushed | -4 | 12 + 2 | |
+| E. Biom -6: ule-katedry i Cinderkin | -6 | 11 + 3 Cinderkin | |
+| F. Biom -5: ruiny miast The Hushed | -5 | 12 + 2 | |
+| H. Biom -4: kanały pieśni i rozpadliny wyżej | -4 (i wyloty na -1 do -3) | 12 + 5 | nowy poziom, zanim gracz dotrze do miast |
 | G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
 
 Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
@@ -45,7 +46,7 @@ Rzeczy jeszcze nierozstrzygnięte (`TODO(design)` w `GAME_DESIGN.md`): angielski
 
 ## Brief for Astra
 
-You are drawing for the stage "Głębiny" (the depths): five underground levels, -1 to -5, each its own generated map. **Read `AGENTS.md` first** (the world rules that are easy to get wrong), then `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości"). If anything in this file seems to contradict them, they win. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
+You are drawing for the stage "Głębiny" (the depths): six underground levels, -1 to -6, each its own generated map. **Read `AGENTS.md` first** (the world rules that are easy to get wrong), then `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości"). If anything in this file seems to contradict them, they win. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
 
 Rules for every picture here:
 
@@ -215,7 +216,7 @@ Gorąca skała, popiół, ciemny bazalt z żyłami żaru. Tu gracz znajduje pier
 
 ---
 
-## E. Biom -5: ule-katedry (`hiveCathedrals`) i Cinderkin
+## E. Biom -6: ule-katedry (`hiveCathedrals`) i Cinderkin
 
 Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które nikt nie zaprojektował, bo rój je wylał. Najniższy poziom, najbliżej jądra: zejście tu ma być wydarzeniem, ogrom ma przytłaczać, a gracz widzi tylko fragment, bo jest za gorąco i zbyt niebezpiecznie. Pojedyncze robale spotyka już wyżej. Światło: mocny roztopiony pomarańcz w szczelinach, reszta czarna. Zasada biomu: `TODO(design)`.
 
@@ -239,7 +240,7 @@ Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które n
 
 ---
 
-## F. Biom -4: ruiny miast The Hushed (`hushedRuins`)
+## F. Biom -5: ruiny miast The Hushed (`hushedRuins`)
 
 Pierwsze fragmenty zaginionych miast (§5.1). Zejście tu ma być wydarzeniem: ogrom zniszczonej cywilizacji ma przytłaczać, a gracz widzi tylko fragment. Wzór: szkice Piotra (`art/concept/codex/hushed_city_two.png`, `hushed_engines_three.png`, `hushed_horns_and_hall.png`), luźno Dwemerowie z Morrowind. Miasto jest martwe i ciche: zimny brąz, zielona patyna, mosiężne rogi, mosty i akwedukty nad przepaścią, para, która już nie bucha. Jedyne światło to turkusowe runy (#3fb8a6 do #9ff0e0) i czasem resztka ciepła w maszynie. Zasada biomu: `TODO(design)`.
 
@@ -263,6 +264,36 @@ Pierwsze fragmenty zaginionych miast (§5.1). Zejście tu ma być wydarzeniem: o
 
 ---
 
+## H. Biom -4: kanały pieśni (`songChannels`) i rozpadliny na wyższych poziomach
+
+Pieśń musiała którędyś wychodzić na zewnątrz. Hushed wykuli dla niej ogromne kanały: pionowe szyby, rozpadliny i puste przestrzenie przez całą skorupę. Na -4 gracz chodzi po ich krawędziach: urwiska, półki skalne, fragmenty budowli Hushed przyklejone do zboczy, mosty urwane w pół drogi. Widać, że ktoś to zbudował, ale miast jeszcze nie ma. Z krawędzi widać w dole coś wielkiego, do czego nie ma jak zejść. To ma być zapowiedź, nie nagroda: miasta przychodzą dopiero na -5. Światło: blade, zimne, z dołu; mgła w przepaściach; pojedyncze turkusowe runy. Pojedyncze Cinderkin tu bywają. Nazwa biomu i zasada na mapie: `TODO(design)`.
+
+- `texture_ground_songChannels_mud.png` (półki skalne): *a ledge of pale grey stone, smoothed as if by wind or sound, fine parallel grooves running in one direction, grit in the grooves, low contrast.*
+- `texture_ground_songChannels_salt.png` (ciężki teren): *broken scree and fallen dressed blocks of the Hushed on a steep slope, sharp edges, a bronze strip here and there.*
+- `texture_ground_songChannels_water.png`: *a thin sheet of water running over smooth stone towards an edge, pale ripples all in one direction.*
+- `texture_rock_songChannels.png`: *pale grey stone with long smooth vertical grooves, cut rather than natural.*
+- `texture_wall_songChannels.png`: *a sheer cliff face dropping into darkness: smooth grooved stone, a carved serpent-knot ledge every so often, a bronze pipe running down it, mist at the bottom edge.*
+- `map_props_songChannels.png`: *1. a slender carved stone pillar standing at an edge (tallest); 2. a bronze ring bolted into the rock; 3. a fallen carved block with a spiral; 4. a broken bronze railing post; 5. a small cairn left by someone who came before; 6. a cracked bronze bell lying on its side; 7. a Cinderkin scorch mark with a cooling cinder; 8. two pebbles (smallest).*
+- `map_patches_songChannels.png`: *1. parallel wind-grooves in stone; 2. a drift of pale grit; 3. a carved spiral worn almost smooth; 4. a thin trickle of water; 5. scattered fallen tesserae; 6. a crack with mist rising from it.*
+- `map_clump_songChannels_ledgeHouse.png`: *a fragment of a Hushed building clinging to a cliff slope: a narrow tower and two arches built straight into the rock, half of it already fallen away, a bronze horn mouth pointing out over the void.*
+- `map_clump_songChannels_brokenBridge.png`: *a high arched stone bridge of the Hushed that ends in mid-air, a pipe running along its top, the far half gone into the abyss.*
+- `map_clump_songChannels_mouth.png`: *the round mouth of a great carved channel opening in a rock face, its rim ringed with serpent knots and dead turquoise runes, darkness and a faint cold draught inside.*
+- `map_landmark_songChannels`, **The Throat**: *a vast vertical shaft dropping out of sight, its walls lined with tiers of Hushed galleries, stairways and horn mouths spiralling down into mist, a single thin bridge across the top. Far below, barely visible, the tops of domed towers. Overwhelming scale.*
+- `discovery_songChannels.png`: *standing on a ledge at the edge of an immense chasm: cliffs falling away on both sides, fragments of carved buildings clinging to the slopes, broken bridges, giant round channel mouths in the far wall, mist filling the depths, and very far below a faint turquoise glow and the shapes of something enormous that cannot be reached.*
+
+### Miejsca na -4
+
+- `map_place_overlook.png` (40×32): *a carved stone balcony of the Hushed jutting out over the void, its railing broken, one stone seat facing outwards, nothing beyond but mist and a faint glow far below.*
+- `map_place_songMouth.png` (36×36): *a huge bronze horn mouth of the Hushed set into the cliff, aimed up towards the levels above, cold and green with verdigris, dust in its throat.*
+
+### Rozpadliny na wyższych poziomach (-1 do -3)
+
+Wyloty kanałów pieśni, głównie do oglądania. Uważny gracz skojarzy je dopiero na -4. Rysuj je w kolorach poziomu, na którym stoją, ale z tym samym gładkim, rowkowanym kamieniem w głębi.
+
+- `map_clump_rift_upper.png` (64×56): *a deep narrow rift opening in a cave floor, ragged at the top, but deeper down its walls turn smooth and finely grooved as if cut, a faint cold draught rising (a few pale pixels), darkness below.*
+- `map_clump_canyon_upper.png` (64×56): *the edge of a wide underground canyon: a crumbling lip of rock, the far wall dimly visible, smooth grooved stone deep in the walls, mist at the bottom.*
+- `map_place_humStone.png` (24×28): *a smooth grooved boulder at the edge of a rift, oddly regular, as if shaped by sound, a faint turquoise line deep in one groove.*
+
 ## G. Strony kodeksu (styl notatnika da Vinci)
 
 Szkice Piotra są stronami kodeksu i ekranami odkrycia, nie grafikami mapy (§5.1). Znalezienie strzępu notatek jest nagrodą. To nie pixel art: malowane w stylu załączonych szkiców. Pliki do `art/concept/codex/<id>.png`, jedna strona na obrazek, pionowo (3:4). Jak i gdzie gra je pokaże, ustali wątek budowy „Głębin”.
@@ -277,5 +308,5 @@ then one of:
 2. `codex_cinderTunnel`: *a cross-section through rock showing a perfectly round melted tunnel descending through strata, a tiny swarm drawn at its end, and a measured circle showing its diameter.*
 3. `codex_hushedMask`: *studies of a Hushed mask from the front and in profile: closed eyes, long nose, no mouth, the inside showing small tubes like an instrument.*
 4. `codex_discordantScrawl`: *a page torn from a mine ledger and filled by a Discordant cultist: frantic spirals drawn over and over, serpent scales, half-crossed-out lines of tally marks, a crude drawing of a miner with cloth round his ears digging downwards, ink blots. The hand of someone who hears something he cannot understand. No horns or machines.*
-5. `codex_depthsMap`: *a cutaway of the planet as a sphere: the coils of the Great Serpent's body fill a large part of the inside, wrapped round a glowing core; no head is visible anywhere. Layers from the surface down: a swamp, mines, ash with round tunnels, a buried city of domes and horns, and deepest, nearest the core and among the coils, cathedrals of lava with glowing hives. Small icons in each layer.*
+5. `codex_depthsMap`: *a cutaway of the planet as a sphere: the coils of the Great Serpent's body fill a large part of the inside, wrapped round a glowing core; no head is visible anywhere. Six layers from the surface down: a swamp, mines, ash with round tunnels, a layer cut by huge vertical shafts and chasms, a buried city of domes and horns, and deepest, nearest the core and among the coils, cathedrals of lava with glowing hives. Small icons in each layer.*
 6. `codex_oneCoilTract`: *a One Coil tract: one great single coiled serpent drawn in heavy strokes at the top, below it a many-headed beast struck through with thick crossing lines, chains and hooks drawn around it, stern ruled lines of illegible text. A warning, not worship.*
