@@ -67,7 +67,8 @@ export function ruleFor(key: string): ImportRule {
     if (classHead[2]) return { fit: 'sprite', grey: false, parts: [{ key, align: 'top-right' }] };
     return { fit: 'sprite', grey: false, parts: [{ key, align: 'bottom' }, { key: `${key}_jaw`, align: 'top-right' }] };
   }
-  const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key);
+  const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
+    || /^map_(cultists_|stairs_|passage_cinderShaft|trace_|cinderkin_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };
 }
 
