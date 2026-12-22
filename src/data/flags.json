@@ -18,6 +18,16 @@
     "surveyStamped": { "scope": "world", "about": "\"The Subterranean Survey\", step 3: the hydra is officially surveyed." },
     "ninefoldFriend": { "scope": "lineage", "about": "The Ninefold Camp counts this lineage as a friend." },
     "angeredOneCoil": { "scope": "lineage", "about": "This lineage has angered the One Coil." },
+    "heardOfTheKey": { "scope": "life", "about": "The Overzealous told her that Brother Wax keeps the key to the stairs below -2." },
+    "discordantKey": { "scope": "lineage", "about": "She has the key of the Discordant: the stairs down from -2 to -3 open (depths.json opensWithFlag)." },
+    "heardOfTheDeep": { "scope": "world", "about": "The Discordant told her the orders come from the singing wall below." },
+    "cinderkinTraced": { "scope": "world", "about": "Traces of the Cinderkin were found on -3: a shell, a melted road, tracks." },
+    "cinderkinFriend": { "scope": "lineage", "about": "The Cinderkin melted her a way down as thanks for warmth." },
+    "angeredCinderkin": { "scope": "lineage", "about": "She bit a Cinderkin or ate their eggs." },
+    "hushedTraced": { "scope": "world", "about": "The first word of the Hushed: a door at the wrong height, a tuning fork on a balcony." },
+    "sawTheCity": { "scope": "world", "about": "From the edge of a song channel on -4 she saw lights of a city far below." },
+    "hushedCityFound": { "scope": "world", "about": "She walked into a Hushed city on -5." },
+    "hiveCityFound": { "scope": "world", "about": "She saw the Cinderkin's hive city on -6." },
     "putOutFlame": { "scope": "world", "about": "A Flame Shrine of the Order has been put out on the surface (unlocks the Drought)." },
     "eternalFlameOut": { "scope": "world", "about": "A hydra has put out the Eternal Flame in the castle's cathedral (castle.json victory; one of the endings, GAME_DESIGN.md §4)." }
   }

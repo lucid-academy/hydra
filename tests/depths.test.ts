@@ -8,7 +8,8 @@ import { hexEquals, hexKey } from '../src/sim/hex';
 import type { Hex } from '../src/sim/hex';
 import { floodFill, isKeyless } from '../src/sim/map/rules';
 import type { HexMap } from '../src/sim/map';
-import { canUseStairs, createRun, levelOf, lowestLevel, makeLevel, useStairs } from '../src/sim/turn';
+import { canUseStairs, createRun, eventArrived, levelOf, lowestLevel, makeLevel, openShaft, useStairs } from '../src/sim/turn';
+import type { RunEvent } from '../src/sim/turn';
 import type { RunState } from '../src/sim/turn';
 
 const data = loadGameData();
@@ -102,5 +103,55 @@ describe('the depth levels', () => {
     expect(loaded).not.toBeNull();
     expect(loaded!.state).toEqual(state);
     expect(levelOf(loaded!.state).map.tiles).toBeInstanceOf(Map);
+  });
+
+  it('below -1 the Order waits nowhere, and each level carries the events depths.json puts on it by name', () => {
+    const named = (map: HexMap) => [...map.tiles.values()].flatMap((t) => (t.object?.kind === 'event' && t.object.eventId ? [t.object.eventId] : []));
+    for (let seed = 0; seed < 6; seed++) {
+      const state = createRun(seed, rules);
+      for (const site of rules.depths.levelOneSites) expect(named(state.map)).toContain(site.eventId);
+      for (const depth of rules.depths.levels) {
+        const { map } = makeLevel(state, depth.level, rules);
+        expect([...map.tiles.values()].some((t) => t.object?.kind === 'encounter')).toBe(false);
+        for (const site of depth.sites) expect(named(map)).toContain(site.eventId);
+        const chance = [...map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null);
+        if (depth.randomEventSites !== null) expect(chance.length).toBeLessThanOrEqual(depth.randomEventSites);
+      }
+    }
+  });
+
+  it('the stairs down to -3 open with the key of the Discordant', () => {
+    const state = createRun(5, rules);
+    state.order.act = 2;
+    onStairsDown(state);
+    useStairs(state, rules);
+    onStairsDown(state);
+    expect(canUseStairs(state, rules)).toEqual({ can: false, why: 'sealed' });
+    state.story.flags.push('discordantKey');
+    expect(canUseStairs(state, rules)).toEqual({ can: true });
+    expect(useStairs(state, rules)[0]).toMatchObject({ level: 3, down: true });
+  });
+
+  it('a Cinderkin shaft goes down even where the stairs are sealed', () => {
+    const state = createRun(9, rules);
+    const at = openShaft(state, rules, state.hydra.position);
+    expect(at).not.toBeNull();
+    state.hydra.position = at!;
+    state.hydra.movementLeft = state.hydra.movementPerTurn;
+    expect(canUseStairs(state, rules)).toEqual({ can: true });
+    expect(useStairs(state, rules)[0]).toMatchObject({ level: 2, down: true });
+  });
+
+  it('an event site left to chance on a deeper level draws only events of that level', () => {
+    const state = createRun(13, rules);
+    state.order.act = 2;
+    onStairsDown(state);
+    useStairs(state, rules);
+    const fits = rules.story.events.filter((e) => (e.conditions.levels ?? [1]).includes(2)).map((e) => e.id);
+    const tile = [...levelOf(state).map.tiles.values()].find((t) => t.object?.kind === 'event' && t.object.eventId === null)!;
+    state.hydra.position = tile.hex;
+    const events: RunEvent[] = [];
+    eventArrived(state, tile.hex, rules, events);
+    expect(fits).toContain(state.pendingEvent!.eventId);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "//": "TODO(design): first batch of events, written by Claude for M5 (GAME_DESIGN.md §10, §14); texts and numbers are working values, change them freely. An event happens when the hydra steps on an event site on the map (balance.json undergroundGenerator.rings[].eventSites). Of the events that fit (conditions, as in dialogues.json), those with the highest priority are drawn by weight. once: happens at most once in a hydra's life (default true). A step of a mini quest also has notFlags with its own flags, so that a step done in an earlier generation doesn't come again (the quest's flags are world knowledge, flags.json). quest: the mini quest the event is a step of (steps are chained by flags: a step sets a flag, the next step needs it). A choice can need a head (needsHead: class id) or a condition on the hydra (needsCondition: world.json conditions, e.g. warmed), cost resources (cost), and either have one outcome, or be a gamble: chance (0–1) of success, otherwise failure. An outcome has a text and may: give or take muck, moisture, bones; change the alert; heal or hurt the body (bodyHp) and every head (headsHp, never below 1); put a condition on the hydra (condition, world.json); show the map around (reveal: hexes); start a battle (battle: an encounter group, enemies.json); set flags (setFlags); start a dialogue (dialogue: an id from dialogues.json); grow a head (newHead: class id); have the Cinderkin melt a tunnel through the rock nearby (bore: true; how, in world.json thresholds.cinderBore); give the hydra a mutation for her and her heiresses (mutation: an id from mutations.json). FTL-style (2026-11-16, TODO(design)). A number of muck, moisture, bones, alert, bodyHp or headsHp can be a range [min, max], rolled when it happens: \"muck\": [4, 9]. An outcome can go on: \"then\": { \"choices\": [...] } is a next scene of the same event, with the outcome's text above its choices (the event ends at an outcome without then). drawChoices: n on an event (or in a then) shows only n of its choices, drawn at random each time; a choice with \"always\": true is always among them (keep a free choice always shown). A lead: \"lead\": { \"event\": \"<event id>\", \"distance\": [12, 20] } puts a new event site with that event this many hexes away, marked on the map. byLeadOnly: true on an event means it only happens where a lead put it.",
+  "//": "TODO(design): first batch of events, written by Claude for M5 (GAME_DESIGN.md §10, §14); texts and numbers are working values, change them freely. An event happens when the hydra steps on an event site on the map (balance.json undergroundGenerator.rings[].eventSites). Of the events that fit (conditions, as in dialogues.json), those with the highest priority are drawn by weight. once: happens at most once in a hydra's life (default true). A step of a mini quest also has notFlags with its own flags, so that a step done in an earlier generation doesn't come again (the quest's flags are world knowledge, flags.json). quest: the mini quest the event is a step of (steps are chained by flags: a step sets a flag, the next step needs it). A choice can need a head (needsHead: class id) or a condition on the hydra (needsCondition: world.json conditions, e.g. warmed), cost resources (cost), and either have one outcome, or be a gamble: chance (0–1) of success, otherwise failure. An outcome has a text and may: give or take muck, moisture, bones; change the alert; heal or hurt the body (bodyHp) and every head (headsHp, never below 1); put a condition on the hydra (condition, world.json); show the map around (reveal: hexes); start a battle (battle: an encounter group, enemies.json); set flags (setFlags); start a dialogue (dialogue: an id from dialogues.json); grow a head (newHead: class id); have the Cinderkin melt a tunnel through the rock nearby (bore: true; how, in world.json thresholds.cinderBore); give the hydra a mutation for her and her heiresses (mutation: an id from mutations.json). FTL-style (2026-11-16, TODO(design)). A number of muck, moisture, bones, alert, bodyHp or headsHp can be a range [min, max], rolled when it happens: \"muck\": [4, 9]. An outcome can go on: \"then\": { \"choices\": [...] } is a next scene of the same event, with the outcome's text above its choices (the event ends at an outcome without then). drawChoices: n on an event (or in a then) shows only n of its choices, drawn at random each time; a choice with \"always\": true is always among them (keep a free choice always shown). A lead: \"lead\": { \"event\": \"<event id>\", \"distance\": [12, 20] } puts a new event site with that event this many hexes away, marked on the map. byLeadOnly: true on an event means it only happens where a lead put it. Depth levels (2026-12-22): conditions.levels lists the levels where the event can happen (1 = level -1 with the lair, 2 = -2...); an event without it comes by chance only on level -1 (and the surface). byLeadOnly events can also be put on a level by name (depths.json sites). mapFigure: the picture of such a site on the map while it waits (a manifest key; default the serpent stone). An outcome with \"shaft\": true opens a Cinderkin shaft next to the hydra: a way down to the level below that no seal stops.",
 
   "events": [
     {
@@ -92,7 +92,7 @@
       "conditions": { "rings": [2, 3] },
       "text": "A swarm seeps out of a crack: insects of hot rock, each the size of a grain of rice and twice as hot. They circle you once, tasting the air, and settle on the wall to wait. They eat heat. They do not seem to mind where it comes from.",
       "choices": [
-        { "text": "Let them taste your warmth.", "needsCondition": "warmed", "outcome": { "text": "They find the warmth in your hide, and follow it into the rock like water into sand. Somewhere nearby, the rock begins to glow.", "bore": true, "setFlags": ["cinderkinMet"], "dialogue": "cinderkinBore" } },
+        { "text": "Let them taste your warmth.", "needsCondition": "warmed", "outcome": { "text": "They find the warmth in your hide, and follow it into the rock like water into sand. Somewhere nearby, the rock begins to glow.", "bore": true, "shaft": true, "setFlags": ["cinderkinMet"], "dialogue": "cinderkinBore" } },
         { "text": "Heap up Muck for them.", "cost": { "muck": 15 }, "outcome": { "text": "None of the heads can light a fire. You are a swamp. The Cinderkin light it themselves, eat it, and go looking for seconds. Somewhere nearby, the rock begins to glow.", "bore": true, "setFlags": ["cinderkinMet"], "dialogue": "cinderkinBore" } },
         { "text": "Bite one.", "needsHead": "biter", "outcome": { "text": "Hot. Very hot. The Biter announces that it meant to do that. The swarm leaves, offended.", "bodyHp": -5, "setFlags": ["cinderkinMet"] } },
         { "text": "Leave them to it.", "outcome": { "text": "A thousand tiny glowing eyes watch you go, then go back to watching the rock." } }
@@ -787,10 +787,334 @@
       "title": "A Still Pool",
       "priority": -10,
       "once": false,
+      "conditions": { "levels": [1, 2, 3, 4, 5, 6] },
       "text": "A still, black pool. Nothing happens here, which in the underground counts as an event.",
       "choices": [
         { "text": "Drink.", "outcome": { "text": "Cold, clean, and quiet.", "moisture": 6 } },
         { "text": "Rest a moment.", "outcome": { "text": "The heads doze off one by one. None at the same time, but it's a start.", "bodyHp": 15 } }
+      ]
+    },
+
+    {
+      "id": "discordantOutskirts",
+      "title": "The Edge of a Camp",
+      "text": "Tents of sackcloth at the end of a gallery, and people in robes with scales sewn on, humming. They hum the same three notes over and over. They have not noticed you, which is an achievement, given the size of you.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [1]},
+      "choices": [
+        {"text": "Listen to the humming.", "outcome": {"text": "Three notes. You know the tune. It is the one in your bones, sung by people who have only ever heard it through a wall. One of them points down the gallery while he hums, without knowing he does it.", "reveal": 6, "setFlags": ["metDiscordant"]}},
+        {"text": "Rise up out of the dark at them.", "outcome": {"text": "Half of them run. The other half kneel, decide that was a mistake, and run too. They leave their supper and a pamphlet. The pamphlet is about you, and wrong.", "muck": [6, 10], "setFlags": ["metDiscordant"]}},
+        {"text": "Ask about the scales.", "outcome": {"text": "'Everybody wears them,' says one. 'They came to us in a dream,' says another. 'They were cheap,' says a third. Nobody knows why it matters. They are very sure it does. They give you a flask of something to stop you asking.", "moisture": [3, 6], "setFlags": ["metDiscordant"]}}
+      ]
+    },
+
+    {
+      "id": "ninefoldPilgrims",
+      "title": "Pilgrims of the Ninefold",
+      "text": "A dozen pilgrims with nine knots tied in their belts. Some see you and pray. Some see you and faint. One does both, in the wrong order.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [1]},
+      "choices": [
+        {"text": "Let them look.", "outcome": {"text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
+        {"text": "Count your heads for them.", "outcome": {"text": "'Not nine,' says the eldest, disappointed and relieved. 'Not yet,' says the youngest. They argue about it all the way down the tunnel, and you follow the argument to somewhere you hadn't been.", "reveal": 8, "setFlags": ["metDiscordant"]}},
+        {"text": "Leave them be.", "outcome": {"text": "Behind you, someone faints again. Late, but sincere."}}
+      ]
+    },
+
+    {
+      "id": "overzealousCamp",
+      "title": "The Overzealous",
+      "text": "A whole camp of the Ninefold, and they have been expecting you. There is bunting. There is a choir. There is a banner with nine necks on it, and someone has painted in the necks you don't have yet, hopefully, in a lighter colour.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Accept the offerings.", "outcome": {"text": "They bring everything they have. Then they bring things borrowed from each other. Somebody brings a chair. You do not need a chair. You accept the chair.", "bodyHp": 60, "headsHp": 20, "muck": [15, 25], "moisture": [10, 15], "setFlags": ["ninefoldFriend"]}},
+        {"text": "Let the choir sing to you.", "outcome": {"text": "They sing the three notes in nine parts. The rock answers, and for a moment you can hear the whole level in the echo: every gallery, every camp, every Brother who has stopped humming to listen.", "reveal": 14, "setFlags": ["ninefoldFriend"]}},
+        {"text": "Ask about the way down.", "outcome": {"text": "'Down!' says the Precentor, delighted. 'Down is shut. Brother Wax keeps the key. He stopped his ears so he would not hear the song, and now he will not hear you either. Be gentle with him. Or not. You are holy.' She draws the way on your neck with charcoal.", "lead": {"event": "deafBrother", "distance": [10, 18]}, "setFlags": ["ninefoldFriend", "heardOfTheKey"]}}
+      ]
+    },
+
+    {
+      "id": "deafBrother",
+      "title": "Brother Wax",
+      "text": "A Brother sits on a crate with his ears stuffed full of candle wax. He hears nothing: not the song, not you, not the key on a string round his neck, which jingles. He looks very peaceful.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Lift the key with one careful tooth.", "chance": 0.6, "success": {"text": "He does not notice. He will notice later, and then he will not hear himself complaining. The key is cold, and heavier than a key should be. The stairs down will open to it.", "setFlags": ["discordantKey"]}, "failure": {"text": "He notices. He cannot hear himself shouting, so he shouts very loudly indeed. Brothers come running. The key is yours, if you can keep it.", "battle": "discordantMob", "setFlags": ["discordantKey"]}},
+        {"text": "Scratch him a note on a bone.", "cost": {"bones": 3}, "outcome": {"text": "WE WOULD LIKE THE KEY. He reads it twice, nods, hands it over, and gives you the bone back with the spelling corrected.", "setFlags": ["discordantKey"]}},
+        {"text": "Pull the wax out.", "outcome": {"text": "He hears the song for the first time in eleven years. He weeps, presses the key on you, and walks off towards the music, which is down, which is now your way too.", "setFlags": ["discordantKey"]}}
+      ]
+    },
+
+    {
+      "id": "oneCoilCheckpoint",
+      "title": "The One Coil",
+      "text": "A barricade of salt blocks, and behind it men with shaved heads and one coiled rope over each shoulder. 'ONE SERPENT,' says their leader. 'ONE HEAD. YOU HAVE MISUNDERSTOOD SOMETHING.'",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Disagree with all your heads.", "outcome": {"text": "They were hoping you would.", "battle": "oneCoilWardens", "setFlags": ["angeredOneCoil", "metDiscordant"]}},
+        {"text": "Tuck all but one head behind you.", "chance": 0.5, "success": {"text": "The leader squints, counts one, and lets you through with a short speech about purity. Behind you, a hidden head sneezes. Nobody turns round. They pay a toll to the pure, it turns out.", "bones": [2, 4], "reveal": 6, "setFlags": ["metDiscordant"]}, "failure": {"text": "A hidden head sneezes. The leader counts again, slowly, and reaches the wrong number.", "battle": "oneCoilWardens", "setFlags": ["angeredOneCoil", "metDiscordant"]}},
+        {"text": "Go round.", "outcome": {"text": "There is always a round. The One Coil does not believe in it, which is why it is always empty."}}
+      ]
+    },
+
+    {
+      "id": "oneCoilReliquary",
+      "title": "The Reliquary of the Single Coil",
+      "text": "The One Coil keep their holiest thing here, on a velvet cushion behind a rope: a key to the stairs below. They intend never to use it. The Serpent is down there, and is one, and does not want visitors, least of all you.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Take the key.", "outcome": {"text": "They defend it with everything they have, including the cushion.", "battle": "oneCoilReliquary", "setFlags": ["discordantKey", "angeredOneCoil", "metDiscordant"]}},
+        {"text": "Leave the key on its cushion.", "outcome": {"text": "A Zealot sees you go and nods, as if you have finally understood something. You have not."}}
+      ]
+    },
+
+    {
+      "id": "scaleTailors",
+      "title": "The Scale Tailors",
+      "text": "In a side gallery the Discordant sew scales onto robes, hundreds of robes, very fast. They do not know why. They know it is urgent. The orders come through a crack in the wall, in a voice nobody else can hear.",
+      "once": true,
+      "byLeadOnly": true,
+      "mapFigure": "map_cultists",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Sell them your shed skin.", "outcome": {"text": "They pay in bones, the only money down here that keeps. They hold your old scales up to the lamp and go quiet, and then start sewing faster.", "bones": [4, 8], "setFlags": ["metDiscordant"]}},
+        {"text": "Ask who gives the orders.", "outcome": {"text": "'The wall,' says the foreman. 'The wall under the wall. The one that sings.' He points down, and keeps pointing, and goes back to work with the other hand.", "reveal": 10, "setFlags": ["metDiscordant", "heardOfTheDeep"]}},
+        {"text": "Loom over them.", "outcome": {"text": "They give you a robe, quickly. It does not fit any of you. They also give you their lunch.", "muck": [8, 14], "setFlags": ["metDiscordant"]}}
+      ]
+    },
+
+    {
+      "id": "discordantPreacher",
+      "title": "A Preacher of the Wrong Note",
+      "text": "A man on an upturned bucket preaches to nobody: the song is coming, the song is here, the song was a misunderstanding and will be cleared up shortly. He sees you and changes sermon without drawing breath.",
+      "weight": 2,
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Listen to the sermon.", "outcome": {"text": "It is mostly about you. Some of it is flattering. Most of it is anatomically wrong. The heads come away pleased anyway.", "headsHp": [3, 6]}},
+        {"text": "Take the bucket.", "needsHead": "biter", "outcome": {"text": "He keeps preaching, lower down. The bucket had someone's supper under it.", "muck": [4, 7]}},
+        {"text": "Walk on.", "outcome": {"text": "He follows for a while, preaching at your tail, then finds a new bucket."}}
+      ]
+    },
+
+    {
+      "id": "threeNotes",
+      "title": "Three Notes",
+      "text": "The walls here hum the three notes. Somebody has chalked them on the rock, crossed them out, and chalked them again, smaller, and then again, smaller still, until the last one is a scratch.",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Hum along.", "outcome": {"text": "Your heads hum along in several keys, mostly wrong. The rock seems pleased anyway and shows you the way the sound goes.", "reveal": 6}},
+        {"text": "Rub the chalk out.", "outcome": {"text": "It comes back, faint, while you watch. You decide not to have seen that.", "moisture": [2, 4]}},
+        {"text": "Leave.", "outcome": {"text": "The three notes follow you a little way, the way tunes do."}}
+      ]
+    },
+
+    {
+      "id": "mimicPilgrims",
+      "title": "Dressed for the Serpent",
+      "text": "Pilgrims with paper scales glued to their coats and a cardboard serpent's head on a stick. They do not know what the costume is for. They saw it in a dream, and it seemed important, and the shop had it.",
+      "conditions": {"levels": [2]},
+      "choices": [
+        {"text": "Correct the costume.", "outcome": {"text": "You show them where the other heads go. They are delighted, and very confused, and leave you a bag of salt for your trouble.", "moisture": [4, 8]}},
+        {"text": "Frighten them.", "outcome": {"text": "They drop the stick and run. The cardboard head is a better likeness than you would like. They also drop their packs.", "muck": [5, 9]}},
+        {"text": "Leave them their dream.", "outcome": {"text": "'Was that it?' says one, behind you. 'No,' says another. 'That was much too big.'"}}
+      ]
+    },
+
+    {
+      "id": "shedCarapace",
+      "title": "A Shed Shell",
+      "text": "A shell of black, glassy rock, empty, as long as the tunnel is wide. Whatever lived in it left through the front, and the front is still warm.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Examine it.", "outcome": {"text": "Segments, dozens of them. Something like legs. The inside is polished smooth by something turning round in there for a very long time. It was not in a hurry. It is not in a hurry now, wherever it is.", "reveal": 6, "setFlags": ["cinderkinTraced"]}},
+        {"text": "Gnaw a piece off.", "outcome": {"text": "It tastes of struck matches. The heads argue about whether that is good. The piece goes in the pile anyway.", "bones": [4, 7], "bodyHp": -5, "setFlags": ["cinderkinTraced"]}}
+      ]
+    },
+
+    {
+      "id": "cinderEggs",
+      "title": "A Warm Clutch",
+      "text": "Eggs the size of your head, half sunk in ash and glowing faintly from inside. You know about eggs. These are being kept warm by something that has only gone out for a bit.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Curl round them and keep them warm.", "needsCondition": "warmed", "outcome": {"text": "They hum. When you leave, something far off hums back, grateful, and beside you the floor begins to glow, then sag, then open: a way down, melted to measure.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Eat one.", "outcome": {"text": "It is very hot and very good. The mother was not as far off as you had hoped, and she has brought the family.", "bodyHp": [15, 25], "battle": "cinderSwarmAngry", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
+        {"text": "Leave them be.", "outcome": {"text": "One egg ticks as it cools, like a clock counting something."}}
+      ]
+    },
+
+    {
+      "id": "meltedTunnel",
+      "title": "A Melted Road",
+      "text": "A tunnel melted perfectly round, its walls run to glass. It goes in a straight line, which nothing else in the underworld does.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Follow it a while.", "outcome": {"text": "It goes straight for a long time and then turns down, sharply, as if it suddenly remembered where it was going.", "reveal": 12, "setFlags": ["cinderkinTraced"]}},
+        {"text": "Leave it.", "outcome": {"text": "Straight lines make the heads nervous. They agree on that, at least."}}
+      ]
+    },
+
+    {
+      "id": "lonelyCinderkin",
+      "title": "A Cinderkin Alone",
+      "text": "A single Cinderkin, the length of three boats, grazing on the heat in the rock. It notices you, the way a cliff notices weather, and goes on eating.",
+      "once": false,
+      "byLeadOnly": true,
+      "mapFigure": "map_cinderkin",
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Heap up Muck for it.", "cost": {"muck": 20}, "outcome": {"text": "It eats the Muck, which is not heat. It looks at you with something like pity, and melts you a way down anyway.", "shaft": true, "setFlags": ["cinderkinMet"]}},
+        {"text": "Bite it.", "outcome": {"text": "It was not looking for a fight. It is now.", "battle": "cinderDroneAlone", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
+        {"text": "Watch it eat.", "outcome": {"text": "It eats, rests, eats. Somewhere below, others like it are doing the same, in numbers you would rather not count.", "reveal": 6, "setFlags": ["cinderkinMet"]}}
+      ]
+    },
+
+    {
+      "id": "hushedFootnote",
+      "title": "A Door at the Wrong Height",
+      "text": "High in the wall, a door. Square, careful, older than anything the Discordant have dug. It has no handle, only a slot shaped like a mouth, and under it, cut small, a line of writing nobody has read in a long time.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Try to read the writing.", "outcome": {"text": "You cannot. But the letters are made of curves and straight strokes that look exactly like a tuning fork and exactly like a snake, and somebody went to a great deal of trouble over that.", "setFlags": ["hushedTraced"]}},
+        {"text": "Hum into the slot.", "outcome": {"text": "The door does not open. But from far below, something hums back the note you got wrong, corrected.", "reveal": 8, "setFlags": ["hushedTraced"]}}
+      ]
+    },
+
+    {
+      "id": "warmAsh",
+      "title": "Warm Ash",
+      "text": "A drift of ash, still warm. Something lay here not long ago and left the heat behind, like a coat on a chair.",
+      "weight": 2,
+      "once": false,
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Roll in it.", "outcome": {"text": "Warm right through, for once. The Cinderkin will smell it on you.", "bodyHp": 10, "condition": {"id": "warmed", "turns": 6}}},
+        {"text": "Leave it.", "outcome": {"text": "It cools behind you, slowly, regretfully."}}
+      ]
+    },
+
+    {
+      "id": "glassTracks",
+      "title": "Tracks in the Glass",
+      "text": "The floor here was melted once and set again, and in it, like footprints in a frozen puddle, a trail of something with a great many feet.",
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Follow the tracks.", "outcome": {"text": "They wander, graze, and wander on. Nothing that walks like that is hunting anything.", "reveal": 8, "setFlags": ["cinderkinTraced"]}},
+        {"text": "Leave them.", "outcome": {"text": "Something will come back this way. Not today, you hope."}}
+      ]
+    },
+
+    {
+      "id": "channelEdge",
+      "title": "The Edge",
+      "text": "The tunnel ends in air. Before you, a shaft so wide the far side is only a rumour, falling away into a dark that has lights in it: rows of them, square, patient, in lines no cave ever made. Steps run down the walls, cut for feet that were not quite feet. The song comes up from there. It is not singing to you. It is just very, very big.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [4]},
+      "choices": [
+        {"text": "Look for a way down.", "outcome": {"text": "There is none. The steps stop in mid-air, where a bridge once was. Whoever built this went down some other way, or did not mean to come back.", "reveal": 15, "setFlags": ["sawTheCity"]}},
+        {"text": "Sing back.", "outcome": {"text": "Your heads try. The shaft takes the sound and carries it up and up, out of hearing, to the surface, where somebody in a field is about to have a very strange afternoon.", "setFlags": ["sawTheCity"]}}
+      ]
+    },
+
+    {
+      "id": "hushedBalcony",
+      "title": "A Balcony Over Nothing",
+      "text": "Cut into the cliff, a balcony, and a stone bench facing the void, worn smooth by a great deal of sitting. Someone came here to listen. On the bench lies a small tuning fork, put down as if they meant to be back.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [4]},
+      "choices": [
+        {"text": "Strike the fork.", "outcome": {"text": "One clear note. All down the channel, other forks you cannot see answer it, one after another, further and further down, like lamps being lit.", "reveal": 10, "headsHp": 5, "setFlags": ["hushedTraced"]}},
+        {"text": "Sit a while.", "outcome": {"text": "The bench was not made for you. You sit on it anyway. It is very restful, listening.", "bodyHp": 20}}
+      ]
+    },
+
+    {
+      "id": "risingDraught",
+      "title": "The Draught Upwards",
+      "text": "A cold wind comes up the channel from below, steady as breathing, and carries a hum with it all the way to the surface.",
+      "once": false,
+      "conditions": {"levels": [4]},
+      "choices": [
+        {"text": "Lean into it.", "outcome": {"text": "It smells of stone, of cold metal, of very old dust. You can feel the shape of the channel in it, all the way down.", "reveal": 8}},
+        {"text": "Keep to the wall.", "outcome": {"text": "The draught does not notice you. Nothing down here has to."}}
+      ]
+    },
+
+    {
+      "id": "firstHushedCity",
+      "title": "The Hushed City",
+      "text": "Streets. Real streets, laid by somebody with a level and a great deal of time, under a roof of rock so high it has its own weather. Houses with doors at the wrong height. Towers shaped like tuning forks. Bridges, squares, fountains that once ran. Not a sound anywhere, and every surface built to carry one. Nobody has lived here for a very long time. Everything is waiting for them anyway.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [5]},
+      "choices": [
+        {"text": "Walk in.", "outcome": {"text": "Your steps come back to you from every direction at once, tidied up.", "reveal": 18, "setFlags": ["hushedCityFound"]}},
+        {"text": "Listen.", "outcome": {"text": "Under the silence there is something: one long note, held by the whole city since before the Order, before the swamp, before you. The heads do not argue. For once.", "headsHp": 10, "setFlags": ["hushedCityFound"]}}
+      ]
+    },
+
+    {
+      "id": "streetOfInstruments",
+      "title": "A Street of Instruments",
+      "text": "A whole street of workshops, doors open, benches laid out: tuning forks by the thousand, every size, from a needle to a bridge, all labelled in a hand you cannot read and sorted in an order you almost can.",
+      "once": false,
+      "conditions": {"levels": [5]},
+      "choices": [
+        {"text": "Strike the biggest.", "outcome": {"text": "Nothing, then everything. The note goes on so long you forget it started.", "reveal": 10}},
+        {"text": "Take a small one.", "outcome": {"text": "The heads pass it round. It hums against the teeth.", "bones": [3, 6]}},
+        {"text": "Touch nothing.", "outcome": {"text": "It seems the polite thing. Everything here was put down very carefully."}}
+      ]
+    },
+
+    {
+      "id": "firstHiveCity",
+      "title": "The Hive",
+      "text": "The cave opens, and keeps opening. Vaults of cooled lava rise in rows, buttressed and ribbed, lit from inside by a heat that makes the air shake, and on every rib, every vault, every pillar: Cinderkin. Millions. Building, eating, humming one chord with no end. Nearer the heart of the world than anything should live, they have built a cathedral to nothing in particular, and it is the most beautiful thing you have ever seen.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [6]},
+      "choices": [
+        {"text": "Go nearer.", "outcome": {"text": "Too hot. Worth it.", "reveal": 18, "bodyHp": -10, "setFlags": ["hiveCityFound"]}},
+        {"text": "Hum their chord.", "outcome": {"text": "Nothing happens. Then a million small heads turn, very slightly, towards you, and back. You have been noted.", "setFlags": ["hiveCityFound"]}}
+      ]
+    },
+
+    {
+      "id": "hiveBuilders",
+      "title": "Builders",
+      "text": "A column of Cinderkin carries molten rock up a wall in their mouths, one drop each, and sets it in place. The wall is a mile high. They are not halfway.",
+      "once": false,
+      "conditions": {"levels": [6]},
+      "choices": [
+        {"text": "Watch them work.", "outcome": {"text": "Drop, set, back down for another. Nobody is in charge. Nobody needs to be.", "reveal": 8}},
+        {"text": "Warm yourself by the wall.", "outcome": {"text": "They step round you, politely, the way water goes round a stone.", "bodyHp": 15}}
       ]
     }
   ]
