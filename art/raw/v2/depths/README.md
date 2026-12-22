@@ -1,6 +1,6 @@
 # The Depths
 
-[Piotr's brief and individual prompts](https://github.com/lucid-academy/hydra/blob/4daceca92bba3efcee24c1682b5610c8f541801f/docs/ART_PROMPTS_DEPTHS.md) · [Reference sketches](https://github.com/lucid-academy/hydra/tree/4daceca92bba3efcee24c1682b5610c8f541801f/art/concept/codex) · [Image sizes and files](../../../../docs/ASSETS.md#the-depths)
+**Read [AGENTS.md](../../../../AGENTS.md) first.** Withdrawn pictures (lore fixes of 2026-12-22) are in `art/archive/2026-12-22-lore/`. [Brief and prompts](../../../../docs/ART_PROMPTS_DEPTHS.md) · [Reference sketches](https://github.com/lucid-academy/hydra/tree/4daceca92bba3efcee24c1682b5610c8f541801f/art/concept/codex) · [Image sizes and files](../../../../docs/ASSETS.md#the-depths)
 
 The source PNGs here are the inputs for the existing art importer. OpenAI image generation in Codex produced the artwork using the strategy map and Piotr's drawings as references. Use the checked-in pixels for an exact rebuild.
 

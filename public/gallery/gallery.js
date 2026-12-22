@@ -4,7 +4,7 @@ const lands = {
     name: 'Discordant Workings', level: 2, near: 'stairs',
     line: 'Someone dug here for salt, then kept digging for a sound only they could hear.',
     landmark: 'The great listening machine',
-    clumps: { headframe: 'Mine headframe', hornarray: 'Listening horns', dormitory: 'Sleeping quarters' },
+    clumps: { headframe: 'Mine headframe', scrawlwall: 'Scrawled wall', dormitory: 'Sleeping quarters' },
     terrain: { mud: 'Cart tracks', salt: 'Salt and slag', water: 'Flooded workings' },
   },
   ashVeins: {
@@ -108,7 +108,7 @@ function render() {
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
     section('The three sects', { map_cultists_wakers: 'Wakers', map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 3);
-    section('Rites', { map_place_wakersHorn: 'The listening post', map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 3);
+    section('Rites', { map_place_wakersPit: 'The Wakers\' pit', map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 3);
   }
   if (id === 'passages') {
     section('Between levels', { map_stairs_down: 'Descent', map_stairs_up: 'Return' }, 2);
@@ -116,8 +116,8 @@ function render() {
   }
   if (id === 'codex') {
     section('Leaves from the codex', {
-      codex_depthsMap: 'The five depths', codex_ninefoldProphecy: 'The Ninefold prophecy',
-      codex_listeningEngine: 'The listening engine', codex_cinderTunnel: 'Through the rock',
+      codex_depthsMap: 'The five depths', codex_oneCoilTract: 'The One Coil tract', codex_ninefoldProphecy: 'The Ninefold prophecy',
+      codex_discordantScrawl: 'A Discordant scrawl', codex_cinderTunnel: 'Through the rock',
       codex_cinderkinAnatomy: 'Anatomy of a Cinderkin', codex_hushedMask: 'The mask',
     }, 3, 'page');
   }

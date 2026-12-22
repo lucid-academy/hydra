@@ -78,7 +78,7 @@
       "discoveryLine": "Someone dug here for salt, then kept digging for a sound only they could hear.",
       "decorations": ["pebbles", "bones", "pebbles"],
       "ground": { "mud": 0.6, "salt": 0.25, "water": 0.15 },
-      "scenery": { "clumps": ["headframe", "hornarray", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [2, 4, 5, 6, 8], "chamberLight": 0.7 },
+      "scenery": { "clumps": ["headframe", "scrawlwall", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [2, 4, 5, 6, 8], "chamberLight": 0.7 },
       "colors": { "ground": "#3a302a", "detail": "#5a4636", "water": "#1d2a2c", "rock": "#2e2724", "glow": "#c6e04a" }
     },
     "ashVeins": {

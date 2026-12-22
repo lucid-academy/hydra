@@ -5,8 +5,25 @@ import { loadGameData } from '../src/data';
 
 const { manifest, biomes } = loadGameData();
 
+// Pictures withdrawn on 2026-12-22 because they broke the lore (GAME_DESIGN.md §1): the Discordant do not use horns, and the Serpent's
+// head is never shown. The old files are in art/archive/2026-12-22-lore/, new prompts in docs/ART_PROMPTS_DEPTHS.md. Remove a key from this list
+// when its new picture arrives; until then the game shows its placeholder.
+const AWAITING_REDRAW = new Set([
+  'map_clump_cultMines_scrawlwall',
+  'map_landmark_cultMines',
+  'discovery_cultMines',
+  'codex_discordantScrawl',
+  'codex_depthsMap',
+  'codex_oneCoilTract',
+]);
+
 async function check(key: string, width: number, height: number, frames = 1) {
   const entry = manifest.images[key];
+  if (AWAITING_REDRAW.has(key)) {
+    expect(entry, key).toBeTruthy();
+    expect([entry!.width, entry!.height, entry!.frames ?? 1], key).toEqual([width, height, frames]);
+    return;
+  }
   expect(entry?.file, key).toBeTruthy();
   expect([entry!.width, entry!.height, entry!.frames ?? 1], key).toEqual([width, height, frames]);
   const image = sharp('public/' + entry!.file);
@@ -49,7 +66,7 @@ it('provides both directions and both states of the shaft in matching boxes', as
 
 it('ships the dialogue portraits and codex pages at panel resolution', async () => {
   for (const id of ['waker', 'ninefold', 'oneCoil', 'cinderkinQueen']) await check('dialogue_' + id, 192, 220);
-  for (const id of ['cinderkinAnatomy', 'cinderTunnel', 'hushedMask', 'listeningEngine', 'depthsMap', 'ninefoldProphecy']) {
+  for (const id of ['cinderkinAnatomy', 'cinderTunnel', 'hushedMask', 'discordantScrawl', 'depthsMap', 'oneCoilTract', 'ninefoldProphecy']) {
     await check('codex_' + id, 384, 512);
   }
 });

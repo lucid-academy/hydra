@@ -547,7 +547,7 @@ export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>
   map_cultists_wakers: ninefoldCamp,
   map_cultists_ninefold: ninefoldCamp,
   map_cultists_oneCoil: ninefoldCamp,
-  map_place_wakersHorn: silentBell,
+  map_place_wakersPit: silentBell,
   map_place_oneCoilShrine: serpentStone,
   map_place_discordantChoir: echo,
   map_passage_cinderShaft: cinderScarOpen,

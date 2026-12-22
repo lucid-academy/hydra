@@ -206,7 +206,7 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 | map_place_undertow | 34×20 | Flooded Caves. A round pool of black water turning in a slow spiral, pale teal streaks on it. Lies low. |
 | map_place_gallowsRoots | 32×32 | Root Tangle. Roots grown down from the Order's gallows tree above, hanging from a beam of root, holding skulls and bones, filed neatly. |
 | map_place_brineLake | 38×22 | Salt Mines. A still lake of pale grey-green brine with a thick white salt rim. Lies low. |
-| map_place_ninefoldCamp | 36×32 | Salt Mines. A camp of the Ninefold (cultists who adore the hydra): a patched tent, a small fire, and a green banner with nine little heads on it. |
+| map_place_ninefoldCamp | 36×32 | Salt Mines. A camp of the Ninefold (the few cultists who see the hydra as a manifestation of the Serpent; they support it but do not worship it): a patched tent, a small fire, and a green banner with nine little heads on it. |
 | map_place_myceliumWhisper | 34×22 | Fungal Deeps. A web of glowing purple mycelium spreading over the floor from one bright point. Lies low. |
 | map_place_silentBell | 26×36 | Fungal Deeps. A big stone bell of the Hushed hanging in a stone frame, overgrown with purple fungus, a faint teal line of humming under it. |
 | map_place_lostSurvey | 30×22 | Rare, in a dead end. The bones of a survey party of the Order, still holding their instruments: a brass instrument on a tripod, scattered papers. |
@@ -532,10 +532,10 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 
 | Key | Layout | PNG pixels | Frames |
 | --- | ---: | ---: | ---: |
-| [`map_cultists_wakers`](../public/images/map_cultists_wakers.png) | 24×32 | 192×256 | 1 |
+| `map_cultists_wakers` (awaiting redraw) | 24×32 | 192×256 | 1 |
 | [`map_cultists_ninefold`](../public/images/map_cultists_ninefold.png) | 24×32 | 192×256 | 1 |
 | [`map_cultists_oneCoil`](../public/images/map_cultists_oneCoil.png) | 24×32 | 192×256 | 1 |
-| [`map_place_wakersHorn`](../public/images/map_place_wakersHorn.png) | 40×40 | 320×320 | 1 |
+| `map_place_wakersPit` (awaiting redraw) | 40×40 | 320×320 | 1 |
 | [`map_place_oneCoilShrine`](../public/images/map_place_oneCoilShrine.png) | 36×36 | 288×288 | 1 |
 | [`map_place_discordantChoir`](../public/images/map_place_discordantChoir.png) | 48×36 | 384×288 | 1 |
 | [`dialogue_waker`](../public/portraits/waker.png) | 192×220 | 384×440 | 1 |
@@ -563,10 +563,10 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_props_cultMines`](../public/images/map_props_cultMines.png) | 24×28 | 1152×168 | 8 |
 | [`map_patches_cultMines`](../public/images/map_patches_cultMines.png) | 40×20 | 1440×120 | 6 |
 | [`map_clump_cultMines_headframe`](../public/images/map_clump_cultMines_headframe.png) | 64×56 | 256×224 | 1 |
-| [`map_clump_cultMines_hornarray`](../public/images/map_clump_cultMines_hornarray.png) | 64×56 | 256×224 | 1 |
+| `map_clump_cultMines_scrawlwall` (awaiting redraw) | 64×56 | 256×224 | 1 |
 | [`map_clump_cultMines_dormitory`](../public/images/map_clump_cultMines_dormitory.png) | 64×56 | 256×224 | 1 |
-| [`map_landmark_cultMines`](../public/images/map_landmark_cultMines.png) | 88×96 | 352×384 | 1 |
-| [`discovery_cultMines`](../public/images/discovery_cultMines.png) | 640×240 | 1280×480 | 1 |
+| `map_landmark_cultMines` (awaiting redraw) | 88×96 | 352×384 | 1 |
+| `discovery_cultMines` (awaiting redraw) | 640×240 | 1280×480 | 1 |
 
 ### D · Ash Veins
 
@@ -633,6 +633,7 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`codex_cinderkinAnatomy`](../public/images/codex_cinderkinAnatomy.png) | 384×512 | 768×1024 | 1 |
 | [`codex_cinderTunnel`](../public/images/codex_cinderTunnel.png) | 384×512 | 768×1024 | 1 |
 | [`codex_hushedMask`](../public/images/codex_hushedMask.png) | 384×512 | 768×1024 | 1 |
-| [`codex_listeningEngine`](../public/images/codex_listeningEngine.png) | 384×512 | 768×1024 | 1 |
-| [`codex_depthsMap`](../public/images/codex_depthsMap.png) | 384×512 | 768×1024 | 1 |
+| `codex_discordantScrawl` (awaiting redraw) | 384×512 | 768×1024 | 1 |
+| `codex_depthsMap` (awaiting redraw) | 384×512 | 768×1024 | 1 |
 | [`codex_ninefoldProphecy`](../public/images/codex_ninefoldProphecy.png) | 384×512 | 768×1024 | 1 |
+| `codex_oneCoilTract` (awaiting picture) | 384×512 | 768×1024 | 1 |

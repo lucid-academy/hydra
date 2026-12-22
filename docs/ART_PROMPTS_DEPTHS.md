@@ -2,6 +2,27 @@
 
 Prompty dla Astry do etapu „Głębiny” (`GAME_DESIGN.md` §1, §4, §5.1, §15; decyzje Piotra z 2026-12-22): kultyści The Discordant, ślady The Hushed, Cinderkin (robale) i cztery nowe biomy głębszych poziomów. Grafiki trafiają najpierw do podglądu v2, tak jak reszta pracy Astry.
 
+## Do narysowania od nowa (poprawki lore z 2026-12-22)
+
+Część pierwszej serii Astry przeczyła światu gry (częściowo przez moje pierwsze prompty): kultyści z trąbami i maszynami dźwiękowymi, hydra czczona przez kultystów, głowa Węża na kuli świata. Piotr to wyprostował (`GAME_DESIGN.md` §1 i §5.1, skrót w `AGENTS.md`). Stare pliki leżą w `art/archive/2026-12-22-lore/`, a gra do czasu nowych pokazuje zastępniki. Prompty niżej są już poprawione:
+
+| Klucz | Co było źle | Nowy prompt |
+|---|---|---|
+| `map_cultists_wakers` | lider z trąbą | część A |
+| `map_place_wakersPit` (było `map_place_wakersHorn`) | wielka trąba kultystów | część A |
+| `map_clump_cultMines_scrawlwall` (było `hornarray`) | rząd trąb kultystów | część C |
+| `map_landmark_cultMines` | maszyna z trąbami | część C |
+| `discovery_cultMines` | trąby w kopalni | część C |
+| `codex_discordantScrawl` (było `codex_listeningEngine`) | maszyna kultystów | część G |
+| `codex_oneCoilTract` (nowa strona) | brakowało głosu większości: hydra jako abominacja | część G |
+| `codex_depthsMap` | widać głowę Węża, zła kolejność warstw | część G |
+
+Strona `codex_ninefoldProphecy` (kultyści klęczą przed hydrą) zostaje: Piotr dopuścił nadgorliwy obóz Ninefold, który hydrę czci.
+
+Dwie grafiki poprawił Claude ręcznie (oryginały też w archiwum): z arkusza `map_props_cultMines` zniknęła trąbka na słupie (został hak), a z `map_place_discordantChoir` trąbka leżąca na ziemi.
+
+**Kolejność poziomów -4 i -5 jest zamieniona** (decyzja Piotra z 2026-12-22): -4 to ruiny miast The Hushed, -5 to ule-katedry Cinderkin najbliżej jądra. Grafiki tych biomów zostają, zmienia się tylko poziom, na którym stoją.
+
 Co tu jest, w kolejności robienia:
 
 | Część | Poziom | Ile obrazków | Po co najpierw |
@@ -10,8 +31,8 @@ Co tu jest, w kolejności robienia:
 | B. Przejścia między poziomami | wszystkie | 4 | bez nich nie da się zejść ani wrócić |
 | C. Biom -2: kopalnie kultystów | -2 | 12 | pierwszy nowy poziom |
 | D. Biom -3: popielne żyły i ślady Cinderkin | -3 | 12 + 3 ślady | |
-| E. Biom -4: ule-katedry i Cinderkin | -4 | 11 + 3 Cinderkin | |
-| F. Biom -5: ruiny miast The Hushed | -5 | 12 + 2 | |
+| E. Biom -5: ule-katedry i Cinderkin | -5 | 11 + 3 Cinderkin | |
+| F. Biom -4: ruiny miast The Hushed | -4 | 12 + 2 | |
 | G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
 
 Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
@@ -24,7 +45,7 @@ Rzeczy jeszcze nierozstrzygnięte (`TODO(design)` w `GAME_DESIGN.md`): angielski
 
 ## Brief for Astra
 
-You are drawing for the stage "Głębiny" (the depths): five underground levels, -1 to -5, each its own generated map. Read `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości") before you start. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
+You are drawing for the stage "Głębiny" (the depths): five underground levels, -1 to -5, each its own generated map. **Read `AGENTS.md` first** (the world rules that are easy to get wrong), then `GAME_DESIGN.md` §1 ("Świat") and §5.1 ("Poziomy głębokości"). If anything in this file seems to contradict them, they win. This file only describes pictures: building the levels themselves is a separate stage that waits for Piotr's OK, so do not change game code for it. Add the pictures and their manifest entries the way you did for the v2 map art (`art/raw/v2/MAP.md`), so that each appears in the game as soon as the code that uses it exists; a key nothing reads yet is fine.
 
 Rules for every picture here:
 
@@ -41,18 +62,18 @@ Rules for every picture here:
 
 ## A. The Discordant: kultyści (-1, -2)
 
-Ludzie (górnicy, grabarze), którzy słyszą strzępki pieśni Węża i od tego wariują. Trzy odłamy z §1: **Wakers** chcą obudzić Węża, **the Ninefold** wspierają hydrę, **the One Coil** atakują ją jako aberrację („wąż jest tylko jeden”). Każdy kultysta idzie własną drogą: jedni się okaleczają, inni upodabniają do węża, inni chcą złączyć się z muzyką. Na mapie chodzą małymi grupami.
+Ludzie (górnicy, grabarze), którzy słyszą pieśń Węża i strzępki jego myśli, nie rozumieją ich i od tego wariują. Nic nie wiedzą o mocy głosu: **nie używają trąb ani maszyn dźwiękowych i nie budują miast** (to Hushed). Hydra nie jest bogiem kultystów: dla większości to abominacja Węża. Tylko nieliczni Ninefold widzą w niej jego manifestację: część się jej boi, część chce ją czcić (np. nadgorliwy obóz). Trzy odłamy z §1: **Wakers** wyznają Węża i chcą go obudzić, **the Ninefold** widzą w hydrze manifestację Węża i są jej przychylni, **the One Coil** atakują ją jako aberrację („wąż jest tylko jeden”). Jedni Węża wyznają, inni tylko się do niego upodabniają i nie wiedzą dlaczego. Na mapie chodzą małymi grupami.
 
 ### `map_cultists_wakers.png`: Wakers na mapie (24×32)
 
 ```text
-One isolated map unit for the strategy map: a small band of THREE Wakers, cultists of the Discordant who want to wake the sleeping Great Serpent. Former miners in patched, earth-brown hooded robes over mining leathers, one with a dented miner's helmet, all three facing slightly right in a tight staggered group, three clearly separate heads. The leader holds up a big dented brass hand-horn shaped like a gramophone bell, pointing it at the ground as if listening to the rock; the second carries a hand bell on a stick; the third a lantern with a sickly yellow-green flame. Thin strips of cloth wound round their ears, a coiled-snake spiral daubed in white on one robe. Wild, sleepless, devoted, not evil-looking. Feet on one line at the bottom middle. Readable at 24 by 32 units.
+One isolated map unit for the strategy map: a small band of THREE Wakers, cultists of the Discordant who worship the sleeping Great Serpent and want to wake it. Former miners in patched, earth-brown hooded robes over mining leathers, one with a dented miner's helmet, all three facing slightly right in a tight staggered group, three clearly separate heads. The leader carries a heavy pick over his shoulder (they dig down towards the Serpent); the second carries a hand bell on a stick; the third a lantern with a sickly yellow-green flame. Thin strips of cloth wound round their ears against the noise only they hear, a coiled-snake spiral daubed in white on one robe. No horns, trumpets or any sound device. Wild, sleepless, devoted, not evil-looking. Feet on one line at the bottom middle. Readable at 24 by 32 units.
 ```
 
 ### `map_cultists_ninefold.png`: Ninefold na mapie (24×32)
 
 ```text
-One isolated map unit: a small band of THREE Ninefold, cultists of the Discordant who worship the hydra. Grave-diggers and swamp folk in mossy green-grey hooded robes, facing slightly right in a tight staggered group, three clearly separate heads. The front one carries a tall pole with a ragged green banner showing nine little serpent heads on long necks in pale cream; the others wear crude carved wooden masks shaped like serpent heads pushed up on their foreheads, one carries a basket of offerings (fish, bones). Hopeful, a little ridiculous, earnest. Feet on one line at the bottom middle. Readable at 24 by 32 units.
+One isolated map unit: a small band of THREE Ninefold, cultists of the Discordant who believe the hydra is a manifestation of the Great Serpent (they are well disposed to it, a little afraid of it). Grave-diggers and swamp folk in mossy green-grey hooded robes, facing slightly right in a tight staggered group, three clearly separate heads. The front one carries a tall pole with a ragged green banner showing nine little serpent heads on long necks in pale cream; the others wear crude carved wooden masks shaped like serpent heads pushed up on their foreheads, one carries a coil of rope and a shovel. Nobody kneels or prays. Hopeful, a little ridiculous, earnest. Feet on one line at the bottom middle. Readable at 24 by 32 units.
 ```
 
 ### `map_cultists_oneCoil.png`: One Coil na mapie (24×32)
@@ -61,10 +82,10 @@ One isolated map unit: a small band of THREE Ninefold, cultists of the Discordan
 One isolated map unit: a small band of THREE One Coil, the Discordant zealots who hunt the hydra as an abomination because "there is only one serpent". Gaunt figures in tight grey-black wrappings bound round and round their bodies like a single coiling rope, heads shaved and scarred with spiral cuts, facing slightly right in a tight staggered group, three clearly separate heads. They carry long iron hooks and a coil of heavy chain; the leader holds up a dark disc with ONE single coiled-serpent spiral on it in dull bronze. No fire, no Order colours. Menacing, quiet, disciplined. Feet on one line at the bottom middle. Readable at 24 by 32 units.
 ```
 
-### `map_place_wakersHorn.png`: miejsce Wakers, róg w skale (40×40)
+### `map_place_wakersPit.png`: miejsce Wakers, szyb w dół do Węża (40×40)
 
 ```text
-One isolated map place: a Wakers' listening post. A huge crude horn hammered together by cultists from scavenged copper sheets and rivets, its wide bell mouth pressed into a cave wall of dark rock, its narrow end on a timber trestle, propped with mine timbers and tied with rope. Around its foot: a sleeping mat, a ring of melted candles with tiny yellow-green flames, a scatter of scribbled pages pinned down by stones, a bucket. A crude imitation of the ancient Hushed sound machines, made by people who do not understand them. Base at the bottom middle, about two hexes wide.
+One isolated map place: a Wakers' pit. A ragged hole dug by hand straight down into the cave floor, as deep as they could go, towards the Serpent they hear below. A rickety timber ladder going down into darkness, a winch with a rope and a bucket of spoil, heaps of dug-out rubble around the rim, worn-out picks thrown aside, a sleeping mat, a ring of melted candles with tiny yellow-green flames, tally marks of days scratched on a stone, a white spiral painted on a timber. Obsessive, exhausted, hopeful. No horns, trumpets or sound devices. Base at the bottom middle, about two hexes wide.
 ```
 
 ### `map_place_oneCoilShrine.png`: miejsce One Coil (36×36)
@@ -76,7 +97,7 @@ One isolated map place: a One Coil shrine. A single standing stone wrapped tight
 ### `map_place_discordantChoir.png`: zbiórka kultystów przy szczelinie (48×36)
 
 ```text
-One isolated map place, low and wide: a Discordant gathering spot at a crack in the cave floor where the Serpent's song can be heard. A long dark fissure with faint concentric rings of pale light rising from it (sound made visible), around it a half-circle of seven small empty kneeling cushions and stubby candles, one brass ear-trumpet left on the ground, chalk spirals and circles drawn on the rock floor like the rite in the codex sketch. No people. Base at the bottom middle, about two and a half hexes wide.
+One isolated map place, low and wide: a Discordant gathering spot at a crack in the cave floor where the Serpent's song can be heard. A long dark fissure with faint concentric rings of pale light rising from it (sound made visible), around it a half-circle of seven small empty kneeling cushions and stubby candles, chalk spirals and circles drawn on the rock floor like the rite in the codex sketch. No people. Base at the bottom middle, about two and a half hexes wide.
 ```
 
 ### Portrety do dialogów (malowane, nie pixel art)
@@ -89,8 +110,8 @@ Painted character portrait for the dialogue screen of "Hydra", matching the atta
 
 then add one of:
 
-- `dialogue_waker.png`: *"Brother Aldous, a Waker of the Discordant: a gaunt former miner in his fifties, earth-brown hooded robe over a leather mining apron, a dented brass ear-trumpet hanging on a cord round his neck, strips of cloth wound round one ear, sleepless red-rimmed eyes wide with joy, chalk spiral drawn on his forehead, holding a hand bell. Deeply sincere and slightly unhinged."*
-- `dialogue_ninefold.png`: *"Sister Maud, a Ninefold cultist who worships the hydra: a stout grave-digger woman in a mossy green-grey robe, a carved wooden serpent-head mask pushed up on her head, nine tiny painted serpent heads on a necklace, a shovel on her shoulder, a fish offered in her other hand, a hopeful, earnest face."*
+- `dialogue_waker.png`: *"Brother Aldous, a Waker of the Discordant: a gaunt former miner in his fifties, earth-brown hooded robe over a leather mining apron, a miner's pick on his back, strips of cloth wound round one ear, sleepless red-rimmed eyes wide with joy, chalk spiral drawn on his forehead, holding a hand bell. Deeply sincere and slightly unhinged."*
+- `dialogue_ninefold.png`: *"Sister Maud, a Ninefold cultist who believes the hydra is the Great Serpent made flesh: a stout grave-digger woman in a mossy green-grey robe, a carved wooden serpent-head mask pushed up on her head, nine tiny painted serpent heads on a necklace, a shovel on her shoulder, a candle stub in her other hand, a hopeful, earnest face. She is not praying or offering anything."*
 - `dialogue_oneCoil.png`: *"Warden Thessaly of the One Coil: a tall shaven-headed figure bound from neck to waist in one grey-black wrapping coiled round and round, spiral scars on the scalp, a long iron hook held upright, a dark disc with one coiled serpent on a chain at the chest, calm, cold, absolutely certain."*
 
 (Imiona są robocze, `TODO(design)`: Piotr może je zmienić przed wejściem do gry.)
@@ -152,20 +173,20 @@ This picture belongs to a deeper underground level of "Hydra", below the hydra's
 
 ## C. Biom -2: kopalnie kultystów (`cultMines`)
 
-Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń. Drewno, tory, łańcuchy, prowizoryczne rogi do słuchania, ślady życia ludzi, którzy przestali wychodzić na górę. Zazębia się z Salt Mines i Fungal Deeps (§5.1), więc ma kolor pośredni: szarobrązowe drewno i skała, żółtozielone lampki kultystów, gdzieniegdzie sól. Zasada biomu na mapie: `TODO(design)`.
+Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń, i kopią dalej w dół, w stronę Węża. Drewno, tory, łańcuchy, kreda i farba, spirale i łuski malowane na ścianach, ślady życia ludzi, którzy przestali wychodzić na górę. Bez trąb i maszyn. Zazębia się z Salt Mines i Fungal Deeps (§5.1), więc ma kolor pośredni: szarobrązowe drewno i skała, żółtozielone lampki kultystów, gdzieniegdzie sól. Zasada biomu na mapie: `TODO(design)`.
 
 - `texture_ground_cultMines_mud.png` (60% podłoża): *packed dark grey-brown mine floor with old cart ruts, crushed stone, splinters of timber, a few dropped iron nails; low contrast.*
 - `texture_ground_cultMines_salt.png` (25%, ciężki teren): *loose dark grey spoil and slag from digging mixed with dirty salt crust, rough and uneven, a few rusty glints; should look slow to cross.*
 - `texture_ground_cultMines_water.png` (15%): *still, rust-brown mine water flooding old galleries, a faint oily sheen, a sunken rail tie or two.*
 - `texture_rock_cultMines.png`: *dark grey shale with pick marks in rows and thin rust-red seams, one solid mass.*
 - `texture_wall_cultMines.png`: *a mine face shored with old timber props and crossbeams every so often, pick-scarred shale between them, a rope and a hook here and there, a stripe of chalk spirals scrawled along it; repeats sideways.*
-- `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a short piece of rail track; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a small copper ear-trumpet nailed to a post; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
+- `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a short piece of rail track; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a timber post with an iron hook; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
 - `map_patches_cultMines.png`, six patches: *1. a spill of dark slag; 2. old rail ties half buried; 3. a pale crust of salt; 4. chalk spirals drawn on the floor; 5. a puddle of rusty water; 6. scattered candle stubs and wax drips.*
 - `map_clump_cultMines_headframe.png`: *a timber mine headframe over a dark shaft, with a winch wheel, ropes and a hanging bucket, a lantern on a beam.*
-- `map_clump_cultMines_hornarray.png`: *a row of five crude listening horns of hammered copper and tin of different sizes, on timber stands, all pointing their bell mouths at the rock, tied with rope, like the codex sketch of the Hushed horns but made by amateurs.*
+- `map_clump_cultMines_scrawlwall.png`: *a stretch of rough mine wall and fallen blocks covered floor to ceiling in scratched and painted spirals, serpent scales and tally marks in white and ochre, candles on every ledge, a rickety ladder, a cultist's handprints in paint. Obsessive and beautiful in its way.*
 - `map_clump_cultMines_dormitory.png`: *a cramped cultist camp in a side gallery: patched tents and hammocks strung between mine props, a cookpot over a small fire, laundry on a line, a hand-painted spiral banner.*
-- `map_landmark_cultMines.png`, **The Listening Engine**: *the cultists' great work: an enormous patched-together copy of a Hushed sound machine built into a mine face, a scaffold of timber and stolen Order iron holding a fan of six huge copper horns pointing down into the rock, a crank wheel, a small pulpit for the one who listens, dozens of candles and lanterns in yellow-green, chalk spirals everywhere. Ambitious, ramshackle and slightly wrong.*
-- `discovery_cultMines.png`: *a deep mine gallery receding into darkness, timber props in a long row, rails, hundreds of tiny yellow-green lanterns along ledges, the silhouettes of horns and scaffolds in the distance, faint rings of sound-light rising from a crack in the floor.*
+- `map_landmark_cultMines.png`, **The Coil Pit**: *the cultists' great work: a huge open pit dug by hand in a widening spiral, its ramp winding down and down into darkness towards the Serpent they hear, timber props and ladders along the ramp, dozens of yellow-green lanterns marking the spiral, a winch tower of timber at the rim, the walls painted with serpent scales. Ambitious, ramshackle and obsessive. No horns or machines.*
+- `discovery_cultMines.png`: *a deep mine gallery receding into darkness, timber props in a long row, rails, hundreds of tiny yellow-green lanterns along ledges, walls painted with spirals and serpent scales, a spiral pit winding down in the distance, faint rings of sound-light rising from a crack in the floor. No horns, trumpets or machines.*
 
 ---
 
@@ -194,9 +215,9 @@ Gorąca skała, popiół, ciemny bazalt z żyłami żaru. Tu gracz znajduje pier
 
 ---
 
-## E. Biom -4: ule-katedry (`hiveCathedrals`) i Cinderkin
+## E. Biom -5: ule-katedry (`hiveCathedrals`) i Cinderkin
 
-Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które nikt nie zaprojektował, bo rój je wylał. Tu jest kontakt z robalami (eventy i dialogi, bez bitew). Światło: mocny roztopiony pomarańcz w szczelinach, reszta czarna. Zasada biomu: `TODO(design)`.
+Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które nikt nie zaprojektował, bo rój je wylał. Najniższy poziom, najbliżej jądra: zejście tu ma być wydarzeniem, ogrom ma przytłaczać, a gracz widzi tylko fragment, bo jest za gorąco i zbyt niebezpiecznie. Pojedyncze robale spotyka już wyżej. Światło: mocny roztopiony pomarańcz w szczelinach, reszta czarna. Zasada biomu: `TODO(design)`.
 
 - `texture_ground_hiveCathedrals_mud.png` (85%): *black ropy pahoehoe lava, coiled and folded, here and there a patch of honeycomb-like cells of cooled black glass (uneven and organic, not a grid, no hexagons), dim orange light in a few creases.*
 - `texture_ground_hiveCathedrals_water.png` (15%): *a still pool of black water over cooled lava, thin wisps of steam drawn as a few pale pixels, orange glow reflected from below.*
@@ -218,9 +239,9 @@ Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które n
 
 ---
 
-## F. Biom -5: ruiny miast The Hushed (`hushedRuins`)
+## F. Biom -4: ruiny miast The Hushed (`hushedRuins`)
 
-Pierwsze fragmenty zaginionych miast (§5.1). Wzór: szkice Piotra (`art/concept/codex/hushed_city_two.png`, `hushed_engines_three.png`, `hushed_horns_and_hall.png`), luźno Dwemerowie z Morrowind. Miasto jest martwe i ciche: zimny brąz, zielona patyna, mosiężne rogi, mosty i akwedukty nad przepaścią, para, która już nie bucha. Jedyne światło to turkusowe runy (#3fb8a6 do #9ff0e0) i czasem resztka ciepła w maszynie. Zasada biomu: `TODO(design)`.
+Pierwsze fragmenty zaginionych miast (§5.1). Zejście tu ma być wydarzeniem: ogrom zniszczonej cywilizacji ma przytłaczać, a gracz widzi tylko fragment. Wzór: szkice Piotra (`art/concept/codex/hushed_city_two.png`, `hushed_engines_three.png`, `hushed_horns_and_hall.png`), luźno Dwemerowie z Morrowind. Miasto jest martwe i ciche: zimny brąz, zielona patyna, mosiężne rogi, mosty i akwedukty nad przepaścią, para, która już nie bucha. Jedyne światło to turkusowe runy (#3fb8a6 do #9ff0e0) i czasem resztka ciepła w maszynie. Zasada biomu: `TODO(design)`.
 
 - `texture_ground_hushedRuins_mud.png` (50%): *worn flagstones of dark green-grey stone with thin inlaid bronze lines forming spirals, dust and fallen grit, a few faint turquoise rune glints.*
 - `texture_ground_hushedRuins_salt.png` (30%, ciężki teren): *fallen masonry and rubble over paving: broken dressed blocks, bent bronze strips, a toppled column drum, grit; should look slow to cross.*
@@ -255,6 +276,6 @@ then one of:
 1. `codex_cinderkinAnatomy`: *a dissection study of a Cinderkin: the beetle from the side and from above, one plate lifted to show the glowing inner channels, a leg in detail, notes on heat.*
 2. `codex_cinderTunnel`: *a cross-section through rock showing a perfectly round melted tunnel descending through strata, a tiny swarm drawn at its end, and a measured circle showing its diameter.*
 3. `codex_hushedMask`: *studies of a Hushed mask from the front and in profile: closed eyes, long nose, no mouth, the inside showing small tubes like an instrument.*
-4. `codex_listeningEngine`: *the Discordant's attempt at a sound machine: a crude horn array on timber, beside it a faint sketch of the true Hushed machine it imitates, with corrections and crossings-out.*
-5. `codex_depthsMap`: *a cutaway of the underworld as five layers stacked down to the coiled Great Serpent at the centre of the world: swamp, mines, ash, lava cathedrals, a buried city, with small icons in each.*
-6. `codex_ninefoldProphecy`: *a cultist's crude drawing of a nine-headed hydra crowned in rings of sound, surrounded by kneeling figures, drawn by an unsteady hand on a page torn from a mine ledger.*
+4. `codex_discordantScrawl`: *a page torn from a mine ledger and filled by a Discordant cultist: frantic spirals drawn over and over, serpent scales, half-crossed-out lines of tally marks, a crude drawing of a miner with cloth round his ears digging downwards, ink blots. The hand of someone who hears something he cannot understand. No horns or machines.*
+5. `codex_depthsMap`: *a cutaway of the planet as a sphere: the coils of the Great Serpent's body fill a large part of the inside, wrapped round a glowing core; no head is visible anywhere. Layers from the surface down: a swamp, mines, ash with round tunnels, a buried city of domes and horns, and deepest, nearest the core and among the coils, cathedrals of lava with glowing hives. Small icons in each layer.*
+6. `codex_oneCoilTract`: *a One Coil tract: one great single coiled serpent drawn in heavy strokes at the top, below it a many-headed beast struck through with thick crossing lines, chains and hooks drawn around it, stern ruled lines of illegible text. A warning, not worship.*
