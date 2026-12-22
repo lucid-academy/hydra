@@ -4,6 +4,8 @@
   "key_art_mute_doors": null,
   "key_art_surface": null,
   "key_art_title_sky": null,
+  "map_props_cultMines_lorefix": "map_props_cultMines",
+  "map_place_discordantChoir_lorefix": "map_place_discordantChoir",
   "//": "Pictures in art/raw/ (or any subfolder of it) uploaded under a name that is not a manifest key: file name without .png → manifest key. The files stay as they were uploaded; npm run art reads this list.",
   "Bagienna nora z korzeniami i kośćmi": "map_clump_rootTangle_rootnest",
   "Bagienna ściana klifu w pikselach": "texture_wall_lairSwamp",
