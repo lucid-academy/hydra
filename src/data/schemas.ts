@@ -727,6 +727,8 @@ export const paletteSchema = z
       })
       .strict(),
     mist: hexColor,
+    /** Multiplies the map hydra's colours. White leaves the art as drawn; darker pulls it toward the cover's dim bronze (§13). */
+    hydraMapTint: hexColor,
   })
   .strict();
 
