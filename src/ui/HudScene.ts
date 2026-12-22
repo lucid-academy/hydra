@@ -166,7 +166,7 @@ export class HudScene extends Phaser.Scene {
       width - 50,
       height - 52,
       words.exhaleMist,
-      { width: 88, height: 24, fill: color('#2a3a3a'), border: color(palette.mist), textColor: '#e8f0e8', fontSize: '10px' },
+      { width: 88, height: 24, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#e8f0e8', fontSize: '10px' },
       () => this.run.exhaleMist(),
     );
     this.surfaceText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);

@@ -11,5 +11,6 @@
     "bannerRed": "#9e2323",
     "fire": "#ffcf5c"
   },
-  "mist": "#a9b8a8"
+  "mist": "#a9b8a8",
+  "hydraMapTint": "#b4a882"
 }

@@ -419,7 +419,7 @@ export class MapScene extends Phaser.Scene {
       hintDepth: DEPTH.hint,
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
-    this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1);
+    this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
     this.idle = idleHydra(this.token);
     this.tokenShadow = this.contactShadow(0, 0, this.token.width);
     this.placeToken(this.run.state.hydra.position);
