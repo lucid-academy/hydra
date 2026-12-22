@@ -20,7 +20,7 @@ export const battleTileKey = (biome: string, terrain: string, cut: boolean): str
   cut ? `battle_tile_${biome}_${terrain}` : `battle_tile_${biome}_${terrain === 'water' ? 'water' : 'ground'}`;
 
 export function buildTerrainTiles(scene: Phaser.Scene, data: GameData): void {
-  const hasFile = (key: string): boolean => (data.manifest.images[key]?.file ?? null) !== null;
+  const hasFile = (key: string): boolean => (data.manifest.images[key]?.file ?? null) !== null && scene.textures.exists(key);
   const read = memo((key: string) => readPixels(scene, key));
   for (const [biome, def] of Object.entries(data.biomes.biomes)) {
     const rock = hasFile(rockTextureKey(biome)) ? read(rockTextureKey(biome)) : null;

@@ -21,12 +21,15 @@ import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
-import { hexOutlines, roundCorners } from './hexOutline';
+import { MapReach } from './mapReach';
+import { landCard } from './landCard';
+import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
-import { biomeScenery, framesOf, hasPicture, planBigClumps } from './mapScenery';
-import type { BiomeScenery } from './mapScenery';
+import { idleHydra } from './mapHydra';
+import { biomeScenery, framesOf, hasPicture, mapObjectScale, patchFrame, planBigClumps, propScale } from './mapScenery';
+import type { BigClump, BiomeScenery } from './mapScenery';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
 import { lineages } from './LineageKeeper';
@@ -76,8 +79,6 @@ const VIEW_SWITCH_MS = 350;
 const ICON_GROWTH_MAX = 1.6;
 /** A zoom up to this much closer than the Far view still counts as Far. */
 const FAR_VIEW_LEEWAY = 1.25;
-/** Objects that keep their size however far the view: they lie on or fill their hex. */
-const FLAT_OBJECTS: ReadonlyArray<MapObject['kind']> = ['threshold', 'lair'];
 /** The player's own zoom, kept for the rest of the game (null: the usual one). */
 let playerZoom: number | null = null;
 /** Hexes seen before but out of sight now are drawn this much darker. */
@@ -117,12 +118,12 @@ const BIOME_LABEL_QUEUED_SHARE = 0.6;
  * A landmark at least this tall (pixels) turns see-through while it stands in front of the hydra, a closed threshold,
  * an encounter or a shrine. `inset` is how much of its width, on each side, is left out when checking (empty air).
  */
-const SEE_THROUGH = { minHeight: 40, alpha: 0.55, inset: 0.25 } as const;
+const SEE_THROUGH = { minHeight: 40, alpha: 0.55, overHydra: 0.3, inset: 0.25 } as const;
 /** Open thresholds lie flat on their floor, except these, which stand (the timber frame of the Old Workings). */
 const STANDING_OPEN_THRESHOLDS: readonly string[] = ['oldWorkings'];
 
 // Ground lies flat at the bottom; everything that stands up is sorted by how low on the screen it stands.
-// A faint copy of the reach line lies over all of it, and the light over that, under the glows.
+// The faint reach line and lighting cover the scenery. Surface glows and hazards sit above them.
 const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 10, reachOver: 20, light: 29, glow: 30, hint: 40 } as const;
 /**
  * The hydra is sorted as if its feet were this much further forward, so it stands over everything on its own hex
@@ -131,23 +132,17 @@ const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 
 const TOKEN_IN_FRONT = 7;
 
 /**
- * The line around everywhere the hydra can go. Corners rounded this many times; a soft glow under a thin line
- * (widths in screen units). The line lies on the ground, so rock in front of it hides it; a faint copy over everything
- * standing keeps its shape visible there.
- */
-const REACH_LINE = { rounding: 3, glowWidth: 4, glowAlpha: 0.2, width: 1.25, alpha: 0.9, overWidth: 1, overAlpha: 0.3 } as const;
-/**
  * With a mouse: the way to the hex under the pointer, as dots this far apart (starting this far from the hydra),
  * and a ring this big around the hex at its end (screen units).
  */
-const PATH_DOTS = { spacing: 6, radius: 1.1, start: 8, ringWidth: 20, ringHeight: 12, alpha: 0.9 } as const;
+const PATH_DOTS = { spacing: 5.5, radius: 0.95, start: 8, ringWidth: 20, ringHeight: 12, stroke: 0.75, alpha: 0.94, colour: 0xffe6a8 } as const;
 /** Shadows under things standing on the ground, this share of their width (screen units, within min and max). */
 const CONTACT_SHADOW = { share: 0.6, min: 8, max: 40 } as const;
 /**
  * A travel plan (as in Heroes): dots to the hex picked, bright as far as the hydra gets this turn and faint after,
  * a bigger dot where each turn ends, and how many turns the journey takes by the ring at its end.
  */
-const JOURNEY = { laterAlpha: 0.4, turnEndRadius: 2.2 } as const;
+const JOURNEY = { laterAlpha: 0.5, turnEndRadius: 2.1 } as const;
 /**
  * Places stand on a wider, fainter patch of shadow too (this share of their width, this dark), so they sit in the
  * ground rather than on it.
@@ -166,6 +161,7 @@ const FLAT_DECORATIONS: readonly DecorationKind[] = ['puddle'];
  */
 const LIGHTS = {
   hydra: { radius: 120, color: 0xf4f6e4, strength: 0.24 },
+  underground: { ambient: 0x526174, haloScale: 0.75, haloAlpha: 0.72 },
   /** In daylight on the surface the hydra gives hardly any light of her own. */
   hydraInDaylight: 0.04,
   glowReach: 2.2,
@@ -193,21 +189,19 @@ const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha:
 
 /** Decorations come in clumps around an anchor hex (a ring of mushrooms, a heap of bones), not sprinkled evenly. */
 const CLUMP = { pieces: [3, 7] as const, perChamberHexes: 9, loneChance: 0.12, favouriteShare: 0.7 };
-/** Props from a biome's sheet are drawn this much smaller than the sheet's own size, so they sit inside their hex. */
-const PROP_SCALE = 0.7;
 /**
  * One small decoration: an older one by its kind (map_deco_<kind>), or a frame of the biome's props sheet
  * (map_props_<biome>) once it has one.
  */
 type Piece = DecorationKind | number;
 /** Flat patches on the ground (map_patches_<biome>): how often an open hex gets one, and how strong they are. */
-const PATCHES = { chance: 0.4, alpha: 0.9 } as const;
+const PATCHES = { chance: 0.4, alpha: 0.75 } as const;
 /**
  * Each biome's own light in its chambers (GAME_DESIGN.md §9.2, §13): a faint wash of its glow colour once any of the
  * chamber is known, as wide as this per hex of the chamber (at least `minRadius`). A chamber of a biome not found yet,
  * within `teaserReach` hexes of what the hydra sees, glows faintly through the dark, so a new land calls from the edge.
  */
-const BIOME_LIGHT = { strength: 0.16, radiusPerHex: 4, minRadius: 40, teaserReach: 5, teaserAlpha: 0.12, teaserSize: 0.7, teaserPulseMs: 2200 } as const;
+const BIOME_LIGHT = { strength: 0.34, radiusPerHex: 4, minRadius: 40, teaserReach: 5, teaserAlpha: 0.12, teaserSize: 0.7, teaserPulseMs: 2200 } as const;
 /**
  * Hexes this far outside the view (world units) are skipped when drawing: things stand up from their feet, so more is
  * kept below the view than above it. The check runs again after the view moves this far.
@@ -224,20 +218,27 @@ const CORRIDOR_TEXTURE = 'map_lane_corridor';
 /** Big clumps (map_clump_*) stand on a shadow this share of their width. */
 const BIG_CLUMP_SHADOW = 0.7;
 /** On the surface: trees on every forest hex (from, to), and how often an open hex gets a lone decoration. */
-const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.18 };
+const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.12 };
 /**
  * Mist on the surface (GAME_DESIGN.md §5.6): a soft cloud over each hex that has it, more opaque the longer it lasts
  * (`alpha` from thin to thick), drifting a little; the size of a cloud, times a hex's width.
  */
-const MIST = { size: 2.1, tint: '#e4ece6', alpha: [0.3, 0.68] as const, drift: 3, driftMs: 2600 } as const;
+const MIST = { size: 2.1, tint: '#d3e2da', alpha: [0.23, 0.5] as const, drift: 3, driftMs: 2600 } as const;
 /**
  * Spore clouds of the Fungal Deeps (GAME_DESIGN.md §9.2), drawn over the hexes the hydra sees now: a few soft puffs
  * per hex, of the biome's glow greyed (`grey` of the way to `greyTint`), each a little bigger or smaller (`sizes`, times
  * a hex's width) and off the hex's middle by up to `spread` px, drifting sideways.
  */
-const SPORES = { puffs: 2, sizes: [1.3, 2] as const, spread: 6, grey: 0.6, greyTint: '#a89cb0', alpha: 0.34, drift: 5, driftMs: 3600 } as const;
+const SPORES = {
+  // Keep the denser layer at the feet. Only a thin veil passes in front of the hydra.
+  layers: [
+    { depth: DEPTH.decal, alpha: 0.46, drift: 5 },
+    { depth: DEPTH.light - 1, alpha: 0.2, drift: -5 },
+  ],
+  sizes: [1.3, 2], spread: 6, grey: 0.6, greyTint: '#a89cb0', driftMs: 3600,
+} as const;
 /** Hidden in the roots or under a spore cloud (GAME_DESIGN.md §9.2), the hydra shows this faded. */
-const HIDDEN_ALPHA = 0.6;
+const HIDDEN_ALPHA = 0.82;
 
 /** The map the last map scene showed, so going up or down a Passage fades the new one in. */
 let shownLayer: Layer | null = null;
@@ -275,7 +276,7 @@ interface HexView {
   propGlows: Glow[];
   objectKey: string | null;
   object: Phaser.GameObjects.Image | null;
-  objectGlows: Glow[];
+  objectGlows: (Glow & { dx: number; height: number })[];
   /** Soft shadows under the props and the object. */
   shadows: Phaser.GameObjects.Image[];
   /** The object's shadow, and for a place the wider patch it stands on. */
@@ -294,9 +295,10 @@ export class MapScene extends Phaser.Scene {
   private ground!: MapGround;
   private light!: MapLight;
   /** The line around everywhere the hydra can go, a soft glow and a thin line over it. */
-  private reach!: { glow: Phaser.GameObjects.Graphics; line: Phaser.GameObjects.Graphics; over: Phaser.GameObjects.Graphics };
+  private reach!: MapReach;
   /** The way to the hex under the mouse. */
   private path!: Phaser.GameObjects.Graphics;
+  private pathWeight = 1;
   /** The travel plan: the hex picked with a first click (the second one sets off), its dots and the turns it takes. */
   private journey: Hex | null = null;
   private journeyDots!: Phaser.GameObjects.Graphics;
@@ -307,6 +309,7 @@ export class MapScene extends Phaser.Scene {
   private culled = new Set<string>();
   private culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
   private token!: Phaser.GameObjects.Image;
+  private idle!: (delta: number) => void;
   /** How much bigger the hydra and the things worth finding are drawn now (the Far view grows them). */
   private iconScale = 1;
   /** The Big World pictures each biome has, as found when the map was drawn. */
@@ -325,7 +328,12 @@ export class MapScene extends Phaser.Scene {
   private inputZone!: Phaser.GameObjects.Zone;
   /** Biome names waiting to be shown, one after another (two at once would overlap). */
   private biomeNames: string[] = [];
-  private showingBiomeName = false;
+  private card: ReturnType<typeof landCard> | null = null;
+
+  /** The HUD and its controls step aside for the full illustration. */
+  get showingVista(): boolean {
+    return this.card?.full ?? false;
+  }
   /** Ends the land's card on screen at once (a tap skips it), or null when none is shown. */
   private endBiomeName: (() => void) | null = null;
   /** The battle is about to start: the map takes no more taps. */
@@ -337,7 +345,7 @@ export class MapScene extends Phaser.Scene {
   private heat = new Map<string, Glow>();
   /** The Order's people walking the map. */
   private order!: OrderTokens;
-  /** Fireflies, drips, spores (underground only). */
+  /** Animated scenery, fireflies, drips and spores (underground only). */
   private life: MapLife | null = null;
   private chamberGlows: ChamberGlow[] = [];
   /** The map drawn: the one the hydra was on when the scene started. */
@@ -358,7 +366,7 @@ export class MapScene extends Phaser.Scene {
       this.scene.start(SceneKey.Generation);
       return;
     }
-    const { near, reveal, say, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
+    const { near, reveal, say, vista, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
     if (firstTime && surface) this.run.surfaceForTest();
     if (firstTime && getContext(this).params.castle !== null) this.run.castleForTest(getContext(this).params.castle!);
     if (firstTime && night) this.run.nightForTest();
@@ -390,7 +398,9 @@ export class MapScene extends Phaser.Scene {
     this.chosenView = null;
     this.press = null;
     this.biomeNames = [];
-    this.showingBiomeName = false;
+    // Preview only the artwork. Never record the land in the hydra's story or her Book.
+    if (firstTime && vista && hasPicture(this, getContext(this).data, `discovery_${vista}`)) this.biomeNames.push(vista);
+    this.card = null;
     this.endBiomeName = null;
     this.leaving = false;
     this.cameras.main.setBackgroundColor(color(getContext(this).data.palette.underground.black));
@@ -410,6 +420,7 @@ export class MapScene extends Phaser.Scene {
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1);
+    this.idle = idleHydra(this.token);
     this.tokenShadow = this.contactShadow(0, 0, this.token.width);
     this.placeToken(this.run.state.hydra.position);
     this.life = this.onSurface
@@ -435,6 +446,7 @@ export class MapScene extends Phaser.Scene {
       this.run.off('events', onEvents);
       this.ground.destroy();
       this.light.destroy();
+      this.reach.destroy();
     });
 
     this.refresh();
@@ -465,7 +477,7 @@ export class MapScene extends Phaser.Scene {
     makeLaneTextures(this);
     const clumps = this.onSurface ? new Map<string, Piece[]>() : this.planClumps();
     const bigClumps = this.onSurface ? [] : planBigClumps(this.run.state.map, this.run.state.seed, (biome) => this.sceneryOf(biome));
-    const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c.key]));
+    const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c]));
     const covered = new Set(bigClumps.flatMap((c) => c.covers.map(hexKey)));
     this.chamberGlows = this.onSurface ? [] : this.planChamberGlows();
     const carried = this.onSurface ? new Map<string, Hex>() : this.carriedAlong();
@@ -480,16 +492,12 @@ export class MapScene extends Phaser.Scene {
       getContext(this).params.terraces,
     );
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
-    this.reach = {
-      glow: this.add.graphics().setDepth(DEPTH.mark).setBlendMode(Phaser.BlendModes.ADD),
-      line: this.add.graphics().setDepth(DEPTH.mark),
-      over: this.add.graphics().setDepth(DEPTH.reachOver),
-    };
+    this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
     this.path = this.add.graphics().setDepth(DEPTH.mark);
     this.journey = null;
     this.journeyDots = this.add.graphics().setDepth(DEPTH.mark);
     this.journeyTurns = this.add
-      .text(0, 0, '', { fontFamily: FONT.title, fontSize: '10px', color: getContext(this).data.palette.underground.bioluminescence })
+      .text(0, 0, '', { fontFamily: FONT.title, fontSize: '10px', color: '#ffe6a8', stroke: '#081211', strokeThickness: 2 })
       .setOrigin(0, 1)
       .setDepth(DEPTH.hint)
       .setVisible(false);
@@ -513,10 +521,10 @@ export class MapScene extends Phaser.Scene {
         if (this.onSurface) this.decorateSurface(view, x, y);
         else {
           this.drawLane(view, x, y, carried.get(key));
-          this.patchGround(view, x, y);
+          if (!tile.lane && !carried.has(key)) this.patchGround(view, x, y);
           const big = bigAt.get(key);
           if (big) this.putBigClump(view, x, y, big);
-          else if (!covered.has(key)) this.decorate(view, x, y, clumps.get(key));
+          else if (!covered.has(key) && !tile.lane && !carried.has(key)) this.decorate(view, x, y, clumps.get(key));
         }
       }
       this.views.set(hexKey(tile.hex), view);
@@ -628,7 +636,7 @@ export class MapScene extends Phaser.Scene {
       let rareUsed = false;
       const spots = [anchor, ...hexNeighbors(anchor)].filter((h) => {
         const t = map.tiles.get(hexKey(h));
-        return t !== undefined && t.terrain !== 'rock' && t.object === null;
+        return t !== undefined && t.terrain !== 'rock' && t.biome === biome && t.object === null && !t.lane;
       });
       if (spots.length === 0) continue;
       const count = rng.int(CLUMP.pieces[0], CLUMP.pieces[1]);
@@ -681,27 +689,35 @@ export class MapScene extends Phaser.Scene {
     const rng = new Rng(this.hexSeed(view.tile.hex));
     const pieces = clump ?? (rng.chance(CLUMP.loneChance) ? [rng.pick(choices)] : []);
     const inWater = view.tile.terrain === 'water';
+    const used = new Set<Piece>();
+    const side = rng.chance(0.5) ? 1 : -1;
     for (let piece of pieces) {
       if (typeof piece === 'number') {
         // Props from the sheet: some stand in water (reeds, lilies), the others on dry ground.
         const fitting = inWater ? scenery.propsInWater : scenery.propsOnGround;
-        if (!fitting.includes(piece)) {
-          if (fitting.length === 0) continue;
-          piece = rng.pick(fitting);
+        if (!fitting.includes(piece) || used.has(piece)) {
+          const fresh = fitting.filter(frame => !used.has(frame) && !scenery.rareProps.includes(frame));
+          if (fresh.length === 0) continue;
+          piece = rng.pick(fresh);
         }
       } else if (inWater && piece !== 'reeds') {
         // Only reeds grow out of water.
         if (!biome.decorations.includes('reeds')) continue;
         piece = 'reeds';
       }
-      const px = x + rng.int(-9, 9);
-      const py = y + rng.int(-4, 5);
+      if (used.has(piece)) continue;
+      // Give each silhouette a separate footing, even after swapping a dry
+      // prop for a reed or a lily. The third, smaller piece sits in front.
+      const offset = used.size === 0 ? -6 : used.size === 1 ? 6 : 0;
+      const px = x + (pieces.length === 1 ? rng.int(-8, 8) : side * offset + rng.int(-2, 2));
+      const py = y + (used.size === 2 ? 5 : rng.int(-4, 2));
+      used.add(piece);
       const sheet = typeof piece === 'number';
       const prop = (sheet ? this.add.image(px, py, `map_props_${view.tile.biome}`, piece) : this.add.image(px, py, `map_deco_${piece}`))
         .setOrigin(0.5, 1)
         .setFlipX(rng.chance(0.5))
         .setDepth(this.standingDepth(py));
-      if (sheet) prop.setScale(PROP_SCALE);
+      if (typeof piece === 'number') prop.setScale(propScale(view.tile.biome, piece, rng) * (used.size === 3 ? 0.75 : 1));
       view.props.push(prop);
       const flat = !sheet && FLAT_DECORATIONS.includes(piece as DecorationKind);
       if (!flat) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
@@ -773,8 +789,11 @@ export class MapScene extends Phaser.Scene {
     if (patches === 0) return;
     const rng = new Rng(this.hexSeed(view.tile.hex) ^ 0x9a7c);
     if (!rng.chance(PATCHES.chance)) return;
+    const frame = patchFrame(view.tile.biome, view.tile.terrain === 'water', patches, rng);
+    if (frame === undefined) return;
     const patch = this.add
-      .image(x + rng.int(-6, 6), y + rng.int(-3, 3), `map_patches_${view.tile.biome}`, rng.int(0, patches - 1))
+      .image(x + rng.int(-3, 3), y + rng.int(-2, 2), `map_patches_${view.tile.biome}`, frame)
+      .setScale(rng.int(64, 86) / 100)
       .setFlipX(rng.chance(0.5))
       .setAlpha(PATCHES.alpha)
       .setDepth(DEPTH.decal);
@@ -782,30 +801,39 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** A big clump (a wood of stalagmites, a heap of skulls) standing on its hex against the back wall. */
-  private putBigClump(view: HexView, x: number, y: number, key: string): void {
+  private putBigClump(view: HexView, x: number, y: number, { key, scale }: BigClump): void {
     const feet = y + MAP_FEET_BELOW_HEX_CENTER;
-    const clump = this.add.image(x, feet, key).setOrigin(0.5, 1).setFlipX(new Rng(this.hexSeed(view.tile.hex)).chance(0.5)).setDepth(this.standingDepth(feet));
+    const clump = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(scale).setFlipX(new Rng(this.hexSeed(view.tile.hex)).chance(0.5)).setDepth(this.standingDepth(feet));
     view.props.push(clump);
     view.clump = clump;
-    view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.width * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
+    view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.displayWidth * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
   }
 
   /** On the surface: trees in the woods, now and then something lying in a field, reeds by the river. */
   private decorateSurface(view: HexView, x: number, y: number): void {
     const biome = getContext(this).data.biomes.biomes[view.tile.biome];
     const rng = new Rng(this.hexSeed(view.tile.hex));
-    const put = (key: string, px: number, py: number, shadow: boolean): void => {
-      const prop = this.add.image(px, py, key).setOrigin(0.5, 1).setDepth(this.standingDepth(py));
+    const put = (key: string, px: number, py: number, shadow: boolean, scale = 1): void => {
+      const prop = this.add.image(px, py, key).setOrigin(0.5, 1).setScale(scale).setDepth(this.standingDepth(py));
       view.props.push(prop);
-      if (shadow) view.shadows.push(this.contactShadow(px, py, prop.width));
+      if (shadow) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
     };
     if (view.tile.terrain === 'forest') {
-      for (let i = rng.int(SURFACE_DECOR.trees[0], SURFACE_DECOR.trees[1]); i > 0; i--) put('map_tree', x + rng.int(-9, 9), y + rng.int(-4, 6), true);
+      // Leave space between the two rear trunks. A short sapling may grow in front.
+      const count = rng.int(...SURFACE_DECOR.trees);
+      for (let i = 0; i < count; i++) {
+        const px = x + (i === 0 ? -7 : i === 1 ? 7 : 0) + rng.int(-2, 2);
+        const py = y + (i === 2 ? 6 : rng.int(-4, 2));
+        put('map_tree', px, py, true, i === 2 ? 0.63 : rng.int(76, 110) / 100);
+      }
       return;
     }
     if (!biome || biome.decorations.length === 0 || !rng.chance(SURFACE_DECOR.loneChance)) return;
     const kind = view.tile.terrain === 'water' ? 'reeds' : rng.pick(biome.decorations.filter((k) => k !== 'reeds'));
-    if (kind) put(`map_deco_${kind}`, x + rng.int(-9, 9), y + rng.int(-4, 5), !FLAT_DECORATIONS.includes(kind));
+    if (!kind) return;
+    // At village scale a full-height sprout would be as tall as a cottage.
+    const scale = (kind === 'sprout' ? rng.int(36, 54) : rng.int(55, 80)) / 100;
+    put(`map_deco_${kind}`, x + rng.int(-9, 9), y + rng.int(-4, 5), !FLAT_DECORATIONS.includes(kind), scale);
   }
 
   /** Image key of an object as it is now, or null when nothing is drawn (a hidden threshold looks like plain rock). */
@@ -872,25 +900,26 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
-    view.object = this.add.image(x, feet, key).setOrigin(0.5, 1).setDepth(this.standingDepth(feet));
+    view.object = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
     // A closed threshold fills its hex, so it has no shadow of its own.
-    if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.width));
+    if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.displayWidth));
     if (object.kind === 'place') {
-      const width = Math.min(view.object.width * PLACE_FOOTING.share, PLACE_FOOTING.max);
+      const width = Math.min(view.object.displayWidth * PLACE_FOOTING.share, PLACE_FOOTING.max);
       view.objectShadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale(width / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
     }
-    const light = (tint: string, scale: number, alpha: number, height: number) => view.objectGlows.push(this.glow(x, feet - height, tint, scale, alpha, feet));
-    if (object.kind === 'lair') {
-      // The pool glows on the ground round it, under the hydra sitting in it, so the hydra keeps its own colours.
-      light(palette.underground.bioluminescence, 1.3, 0.45, 9);
-      view.objectGlows.at(-1)?.image.setDepth(this.standingDepth(feet) + 0.0002);
-    }
+    const light = (tint: string, scale: number, alpha: number, height: number, dx = 0) => {
+      view.objectGlows.push({ ...this.glow(x, feet, tint, scale, alpha, feet), dx, height });
+    };
+    if (object.kind === 'lair') light(palette.underground.bioluminescence, 1.1, 0.34, 9);
     if (object.kind === 'shrine' && !object.used) light('#7fe0d6', 0.9, 0.55, 40);
     if (object.kind === 'event') light(EVENT_GLOW, 0.4, 0.35, 12);
-    if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.7 : 0.5, 0.45, 6);
+    if (object.kind === 'moisture') light('#7fd0e0', object.rich ? 0.57 : 0.43, 0.34, 4);
     // Under the sky a Passage is only a crack; its glow is for the dark.
-    if (object.kind === 'passage' && !this.onSurface) light('#d0e4dc', 0.8, 0.35, 8);
-    if (object.kind === 'encounter' && object.tier >= 3) view.objectGlows.push(this.glow(x + 12, feet - 18, palette.order.orange, 0.6, 0.6, feet));
+    if (object.kind === 'passage' && !this.onSurface) {
+      light('#d0e4dc', 0.8, 0.35, 8);
+      view.objectExtras.push(this.add.image(x, feet, 'map_passage_light').setOrigin(0.5, 1).setDepth(this.standingDepth(feet)).setBlendMode(Phaser.BlendModes.SCREEN));
+    }
+    if (object.kind === 'encounter' && object.tier >= 3) light(palette.order.orange, 0.6, 0.6, 22, 12);
     if (object.kind === 'threshold' && object.thresholdId === 'smoulderingSeam') light(palette.order.orange, 0.6, 0.5, 8);
     if (object.kind === 'threshold' && object.thresholdId === 'sealedDoor') light(EVENT_GLOW, 0.45, 0.3, 14);
     if (object.kind === 'place') {
@@ -902,24 +931,25 @@ export class MapScene extends Phaser.Scene {
       // Its guard stands beside it, a step in front.
       const guard = this.add.image(x + 12, feet + 2, `map_encounter_${Math.min(3, object.tier)}`).setOrigin(0.5, 1).setDepth(this.standingDepth(feet + 2));
       view.objectExtras.push(guard);
-      view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width));
+      view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width * mapObjectScale(guard.texture.key, 1)));
     }
     if (object.kind === 'castle') light(palette.order.fire, 0.8, 0.55, 46);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
-    if (this.iconScale !== 1) this.growObject(view);
+    this.growObject(view);
   }
 
   /** A light at (x, y), over something whose feet are at `groundY`. */
-  private glow(x: number, y: number, tint: string, scale: number, alpha: number, groundY: number): Glow {
-    // A smooth light, as big as the pixel-art glow (map_glow) the sizes were set for.
+  private glow(x: number, y: number, tint: string, scale: number, alpha: number, groundY: number, overlay = this.onSurface): Glow {
+    // Keep an underground halo with its source so that the hydra can pass in front of it.
     const glowSize = this.textures.getFrame('map_glow').width;
+    const radius = (scale * glowSize) / 2;
     const image = this.add
       .image(x, y, LIGHT_TEXTURE)
       .setTint(color(tint))
-      .setScale((scale * glowSize) / LIGHT_TEXTURE_SIZE)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(DEPTH.glow);
-    return { image, alpha, groundY, radius: (scale * glowSize) / 2, color: color(tint) };
+      .setScale((2 * radius * (overlay ? 1 : LIGHTS.underground.haloScale)) / LIGHT_TEXTURE_SIZE)
+      .setBlendMode(overlay ? Phaser.BlendModes.ADD : Phaser.BlendModes.SCREEN)
+      .setDepth(overlay ? DEPTH.glow : this.standingDepth(groundY) + 0.0002);
+    return { image, alpha: overlay ? alpha : alpha * LIGHTS.underground.haloAlpha, groundY, radius, color: color(tint) };
   }
 
   /** A soft shadow on the ground under something standing at (x, feetY), as wide as it is (within limits). */
@@ -963,9 +993,11 @@ export class MapScene extends Phaser.Scene {
         // The mycelium tells where the Order's people are, even out of sight.
         const ghost = whispered && object?.kind === 'encounter' && state !== 'visible';
         view.whispered = ghost;
+        // Dim the luminous nest behind the bronze heads while the hydra rests.
+        const home = object?.kind === 'lair' && hexEquals(this.run.state.hydra.position, view.tile.hex);
         view.object
           .setVisible(known || ghost)
-          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : tint)
+          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : tint)
           .setAlpha(ghost ? WHISPERED_ALPHA : 1);
       }
       for (const extra of view.objectExtras) extra.setVisible(known).setTint(tint);
@@ -993,7 +1025,7 @@ export class MapScene extends Phaser.Scene {
   /** A dialogue, a battle or the ending waits for the name of a new land to go: the map takes no moves meanwhile. */
   private storyWaits(): boolean {
     const { state } = this.run;
-    return this.showingBiomeName && (this.run.nextDialogue() !== null || !!state.pendingBattle || !!state.won);
+    return this.showingVista || (this.card !== null && (this.run.nextDialogue() !== null || !!state.pendingBattle || !!state.won));
   }
 
   /**
@@ -1004,7 +1036,7 @@ export class MapScene extends Phaser.Scene {
     const { run } = this;
     if (this.animating || run.talking || this.leaving || run.state.pendingEvent || run.state.over) return;
     // The name of a new land first; the heads talk about it (and the battle starts) after.
-    if (this.showingBiomeName) return;
+    if (this.card) return;
     if (run.nextDialogue()) {
       run.talking = true;
       this.path.clear();
@@ -1033,40 +1065,27 @@ export class MapScene extends Phaser.Scene {
       const object = view.tile.object;
       if (!object || !view.object?.visible) continue;
       if ((object.kind === 'place' || object.kind === 'castle' || object.kind === 'settlement') && view.object.height >= SEE_THROUGH.minHeight) tall.push(view.object);
-      else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
+      else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' ||
+        object.kind === 'event' || object.kind === 'muck' || object.kind === 'moisture' || object.kind === 'hoard' ||
+        (object.kind === 'remains' && !object.looted) || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
     }
-    this.ground.seeThrough(
-      behind.map((image) => ({ bounds: image.getBounds(), depth: image.depth })),
-      SEE_THROUGH.alpha,
-    );
+    const protectedAreas = behind.map((image) => ({ image, bounds: image.getBounds(), depth: image.depth }));
+    this.ground.seeThrough(protectedAreas, SEE_THROUGH.alpha);
     for (const image of tall) {
       const bounds = image.getBounds();
       Phaser.Geom.Rectangle.Inflate(bounds, -bounds.width * SEE_THROUGH.inset, 0);
-      const hides = behind.some((other) => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.getBounds()));
-      image.setAlpha(hides ? SEE_THROUGH.alpha : 1);
+      // Check the hydra first. She may already be translucent under spores or roots.
+      const hidden = protectedAreas.find(other => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.bounds));
+      const alpha = !this.onSurface && hidden?.image === this.token ? SEE_THROUGH.overHydra : SEE_THROUGH.alpha;
+      image.setAlpha(hidden ? alpha : 1);
     }
   }
 
   /** One line around everywhere the hydra can go (and the hex it stands on), with rounded corners; none when it can't move. */
   private drawReach(keys: readonly string[]): void {
-    const { glow, line, over } = this.reach;
-    glow.clear().setVisible(true);
-    line.clear().setVisible(true);
-    over.clear().setVisible(true);
-    if (keys.length === 0) return;
-    const { hydra } = this.run.state;
+    if (keys.length === 0) return this.reach.hide();
     const map = this.shown;
-    const hexes = [hydra.position, ...keys.map((key) => map.tiles.get(key)!.hex)];
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
-    glow.lineStyle(REACH_LINE.glowWidth, colour, REACH_LINE.glowAlpha);
-    line.lineStyle(REACH_LINE.width, colour, REACH_LINE.alpha);
-    over.lineStyle(REACH_LINE.overWidth, colour, REACH_LINE.overAlpha);
-    for (const outline of hexOutlines(hexes, LAYOUT)) {
-      const points = roundCorners(outline, REACH_LINE.rounding).map((p) => new Phaser.Math.Vector2(p.x, p.y));
-      glow.strokePoints(points, true, true);
-      line.strokePoints(points, true, true);
-      over.strokePoints(points, true, true);
-    }
+    this.reach.draw([this.run.state.hydra.position, ...keys.map((key) => map.tiles.get(key)!.hex)], LAYOUT);
   }
 
   /** With a mouse: dots along the way the hydra would walk to the hex under the pointer, and a ring around it. */
@@ -1095,17 +1114,22 @@ export class MapScene extends Phaser.Scene {
     }
     const { turns, path } = journey;
     this.dotsAlong(dots, path, (step) => (turns[step] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha));
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
     for (let i = 0; i < path.length - 1; i++) {
       if (turns[i] === turns[i + 1]) continue;
       const end = hexToPixel(LAYOUT, path[i]!);
-      dots.fillStyle(colour, turns[i] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha).fillCircle(end.x, end.y, JOURNEY.turnEndRadius);
+      this.pathDot(dots, end.x, end.y, JOURNEY.turnEndRadius, turns[i] === 0 ? PATH_DOTS.alpha : JOURNEY.laterAlpha);
     }
     const days = turns[turns.length - 1]! + 1;
     if (days > 1) {
       const last = hexToPixel(LAYOUT, path[path.length - 1]!);
-      this.journeyTurns.setText(String(days)).setPosition(last.x + PATH_DOTS.ringWidth / 2, last.y).setVisible(true);
+      this.journeyTurns.setText(String(days)).setScale(this.pathWeight).setPosition(last.x + PATH_DOTS.ringWidth / 2, last.y).setVisible(true);
     }
+  }
+
+  /** A fine dark edge keeps a trail visible over light rock and water. */
+  private pathDot(g: Phaser.GameObjects.Graphics, x: number, y: number, radius: number, alpha: number): void {
+    g.fillStyle(0x081211, 0.77 * alpha).fillCircle(x, y, (radius + 0.55) * this.pathWeight);
+    g.fillStyle(PATH_DOTS.colour, alpha).fillCircle(x, y, radius * this.pathWeight);
   }
 
   /**
@@ -1114,7 +1138,6 @@ export class MapScene extends Phaser.Scene {
    */
   private dotsAlong(g: Phaser.GameObjects.Graphics, way: readonly Hex[], alphaOf: (step: number) => number): void {
     const points = [this.run.state.hydra.position, ...way].map((h) => hexToPixel(LAYOUT, h));
-    const colour = color(getContext(this).data.palette.underground.bioluminescence);
     let along = PATH_DOTS.start;
     let walked = 0;
     const end = points.slice(1).reduce((sum, p, i) => sum + Phaser.Math.Distance.BetweenPoints(points[i]!, p), 0) - PATH_DOTS.ringWidth / 2;
@@ -1122,16 +1145,18 @@ export class MapScene extends Phaser.Scene {
       const from = points[i - 1]!;
       const to = points[i]!;
       const length = Phaser.Math.Distance.BetweenPoints(from, to);
-      g.fillStyle(colour, alphaOf(i - 1));
+      const alpha = alphaOf(i - 1);
       for (; along <= walked + length && along < end; along += PATH_DOTS.spacing) {
         const t = (along - walked) / length;
-        g.fillCircle(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, PATH_DOTS.radius);
+        this.pathDot(g, from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, PATH_DOTS.radius, alpha);
       }
       walked += length;
     }
     const last = points[points.length - 1]!;
-    g.lineStyle(REACH_LINE.width, colour, alphaOf(way.length - 1));
-    g.strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
+    const alpha = alphaOf(way.length - 1);
+    const stroke = PATH_DOTS.stroke * this.pathWeight;
+    g.lineStyle(stroke * 2.3, 0x081211, 0.6 * alpha).strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
+    g.lineStyle(stroke, PATH_DOTS.colour, alpha).strokeEllipse(last.x, last.y, PATH_DOTS.ringWidth, PATH_DOTS.ringHeight);
   }
 
   /** Draws the light again: the hydra's, every glow in sight or remembered, and the encounters the mycelium tells about. */
@@ -1155,12 +1180,12 @@ export class MapScene extends Phaser.Scene {
         if (chamber.hexes.some((k) => known.has(k))) lights.push({ x: chamber.x, y: chamber.y, radius: chamber.radius, color: chamber.color, strength: chamber.strength });
       }
     }
-    this.light.draw(lights, this.ambient());
+    this.light.draw(lights, this.ambient(), !this.onSurface);
   }
 
   /** The light where nothing shines: the underground's own; on the surface, the day's or the night's. */
-  private ambient(): number | undefined {
-    if (!this.onSurface) return undefined;
+  private ambient(): number {
+    if (!this.onSurface) return LIGHTS.underground.ambient;
     return isNight(this.run.state.turn, this.run.rules) ? SURFACE_AMBIENT.night : SURFACE_AMBIENT.day;
   }
 
@@ -1184,7 +1209,8 @@ export class MapScene extends Phaser.Scene {
           .image(x, y, LIGHT_TEXTURE)
           .setTint(color(MIST.tint))
           .setScale((MIST.size * MAP_COLUMN_WIDTH) / LIGHT_TEXTURE_SIZE, (MIST.size * MAP_COLUMN_WIDTH * 0.7) / LIGHT_TEXTURE_SIZE)
-          .setDepth(DEPTH.light - 1)
+          // Keep overlapping banks at ground level so the hydra and sentries remain legible.
+          .setDepth(DEPTH.decal)
           .setAlpha(0);
         const seed = Math.abs(tile.hex.q * 7 + tile.hex.r * 13) % 7;
         this.tweens.add({ targets: cloud, x: x + MIST.drift, duration: MIST.driftMs + seed * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: seed * 150 });
@@ -1226,7 +1252,7 @@ export class MapScene extends Phaser.Scene {
       const tint = channel(16) | channel(8) | channel(0);
       const rng = new Rng(this.hexSeed(tile.hex) ^ 0x5b0e);
       const puffs: Phaser.GameObjects.Image[] = [];
-      for (let i = 0; i < SPORES.puffs; i++) {
+      for (const layer of SPORES.layers) {
         const size = (SPORES.sizes[0] + rng.next() * (SPORES.sizes[1] - SPORES.sizes[0])) * MAP_COLUMN_WIDTH;
         const px = x + rng.int(-SPORES.spread, SPORES.spread);
         const py = y - 4 + rng.int(-SPORES.spread, SPORES.spread) * 0.6;
@@ -1234,10 +1260,10 @@ export class MapScene extends Phaser.Scene {
           .image(px, py, LIGHT_TEXTURE)
           .setTint(tint)
           .setScale(size / LIGHT_TEXTURE_SIZE, (size * 0.6) / LIGHT_TEXTURE_SIZE)
-          .setDepth(DEPTH.light - 1)
+          .setDepth(layer.depth)
           .setAlpha(0);
-        this.tweens.add({ targets: puff, x: px + SPORES.drift * (i % 2 === 0 ? 1 : -1), duration: SPORES.driftMs + rng.int(0, 1200), yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: rng.int(0, 900) });
-        this.tweens.add({ targets: puff, alpha: SPORES.alpha, duration: 500 });
+        this.tweens.add({ targets: puff, x: px + layer.drift, duration: SPORES.driftMs + rng.int(0, 1200), yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: rng.int(0, 900) });
+        this.tweens.add({ targets: puff, alpha: layer.alpha, duration: 500 });
         puffs.push(puff);
       }
       this.spores.set(key, puffs);
@@ -1296,7 +1322,8 @@ export class MapScene extends Phaser.Scene {
       if (this.heat.has(key)) continue;
       const h = state.map.tiles.get(key)!.hex;
       const { x, y } = hexToPixel(LAYOUT, h);
-      const glow = this.glow(x, y - 2, HEAT.tint, HEAT.scale, HEAT.alpha, y);
+      // The heat warning must remain visible over scenery.
+      const glow = this.glow(x, y - 2, HEAT.tint, HEAT.scale, HEAT.alpha, y, true);
       glow.image.setAlpha(HEAT.alpha);
       const flicker = HEAT.flickerMs + (Math.abs(h.q * 7 + h.r * 3) % 5) * 60;
       this.tweens.add({ targets: glow.image, alpha: { from: HEAT.alpha * 0.55, to: HEAT.alpha }, duration: flicker, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -1328,63 +1355,30 @@ export class MapScene extends Phaser.Scene {
 
   private showNextBiomeName(): void {
     const biomeId = this.biomeNames.shift();
-    if (biomeId === undefined || this.showingBiomeName || this.run.talking) {
+    if (biomeId === undefined || this.card || this.run.talking) {
       if (biomeId !== undefined) this.biomeNames.unshift(biomeId);
       return;
     }
-    const { biomes, text } = getContext(this).data;
-    const biome = biomes.biomes[biomeId];
+    const biome = getContext(this).data.biomes.biomes[biomeId];
     if (!biome) return;
-    this.showingBiomeName = true;
     const keeper = lineages(this);
     const firstEver = !(keeper.profile.knowledge.landsFound ?? []).some((l) => l.biome === biomeId);
     playCue(this, 'map', firstEver ? 'newLand' : 'landEntered');
-    // The camera zooms even what doesn't scroll (2× on phones), so the card is placed and sized to undo that.
-    // Low on the screen, clear of the HUD's messages at the top.
-    const middle = SCREEN.height - (firstEver ? 120 : 64);
-    const parts: Phaser.GameObjects.GameObject[] = [];
-    const pin = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Rectangle>(thing: T, x: number, y: number): T => {
-      const at = pinnedToScreen(this, x, y);
-      thing.setPosition(at.x, at.y).setScale(at.scale).setScrollFactor(0).setDepth(100).setAlpha(0);
-      parts.push(thing);
-      return thing;
-    };
-    const vista = `discovery_${biomeId}`;
-    if (firstEver && hasPicture(this, getContext(this).data, vista)) {
-      // The land's wide view fills the whole screen, like a title card; the name stands in its lower third.
-      pin(this.add.image(0, 0, vista).setOrigin(0.5, 0.5), SCREEN.width / 2, SCREEN.height / 2);
-    } else if (firstEver) {
-      // Without its vista: a dark band across the screen, the land's glow behind the name.
-      pin(this.add.rectangle(0, 0, SCREEN.width, 74, color('#05090a'), 0.8).setOrigin(0.5, 0.5), SCREEN.width / 2, middle);
-      pin(this.add.image(0, 0, LIGHT_TEXTURE).setTint(color(biome.colors.glow)).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(360, 70), SCREEN.width / 2, middle);
+    const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const card = landCard(this, biomeId, firstEver, motion);
+    this.card = card;
+    if (card.full) {
+      this.press = null;
+      this.pinch = null;
+      this.zoomGoal = null;
+      this.path.clear();
     }
-    const nameStyle = firstEver
-      ? { fontFamily: FONT.title, fontSize: '24px', color: '#f0e8d8', stroke: '#05090a', strokeThickness: 4 }
-      : { fontFamily: FONT.title, fontSize: '15px', color: '#e8e0d0', backgroundColor: '#05090acc', padding: { x: 8, y: 3 } };
-    const title = pin(this.add.text(0, 0, biome.displayName, nameStyle).setOrigin(0.5, firstEver ? 1 : 0), SCREEN.width / 2, firstEver ? middle + 4 : middle);
-    if (firstEver) this.spreadTitle(title);
-    this.revealLand(biomeId, biome.colors.glow, firstEver);
-    if (firstEver) {
-      if (biome.discoveryLine) {
-        pin(
-          this.add.text(0, 0, biome.discoveryLine, { fontFamily: FONT.story, fontSize: '11px', fontStyle: 'italic', color: '#d8d0c0', stroke: '#05090a', strokeThickness: 3, align: 'center', wordWrap: { width: 420 } }).setOrigin(0.5, 0),
-          SCREEN.width / 2,
-          middle + 8,
-        );
-      }
-      pin(this.add.text(0, 0, text.lineages.landDiscovered, { fontFamily: FONT.text, fontSize: '9px', color: getContext(this).data.palette.order.gold, stroke: '#05090a', strokeThickness: 3 }).setOrigin(0.5, 0), SCREEN.width / 2, middle + 26);
+    this.coverScreen();
+    if (motion) {
+      if (firstEver) this.spreadTitle(card.title);
+      this.revealLand(biomeId, biome.colors.glow, firstEver);
     }
-    // The land's own rule (GAME_DESIGN.md §9.2), under all that: the hydra learns it the moment it starts to matter.
     const rule = biome.mapRule?.text;
-    if (rule) {
-      pin(
-        this.add
-          .text(0, 0, rule, { fontFamily: FONT.text, fontSize: '9px', color: '#d8e0d0', backgroundColor: '#05090acc', padding: { x: 6, y: 3 }, align: 'center', wordWrap: { width: 380 } })
-          .setOrigin(0.5, 0),
-        SCREEN.width / 2,
-        middle + (firstEver ? 42 : 26),
-      );
-    }
     const queued = this.biomeNames.length > 0 ? BIOME_LABEL_QUEUED_SHARE : 1;
     const hold = ((firstEver ? BIOME_LABEL_MS * 1.6 : BIOME_LABEL_MS) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
     let ended = false;
@@ -1392,14 +1386,15 @@ export class MapScene extends Phaser.Scene {
       if (ended) return;
       ended = true;
       chain.stop();
-      for (const part of parts) part.destroy();
-      this.showingBiomeName = false;
+      card.layer.destroy();
+      if (card.full) this.press = null;
+      this.card = null;
       this.endBiomeName = null;
       this.showNextBiomeName();
       this.continueStory();
     };
     const chain = this.tweens.chain({
-      targets: parts,
+      targets: card.layer,
       tweens: [
         { alpha: 1, duration: firstEver ? 700 : 400 },
         { alpha: 1, duration: hold - 900 },
@@ -1506,9 +1501,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.animating = true;
     this.run.animating = true;
-    this.reach.glow.setVisible(false);
-    this.reach.line.setVisible(false);
-    this.reach.over.setVisible(false);
+    this.reach.hide();
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
@@ -1601,9 +1594,7 @@ export class MapScene extends Phaser.Scene {
     if (!walking) return;
     this.animating = true;
     this.run.animating = true;
-    this.reach.glow.setVisible(false);
-    this.reach.line.setVisible(false);
-    this.reach.over.setVisible(false);
+    this.reach.hide();
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
@@ -1643,6 +1634,7 @@ export class MapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.zoomGoal) this.glideZoom(delta);
+    if (!this.animating) this.idle(delta);
     this.life?.update(delta);
     this.cullOffScreen(false);
   }
@@ -1668,6 +1660,7 @@ export class MapScene extends Phaser.Scene {
     const right = view.right + CULL.side;
     const top = view.y - CULL.above;
     const bottom = view.bottom + CULL.below;
+    const known = this.known;
     for (const [key, hexView] of this.views) {
       const at = hexToPixel(LAYOUT, hexView.tile.hex);
       const off = at.x < left || at.x > right || at.y < top || at.y > bottom;
@@ -1675,6 +1668,7 @@ export class MapScene extends Phaser.Scene {
       if (off) this.culled.add(key);
       else this.culled.delete(key);
       const filter = off ? camera.id : 0;
+      this.life?.showDetail(key, !off && known.get(key) === 'visible' ? hexView.object ?? hexView.clump : undefined);
       for (const image of hexView.props) image.cameraFilter = filter;
       for (const image of hexView.shadows) image.cameraFilter = filter;
       for (const image of hexView.objectShadows) image.cameraFilter = filter;
@@ -1777,6 +1771,14 @@ export class MapScene extends Phaser.Scene {
 
   /** Things worth finding grow against the ground when the view is far (GAME_DESIGN.md §5.9). */
   private growIcons(): void {
+    this.reach.zoom(this.zoomNow());
+    // Thin the trail when zoomed in. Replan only when its visible weight changes.
+    const weight = Math.round(6 / Math.sqrt(this.zoomNow())) / 6;
+    if (weight !== this.pathWeight) {
+      this.pathWeight = weight;
+      this.path.clear();
+      if (this.journey) this.drawJourney();
+    }
     const scale = Math.min(ICON_GROWTH_MAX, Math.max(1, 1 / this.zoomNow()));
     if (Math.abs(scale - this.iconScale) < 0.01) return;
     this.iconScale = scale;
@@ -1787,10 +1789,12 @@ export class MapScene extends Phaser.Scene {
 
   /** The object on a hex at the size the view wants (flat ones lie on the ground and keep theirs). */
   private growObject(view: HexView): void {
-    const kind = view.tile.object?.kind;
-    if (!view.object || !kind || FLAT_OBJECTS.includes(kind)) return;
-    view.object.setScale(this.iconScale);
-    for (const extra of view.objectExtras) extra.setScale(this.iconScale);
+    const image = view.object;
+    if (!image) return;
+    const scale = mapObjectScale(image.texture.key, this.iconScale);
+    image.setScale(scale);
+    for (const extra of view.objectExtras) extra.setScale(mapObjectScale(extra.texture.key, this.iconScale));
+    for (const glow of view.objectGlows) glow.image.setPosition(image.x + glow.dx * scale, image.y - glow.height * scale);
   }
 
   /**
@@ -1862,11 +1866,12 @@ export class MapScene extends Phaser.Scene {
     }, ZOOM_SAVE_DELAY_MS);
   }
 
-  /** Stretches the input zone over the whole screen, whatever the camera's zoom. */
+  /** Anchor the input zone and any discovery to the screen through zoom and resize. */
   private coverScreen(): void {
     if (!this.inputZone) return;
     const corner = pinnedToScreen(this, 0, 0);
     this.inputZone.setPosition(corner.x, corner.y).setSize(SCREEN.width * corner.scale, SCREEN.height * corner.scale);
+    this.card?.layer.setPosition(corner.x, corner.y).setScale(corner.scale);
   }
 
   private panTo(h: Hex, force = false): void {
@@ -1901,6 +1906,9 @@ export class MapScene extends Phaser.Scene {
     this.inputZone = zone;
     this.coverScreen();
 
+    onKeyDown(this, (event) => {
+      if (this.showingVista && !event.repeat && [' ', 'Enter', 'Escape'].includes(event.key)) this.endBiomeName?.();
+    });
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       // A second finger coming down starts a pinch, never a tap.
       const twoFingers = Boolean(this.input.pointer1?.isDown && this.input.pointer2?.isDown);
@@ -1911,13 +1919,14 @@ export class MapScene extends Phaser.Scene {
     if (this.input.manager.pointersTotal < 3) this.input.addPointer(1);
     this.pinch = null;
     this.input.on('wheel', (pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-      if (dy === 0) return;
+      if (dy === 0 || this.showingVista) return;
       // A wheel that counts in lines (some mice, Firefox) turns as far as about 33 px a line.
       const lines = (pointer.event as WheelEvent | undefined)?.deltaMode === 1;
       const pixels = Phaser.Math.Clamp(lines ? dy * MAP_ZOOM.pixelsPerWheelLine : dy, -MAP_ZOOM.maxWheelPixels, MAP_ZOOM.maxWheelPixels);
       this.zoomSmoothly(Math.exp(-pixels * MAP_ZOOM.perWheelPixel), pointer.x, pointer.y);
     });
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.showingVista) return;
       const [one, two] = [this.input.pointer1, this.input.pointer2];
       if (one?.isDown && two?.isDown) {
         const apart = Phaser.Math.Distance.Between(one.x, one.y, two.x, two.y);
@@ -1946,7 +1955,7 @@ export class MapScene extends Phaser.Scene {
       const press = this.press;
       this.press = null;
       if (!press || press.dragging || this.animating || this.run.talking || this.leaving) return;
-      // While a dialogue or a battle waits for the name of a new land, a tap skips the name.
+      // A tap on a vista dismisses it without also acting on the map beneath.
       if (this.storyWaits()) {
         this.endBiomeName?.();
         return;

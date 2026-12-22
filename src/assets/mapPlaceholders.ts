@@ -302,21 +302,38 @@ const drawShrine: PlaceholderDrawer = (scene, key, width, height) => {
   finish(g, key, width, height);
 };
 
+/** Stairs under the shaft of light if the underground Passage picture failed to load. */
 const drawPassage: PlaceholderDrawer = (scene, key, width, height) => {
   const g = scene.make.graphics({}, false);
   const cx = width / 2;
-  const b = height - 1;
-  // A shaft of pale light falling from a crack in the cave roof.
-  for (let y = 0; y < b - 4; y++) {
-    const half = 3 + (y / b) * (width / 2 - 6);
-    g.fillStyle(0xd0e4dc, 0.05 + (y / b) * 0.12);
-    g.fillRect(Math.round(cx - half), y, Math.round(half * 2), 1);
+  for (let i = 0; i < 7; i++) {
+    const y = height - 23 + 3 * i;
+    const half = 6 + i;
+    px(g, '#0f1718', cx - half - 1, y - 1, half * 2 + 2, 5);
+    px(g, '#49514e', cx - half, y, half * 2, 3);
+    px(g, '#a9987a', cx - half, y, half * 2, 1);
+    px(g, '#ffe4a3', cx - half + 2, y, half - 1, 1);
   }
-  px(g, '#1a1612', cx - 13, b - 6, 26, 6);
-  px(g, '#3a342c', cx - 12, b - 6, 24, 4);
-  px(g, '#5a5248', cx - 9, b - 9, 5, 4);
-  px(g, '#6b6052', cx + 3, b - 8, 6, 3);
-  px(g, '#5a5248', cx - 2, b - 11, 4, 4);
+  finish(g, key, width, height);
+};
+
+/** A break in the roof lights the upper steps. Keep the shaft translucent over the cave behind it. */
+const drawPassageLight: PlaceholderDrawer = (scene, key, width, height) => {
+  const g = scene.make.graphics({}, false);
+  for (let y = 0; y < height; y++) {
+    const t = y / height;
+    const cx = Math.round(width / 2 + 8 * (t - 0.8));
+    const half = Math.round(3 + 10 * t);
+    const fade = Math.min(t * 4, (1 - t) * 6, 1);
+    g.fillStyle(0xd0e4dc, 0.1 * fade);
+    g.fillRect(cx - half, y, 2 * half, 1);
+    g.fillStyle(0xffefbf, 0.14 * fade);
+    g.fillRect(cx - Math.round(half / 2), y, Math.round(half * 0.65), 1);
+    g.fillRect(cx + Math.round(half / 2), y, 1, 1);
+  }
+  for (const [x, y] of [[15, 17], [19, 26], [13, 36], [21, 40], [16, 47]] as const) {
+    g.fillStyle(0xfff0ce, 0.75).fillRect(x, y, 1, 1);
+  }
   finish(g, key, width, height);
 };
 
@@ -500,6 +517,7 @@ export const mapPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> 
   map_lair: drawLair,
   map_shrine: drawShrine,
   map_passage: drawPassage,
+  map_passage_light: drawPassageLight,
   map_muck: drawMuck,
   map_moisture: drawMoisture,
   map_encounter_1: drawEncounter(1),

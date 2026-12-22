@@ -479,6 +479,11 @@ function darker(hex: string): string {
   return `#${[16, 8, 0].map((s) => Math.round(((n >> s) & 255) * 0.55).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** These pictures have alternatives on the map. A blank sheet must not count as real scenery. */
+export function optionalPicture(key: string): boolean {
+  return /^(map_props_|map_patches_|map_clump_|map_landmark_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
+}
+
 /** The placeholder for a manifest key: a fixed one, or one made from a biome's colours (map_ground_*, map_rock_*, battle_tile_*). */
 export function placeholderFor(key: string): PlaceholderDrawer | undefined {
   if (/^battle_tile_.+_(ground|water)$/.test(key)) return placeholderDrawers[key] ?? drawBiomeBattleTile;
@@ -486,6 +491,6 @@ export function placeholderFor(key: string): PlaceholderDrawer | undefined {
   // keeps the tinted battle_head, so the placeholder stays empty.
   if (/^battle_head_[a-z][A-Za-z]*(_jaw)?$/.test(key)) return placeholderDrawers[key] ?? drawEmpty;
   // The Big World's art (GAME_DESIGN.md §13): until Piotr's pictures come, the game goes on without them.
-  if (/^(map_props_|map_patches_|map_clump_|map_landmark_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor') return placeholderDrawers[key] ?? drawEmpty;
+  if (optionalPicture(key)) return placeholderDrawers[key] ?? drawEmpty;
   return placeholderDrawers[key] ?? mapPlaceholderFor(key);
 }

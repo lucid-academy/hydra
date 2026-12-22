@@ -240,6 +240,36 @@ describe('generateUnderground', () => {
     expect(describeMap(generateUnderground(1, settings, rules.terrain))).not.toBe(describeMap(generateUnderground(2, settings, rules.terrain)));
   });
 
+  it('starts in one large swamp and keeps every stretch of corridor connected to a chamber of its own biome', () => {
+    expect(settings.swampReach).toBeGreaterThan(data.balance.map.sightRangeHexes);
+    for (const seed of [1, 42, 123, 2026]) {
+      const map = generateUnderground(seed, settings, rules.terrain);
+      const floor = [...map.tiles.values()].filter((t) => t.terrain !== 'rock');
+      const nearby = floor.filter((t) => hexDistance(t.hex, map.lair) <= settings.swampReach);
+      expect(nearby.some((t) => t.region === 'ring')).toBe(true);
+      expect(nearby.every((t) => t.biome === settings.lairBiome.id)).toBe(true);
+
+      // Flood out from each chamber without crossing biome boundaries. A corridor
+      // that briefly switches to another land and back leaves an unreachable strip.
+      const queue = [map.tiles.get(hexKey(map.lair))!];
+      for (const chamber of map.layout.chambers) {
+        const tiles = chamber.hexes.map((h) => map.tiles.get(hexKey(h))!);
+        expect(tiles.every((t) => t.biome === chamber.biome)).toBe(true);
+        queue.push(...tiles);
+      }
+      const reached = new Set(queue);
+      for (const t of queue) {
+        for (const n of hexNeighbors(t.hex)) {
+          const next = map.tiles.get(hexKey(n));
+          if (!next || next.terrain === 'rock' || next.biome !== t.biome || reached.has(next)) continue;
+          reached.add(next);
+          queue.push(next);
+        }
+      }
+      expect(floor.every((t) => reached.has(t))).toBe(true);
+    }
+  });
+
   it(`keeps the rules of GAME_DESIGN.md §9 on ${SEEDS} seeds`, { timeout: 180_000 }, () => {
     const rareCounts = new Map<string, number>();
     const extraCounts = new Map<string, number>();

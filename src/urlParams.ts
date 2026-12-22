@@ -8,6 +8,7 @@
 //   ?speed=4      battles run this many times faster (for tests)
 //   ?near=shrine  with ?scene=map: start next to the nearest object of that kind (shrine, passage, encounter, moisture...),
 //                 place or threshold (brineLake, saltPlug...), or marking shrine (mark)
+//   ?vista=rootTangle  with ?scene=map: preview the first discovery of a land without changing exploration
 //   ?reveal=1     show the whole underground map at the start (to look at what the generator made)
 //   ?modifiers=wetYear,oldWorkings  run modifiers that shape the world (world.json runModifiers)
 //   ?zoom=0.45    zoom of the map camera (with ?reveal=1, 0.45 shows the whole underground at once)
@@ -57,6 +58,7 @@ export interface UrlParams {
   speed: number | null;
   /** Start the map next to the nearest object of this kind, or null. */
   near: string | null;
+  vista: string | null;
   /** Show the whole map at the start. */
   reveal: boolean;
   /** Run modifiers (ids from world.json runModifiers), in the order given. */
@@ -122,6 +124,7 @@ export function parseUrlParams(search: string): UrlParams {
     allies: positive('allies') === null ? null : Math.floor(positive('allies')!),
     speed: positive('speed'),
     near: params.get('near')?.trim() || null,
+    vista: params.get('vista')?.trim() || null,
     reveal: params.get('reveal') === '1' || params.get('reveal') === 'true',
     modifiers: list('modifiers'),
     zoom: positive('zoom'),
@@ -154,6 +157,7 @@ export function testUrl(params: UrlParams): boolean {
   return (
     (params.scene !== null && params.scene !== 'title') ||
     params.near !== null ||
+    params.vista !== null ||
     params.event !== null ||
     params.say !== null ||
     params.flags.length > 0 ||

@@ -6,7 +6,7 @@
 // of the known map fading softly into the dark. Things standing on the map are dimmed by their own hex instead.
 
 import * as Phaser from 'phaser';
-import { GroundPainter, HexGrid, noise } from '../assets/groundPainter';
+import { GROUND_DETAIL, GroundPainter, HexGrid, noise } from '../assets/groundPainter';
 import type { GroundTexture, HexLook, PixelRect } from '../assets/groundPainter';
 import { MAP_ROCK_LIFT, MAP_TILE } from '../assets/mapArt';
 import { groundTextureKey, rockTextureKey } from '../assets/terrain';
@@ -15,7 +15,8 @@ import type { GameData } from '../data';
 import { hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { HexLayout } from '../sim/hex';
 import type { LayerMap, Tile, Visibility } from '../sim/map';
-import { HD_DENSITY, useDensity } from './view';
+import { color } from './context';
+import { HD_DENSITY, useDensity, viewScale } from './view';
 
 /**
  * Chunks of painted ground are this many pixels square. Not a power of two on purpose: Phaser makes such textures
@@ -24,6 +25,9 @@ import { HD_DENSITY, useDensity } from './view';
 const CHUNK = 250;
 /** Rock pictures are kept on sheets of this many pixels square (not a power of two, like the chunks). */
 const SHEET = 1000;
+/** The close-up cache is bounded by the camera, with a hard cap even on very wide screens. */
+const CLOSE = { zoom: 1.8, maxPixels: 8_000_000, frameMs: 5 };
+type GroundImage = Phaser.GameObjects.Image;
 /** Room around the outermost hex centres, in screen units (wandering borders, cliffs, shadows). */
 const MARGIN = 40;
 /** The darkness is a picture with one pixel per this many screen units, blurred this many pixels and stretched smooth. */
@@ -71,6 +75,8 @@ export class MapGround {
   private readonly painted: Painted;
   private readonly chunkImages = new Map<number, Phaser.GameObjects.Image>();
   private readonly blockImages = new Map<number, Phaser.GameObjects.Image>();
+  private readonly close = new Map<GroundImage, { original: Phaser.Textures.Frame; detail: Phaser.Textures.Texture }>();
+  private lastView: { x: number; y: number; w: number; h: number } | null = null;
   private readonly darkness: Phaser.Textures.CanvasTexture;
   private readonly darknessImage: Phaser.GameObjects.Image;
   /** Darkness of each hex (0 seen now, 1 unknown), by grid index. */
@@ -110,6 +116,7 @@ export class MapGround {
       .setOrigin(0, 0)
       .setScale(DARKNESS.cell)
       .setDepth(depths.darkness);
+    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateDetail, this);
   }
 
   /** The part of the world the painted ground covers, in screen units. */
@@ -173,12 +180,85 @@ export class MapGround {
 
   /** Removes this scene's pictures of the ground; the painting itself stays for the next map scene. */
   destroy(): void {
+    this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateDetail, this);
+    for (const image of this.close.keys()) this.dropDetail(image);
     for (const image of this.chunkImages.values()) image.destroy();
     for (const image of this.blockImages.values()) image.destroy();
     this.chunkImages.clear();
     this.blockImages.clear();
     this.darknessImage.destroy();
     this.scene.textures.remove(this.darkness);
+  }
+
+  // ------------------------------------------------------------ detail near the camera
+
+  /** Restore the original chunk or rock frame before repainting, or when it leaves the close view. */
+  private dropDetail(image: GroundImage): void {
+    const entry = this.close.get(image);
+    if (!entry) return;
+    const { original, detail } = entry;
+    if (image.scene) image.setTexture(original.texture.key, original.name);
+    this.close.delete(image);
+    this.scene.textures.remove(detail);
+  }
+
+  /** Swap only the pixels. Sorting, visibility, anchors and the see-through test use the same image. */
+  private updateDetail(): void {
+    const camera = this.scene.cameras.main;
+    if (camera.zoom < CLOSE.zoom * viewScale(this.scene)) {
+      for (const image of this.close.keys()) this.dropDetail(image);
+      this.lastView = null;
+      return;
+    }
+    const x = camera.scrollX + camera.width / 2;
+    const y = camera.scrollY + camera.height / 2;
+    const w = camera.width / camera.zoom;
+    const h = camera.height / camera.zoom;
+    const last = this.lastView;
+    if (last && last.x === x && last.y === y && last.w === w && last.h === h) return;
+    // A drag may return to its starting point while the previous view is only partly resolved.
+    this.lastView = null;
+    const wanted: Array<{ image: GroundImage; distance: number }> = [];
+    for (const images of [this.chunkImages, this.blockImages]) {
+      for (const image of images.values()) {
+        const dx = image.x + image.width / 2 - x;
+        const dy = image.y + image.height / 2 - y;
+        if (2 * Math.abs(dx) < w + image.width && 2 * Math.abs(dy) < h + image.height) {
+          wanted.push({ image, distance: dx * dx + dy * dy });
+        }
+      }
+    }
+    wanted.sort((a, b) => a.distance - b.distance);
+    const density = HD_DENSITY * GROUND_DETAIL;
+    const keep = new Set<GroundImage>();
+    let remaining = CLOSE.maxPixels;
+    for (const { image } of wanted) {
+      const pixels = image.width * image.height * density * density;
+      if (remaining < pixels) continue;
+      remaining -= pixels;
+      keep.add(image);
+    }
+    for (const image of this.close.keys()) if (!keep.has(image)) this.dropDetail(image);
+    const stop = performance.now() + CLOSE.frameMs;
+    const painter = this.painted.painter;
+    for (const image of keep) {
+      if (this.close.has(image)) continue;
+      // Spread new work over several frames. Until ready the normal painting remains visible.
+      if (performance.now() > stop) return;
+      const frame = image.frame;
+      const width = frame.cutWidth * GROUND_DETAIL;
+      const height = frame.cutHeight * GROUND_DETAIL;
+      const data = new Uint8ClampedArray(width * height * 4);
+      const left = Math.round((image.x - painter.origin.x) * HD_DENSITY);
+      const top = Math.round((image.y - painter.origin.y) * HD_DENSITY);
+      const source = frame.texture as Phaser.Textures.CanvasTexture;
+      painter.detail({ data, width, height }, left, top, source.imageData, frame.cutX, frame.cutY);
+      const texture = this.scene.textures.addUint8Array(`detail_${source.key}_${frame.name}`, new Uint8Array(data.buffer), width, height)!;
+      useDensity(texture, density);
+      this.close.set(image, { original: frame, detail: texture });
+      image.setTexture(texture.key);
+    }
+    this.lastView = { x, y, w, h };
   }
 
   // ------------------------------------------------------------ darkness
@@ -231,6 +311,7 @@ export class MapGround {
 
   private repaint(rects: PixelRect[]): void {
     const p = this.painted;
+    if (rects.length) this.lastView = null;
     // Each chunk is painted once, over the box around everything that changed in it.
     const boxes = new Map<number, PixelRect>();
     for (const rect of rects) {
@@ -254,7 +335,7 @@ export class MapGround {
         useDensity(texture, HD_DENSITY);
         p.chunks.set(index, texture);
         this.showChunk(index, texture);
-      }
+      } else this.dropDetail(this.chunkImages.get(index)!);
       const left = (index % p.chunksAcross) * CHUNK;
       const top = Math.floor(index / p.chunksAcross) * CHUNK;
       p.painter.paint(box, { width: CHUNK, height: CHUNK, data: texture.imageData.data }, left, top);
@@ -288,6 +369,7 @@ export class MapGround {
     const block = p.blocks.get(hexIndex);
     if (!wanted) {
       if (block) {
+        this.dropDetail(this.blockImages.get(hexIndex)!);
         this.blockImages.get(hexIndex)?.destroy();
         this.blockImages.delete(hexIndex);
         p.sheets[block.sheet]!.remove(block.frame);
@@ -297,6 +379,7 @@ export class MapGround {
       return;
     }
     if (block) {
+      this.dropDetail(this.blockImages.get(hexIndex)!);
       this.paintBlock(hexIndex, block);
       return;
     }
@@ -360,10 +443,16 @@ function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: Hex
       const grounds: Readonly<Record<string, string | undefined>> = def.colors.grounds ?? {};
       const colour = kind === 'rock' ? def.colors.rock : (grounds[terrain] ?? (kind === 'water' ? def.colors.water : def.colors.ground));
       const hasPicture = (k: string) => scene.textures.exists(k) && (data.manifest.images[k]?.file ?? null) !== null;
-      const wallKey = `texture_wall_${biome}`;
+      // Exposed outcrops share the mossy rock of the lair until they have their own art.
+      const surfaceRock = biome === data.biomes.surfaceBiome && kind === 'rock';
+      const pictureKey = surfaceRock && !hasPicture(key) ? rockTextureKey(data.biomes.lairBiome) : key;
+      const wallKey = surfaceRock && !hasPicture(`texture_wall_${biome}`)
+        ? `texture_wall_${data.biomes.lairBiome}`
+        : `texture_wall_${biome}`;
       textures.push({
         kind,
-        pixels: hasPicture(key) ? readPixels(scene, key) : speckled(colour, key),
+        pixels: hasPicture(pictureKey) ? readPixels(scene, pictureKey) : speckled(colour, key),
+        ...(biome !== data.biomes.surfaceBiome && (terrain === 'water' || terrain === 'mud') ? { shoreTint: color(def.colors.glow) } : {}),
         ...(kind === 'rock' && hasPicture(wallKey) ? { wall: readPixels(scene, wallKey) } : {}),
         ...(kind === 'rock' ? {} : { terraceFace: rockIndex }),
       });

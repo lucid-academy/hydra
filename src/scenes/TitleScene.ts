@@ -9,15 +9,11 @@ import { fitScreenCamera } from './view';
 import { SCREEN } from '../scaling';
 import { exposeButtons, markReady } from '../testHooks';
 import { Button } from '../ui/Button';
-import type { ButtonStyle } from '../ui/Button';
+import { titleArt, titleButton } from './titleArt';
 import { FONT } from '../ui/fonts';
 import { onKeyDown } from '../ui/keys';
 import { fillText } from '../ui/mutationText';
 import { setAmbience } from '../audio/SoundBoard';
-
-/** The first button stays where a tap used to start the game (the smoke test taps it). */
-const FIRST_BUTTON_Y = 200;
-const BUTTON_GAP = 32;
 
 export class TitleScene extends Phaser.Scene {
   private confirm: Phaser.GameObjects.Container | null = null;
@@ -38,27 +34,7 @@ export class TitleScene extends Phaser.Scene {
     this.confirm = null;
     this.buttons = {};
 
-    this.add.image(0, 0, 'title_background').setOrigin(0, 0);
-
-    this.add
-      .text(width / 2, 70, text.title.gameTitle, {
-        fontFamily: FONT.title,
-        fontSize: '56px',
-        fontStyle: 'bold',
-        color: palette.underground.bioluminescence,
-        stroke: palette.underground.black,
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(width / 2, 116, text.title.subtitle, {
-        fontFamily: FONT.story,
-        fontSize: '12px',
-        fontStyle: 'italic',
-        color: palette.mist,
-      })
-      .setOrigin(0.5);
+    titleArt(this, text.title.gameTitle, text.title.subtitle);
 
     const lineage = keeper.lineage();
     if (lineage) {
@@ -66,28 +42,23 @@ export class TitleScene extends Phaser.Scene {
         ? fillText(words.awaiting, { lineage: lineage.name })
         : fillText(words.living, { name: lineage.hydraName, lineage: lineage.name, generation: lineage.generation });
       this.add
-        .text(width / 2, FIRST_BUTTON_Y - 30, line, { fontFamily: FONT.story, fontSize: '11px', color: '#e8e0d0', backgroundColor: '#05090acc', padding: { x: 6, y: 2 } })
+        .text(width / 2, 288, line, {
+          fontFamily: FONT.story, fontSize: '12px', color: '#fff2d6', stroke: '#081113', strokeThickness: 2,
+          shadow: { color: '#020908', blur: 6, fill: true, stroke: true },
+        })
         .setOrigin(0.5);
     }
 
-    const style: ButtonStyle = { width: 160, height: 26, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#ffffff', fontSize: '12px' };
-    const quiet: ButtonStyle = { ...style, fill: 0x101618, border: 0x5a6a6a, textColor: '#d8e4d0', fontSize: '11px' };
-    let y = FIRST_BUTTON_Y;
-    const add = (name: string, label: string, look: ButtonStyle, onPress: () => void): void => {
-      new Button(this, width / 2, y, label, look, onPress);
-      this.buttons[name] = { x: width / 2, y };
-      y += BUTTON_GAP;
-    };
-    let primary: () => void;
+    const middle = width / 2;
+    const book = keeper.profile.lineages.length > 0;
+    const primary = lineage ? () => this.continueGame() : () => this.begin();
     if (lineage) {
-      primary = () => this.continueGame();
-      add('continue', words.continueButton, style, primary);
-      add('newLineage', words.newLineageButton, quiet, () => this.askNewLineage());
+      this.buttons.continue = titleButton(this, middle, words.continueButton, true, primary);
+      this.buttons.newLineage = titleButton(this, middle - 172, words.newLineageButton, false, () => this.askNewLineage());
     } else {
-      primary = () => this.begin();
-      add('begin', words.beginButton, style, primary);
+      this.buttons.begin = titleButton(this, book ? middle - 86 : middle, words.beginButton, true, primary);
     }
-    if (keeper.profile.lineages.length > 0) add('book', words.bookButton, quiet, () => this.scene.start(SceneKey.Book));
+    if (book) this.buttons.book = titleButton(this, middle + (lineage ? 172 : 86), words.bookButton, false, () => this.scene.start(SceneKey.Book));
 
     onKeyDown(this, (event) => {
       if (this.confirm) {

@@ -4,7 +4,7 @@
 // A picture is named after its manifest key: art/raw/battle_body.png. Frames of an animation: <key>_frame1.png,
 // <key>_frame2.png, ... The originals in art/raw/ are only read, never changed. Results go to public/images/
 // and the manifest gets their paths. The manifest gives sizes in screen units; the game is in HD (GAME_DESIGN.md §13),
-// so each picture is made with twice those pixels in each direction. With art/palette.json
+// so the importer and loader share the zoom-aware densities in src/assets/density.ts. With art/palette.json
 // ({"colors": ["#rrggbb", ...]}) colours are matched to it.
 // A picture uploaded under another name is listed in art/aliases.json ({"file name": "manifest key"}).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,8 +14,7 @@ import { runnerImport } from 'vite';
 
 const RAW = 'art/raw';
 const OUT = 'public/images';
-/** Images have this many pixels per screen unit (HD_DENSITY in src/scenes/view.ts). */
-const HD_DENSITY = 2;
+const { module: { artDensity } } = await runnerImport(resolve('src/assets/density.ts'), { logLevel: 'warn' });
 const MANIFEST = 'src/assets/manifest.json';
 const PALETTE = 'art/palette.json';
 const ALIASES = 'art/aliases.json';
@@ -55,9 +54,9 @@ for (const name of existsSync(RAW) ? listPictures(RAW) : []) {
 let failed = 0;
 const done = [];
 mkdirSync(OUT, { recursive: true });
-// The same manifest entries with every size doubled: what the images are made to.
+// The same manifest entries expressed in physical pixels instead of layout units.
 const hdEntries = Object.fromEntries(
-  Object.entries(manifest.images).map(([key, entry]) => [key, { ...entry, width: entry.width * HD_DENSITY, height: entry.height * HD_DENSITY }]),
+  Object.entries(manifest.images).map(([key, entry]) => [key, { ...entry, width: entry.width * artDensity(key), height: entry.height * artDensity(key) }]),
 );
 for (const [key, files] of groups) {
   if (wanted.length > 0 && !wanted.includes(key)) continue;

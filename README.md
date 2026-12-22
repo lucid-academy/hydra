@@ -4,6 +4,8 @@ Browser roguelite: you are a hydra from an underground swamp, fighting the Order
 
 Play: https://lucid-academy.github.io/hydra/
 
+[Play the HD map preview](https://lucid-academy.github.io/hydra-astra-preview/) in a browser. This separate playtest stores progress in its own save slots. [Inspect the hydra at maximum zoom](https://lucid-academy.github.io/hydra-astra-preview/?scene=map&seed=123&zoom=3) or [start beside the Sunken Oak](https://lucid-academy.github.io/hydra-astra-preview/?scene=map&seed=123&near=sunkenOak&zoom=1.6) without saving.
+
 - Design: [GAME_DESIGN.md](GAME_DESIGN.md)
 - Working rules: [CLAUDE.md](CLAUDE.md)
 - Graphics spec: [docs/ASSETS.md](docs/ASSETS.md)
@@ -28,4 +30,6 @@ URL parameters: `?seed=123` (replay a run), `?scene=title` (start in a scene: `t
 
 Controls: tap or click to move and order; on the map a mouse plans the way with the first click and sets off with the second. The mouse wheel, two fingers or the + and − keys zoom the map (Z switches between the Near and Far views). In battle, Ctrl or Shift + click, or a finger held on a head, adds it to the picked heads; a tap on the Eternal Flame sends the body to smother it. The Menu button (or Esc) has the sound volume, the lineage's seed and Quit.
 
-Saving: the game is saved in the browser (localStorage, keys `hydra.profile.v1` for the lineages and `hydra.run.v1` for the living hydra's run; `hydra.settings.v1` keeps the sound volume) after every move and when the page is hidden. A test URL (any `scene` other than `title`, or `near`, `event`, `say`, `flags`, `conditions`, `alert`, `units`, `reveal`, `modifiers`, `group`, `hp`, `allies`, `ancestors`, `eggs`, `hidden`, `heads`, `level`, `ults`, `surface`, `exposed`, `night`, `castle`) plays in memory only: it neither loads nor overwrites the save. `?seed=` and `?debug=1` alone are not test URLs.
+To preview a first discovery, open `?scene=map&seed=123&vista=rootTangle`. The other views are `floodedCaves`, `saltMines`, `oldCrypts` and `fungalDeeps`. Add `&near=sunkenOak` or another site to choose the location shown after the picture fades. The preview leaves exploration and the Book unchanged.
+
+Saving: the game is saved in the browser (localStorage, keys `hydra.profile.v1` for the lineages and `hydra.run.v1` for the living hydra's run; `hydra.settings.v1` keeps the sound volume) after every move and when the page is hidden. A test URL (any `scene` other than `title`, or `near`, `vista`, `event`, `say`, `flags`, `conditions`, `alert`, `units`, `reveal`, `modifiers`, `group`, `hp`, `allies`, `ancestors`, `eggs`, `hidden`, `heads`, `level`, `ults`, `surface`, `exposed`, `night`, `castle`) plays in memory only: it neither loads nor overwrites the save. `?seed=` and `?debug=1` alone are not test URLs.

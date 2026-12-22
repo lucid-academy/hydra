@@ -8,6 +8,10 @@ Every graphic is loaded by a key from `src/assets/manifest.json`. To replace a p
 
 A finished PNG at the exact size can also go straight into `public/images/`, with its path (relative to `public/`) as `"file"` in the manifest.
 
+The v2 sources live in `art/raw/v2/`. The [map art notes](../art/raw/v2/MAP.md) describe the source sheets. The aliases in `art/aliases.json` select `map_hydra_beast` and the four `_ground` deposits, retaining earlier versions as spares. Use the regular manifest key when running `npm run art -- map_hydra`.
+
+The idle hydra and reed beds each use one PNG. The game builds their poses once and reuses them. When replacing `map_hydra`, check the neck joints in `src/scenes/mapHydra.ts` against the 64×64 HD sprite. For the two 128×112 reed beds, check the gaps between crowns in `REEDS` in `src/scenes/mapLife.ts`. After changing either, check the outline and foot position at normal zoom with `?scene=map&seed=123`.
+
 How `npm run art` treats each kind of image (`scripts/artImport.ts`):
 
 - **Textures** (`texture_*`): no background; the middle square of the picture is squashed to the listed size.
@@ -26,6 +30,18 @@ General rules for all graphics (use them in every image-generator prompt):
 - Palette (from `src/data/palette.json`): cold underground — near-black `#05090a`, deep teal `#0e3b3f`, swamp green `#2f4a2a`, sickly yellow-green bioluminescence `#c6e04a`; warm Order — gold `#d9a93b`, orange `#e0702a`, banner red `#9e2323`, fire `#ffcf5c`; mist — pale greenish grey `#a9b8a8`, semi-transparent.
 - Mood: dark fantasy with deadpan humour. Cold mist against warm firelight.
 
+## title_illustration
+
+The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored unchanged in `public/images/title_illustration.png` outside the pixel art importer. It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
+
+Hand-traced masks isolate all eight heads and their necks. Eye glows follow the heads, and breath and drops start at the moving mouths. With reduced motion enabled, the game shows the static original.
+
+The masks and pivots in `src/scenes/titleHeads.ts` and the effects in `src/scenes/titleMotion.ts` use the painting's pixel coordinates. Recheck their alignment when replacing the illustration. The gold lettering and enamel buttons are drawn from the game's fonts in `src/scenes/titleArt.ts`.
+
+## title_sky
+
+`public/images/title_sky.webp` is an opaque 1672×941 background, one frame, aligned to the same centred crop as `title_illustration`. Only the gaps exposed by the moving heads and necks show this layer. See the [source PNG](../art/raw/v2/key_art_title_sky.png) and [prompt](../art/raw/v2/TITLE.md).
+
 ## title_background
 
 | | |
@@ -34,9 +50,9 @@ General rules for all graphics (use them in every image-generator prompt):
 | Frames | 1 (static) |
 | Anchor | top-left (0, 0) |
 | Background | opaque, fills the whole screen |
-| Used in | title screen |
+| Used in | dim background of the Book of Lineages, generation and ending screens |
 
-Composition: night over a swamp. Top ~40% dark sky. On the right a hill with the castle of the Order of the Eternal Flame and a cathedral spire topped by a tiny bright flame; a few warm lit windows. Lower ~40% swamp water, murky green with teal ripples and scattered yellow-green glowing spores. Low bands of pale mist drift over the water from the left. Leave the **top centre** (about x 180–460, y 30–130) calm and dark: the game draws the title "HYDRA" and a subtitle there. Leave the **bottom centre** (about y 300–340) calm too: "Press to start" goes there.
+The original backdrop shows the Order's castle above a dark swamp, with lights in the windows and bands of mist over the water. Keep the centre calm and dark behind the book and story text.
 
 Prompt sketch: *"Pixel art, 640x360, hard pixels, no anti-aliasing. Night over a dark swamp. On a hill to the right, a gothic castle with a cathedral spire topped by a small eternal flame, a few warm orange windows. Murky green swamp water with teal ripples, yellow-green bioluminescent spores, pale greenish mist drifting low from the left. Cold palette of teal, black and swamp green against small warm gold and orange lights. Empty dark area top centre for a title."*
 
@@ -124,15 +140,16 @@ Small things that make each biome feel different. They do nothing in the game. E
 |---|---|---|
 | map_lair | 52×30 | The lair: a dark pool with a glowing yellow-green rim, reeds and old bones around it. Anchor: bottom middle, 9 px below the hex centre. |
 | map_shrine | 26×46 | A shrine of the Great Serpent: a stone pillar on a plinth, a serpent coiled round it, a glowing teal gem on top. |
-| map_passage | 40×64 | A way up to the surface: rubble on the ground under a shaft of pale light falling from a crack in the cave roof. |
-| map_muck | 16×10 | A glistening lump of swamp muck. |
-| map_moisture | 16×20 | A spring: a small pool with water trickling down into it from above. |
-| map_encounter_1, _2, _3 | 22×36, 36×38, 44×40 | People of the Order waiting there, with a red banner bearing a gold flame. More of them and a bigger banner the stronger the group: one soldier (tier 1), two (tier 2), three with a torch (tier 3). Tier 1 is drawn (2026-10-06: a Man-at-Arms beside a banner on a pole, as tall and narrow as GPT drew it); tiers 2 and 3 are still drawn in code. |
-| map_hydra | 26×28 | The hydra on the map: the battle body in miniature, bronze like the cover (GAME_DESIGN.md §13), with three heads on short necks and amber eyes. Drawn since 2026-10-06. The map draws it over everything on its own hex, so on its lair it sits in the pool, in front of the glowing rim. |
-| map_patrol | 26×30 | A patrol of the Order walking the underground (M3): two soldiers in red tabards, the front one holding a pole with a lit lantern hanging from it (the map adds its warm light round the lantern, at the top right). Unlike map_encounter_*, which stand still, these move: no banner, on the march, facing a little to the right. Drawn in code for now. |
-| map_messenger | 14×22 | A messenger of the Order running for the Passage (M3): one man in a red tabard mid-stride, leaning forward, a satchel at his hip and a white letter in his hand. Drawn in code for now. |
-| map_expedition | 40×38 | An expedition of the Order marching on the lair (M3): four soldiers in red tabards under a big red banner with a gold flame, the outer two with lit torches. Bigger and busier than a patrol. Drawn in code for now. |
-| map_great_burning | 40×52 | The Great Burning (M3): the expedition's soldiers and torches, and above them a Master of the Order in white robes and a gold mitre, carried high in a gilded chair under a red canopy. The tallest thing the Order brings. Drawn in code for now. |
+| map_passage | 40×64 | The way up to the surface. Worn stone steps climb between mossy rocks. Leave the space above them clear for the light. |
+| map_passage_light | 40×64 | Translucent rays and dust drawn in code over the underground steps, with the same anchor and visibility as the passage. |
+| map_muck | 18×7 | Low clods of copper-brown clay, a tuft of green and a slow bubble. |
+| map_moisture | 18×8 | Groundwater in a low turquoise pool edged with mossy pebbles. |
+| map_encounter_1, _2, _3 | 22×36, 36×38, 44×40 | The Order under a red banner with a gold flame. One standard bearer at tier 1, two soldiers with a shield at tier 2, three with a plumed captain and a torch on the right at tier 3. |
+| map_hydra | 32×32 | A single dark bronze beast with a plate-armoured chest, planted talons and three crested heads. The 64×64 HD sprite has space around the jaws to keep them distinct. |
+| map_patrol | 26×30 | Two soldiers of the Order in red tabards marching right without a banner. The front soldier carries a lantern at the top right. The map adds warm light around it. |
+| map_messenger | 14×22 | A running courier with a red hood, a satchel at his hip and a sealed white letter in his hand. |
+| map_expedition | 40×38 | Four soldiers in red tabards marching under a banner with a gold flame, with lit torches at both ends. |
+| map_great_burning | 40×52 | Four soldiers carrying a Master of the Order in ivory robes and a gold mitre, seated high in a gilded chair under a red canopy. The tallest group on the map. |
 | map_broodling | 14×14 | A Broodling (M3): a hatchling hydra with one small head, green and wet, glowing eye. Shown as a scout on the map and, flipped, guarding the lair round its pool. Drawn in code for now. |
 | map_egg | 6×8 | A hydra egg in the lair (M3): pale, speckled, a little luminous; up to six sit round the pool. One that is hatching wobbles (in code). Drawn in code for now. |
 
@@ -203,8 +220,8 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 |---|---|---|
 | map_remains | 22×14 | Someone who died here, lying down: a skull, ribs, long bones, what is left of a satchel. Greyed out by the game once searched. |
 | map_hoard | 26×20 | Supplies somebody piled up: a wooden chest with a gold clasp, a sack, a flask of water, a bone. |
-| map_muck_rich | 22×14 | A big heap of glistening swamp muck with golden bits in it (a rich deposit; bigger than `map_muck`). |
-| map_moisture_rich | 22×26 | A spring pouring from above into a wide pool (a rich spring; bigger than `map_moisture`). |
+| map_muck_rich | 24×10 | A larger bank with a half-buried rib cage, moss and two bubbling spots. |
+| map_moisture_rich | 24×10 | Several adjoining pools with separate ripples. |
 
 ## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo
 
@@ -407,11 +424,11 @@ In HD the game draws soft shadows, lines and soft Mist patches in code instead, 
 | Background | transparent (magenta `#FF00FF` in the GPT image) |
 | Used in | the map: an event site (M5); it disappears once the event is done |
 
-A lone standing stone, leaning a little, with a coiled serpent spiral carved into its face and glowing faintly teal, moss and a few pale mushrooms at its foot. It must say "something happens here" without saying what. Placeholder drawn in code until the art arrives; the game adds a faint teal light at the spiral.
+A leaning stone with the Serpent's teal spiral carved into its face, moss on the edges and pale mushrooms at its foot. The game adds a faint teal light at the spiral.
 
 ## The surface (M4)
 
-The land above the caves (GAME_DESIGN.md §5.6, §5.7): fields, woods, hills, villages and the Order's castle under the open sky. The same slanted view and rules as the underground map above (feet at the bottom middle, light from the upper left, transparent background). Everything is drawn **in daylight**: at night the game darkens the whole picture itself. All of it is drawn in code for now (`src/assets/surfacePlaceholders.ts`); prompts are in `docs/ART_PROMPTS.md`, section "M4: powierzchnia".
+Fields, woods, hills, villages and the Order's castle share the underground map's camera angle (GAME_DESIGN.md §5.6, §5.7). Draw objects in daylight with the light from the upper left, a transparent background and the feet at the bottom middle. The game darkens the scene at night. The [surface sources](../art/raw/v2/MAP.md) supply the ground, trees, buildings and units. Surface outcrops share the mossy rock and cliff face of Lair Swamp. The remaining fallback drawings live in `src/assets/surfacePlaceholders.ts`.
 
 ### Surface textures: texture_ground_surface_<field|forest|hill|water>, texture_rock_surface
 
@@ -421,15 +438,15 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 
 | Key | Size | What |
 |---|---|---|
-| map_castle | 56×52 | The Castle of the Eternal Flame: a keep between two towers, the gate shut, red banners, the cathedral's spire behind with the Eternal Flame in a bowl on top. Its light shines **46 px above the feet** (92 px in the HD picture). |
-| map_flame_shrine | 22×34 | A Flame Shrine, burning: a pillar on a plinth, a bowl with a tall flame, a red pennant. Its light shines **27 px above the feet** (54 px in HD). Its guard (`map_encounter_*`) stands beside it, 12 px to the right and 2 px in front, so keep the shrine narrow. |
+| map_castle | 56×52 | A pale stone castle of the Order with pennants on red tiled towers and a lowered portcullis. |
+| map_flame_shrine | 22×34 | A Flame Shrine, burning: a pillar on a plinth, a gold bowl with a tall flame. Its light shines **27 px above the feet** (54 px in HD). Its guard (`map_encounter_*`) stands beside it, 12 px to the right and 2 px in front, so keep the shrine narrow. |
 | map_flame_shrine_out | 22×26 | The same shrine put out by the hydra: the bowl cold and wet, no flame, mist spilling over it. Shorter, because the flame is gone. No light. |
 | map_settlement_camp | 32×26 | A camp of the Order: two tents, a flagpole, a campfire in front. The fire's light is **4 px above the feet**. |
-| map_settlement_village | 38×28 | A village: three cottages huddled together, shutters closed, a fence, a well. |
+| map_settlement_village | 38×28 | Straw roofs and a small grey church with a red steeple. |
 | map_settlement_mill | 32×32 | A watermill: a house and its wheel (the water is the map's). |
-| map_settlement_watchtower | 18×38 | A watchtower of the Order on four legs, a bell, the ladder pulled up. |
-| map_tree | 18×26 | One tree of the woods. A forest hex scatters a few of them, so it must look good repeated and overlapping. |
-| map_find | 16×12 | Something lying about to take (a sack, a pot, rope). It disappears once taken. |
+| map_settlement_watchtower | 18×38 | A timber watchtower with a red roof, ladder and pennant. |
+| map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
+| map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
 | map_relight | 26×30 | Torchbearers going to light a shrine again (§5.7): two lay brothers, a lit torch, a ladder. They walk the map like a patrol. |
 | map_passage_down | 32×22 | A Passage seen from the surface: a dark crack in the ground between mossy stones, mist rising out of it. It lies flat; under the ground the same Passage is `map_passage`. |
 
@@ -478,7 +495,7 @@ Each part of the assault is fought on its own board (castle.json `parts`, `arena
 
 | Key | Size | What |
 |---|---|---|
-| map_castle_open | 56×52 | The castle with its gate open, once enough Flame Shrines are out: the same picture as `map_castle`, the doors swung back, a black archway. The same light, 46 px above the feet. |
+| map_castle_open | 56×52 | A raised portcullis with warm light spilling onto the path. |
 
 ### dialogue_grandMaster (later)
 

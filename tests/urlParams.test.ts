@@ -12,6 +12,7 @@ describe('parseUrlParams', () => {
       allies: null,
       speed: 4,
       near: null,
+      vista: null,
       reveal: false,
       modifiers: [],
       zoom: null,
@@ -41,7 +42,7 @@ describe('parseUrlParams', () => {
   });
 
   it('returns defaults when nothing is given', () => {
-    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], ults: false, surface: false, night: false, exposed: false, castle: null, terraces: false });
+    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, vista: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], ults: false, surface: false, night: false, exposed: false, castle: null, terraces: false });
     expect(parseUrlParams('?reveal=1').reveal).toBe(true);
     // ?castle= counts from 0 (the gate), so 0 is a value too.
     expect(parseUrlParams('?castle=0').castle).toBe(0);
@@ -73,6 +74,13 @@ describe('parseUrlParams', () => {
 });
 
 describe('testUrl', () => {
+  it('previews discoveries without opening a saved game', () => {
+    const preview = parseUrlParams('?vista=%20rootTangle%20');
+    expect(preview.vista).toBe('rootTangle');
+    expect(testUrl(preview)).toBe(true);
+    expect(testUrl(parseUrlParams('?vista='))).toBe(false);
+  });
+
   it('a URL that starts elsewhere than the title or changes the run is a test, which never touches the saved game', () => {
     for (const query of ['', '?seed=7', '?seed=7&debug=1&speed=4&zoom=2', '?scene=title', '?scene=title&seed=3', '?terraces=1']) expect(testUrl(parseUrlParams(query)), query).toBe(false);
     expect(parseUrlParams('?terraces=1').terraces).toBe(true);

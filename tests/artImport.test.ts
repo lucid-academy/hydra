@@ -82,6 +82,17 @@ describe('removing the magenta background', () => {
 });
 
 describe('shrinking', () => {
+  it('keeps clusters of bright pixels on the map hydra without bringing back isolated specks', () => {
+    const bronze: Rgba = [234, 162, 46, 255];
+    const dark: Rgba = [13, 10, 7, 255];
+    const source = picture(20, 10, (x, y) => (x < 3 || (x === 15 && y === 5) ? bronze : dark));
+    for (const key of ['map_hydra', 'map_event']) {
+      const { images } = importArt([source], key, { [key]: { width: 2, height: 1, file: null } }, null);
+      expect(at(images[0]!.picture, 0, 0)).toEqual(key === 'map_hydra' ? bronze : dark);
+      expect(at(images[0]!.picture, 1, 0)).toEqual(dark);
+    }
+  });
+
   it('gives each new pixel the most common colour of its block, not a blur', () => {
     const src = picture(10, 10, (x, y) => (x + y * 10 < 60 ? [200, 0, 0, 255] : [0, 0, 200, 255]));
     const out = shrink(src, { x: 0, y: 0, width: 10, height: 10 }, 1, 1);
@@ -237,6 +248,13 @@ describe('importing pictures', () => {
     expect(ruleFor('battle_head_jaw').grey).toBe(true);
     expect(ruleFor('map_place_sunkenOak').parts[0]!.align).toBe('bottom');
     expect(ruleFor('map_muck_rich').parts[0]!.align).toBe('bottom');
+    for (const key of [
+      'map_event', 'map_patrol', 'map_messenger', 'map_expedition', 'map_great_burning', 'map_broodling',
+      'map_settlement_mill', 'map_settlement_watchtower', 'map_castle', 'map_castle_open', 'map_flame_shrine',
+      'map_flame_shrine_out', 'map_relight', 'map_passage_down', 'map_find', 'map_tree',
+    ]) {
+      expect(ruleFor(key).parts[0]!.align).toBe('bottom');
+    }
     expect(ruleFor('map_threshold_saltPlug').parts[0]!.align).toBe('bottom');
     expect(ruleFor('map_threshold_saltPlug_open').parts[0]!.align).toBe('center');
     expect(ruleFor('map_threshold_oldWorkings_open').parts[0]!.align).toBe('bottom');

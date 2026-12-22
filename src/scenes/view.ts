@@ -4,8 +4,7 @@
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 
-/** Art has this many pixels per screen unit (public/images/, made by `npm run art`). */
-export const HD_DENSITY = 2;
+export { HD_DENSITY } from '../assets/density';
 
 /** Canvas pixels per screen unit. */
 export function viewScale(scene: Phaser.Scene): number {

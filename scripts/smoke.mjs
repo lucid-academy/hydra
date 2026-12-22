@@ -28,7 +28,6 @@ const MAX_MAP_STEPS = 300;
 
 // Where things are on the 640×360 game screen. Update these if the layout changes.
 const GAME_WIDTH = 640;
-const TITLE_TAP = { x: 320, y: 200 };
 const END_TURN_BUTTON = { x: 590, y: 340 };
 const RESUME_BUTTON = { x: 602, y: 328 };
 const CONTINUE_BUTTON = { x: 320, y: 148 };
@@ -209,7 +208,7 @@ try {
   // Part 1: from the title screen, explore until two battles are won.
   let page = await openPage(`?seed=7&speed=${SPEED}`);
   await waitForScene(page, 'title');
-  await tap(page, TITLE_TAP);
+  await tap(page, await button(page, 'begin'));
   await waitForScene(page, 'map');
 
   let won = 0;

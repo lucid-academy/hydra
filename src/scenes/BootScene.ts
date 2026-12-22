@@ -1,16 +1,17 @@
 // Loads every image listed in the manifest (or draws its placeholder), cuts hex tiles out of terrain textures,
-// then starts the first scene. The images have twice the pixels of the 640×360 layout (HD, GAME_DESIGN.md §13) and the
+// then starts the first scene. Each image keeps its logical size at its own pixel density, and the
 // fonts come from public/fonts/; the first scene waits for the fonts, because a text keeps the font it was made with.
 
 import * as Phaser from 'phaser';
-import { placeholderFor } from '../assets/placeholders';
+import { optionalPicture, placeholderFor } from '../assets/placeholders';
 import { soundBoard, soundKey } from '../audio/SoundBoard';
 import { isTerrainTextureKey } from '../assets/terrain';
 import { buildTerrainTiles } from '../assets/terrainTiles';
 import { loadFonts } from '../ui/fonts';
 import { getContext } from './context';
 import { SceneKey, startableScenes } from './sceneKeys';
-import { HD_DENSITY, useDensity } from './view';
+import { artDensity, HD_DENSITY } from '../assets/density';
+import { useDensity } from './view';
 
 export class BootScene extends Phaser.Scene {
   private fontsReady: Promise<void> = Promise.resolve();
@@ -22,23 +23,58 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     const { data } = getContext(this);
     this.fontsReady = loadFonts();
-    for (const [key, entry] of Object.entries(data.manifest.images)) {
-      if (entry.file === null) continue;
-      // An animation: its frames side by side in one file, each width × height (in units, so twice that in pixels).
-      if (entry.frames !== undefined) this.load.spritesheet(key, entry.file, { frameWidth: entry.width * HD_DENSITY, frameHeight: entry.height * HD_DENSITY });
-      else this.load.image(key, entry.file);
-    }
+    const meter = document.querySelector<HTMLProgressElement>('#loading progress');
+    if (meter) this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      meter.value = Math.max(meter.value, value);
+    });
+    this.queuePictures(false);
     // Sounds with a file (sounds.json); the others are made in code (SoundBoard).
     for (const [id, sound] of Object.entries(data.sounds.sounds)) if (sound.file !== null) this.load.audio(soundKey(id), sound.file);
   }
 
+  private queuePictures(retry: boolean): number {
+    let count = 0;
+    for (const [key, entry] of Object.entries(getContext(this).data.manifest.images)) {
+      if (!entry.file || (retry && this.textures.exists(key))) continue;
+      const density = artDensity(key);
+      // Old sheets have the same filenames but a different grid. Never cut the browser's
+      // cached 2× sheet into (larger) frames from a new build.
+      const source = density > HD_DENSITY ? entry.file + '?art=' + density : entry.file;
+      const url = retry ? source + (source.includes('?') ? '&' : '?') + 'retry=1' : source;
+      if (entry.frames !== undefined) this.load.spritesheet(key, url, { frameWidth: entry.width * density, frameHeight: entry.height * density });
+      else this.load.image(key, url);
+      count++;
+    }
+    return count;
+  }
+
   create(): void {
+    // Phaser can finish preloading even if an image could not be decoded. Try a fresh URL
+    // once before falling back to drawings, so a failed download never marks a hex in green.
+    this.load.maxRetries = 0;
+    if (this.queuePictures(true)) {
+      this.load.once(Phaser.Loader.Events.COMPLETE, this.finish, this);
+      this.load.start();
+    } else this.finish();
+  }
+
+  private finish(): void {
     const { data, params } = getContext(this);
-    for (const [key, entry] of Object.entries(data.manifest.images)) if (entry.file !== null) useDensity(this.textures.get(key), HD_DENSITY);
-    // Painted dialogue portraits are not pixel art: they are scaled smoothly (GAME_DESIGN.md §13).
-    for (const key of Object.keys(data.manifest.images)) if (key.startsWith('dialogue_')) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     for (const [key, entry] of Object.entries(data.manifest.images)) {
-      if (entry.file !== null || isTerrainTextureKey(key)) continue;
+      if (!entry.file || !this.textures.exists(key)) continue;
+      const texture = this.textures.get(key);
+      const density = artDensity(key);
+      useDensity(texture, density);
+      if (density > HD_DENSITY) texture.setSmoothPixelArt(false);
+    }
+    // Keep the brushwork in the cover and painted portraits smooth (GAME_DESIGN.md §13).
+    for (const key of Object.keys(data.manifest.images)) {
+      if ((key.startsWith('dialogue_') || key === 'title_illustration') && this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    }
+    for (const [key, entry] of Object.entries(data.manifest.images)) {
+      if (isTerrainTextureKey(key) || this.textures.exists(key)) continue;
+      // Scenery, landmarks and panoramas have their own fallbacks when the texture is absent.
+      if (entry.file !== null && (!key.startsWith('map_') || optionalPicture(key))) continue;
       const draw = placeholderFor(key);
       if (!draw) throw new Error(`Manifest image "${key}" has no file and no placeholder drawer.`);
       draw(this, key, entry.width, entry.height, data.palette, data);
@@ -53,6 +89,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     void this.fontsReady.then(() => {
+      document.getElementById('loading')?.remove();
       this.scene.start(first);
       if (params.debug) this.scene.launch(SceneKey.DebugOverlay);
     });
