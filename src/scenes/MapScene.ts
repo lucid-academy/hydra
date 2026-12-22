@@ -28,7 +28,10 @@ import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { MapLife } from './mapLife';
-import { idleHydra } from './mapHydra';
+import { idleHydra, printOffsets } from './mapHydra';
+import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
+import type { GaitPose } from './hydraGait';
+import { TrackMarks } from './mapTracks';
 import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
 import { planScenery } from './sceneryPlan';
@@ -49,20 +52,12 @@ const LAYOUT: HexLayout = { columnWidth: MAP_COLUMN_WIDTH, rowHeight: MAP_ROW_HE
 const WORLD_MARGIN = 60;
 /** Pointer must move this far (in screen units) before a press counts as a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
-const STEP_DURATION_MS = 130;
-/** A current carries the hydra faster than it walks. */
-const CARRIED_STEP_MS = 80;
 /**
- * The hydra slithers from hex to hex: each step it sways to one side and back (degrees, the other side next step) and
- * stretches up a little (share of its height). Carried by a current, it only rocks a little.
+ * The walk is one smooth curve through the hexes, not a line from hex to hex: it speeds up over the first steps' time
+ * and slows down over the last ones (how fast and how heavy: src/data/hydraWalk.json). While it walks, the camera
+ * keeps it in the middle `freeShare` of the view, moving only when it would leave that.
  */
-const SLITHER = { sway: 5, stretch: 0.07, carriedSway: 2 } as const;
-/**
- * The walk is one smooth curve through the hexes, not a line from hex to hex: it speeds up over the first `rampSteps`
- * steps' time and slows down over the last ones. While it walks, the camera keeps it in the middle `freeShare` of the
- * view, moving only when it would leave that.
- */
-const WALK = { rampSteps: 1.2, freeShare: 0.5 } as const;
+const WALK = { freeShare: 0.5 } as const;
 /** Below this page zoom (small screens, e.g. phones) the map camera zooms in 2×, so hexes are big enough for fingers. */
 const SMALL_SCREEN_ZOOM = 2;
 /**
@@ -237,12 +232,12 @@ const HIDDEN_ALPHA = 0.82;
 /** The map the last map scene showed, so going up or down a Passage fades the new one in. */
 let shownLayer: Layer | null = null;
 
-/** A stretch of the hydra's walk: the hexes, how long a step takes, and how much it sways and stretches on each. */
+/** A stretch of the hydra's way: the hexes, how long a step takes, and whether she walks it (heavy steps, tracks) or a current carries her (she only rocks, by `sway` degrees). */
 interface WalkLeg {
   hexes: Hex[];
   stepMs: number;
+  onFoot: boolean;
   sway: number;
-  stretch: number;
 }
 
 /** A light over something: its picture, how bright it is when seen, and the light it casts on the ground around it. */
@@ -303,7 +298,10 @@ export class MapScene extends Phaser.Scene {
   private culled = new Set<string>();
   private culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
   private token!: Phaser.GameObjects.Image;
-  private idle!: (delta: number) => void;
+  private idle!: (delta: number, gait?: GaitPose) => void;
+  /** The hydra's pose in her walk (legs, nod), for the idle animation to draw; STANDING when still. */
+  private gait: GaitPose = STANDING;
+  private tracks!: TrackMarks;
   /** How much bigger the hydra and the things worth finding are drawn now (the Far view grows them). */
   private iconScale = 1;
   /** The Big World pictures each biome has, as found when the map was drawn. */
@@ -415,7 +413,11 @@ export class MapScene extends Phaser.Scene {
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
-    this.idle = idleHydra(this.token);
+    const walkFeel = getContext(this).data.hydraWalk.walk;
+    this.idle = idleHydra(this.token, walkFeel);
+    this.gait = STANDING;
+    // Over the ground's patches; marks on ground that falls out of sight are hidden with it.
+    this.tracks = new TrackMarks(this, DEPTH.decal + 0.5, getContext(this).data.hydraWalk.tracks, (key) => this.known.get(key) === 'visible');
     this.tokenShadow = this.contactShadow(0, 0, this.token.width);
     this.placeToken(this.run.state.hydra.position);
     this.life = this.onSurface
@@ -1398,9 +1400,10 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const legs: WalkLeg[] = [];
+    const { walk: onFoot, carried } = getContext(this).data.hydraWalk;
     for (const event of events) {
-      if (event.type === 'moved' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: STEP_DURATION_MS, sway: SLITHER.sway, stretch: SLITHER.stretch });
-      if (event.type === 'carried' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: CARRIED_STEP_MS, sway: SLITHER.carriedSway, stretch: 0 });
+      if (event.type === 'moved' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: onFoot.stepMs, onFoot: true, sway: 0 });
+      if (event.type === 'carried' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: carried.stepMs, onFoot: false, sway: carried.swayDegrees });
     }
     // Something far off opened: the camera goes to show it.
     const revealed = events.find((e) => e.type === 'thresholdRevealed' || e.type === 'tunnelBored' || e.type === 'leadPlaced') as { at: Hex } | undefined;
@@ -1423,14 +1426,14 @@ export class MapScene extends Phaser.Scene {
       duration: walk.duration,
       onUpdate: (tween) => {
         walk.at(tween.getValue() ?? 0);
-        this.token.setDepth(this.tokenDepth(this.token.y));
-        this.tokenShadow.setPosition(this.token.x, this.token.y - 1);
+        this.token.setDepth(this.tokenDepth(this.tokenShadow.y + 1));
         this.keepInView(this.token.x, this.token.y);
         this.drawLights();
       },
       onComplete: () => {
         walk.at(1);
         this.animating = false;
+        this.gait = STANDING;
         this.token.setAngle(0).setScale(this.iconScale);
         if (this.journey && hexEquals(this.journey, this.run.state.hydra.position)) this.journey = null;
         if (!this.run.state.pendingBattle) this.panTo(revealed?.at ?? this.run.state.hydra.position);
@@ -1443,18 +1446,22 @@ export class MapScene extends Phaser.Scene {
 
   /**
    * The hydra's walk along legs of hexes (walked, or carried faster by a current): one smooth curve from where it
-   * stands through every hex, and a function that puts it where it is at a share of the walk's time (0..1), swaying
-   * and stretching as it slithers. It speeds up at the start and slows down at the end (WALK.rampSteps).
+   * stands through every hex, and a function that puts it where it is at a share of the walk's time (0..1). On foot
+   * she walks heavily (hydraGait.ts): one footfall per hex, a pair of legs swinging between, tracks where they land.
+   * It speeds up at the start and slows down at the end (hydraWalk.json rampSteps).
    */
   private walkAlong(legs: WalkLeg[]): { duration: number; at: (share: number) => void } {
+    const feel = getContext(this).data.hydraWalk;
+    let lastTravelled = 0;
     const steps = legs.flatMap((leg) => leg.hexes.map(() => leg));
+    const hexes = legs.flatMap((leg) => leg.hexes);
     const points = [new Phaser.Math.Vector2(this.token.x, this.token.y), ...legs.flatMap((leg) => leg.hexes.map((h) => new Phaser.Math.Vector2(this.tokenPosition(h).x, this.tokenPosition(h).y)))];
     const curve = new Phaser.Curves.Spline(points);
     // When each step starts and ends, in ms from the start.
     const ends: number[] = [];
     let total = 0;
     for (const step of steps) ends.push((total += step.stepMs));
-    const ramp = Math.min(0.5, (STEP_DURATION_MS * WALK.rampSteps) / total);
+    const ramp = Math.min(0.5, (feel.walk.stepMs * feel.walk.rampSteps) / total);
     // Speed up, go on evenly, slow down: the share of the way gone at a share of the time.
     const gone = (t: number): number => {
       const v = 1 / (1 - ramp);
@@ -1470,12 +1477,45 @@ export class MapScene extends Phaser.Scene {
       const step = steps[index]!;
       const within = Phaser.Math.Clamp((time - (ends[index]! - step.stepMs)) / step.stepMs, 0, 1);
       const travelled = index + within;
-      const point = curve.getPoint(travelled / steps.length);
-      const swing = Math.sin(Math.PI * travelled);
-      this.token.setPosition(point.x, point.y);
-      this.token.setAngle(step.sway * swing).setScale((1 - (step.stretch / 2) * Math.abs(swing)) * this.iconScale, (1 + step.stretch * Math.abs(swing)) * this.iconScale);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (step.onFoot && !reduced) {
+        const pose = gaitPose(travelled, steps.length, feel.walk);
+        const point = curve.getPoint(Phaser.Math.Clamp(pose.along / steps.length, 0, 1));
+        this.gait = pose;
+        this.token.setPosition(point.x, point.y - pose.rise * this.iconScale);
+        this.token.setAngle(pose.angle).setScale(pose.scaleX * this.iconScale, pose.scaleY * this.iconScale);
+        this.tokenShadow.setPosition(point.x, point.y - 1);
+      } else {
+        const point = curve.getPoint(travelled / steps.length);
+        this.gait = STANDING;
+        this.token.setPosition(point.x, point.y).setAngle(step.sway * Math.sin(Math.PI * travelled)).setScale(this.iconScale);
+        this.tokenShadow.setPosition(point.x, point.y - 1);
+      }
+      for (const fall of footfallsBetween(lastTravelled, travelled, steps.length)) {
+        if (steps[fall.step - 1]!.onFoot) this.leaveTracks(hexes[fall.step - 1]!, points[fall.step - 1]!, points[fall.step]!, fall.pair);
+      }
+      lastTravelled = travelled;
     };
     return { duration: total, at };
+  }
+
+  /**
+   * A pair of feet came down on the hex at `to`, walking from `from`: the ground there keeps their prints (or rings on
+   * water), turned the way she walks (hydraWalk.json tracks).
+   */
+  private leaveTracks(at: Hex, from: Phaser.Math.Vector2, to: Phaser.Math.Vector2, pair: 0 | 1): void {
+    const tile = this.shown.tiles.get(hexKey(at));
+    if (!tile) return;
+    const kind = getContext(this).data.hydraWalk.tracks.byTerrain[tile.terrain];
+    // Claws point away up the map, or toward the viewer when she walks down it (the art stays unrotated, crisp).
+    const towardViewer = to.y > from.y + 1;
+    // Feet are set out across the hydra as drawn (she faces the viewer).
+    for (const foot of printOffsets(pair)) {
+      // A pixel either way, so a long trail doesn't look stamped.
+      const jitterX = Math.round(Math.random() * 2 - 1);
+      const jitterY = Math.round(Math.random() - 0.5);
+      this.tracks.add(hexKey(at), to.x + (foot.x + jitterX) * this.iconScale, to.y + (foot.y + jitterY) * this.iconScale, kind, this.iconScale, foot.x > 0, towardViewer);
+    }
   }
 
   /** While the hydra walks, the camera moves only to keep it in the middle of the view (WALK.freeShare). */
@@ -1545,7 +1585,8 @@ export class MapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.zoomGoal) this.glideZoom(delta);
-    if (!this.animating) this.idle(delta);
+    this.idle(delta, this.gait);
+    this.tracks.update(delta);
     this.life?.update(delta);
     this.cullOffScreen(false);
   }

@@ -519,5 +519,7 @@ export function placeholderFor(key: string): PlaceholderDrawer | undefined {
   if (/^battle_head_[a-z][A-Za-z]*(_jaw)?$/.test(key)) return placeholderDrawers[key] ?? drawEmpty;
   // The Big World's art (GAME_DESIGN.md §13): until Piotr's pictures come, the game goes on without them.
   if (optionalPicture(key)) return placeholderDrawers[key] ?? drawEmpty;
+  // Codex pages (art/concept/codex) are found as rewards; a page without its picture is simply blank.
+  if (key.startsWith('codex_')) return placeholderDrawers[key] ?? drawEmpty;
   return placeholderDrawers[key] ?? mapPlaceholderFor(key);
 }

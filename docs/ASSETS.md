@@ -206,7 +206,7 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 | map_place_undertow | 34×20 | Flooded Caves. A round pool of black water turning in a slow spiral, pale teal streaks on it. Lies low. |
 | map_place_gallowsRoots | 32×32 | Root Tangle. Roots grown down from the Order's gallows tree above, hanging from a beam of root, holding skulls and bones, filed neatly. |
 | map_place_brineLake | 38×22 | Salt Mines. A still lake of pale grey-green brine with a thick white salt rim. Lies low. |
-| map_place_ninefoldCamp | 36×32 | Salt Mines. A camp of the Ninefold (cultists who adore the hydra): a patched tent, a small fire, and a green banner with nine little heads on it. |
+| map_place_ninefoldCamp | 36×32 | Salt Mines. A camp of the Ninefold (the few cultists who see the hydra as a manifestation of the Serpent; they support it but do not worship it): a patched tent, a small fire, and a green banner with nine little heads on it. |
 | map_place_myceliumWhisper | 34×22 | Fungal Deeps. A web of glowing purple mycelium spreading over the floor from one bright point. Lies low. |
 | map_place_silentBell | 26×36 | Fungal Deeps. A big stone bell of the Hushed hanging in a stone frame, overgrown with purple fungus, a faint teal line of humming under it. |
 | map_place_lostSurvey | 30×22 | Rare, in a dead end. The bones of a survey party of the Order, still holding their instruments: a brass instrument on a tripod, scattered papers. |
@@ -223,7 +223,7 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 | map_muck_rich | 24×10 | A larger bank with a half-buried rib cage, moss and two bubbling spots. |
 | map_moisture_rich | 24×10 | Several adjoining pools with separate ripples. |
 
-## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo
+## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo, map_track_print, map_track_ripple
 
 Can stay code placeholders:
 
@@ -232,6 +232,8 @@ Can stay code placeholders:
 - **map_fog_edge** (30×28): a ragged pattern of dark pixels laid over known hexes next to the unknown, so the darkness doesn't end in a hard line.
 - **map_draught** (24×16): three pale wavy streaks of moving air in gusts, bright in the middle and fading at the ends. Drawn over the hexes next to a hidden threshold, drifting and pulsing; centred 4 px above the hex centre.
 - **map_echo** (16×16): a bright dot with two pairs of arcs spreading left and right, like sound. Floats 16 px above a hex at the edge of the known map, where an echo of a place was heard, until the place is seen.
+- **map_track_print** (7×6): one claw print of the hydra pressed into mud, seen at the map's slant: three thin claw marks pointing up (away from the viewer) and an oval pad, a dark hollow with a lighter lip of mud on its near edge, transparent around. The game lays it where her feet come down (soft ground only), flips it for the right feet and when she walks toward the viewer, and fades it after a while.
+- **map_track_ripple** (16×8): a thin flat ring on dark water, brighter on its near half, transparent inside and around. Spreads and fades where her feet come down in water.
 
 ## Battle graphics: the slanted view
 
@@ -541,3 +543,119 @@ Sizes are screen units (the file has twice the pixels in each direction, §13).
 - **Sets** (`map_props_`, `map_patches_`, `map_current`, `map_corridor`): the import finds the separate pieces on the picture, top row first, and shrinks them all by one scale, so their sizes stay as drawn relative to each other. A piece smaller than 3% of the biggest joins the nearest one (a glint drawn apart from its lily).
 - **Walls** (`texture_wall_`): cut from the middle of the picture to 3:1 and shrunk, not squashed (they are seen from the front).
 - **Drawn in code:** the slabs of an old corridor until `map_corridor` has a picture (`map_lane_corridor`), the flecks of a current until `map_current` has a picture (`map_lane_current`), and, with no picture planned, the small life over the map (`map_life_dot` for dust; glows use the light texture) and the spore clouds of the Fungal Deeps (the light texture in a pale shade of the biome's glow, `SPORES` in `MapScene.ts`). All are made in `MapScene.ts` / `mapLife.ts` at twice the density, like the rest of the HD map.
+
+## The Depths
+
+[Art direction and sources](../art/raw/v2/depths/README.md) · [Browse all 74 pictures](https://lucid-academy.github.io/hydra-astra-preview/depths/gallery/)
+
+The first size is the layout box of one frame. The second is the whole PNG on disk, including all frames in a horizontal strip. Each key links to the file the game loads. Only the scenery, stairs and discoveries have map placement or display logic in the current levels. The gallery also includes the pieces reserved for future encounters, landmarks and the codex.
+
+### A · The Discordant
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| `map_cultists_wakers` (awaiting redraw) | 24×32 | 192×256 | 1 |
+| [`map_cultists_ninefold`](../public/images/map_cultists_ninefold.png) | 24×32 | 192×256 | 1 |
+| [`map_cultists_oneCoil`](../public/images/map_cultists_oneCoil.png) | 24×32 | 192×256 | 1 |
+| `map_place_wakersPit` (awaiting redraw) | 40×40 | 320×320 | 1 |
+| [`map_place_oneCoilShrine`](../public/images/map_place_oneCoilShrine.png) | 36×36 | 288×288 | 1 |
+| [`map_place_discordantChoir`](../public/images/map_place_discordantChoir.png) | 48×36 | 384×288 | 1 |
+| [`dialogue_waker`](../public/portraits/waker.png) | 192×220 | 384×440 | 1 |
+| [`dialogue_ninefold`](../public/portraits/ninefold.png) | 192×220 | 384×440 | 1 |
+| [`dialogue_oneCoil`](../public/portraits/oneCoil.png) | 192×220 | 384×440 | 1 |
+
+### B · Between levels
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`map_stairs_down`](../public/images/map_stairs_down.png) | 32×36 | 256×288 | 1 |
+| [`map_stairs_up`](../public/images/map_stairs_up.png) | 32×36 | 256×288 | 1 |
+| [`map_passage_cinderShaft`](../public/images/map_passage_cinderShaft.png) | 40×32 | 320×256 | 1 |
+| [`map_passage_cinderShaft_cold`](../public/images/map_passage_cinderShaft_cold.png) | 40×32 | 320×256 | 1 |
+
+### C · Discordant Workings
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`texture_ground_cultMines_mud`](../public/images/texture_ground_cultMines_mud.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_cultMines_salt`](../public/images/texture_ground_cultMines_salt.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_cultMines_water`](../public/images/texture_ground_cultMines_water.png) | 96×67 | 192×134 | 1 |
+| [`texture_rock_cultMines`](../public/images/texture_rock_cultMines.png) | 96×67 | 192×134 | 1 |
+| [`texture_wall_cultMines`](../public/images/texture_wall_cultMines.png) | 96×32 | 192×64 | 1 |
+| [`map_props_cultMines`](../public/images/map_props_cultMines.png) | 24×28 | 1152×168 | 8 |
+| [`map_patches_cultMines`](../public/images/map_patches_cultMines.png) | 40×20 | 1440×120 | 6 |
+| [`map_clump_cultMines_headframe`](../public/images/map_clump_cultMines_headframe.png) | 64×56 | 256×224 | 1 |
+| `map_clump_cultMines_scrawlwall` (awaiting redraw) | 64×56 | 256×224 | 1 |
+| [`map_clump_cultMines_dormitory`](../public/images/map_clump_cultMines_dormitory.png) | 64×56 | 256×224 | 1 |
+| `map_landmark_cultMines` (awaiting redraw) | 88×96 | 352×384 | 1 |
+| `discovery_cultMines` (awaiting redraw) | 640×240 | 1280×480 | 1 |
+
+### D · Ash Veins
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`texture_ground_ashVeins_mud`](../public/images/texture_ground_ashVeins_mud.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_ashVeins_water`](../public/images/texture_ground_ashVeins_water.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_ashVeins_salt`](../public/images/texture_ground_ashVeins_salt.png) | 96×67 | 192×134 | 1 |
+| [`texture_rock_ashVeins`](../public/images/texture_rock_ashVeins.png) | 96×67 | 192×134 | 1 |
+| [`texture_wall_ashVeins`](../public/images/texture_wall_ashVeins.png) | 96×32 | 192×64 | 1 |
+| [`map_props_ashVeins`](../public/images/map_props_ashVeins.png) | 24×28 | 1152×168 | 8 |
+| [`map_patches_ashVeins`](../public/images/map_patches_ashVeins.png) | 40×20 | 1440×120 | 6 |
+| [`map_clump_ashVeins_spires`](../public/images/map_clump_ashVeins_spires.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_ashVeins_vents`](../public/images/map_clump_ashVeins_vents.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_ashVeins_buriedPipes`](../public/images/map_clump_ashVeins_buriedPipes.png) | 64×56 | 256×224 | 1 |
+| [`map_landmark_ashVeins`](../public/images/map_landmark_ashVeins.png) | 88×96 | 352×384 | 1 |
+| [`discovery_ashVeins`](../public/images/discovery_ashVeins.png) | 640×240 | 1280×480 | 1 |
+| [`map_trace_cinderTunnel`](../public/images/map_trace_cinderTunnel.png) | 40×32 | 320×256 | 1 |
+| [`map_trace_shedCarapace`](../public/images/map_trace_shedCarapace.png) | 24×20 | 192×160 | 1 |
+| [`map_trace_cinderEggs`](../public/images/map_trace_cinderEggs.png) | 24×20 | 192×160 | 1 |
+
+### E · Hive Cathedrals
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`texture_ground_hiveCathedrals_mud`](../public/images/texture_ground_hiveCathedrals_mud.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_hiveCathedrals_water`](../public/images/texture_ground_hiveCathedrals_water.png) | 96×67 | 192×134 | 1 |
+| [`texture_rock_hiveCathedrals`](../public/images/texture_rock_hiveCathedrals.png) | 96×67 | 192×134 | 1 |
+| [`texture_wall_hiveCathedrals`](../public/images/texture_wall_hiveCathedrals.png) | 96×32 | 192×64 | 1 |
+| [`map_props_hiveCathedrals`](../public/images/map_props_hiveCathedrals.png) | 24×28 | 1152×168 | 8 |
+| [`map_patches_hiveCathedrals`](../public/images/map_patches_hiveCathedrals.png) | 40×20 | 1440×120 | 6 |
+| [`map_clump_hiveCathedrals_spires`](../public/images/map_clump_hiveCathedrals_spires.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_hiveCathedrals_nursery`](../public/images/map_clump_hiveCathedrals_nursery.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_hiveCathedrals_melted`](../public/images/map_clump_hiveCathedrals_melted.png) | 64×56 | 256×224 | 1 |
+| [`map_landmark_hiveCathedrals`](../public/images/map_landmark_hiveCathedrals.png) | 88×96 | 352×384 | 1 |
+| [`discovery_hiveCathedrals`](../public/images/discovery_hiveCathedrals.png) | 640×240 | 1280×480 | 1 |
+| [`map_cinderkin_drone`](../public/images/map_cinderkin_drone.png) | 28×20 | 224×160 | 1 |
+| [`map_cinderkin_swarm`](../public/images/map_cinderkin_swarm.png) | 40×28 | 320×224 | 1 |
+| [`dialogue_cinderkinQueen`](../public/portraits/cinderkinQueen.png) | 192×220 | 384×440 | 1 |
+
+### F · Hushed Ruins
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`texture_ground_hushedRuins_mud`](../public/images/texture_ground_hushedRuins_mud.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_hushedRuins_salt`](../public/images/texture_ground_hushedRuins_salt.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_hushedRuins_water`](../public/images/texture_ground_hushedRuins_water.png) | 96×67 | 192×134 | 1 |
+| [`texture_rock_hushedRuins`](../public/images/texture_rock_hushedRuins.png) | 96×67 | 192×134 | 1 |
+| [`texture_wall_hushedRuins`](../public/images/texture_wall_hushedRuins.png) | 96×32 | 192×64 | 1 |
+| [`map_props_hushedRuins`](../public/images/map_props_hushedRuins.png) | 24×28 | 1152×168 | 8 |
+| [`map_patches_hushedRuins`](../public/images/map_patches_hushedRuins.png) | 40×20 | 1440×120 | 6 |
+| [`map_clump_hushedRuins_organ`](../public/images/map_clump_hushedRuins_organ.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_hushedRuins_aqueduct`](../public/images/map_clump_hushedRuins_aqueduct.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_hushedRuins_houses`](../public/images/map_clump_hushedRuins_houses.png) | 64×56 | 256×224 | 1 |
+| [`map_landmark_hushedRuins`](../public/images/map_landmark_hushedRuins.png) | 88×96 | 352×384 | 1 |
+| [`discovery_hushedRuins`](../public/images/discovery_hushedRuins.png) | 640×240 | 1280×480 | 1 |
+| [`map_place_hushedMask`](../public/images/map_place_hushedMask.png) | 24×28 | 192×224 | 1 |
+| [`map_place_quietRoom`](../public/images/map_place_quietRoom.png) | 40×36 | 320×288 | 1 |
+
+### G · Codex
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`codex_cinderkinAnatomy`](../public/images/codex_cinderkinAnatomy.png) | 384×512 | 768×1024 | 1 |
+| [`codex_cinderTunnel`](../public/images/codex_cinderTunnel.png) | 384×512 | 768×1024 | 1 |
+| [`codex_hushedMask`](../public/images/codex_hushedMask.png) | 384×512 | 768×1024 | 1 |
+| `codex_discordantScrawl` (awaiting redraw) | 384×512 | 768×1024 | 1 |
+| `codex_depthsMap` (awaiting redraw) | 384×512 | 768×1024 | 1 |
+| [`codex_ninefoldProphecy`](../public/images/codex_ninefoldProphecy.png) | 384×512 | 768×1024 | 1 |
+| `codex_oneCoilTract` (awaiting picture) | 384×512 | 768×1024 | 1 |
