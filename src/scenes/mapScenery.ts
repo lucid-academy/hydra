@@ -1,14 +1,11 @@
-// The Big World's scenery on the underground map (GAME_DESIGN.md §13, "Mapa bliżej Songs of Conquest"), drawn from
-// each biome's own pictures once they exist (docs/ART_PROMPTS.md, "Wielki świat"): props scattered in clusters, flat
-// patches on the ground, and big clumps standing against the back walls of chambers, like the woods on a Heroes map.
-// A biome without its pictures keeps the older decorations (map_deco_*); nothing here needs the art to exist.
+// The Big World's scenery on the underground map (GAME_DESIGN.md §13, "Mapa bliżej Songs of Conquest"): what pictures
+// each biome has (docs/ART_PROMPTS.md, "Wielki świat") and what role each plays. Where they stand is worked out by
+// sceneryPlan.ts. A biome without its pictures keeps the older decorations (map_deco_*); nothing here needs the art.
 
 import type * as Phaser from 'phaser';
 import type { GameData } from '../data';
-import { hex, hexDistance, hexKey, hexNeighbors } from '../sim/hex';
-import type { Hex } from '../sim/hex';
-import type { HexMap } from '../sim/map';
-import { Rng } from '../sim/rng';
+import { kitFromData } from './sceneryPlan';
+import type { SceneryKit } from './sceneryPlan';
 
 /** What a biome has pictures for. Frame numbers count from 0 (the prompts count from 1). */
 export interface BiomeScenery {
@@ -45,28 +42,6 @@ export function mapObjectScale(key: string, growth: number): number {
   return Math.min(growth, 1.4);
 }
 
-/** Frame 0 is the tall signature prop on each sheet (reed, spire, column, cap).
- * The salt sheet also has a timber arch in frame 4. Keep these out of the
- * same size class as the standing event stone. */
-export function propScale(biome: string, frame: number, rng: Rng): number {
-  const tall = frame === 0 || (biome === 'saltMines' && frame === 4);
-  return (tall ? rng.int(44, 58) : rng.int(61, 81)) / 100;
-}
-
-/** Patch frames are zero based. Duckweed and ringlets float on water.
- * Keep paving stones, toppled masonry, mushroom circles and debris on land. */
-export function patchFrame(biome: string, water: boolean, frames: number, rng: Rng): number | undefined {
-  const choices = biome === 'lairSwamp' ? (water ? [0, 1, 2, 3] : [1, 2, 3, 4, 5])
-    : biome === 'floodedCaves' ? (water ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 5])
-    : water ? [] : undefined;
-  if (!choices) return rng.int(0, frames - 1);
-  const fitting = choices.filter(frame => frame < frames);
-  return fitting.length > 0 ? rng.pick(fitting) : undefined;
-}
-
-/** Big clumps: one in a chamber this big, two in one this big; never this close to the lair. */
-const BIG_CLUMPS = { oneFrom: 12, twoFrom: 22, awayFromLair: 3 } as const;
-
 /** Whether an image in the manifest has a picture (not only a placeholder drawn in code). */
 export function hasPicture(scene: Phaser.Scene, data: GameData, key: string): boolean {
   return (data.manifest.images[key]?.file ?? null) !== null && scene.textures.exists(key);
@@ -99,67 +74,7 @@ export function biomeScenery(scene: Phaser.Scene, data: GameData, biome: string)
   };
 }
 
-export interface BigClump {
-  anchor: Hex;
-  key: string;
-  /** The width that fits on the ledge, relative to the 64-unit artwork. */
-  scale: number;
-  /** Hexes it stands over (its anchor and the hexes beside it): no small decorations there. */
-  covers: Hex[];
-}
-
-/**
- * Where the big clumps stand: against the back wall of a chamber (rock behind them, so nothing walks behind and gets
- * hidden), on a hex with nothing on it or next to it, away from the lair. The same map always gets the same ones.
- */
-export function planBigClumps(map: HexMap, seed: number, sceneryOf: (biome: string) => BiomeScenery): BigClump[] {
-  const rng = new Rng((seed ^ 0xc1a4b) >>> 0);
-  const tileAt = (h: Hex) => map.tiles.get(hexKey(h));
-  const open = (h: Hex) => {
-    const t = tileAt(h);
-    return t !== undefined && t.terrain !== 'rock';
-  };
-  const covered = new Set<string>();
-  const clumps: BigClump[] = [];
-  // The chambers of the rings, and the swamp round the lair.
-  const lairSwamp = [...map.tiles.values()].filter((t) => t.region === 'lair' && t.terrain !== 'rock').map((t) => t.hex);
-  for (const chamber of [...map.layout.chambers, { hexes: lairSwamp }]) {
-    const size = chamber.hexes.length;
-    const count = size >= BIG_CLUMPS.twoFrom ? 2 : size >= BIG_CLUMPS.oneFrom ? 1 : 0;
-    for (let n = 0; n < count; n++) {
-      const spots = chamber.hexes.filter((h) => {
-        const tile = tileAt(h);
-        if (!tile || tile.terrain === 'rock' || tile.object || tile.lane || covered.has(hexKey(h))) return false;
-        if (hexDistance(h, map.lair) < BIG_CLUMPS.awayFromLair) return false;
-        const scenery = sceneryOf(tile.biome);
-        if ((tile.terrain === 'water' ? scenery.clumpsInWater : scenery.clumps).length === 0) return false;
-        // Rock behind it (up the screen), and nothing on the hexes around it.
-        const behind = [hex(h.q, h.r - 1), hex(h.q + 1, h.r - 1)];
-        if (!behind.some((b) => !open(b))) return false;
-        return hexNeighbors(h).every((m) => !tileAt(m)?.object && !covered.has(hexKey(m)));
-      });
-      if (spots.length === 0) break;
-      const anchor = rng.pick(spots);
-      const tile = tileAt(anchor)!;
-      const scenery = sceneryOf(tile.biome);
-      const wet = tile.terrain === 'water';
-      const shore = hexNeighbors(anchor).some(h => tileAt(h)?.terrain === 'water');
-      const choices = wet ? scenery.clumpsInWater : scenery.clumps;
-      const fitting = choices.filter(k => shore || wet || !scenery.clumpsInWater.includes(k));
-      const pool = fitting.length > 0 ? fitting : choices;
-      // The next chamber can be closer than the opposite end of this one.
-      // Avoid identical silhouettes on adjacent ledges, including across rooms.
-      const nearby = clumps.filter(c => hexDistance(anchor, c.anchor) <= 6);
-      const fresh = pool.filter(k => !nearby.some(c => c.key === k));
-      if (fresh.length === 0 && nearby.some(c => pool.includes(c.key) && hexDistance(anchor, c.anchor) <= 4)) continue;
-      const key = rng.pick(fresh.length > 0 ? fresh : pool);
-      // A stand of reeds on a narrow ledge must not hang over the facing
-      // cliff. Wide ledges leave room for a larger, less uniform canopy.
-      const covers = [anchor, hex(anchor.q - 1, anchor.r), hex(anchor.q + 1, anchor.r)].filter(open);
-      const scale = (44 + covers.length * 11 + rng.int(-4, 4)) / 100;
-      for (const h of [...covers, ...hexNeighbors(anchor)]) covered.add(hexKey(h));
-      clumps.push({ anchor, key, covers, scale });
-    }
-  }
-  return clumps;
+/** Everything a biome can lay out on the map, with each picture's role (for sceneryPlan.ts). */
+export function sceneryKit(scene: Phaser.Scene, data: GameData, biome: string): SceneryKit {
+  return kitFromData(data, biome, (key) => (key.startsWith('map_props_') || key.startsWith('map_patches_') ? framesOf(scene, data, key) : hasPicture(scene, data, key) ? 1 : 0));
 }

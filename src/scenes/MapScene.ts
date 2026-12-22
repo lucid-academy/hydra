@@ -9,7 +9,7 @@
 // and the light follows the day and the night.
 
 import * as Phaser from 'phaser';
-import { GLOWING_DECORATIONS, MAP_COLUMN_WIDTH, MAP_FEET_BELOW_HEX_CENTER, MAP_GATE_FEET_BELOW_HEX_CENTER, MAP_ROW_HEIGHT } from '../assets/mapArt';
+import { MAP_COLUMN_WIDTH, MAP_FEET_BELOW_HEX_CENTER, MAP_GATE_FEET_BELOW_HEX_CENTER, MAP_ROW_HEIGHT } from '../assets/mapArt';
 import type { DecorationKind } from '../assets/mapArt';
 import { HEX_DIRECTIONS, hex, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { Hex, HexLayout } from '../sim/hex';
@@ -32,8 +32,10 @@ import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
 import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
-import { biomeScenery, framesOf, hasPicture, mapObjectScale, patchFrame, planBigClumps, propScale } from './mapScenery';
-import type { BigClump, BiomeScenery } from './mapScenery';
+import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit } from './mapScenery';
+import type { BiomeScenery } from './mapScenery';
+import { planScenery } from './sceneryPlan';
+import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
 import { lineages } from './LineageKeeper';
@@ -183,15 +185,6 @@ const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha:
   hushedStair: { tint: '#7fe0d6', scale: 0.65, alpha: 0.45, height: 16 },
 };
 
-/** Decorations come in clumps around an anchor hex (a ring of mushrooms, a heap of bones), not sprinkled evenly. */
-const CLUMP = { pieces: [3, 7] as const, perChamberHexes: 9, loneChance: 0.12, favouriteShare: 0.7 };
-/**
- * One small decoration: an older one by its kind (map_deco_<kind>), or a frame of the biome's props sheet
- * (map_props_<biome>) once it has one.
- */
-type Piece = DecorationKind | number;
-/** Flat patches on the ground (map_patches_<biome>): how often an open hex gets one, and how strong they are. */
-const PATCHES = { chance: 0.4, alpha: 0.75 } as const;
 /**
  * Each biome's own light in its chambers (GAME_DESIGN.md §9.2, §13): a faint wash of its glow colour once any of the
  * chamber is known, as wide as this per hex of the chamber (at least `minRadius`). A chamber of a biome not found yet,
@@ -484,13 +477,18 @@ export class MapScene extends Phaser.Scene {
   private drawMap(): void {
     this.scenery = new Map();
     makeLaneTextures(this);
-    const clumps = this.onSurface ? new Map<string, Piece[]>() : this.planClumps();
-    const bigClumps = this.onSurface ? [] : planBigClumps(this.level.map, this.run.state.seed, (biome) => this.sceneryOf(biome));
-    const bigAt = new Map(bigClumps.map((c) => [hexKey(c.anchor), c]));
-    const covered = new Set(bigClumps.flatMap((c) => c.covers.map(hexKey)));
     this.chamberGlows = this.onSurface ? [] : this.planChamberGlows();
     const carried = this.onSurface ? new Map<string, Hex>() : this.carriedAlong();
     const { data } = getContext(this);
+    const kits = new Map<string, SceneryKit>();
+    const kitOf = (biome: string): SceneryKit => {
+      if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome));
+      return kits.get(biome)!;
+    };
+    const map = this.level.map;
+    const scenery = this.onSurface
+      ? null
+      : planScenery({ tiles: map.tiles, chambers: map.layout.chambers, lair: this.layer === 'underground' ? map.lair : null }, this.run.state.seed ^ (this.layer === 'underground' ? 0 : 0x6d3e), kitOf, data.biomes.sceneryLayout, new Set(carried.keys()));
     this.ground = new MapGround(
       this,
       this.shown,
@@ -530,10 +528,7 @@ export class MapScene extends Phaser.Scene {
         if (this.onSurface) this.decorateSurface(view, x, y);
         else {
           this.drawLane(view, x, y, carried.get(key));
-          if (!tile.lane && !carried.has(key)) this.patchGround(view, x, y);
-          const big = bigAt.get(key);
-          if (big) this.putBigClump(view, x, y, big);
-          else if (!covered.has(key) && !tile.lane && !carried.has(key)) this.decorate(view, x, y, clumps.get(key));
+          for (const piece of scenery?.byHex.get(key) ?? []) this.drawPiece(view, x, y, piece);
         }
       }
       this.views.set(hexKey(tile.hex), view);
@@ -618,67 +613,6 @@ export class MapScene extends Phaser.Scene {
     return terrain === 'rock' ? `map_rock_${tile.biome}` : `map_ground_${tile.biome}_${terrain}`;
   }
 
-  /**
-   * Anchors of decoration clumps, and what grows at each hex near one: a few per chamber, sometimes one in a corridor.
-   * Each clump has a favourite kind from its biome's list, so it reads as one thing (a ring of mushrooms, a bone heap).
-   */
-  private planClumps(): Map<string, Piece[]> {
-    const { biomes } = getContext(this).data;
-    const { map } = this.run.state;
-    const rng = new Rng(this.hexSeed(map.lair) ^ 0xdec0);
-    const anchors: Hex[] = [];
-    for (const chamber of map.layout.chambers) {
-      const count = Math.max(1, Math.round(chamber.hexes.length / CLUMP.perChamberHexes));
-      for (let i = 0; i < count; i++) anchors.push(rng.pick(chamber.hexes));
-    }
-    const openTiles = [...map.tiles.values()].filter((t) => t.terrain !== 'rock' && t.region === 'ring');
-    for (const tile of openTiles) if (rng.chance(CLUMP.loneChance / 6)) anchors.push(tile.hex);
-
-    const pieces = new Map<string, Piece[]>();
-    for (const anchor of anchors) {
-      const biome = map.tiles.get(hexKey(anchor))?.biome ?? '';
-      const kinds = this.piecesOf(biome, biomes.biomes[biome]?.decorations ?? []);
-      if (kinds.length === 0) continue;
-      // A helmet or a cart (rareProps) never leads a clump, and comes at most once in one.
-      const rare = new Set<Piece>(this.sceneryOf(biome).rareProps);
-      const common = kinds.filter((kind) => !rare.has(kind));
-      const favourite = rng.pick(common.length > 0 ? common : kinds);
-      let rareUsed = false;
-      const spots = [anchor, ...hexNeighbors(anchor)].filter((h) => {
-        const t = map.tiles.get(hexKey(h));
-        return t !== undefined && t.terrain !== 'rock' && t.biome === biome && t.object === null && !t.lane;
-      });
-      if (spots.length === 0) continue;
-      const count = rng.int(CLUMP.pieces[0], CLUMP.pieces[1]);
-      for (let i = 0; i < count; i++) {
-        // Most pieces land on the anchor itself; the rest spill onto the hexes around it.
-        const spot = i < 2 ? spots[0]! : rng.pick(spots);
-        const list = pieces.get(hexKey(spot)) ?? [];
-        if (list.length >= 3) continue;
-        let pick = rng.chance(CLUMP.favouriteShare) ? favourite : rng.pick(kinds);
-        if (rare.has(pick)) {
-          if (rareUsed && common.length > 0) pick = rng.pick(common);
-          else rareUsed = true;
-        }
-        // The same picture twice on one hex reads as a copy, so a repeat picks something else.
-        if (typeof pick === 'number' && list.includes(pick)) {
-          const fresh = common.filter((kind) => typeof kind === 'number' && !list.includes(kind));
-          if (fresh.length === 0) continue;
-          pick = rng.pick(fresh);
-        }
-        list.push(pick);
-        pieces.set(hexKey(spot), list);
-      }
-    }
-    return pieces;
-  }
-
-  /** What a biome scatters: the frames of its props sheet once it has one, else its older decorations. */
-  private piecesOf(biome: string, decorations: readonly DecorationKind[]): Piece[] {
-    const { props } = this.sceneryOf(biome);
-    return props > 0 ? Array.from({ length: props }, (_, i) => i) : [...decorations];
-  }
-
   /** The Big World pictures a biome has (worked out once per map scene). */
   private sceneryOf(biome: string): BiomeScenery {
     let scenery = this.scenery.get(biome);
@@ -689,50 +623,32 @@ export class MapScene extends Phaser.Scene {
     return scenery;
   }
 
-  /** Decorations on an open hex: its share of a clump, or now and then a lone one from the biome's list. */
-  private decorate(view: HexView, x: number, y: number, clump: Piece[] | undefined): void {
-    const biome = getContext(this).data.biomes.biomes[view.tile.biome];
-    if (!biome) return;
-    const scenery = this.sceneryOf(view.tile.biome);
-    const choices = this.piecesOf(view.tile.biome, biome.decorations);
-    if (choices.length === 0) return;
-    const rng = new Rng(this.hexSeed(view.tile.hex));
-    const pieces = clump ?? (rng.chance(CLUMP.loneChance) ? [rng.pick(choices)] : []);
-    const inWater = view.tile.terrain === 'water';
-    const used = new Set<Piece>();
-    const side = rng.chance(0.5) ? 1 : -1;
-    for (let piece of pieces) {
-      if (typeof piece === 'number') {
-        // Props from the sheet: some stand in water (reeds, lilies), the others on dry ground.
-        const fitting = inWater ? scenery.propsInWater : scenery.propsOnGround;
-        if (!fitting.includes(piece) || used.has(piece)) {
-          const fresh = fitting.filter(frame => !used.has(frame) && !scenery.rareProps.includes(frame));
-          if (fresh.length === 0) continue;
-          piece = rng.pick(fresh);
-        }
-      } else if (inWater && piece !== 'reeds') {
-        // Only reeds grow out of water.
-        if (!biome.decorations.includes('reeds')) continue;
-        piece = 'reeds';
-      }
-      if (used.has(piece)) continue;
-      // Give each silhouette a separate footing, even after swapping a dry
-      // prop for a reed or a lily. The third, smaller piece sits in front.
-      const offset = used.size === 0 ? -6 : used.size === 1 ? 6 : 0;
-      const px = x + (pieces.length === 1 ? rng.int(-8, 8) : side * offset + rng.int(-2, 2));
-      const py = y + (used.size === 2 ? 5 : rng.int(-4, 2));
-      used.add(piece);
-      const sheet = typeof piece === 'number';
-      const prop = (sheet ? this.add.image(px, py, `map_props_${view.tile.biome}`, piece) : this.add.image(px, py, `map_deco_${piece}`))
-        .setOrigin(0.5, 1)
-        .setFlipX(rng.chance(0.5))
-        .setDepth(this.standingDepth(py));
-      if (typeof piece === 'number') prop.setScale(propScale(view.tile.biome, piece, rng) * (used.size === 3 ? 0.75 : 1));
-      view.props.push(prop);
-      const flat = !sheet && FLAT_DECORATIONS.includes(piece as DecorationKind);
-      if (!flat) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
-      const glowing = sheet ? scenery.glowingProps.includes(piece as number) : GLOWING_DECORATIONS.includes(piece as DecorationKind);
-      if (glowing) view.propGlows.push(this.glow(px, py - Math.min(9, prop.displayHeight / 2), biome.colors.glow, scenery.propGlow.scale, scenery.propGlow.alpha, py));
+  /** One piece of the scenery laid out by sceneryPlan.ts: a flat patch, a prop, or a big clump against the back wall. */
+  private drawPiece(view: HexView, x: number, y: number, piece: ScenePiece): void {
+    const { data } = getContext(this);
+    if (piece.layer === 'patch') {
+      view.props.push(
+        this.add.image(x + piece.dx, y + piece.dy, piece.image, piece.frame).setScale(piece.scale).setFlipX(piece.flip).setAlpha(data.biomes.sceneryLayout.patchAlpha).setDepth(DEPTH.decal),
+      );
+      return;
+    }
+    if (piece.layer === 'clump') {
+      const feet = y + MAP_FEET_BELOW_HEX_CENTER;
+      const clump = this.add.image(x, feet, piece.image).setOrigin(0.5, 1).setScale(piece.scale).setFlipX(piece.flip).setDepth(this.standingDepth(feet));
+      view.props.push(clump);
+      view.clump = clump;
+      view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.displayWidth * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
+      return;
+    }
+    const px = x + piece.dx;
+    const py = y + piece.dy;
+    const prop = this.add.image(px, py, piece.image, piece.frame).setOrigin(0.5, 1).setScale(piece.scale).setFlipX(piece.flip).setDepth(this.standingDepth(py));
+    view.props.push(prop);
+    if (!piece.flat) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
+    if (piece.glow) {
+      const biome = data.biomes.biomes[view.tile.biome];
+      const { propGlow } = this.sceneryOf(view.tile.biome);
+      if (biome) view.propGlows.push(this.glow(px, py - Math.min(9, prop.displayHeight / 2), biome.colors.glow, propGlow.scale, propGlow.alpha, py));
     }
   }
 
@@ -791,32 +707,6 @@ export class MapScene extends Phaser.Scene {
         repeatDelay: rng.int(0, 300),
       });
     }
-  }
-
-  /** Now and then a flat patch on the ground (silt, moss, cracked flagstones), once the biome has its patches sheet. */
-  private patchGround(view: HexView, x: number, y: number): void {
-    const { patches } = this.sceneryOf(view.tile.biome);
-    if (patches === 0) return;
-    const rng = new Rng(this.hexSeed(view.tile.hex) ^ 0x9a7c);
-    if (!rng.chance(PATCHES.chance)) return;
-    const frame = patchFrame(view.tile.biome, view.tile.terrain === 'water', patches, rng);
-    if (frame === undefined) return;
-    const patch = this.add
-      .image(x + rng.int(-3, 3), y + rng.int(-2, 2), `map_patches_${view.tile.biome}`, frame)
-      .setScale(rng.int(64, 86) / 100)
-      .setFlipX(rng.chance(0.5))
-      .setAlpha(PATCHES.alpha)
-      .setDepth(DEPTH.decal);
-    view.props.push(patch);
-  }
-
-  /** A big clump (a wood of stalagmites, a heap of skulls) standing on its hex against the back wall. */
-  private putBigClump(view: HexView, x: number, y: number, { key, scale }: BigClump): void {
-    const feet = y + MAP_FEET_BELOW_HEX_CENTER;
-    const clump = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(scale).setFlipX(new Rng(this.hexSeed(view.tile.hex)).chance(0.5)).setDepth(this.standingDepth(feet));
-    view.props.push(clump);
-    view.clump = clump;
-    view.shadows.push(this.add.image(x, feet - 1, SHADOW_TEXTURE).setScale((clump.displayWidth * BIG_CLUMP_SHADOW) / SHADOW_TEXTURE_WIDTH).setAlpha(PLACE_FOOTING.alpha).setDepth(DEPTH.shadow));
   }
 
   /** On the surface: trees in the woods, now and then something lying in a field, reeds by the river. */

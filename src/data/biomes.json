@@ -2,12 +2,26 @@
   "//": "TODO(design): working values. The underground is split into biomes: the swamp round the lair, and the biomes of the rings (which ring has which: balance.json undergroundGenerator.rings). ground: share of each kind of open ground (water, mud, roots, salt) in the biome; rock is wherever the caves are not. decorations: what is scattered over its ground (a kind listed twice comes up twice as often; kinds: reeds, bones, pebbles, stalagmite, puddle, roots, sprout, mushroom, glowMushroom, crystal, urn, brokenPillar). encounterDensity: how likely encounters are here (1 = normal). discoveryLine: the line under its name when a hydra first finds it (TODO(design): working texts by Claude). colors: for the placeholder graphics, until real art exists. scenery: how the Big World art of the biome is used once its pictures exist (docs/ART_PROMPTS.md): clumps, the names of its map_clump_<biome>_<name> pictures; clumpsInWater, the ones that may stand in water; propsInWater, the numbers (1-8, as in the prompt) of the props of map_props_<biome> that stand in water, the others stand on dry ground; glowingProps, the props that give off light in the biome's glow colour. mapRule (GAME_DESIGN.md §9.2, Piotr's choice of 2026-11-14; TODO(design): the numbers are working values): the biome's own rule on the map, where the hydra stands (a battle: where it is fought), told on the new land's card by text, and in a few words (short) on the line under the top bar while the hydra is there. sight: she sees this many hexes further; seenFrom: the Order sees her from this many hexes further; echoRangeTimes: echoes are heard this many times as far; battleAlertPercent: a battle here raises the Alert this many percent more; hiding: on these grounds the Order notices her only from seenWithin hexes; sporeClouds: clouds over its open ground that nobody sees through, about size hexes across, drifting driftPerTurn hexes a turn (thickerThan, from -1 to 1: higher means fewer clouds), and under one the Order notices her only from seenWithin hexes. The currents of the Flooded Caves are fast lanes (balance.json map.fastLanes). Discordant Workings, Ash Veins, Hive Cathedrals and Hushed Ruins are the biomes of the deeper levels (depths.json, GAME_DESIGN.md §5.1). Their names are provisional.",
   "lairBiome": "lairSwamp",
   "surfaceBiome": "surface",
+  "sceneryLayout": {
+    "//": "TODO(design): working values (2026-12-22, Piotr's note that the map's pictures look too big, chaotic or copy-pasted). How the scenery is laid out on the underground map, the same for every biome. bareShare: this share of each chamber's floor stays bare (no props, fewer patches); which part differs every world. groupSpacing: props come in groups, their middles at least this many hexes apart; groupSize: hexes in a group (from, to). A group leans along a wall or a shore when it starts by one. storyChance: a group gets a story prop (rareProps: a cart, a helmet) with this chance, at most one per chamber, never closer than storySpacing hexes to the same picture. sameImageSpacing: a tall or bushy prop never stands this close to a copy of itself in another group. looseSmallChance: a lush hex outside the groups gets a small filler with this chance. patchChance: how often a hex gets a flat patch, in lush and bare parts; patchAlpha: how strong they show. scale: the size range of each kind of picture (1 = its own size; props: tall, bush, small, story, patch, clump; tall pictures are drawn smaller so they stay within a hex). clumps: big clumps against the back wall, one in a chamber of oneFrom hexes, two from twoFrom, never closer to the lair than awayFromLair, the same clump never closer than spacing hexes.",
+    "bareShare": 0.4,
+    "groupSpacing": 4,
+    "groupSize": [3, 6],
+    "storyChance": 0.35,
+    "storySpacing": 10,
+    "sameImageSpacing": 4,
+    "looseSmallChance": 0.1,
+    "patchChance": { "lush": 0.4, "bare": 0.12 },
+    "patchAlpha": 0.75,
+    "scale": { "tall": [0.5, 0.6], "bush": [0.6, 0.76], "small": [0.62, 0.8], "story": [0.58, 0.68], "patch": [0.62, 0.82], "clump": [0.56, 0.72] },
+    "clumps": { "oneFrom": 12, "twoFrom": 24, "awayFromLair": 3, "spacing": 9 }
+  },
   "biomes": {
     "lairSwamp": {
       "displayName": "Lair Swamp",
       "discoveryLine": "Home. It smells of home, which is to say of mud, eggs and old victories.",
       "decorations": ["reeds", "bones", "pebbles", "stalagmite"],
-      "scenery": { "clumps": ["reedbed", "bogmound", "spawn"], "clumpsInWater": ["reedbed", "spawn"], "propsInWater": [1, 3], "glowingProps": [2, 3], "rareProps": [4] },
+      "scenery": { "clumps": ["reedbed", "bogmound", "spawn"], "clumpsInWater": ["reedbed", "spawn"], "propsInWater": [1, 3], "glowingProps": [2, 3], "rareProps": [4], "tallProps": [1, 7], "smallProps": [8], "patchesInWater": [1, 2, 3, 4], "patchesOnLand": [2, 3, 4, 5, 6], "storyPatches": [] },
       "ground": { "water": 0.3, "mud": 0.7 },
       "colors": { "ground": "#2c3420", "detail": "#3f5a2c", "water": "#12393a", "rock": "#3a3129", "glow": "#c6e04a" }
     },
@@ -15,7 +29,7 @@
       "displayName": "Flooded Caves",
       "discoveryLine": "Black water, still as a held breath. Somewhere under it, a bell that no longer rings.",
       "decorations": ["reeds", "puddle", "stalagmite", "pebbles"],
-      "scenery": { "clumps": ["stalagmites", "rimstone", "reedbed"], "clumpsInWater": ["reedbed", "rimstone"], "propsInWater": [3, 4], "glowingProps": [4, 5], "rareProps": [6] },
+      "scenery": { "clumps": ["stalagmites", "rimstone", "reedbed"], "clumpsInWater": ["reedbed", "rimstone"], "propsInWater": [3, 4], "glowingProps": [4, 5], "rareProps": [6], "tallProps": [1], "smallProps": [7, 8], "patchesInWater": [1, 2, 3, 5, 6], "patchesOnLand": [1, 2, 3, 4, 6], "storyPatches": [6] },
       "ground": { "water": 0.55, "mud": 0.45 },
       "colors": { "ground": "#1d3833", "detail": "#2d5a4a", "water": "#0f3a3d", "rock": "#2e3436", "glow": "#7fd0e0" },
       "mapRule": { "text": "Currents carry you for free, the way they flow.", "short": "Currents carry you" }
@@ -24,7 +38,7 @@
       "displayName": "Root Tangle",
       "discoveryLine": "The roots of the world above came down to see what was here. They never left.",
       "decorations": ["roots", "sprout", "roots", "pebbles"],
-      "scenery": { "clumps": ["rootarches", "stump", "rootnest"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [7] },
+      "scenery": { "clumps": ["rootarches", "stump", "rootnest"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [7], "tallProps": [1], "smallProps": [8, 3], "storyPatches": [6] },
       "ground": { "mud": 0.45, "roots": 0.55 },
       "colors": { "ground": "#33261a", "detail": "#4a3a22", "water": "#1d3330", "rock": "#3a2f25", "glow": "#d9a93b" },
       "mapRule": { "text": "Among the roots a patrol notices you only when it could step on you.", "short": "The roots hide you", "hiding": { "grounds": ["roots"], "seenWithin": 1 } }
@@ -33,7 +47,7 @@
       "displayName": "Old Crypts",
       "discoveryLine": "The Order buried its saints here, with full honours. Not deep enough.",
       "decorations": ["urn", "bones", "brokenPillar", "bones", "pebbles"],
-      "scenery": { "clumps": ["sarcophagi", "colonnade", "skullshelves"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4, 6], "rareProps": [1, 2, 6, 7] },
+      "scenery": { "clumps": ["sarcophagi", "colonnade", "skullshelves"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4, 6], "rareProps": [1, 2, 6, 7], "smallProps": [8], "patchesOnLand": [1, 2, 3, 4, 5, 7], "storyPatches": [2, 3, 4, 7] },
       "ground": { "water": 0.15, "mud": 0.85 },
       "encounterDensity": 1.2,
       "colors": { "ground": "#2e2b27", "detail": "#4a4540", "water": "#1c2a2c", "rock": "#3b3732", "glow": "#e0b060" },
@@ -43,7 +57,7 @@
       "displayName": "Salt Mines",
       "discoveryLine": "Men cut salt here to keep things from rotting. The salt outlasted the men.",
       "decorations": ["crystal", "crystal", "pebbles", "bones"],
-      "scenery": { "clumps": ["crystals", "timbering", "saltpile"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [6], "rareProps": [3, 4, 5, 6, 7] },
+      "scenery": { "clumps": ["crystals", "timbering", "saltpile"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [6], "rareProps": [3, 4, 5, 6, 7], "tallProps": [1], "smallProps": [2, 8], "storyPatches": [3, 5, 6] },
       "ground": { "mud": 0.35, "salt": 0.65 },
       "encounterDensity": 1.5,
       "colors": { "ground": "#4a4440", "detail": "#8a8078", "water": "#2a3a40", "rock": "#5a524c", "glow": "#f0d8d0" },
@@ -68,7 +82,7 @@
       "displayName": "Fungal Deeps",
       "discoveryLine": "Everything here is eating everything else, very slowly, and glowing about it.",
       "decorations": ["mushroom", "glowMushroom", "glowMushroom", "pebbles"],
-      "scenery": { "clumps": ["giantcaps", "puffballs", "myceliummound"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [2], "rareProps": [5], "propGlow": { "scale": 0.45, "alpha": 0.6 }, "chamberLight": 0.55 },
+      "scenery": { "clumps": ["giantcaps", "puffballs", "myceliummound"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [2], "rareProps": [5], "propGlow": { "scale": 0.45, "alpha": 0.6 }, "chamberLight": 0.55, "tallProps": [1], "smallProps": [7, 8], "storyPatches": [5] },
       "ground": { "water": 0.15, "mud": 0.85 },
       "colors": { "ground": "#2a2032", "detail": "#5a3d66", "water": "#1a2a3a", "rock": "#2f2836", "glow": "#8a46dd" },
       "mapRule": { "text": "Spore clouds drift through the deeps. Nobody sees through them, the Order least of all.", "short": "Spore clouds block all sight", "sporeClouds": { "size": 4, "thickerThan": 0.25, "driftPerTurn": 0.5, "seenWithin": 1 } }

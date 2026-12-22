@@ -346,10 +346,27 @@ export const enemiesSchema = section({
 export const GROUND_TYPES = ['water', 'mud', 'roots', 'salt', 'field', 'forest', 'hill'] as const;
 const SURFACE_GROUND: readonly string[] = ['field', 'forest', 'hill'];
 
+/** A range of scales, from smaller to bigger (1 = the picture's own size). */
+const range01 = z.tuple([z.number().positive(), z.number().positive()]);
+
 export const biomesSchema = section({
   lairBiome: z.string().min(1),
   // The land above (M4): laid out by surface.json, not by the rings.
   surfaceBiome: z.string().min(1),
+  // How the scenery is laid out on the underground map (src/scenes/sceneryPlan.ts).
+  sceneryLayout: section({
+    bareShare: z.number().min(0).max(1),
+    groupSpacing: z.number().int().min(1),
+    groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+    storyChance: z.number().min(0).max(1),
+    storySpacing: z.number().int().min(0),
+    sameImageSpacing: z.number().int().min(0),
+    looseSmallChance: z.number().min(0).max(1),
+    patchChance: section({ lush: z.number().min(0).max(1), bare: z.number().min(0).max(1) }),
+    patchAlpha: z.number().min(0).max(1),
+    scale: section({ tall: range01, bush: range01, small: range01, story: range01, patch: range01, clump: range01 }),
+    clumps: section({ oneFrom: z.number().int().min(1), twoFrom: z.number().int().min(1), awayFromLair: z.number().int().min(0), spacing: z.number().int().min(0) }),
+  }),
   biomes: z.record(
     z.string(),
     section({
@@ -369,6 +386,15 @@ export const biomesSchema = section({
         glowingProps: z.array(z.number().int().min(1).max(12)),
         // Man-made or odd props (a helmet, a cart): never a clump's favourite, at most one in a clump.
         rareProps: z.array(z.number().int().min(1).max(12)).optional(),
+        // Tall props (a spire, a reed, a column): they lead a group, stand against walls, and are drawn smallest.
+        tallProps: z.array(z.number().int().min(1).max(12)).optional(),
+        // Small fillers (pebbles, a crumb of salt): scattered round a group's edge. The rest of the props are bushes.
+        smallProps: z.array(z.number().int().min(1).max(12)).optional(),
+        // Patches (numbers as in the prompt) that may lie on water, and on dry ground (default: none on water, all on land).
+        patchesInWater: z.array(z.number().int().min(1).max(12)).optional(),
+        patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
+        // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
+        storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
         // The light its glowing props give (size and strength override the usual 0.55 / 0.5): tighter and dimmer in a biome that drowned in light.
         propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
         // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
