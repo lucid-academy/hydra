@@ -55,7 +55,7 @@ describe('the depth levels', () => {
 
   it('a level has the biomes depths.json gives it, the shared ones too (Fungal Deeps and Salt Mines on -2)', () => {
     const biomes = new Set([...makeLevel(createRun(7, rules), 2, rules).map.tiles.values()].map((t) => t.biome));
-    for (const id of ['discordantWorkings', 'fungalDeeps', 'saltMines']) expect(biomes.has(id)).toBe(true);
+    for (const id of ['cultMines', 'fungalDeeps', 'saltMines']) expect(biomes.has(id)).toBe(true);
     expect(biomes.has('lairSwamp')).toBe(false);
   });
 

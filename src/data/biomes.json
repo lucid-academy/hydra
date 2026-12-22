@@ -73,7 +73,7 @@
       "colors": { "ground": "#2a2032", "detail": "#5a3d66", "water": "#1a2a3a", "rock": "#2f2836", "glow": "#8a46dd" },
       "mapRule": { "text": "Spore clouds drift through the deeps. Nobody sees through them, the Order least of all.", "short": "Spore clouds block all sight", "sporeClouds": { "size": 4, "thickerThan": 0.25, "driftPerTurn": 0.5, "seenWithin": 1 } }
     },
-    "discordantWorkings": {
+    "cultMines": {
       "displayName": "Discordant Workings",
       "discoveryLine": "Someone dug here for salt, then kept digging for a sound only they could hear.",
       "decorations": ["pebbles", "bones", "pebbles"],
