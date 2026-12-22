@@ -24,11 +24,11 @@ Decyzje Piotra z 2026-10-04. Gracz poznaje ten świat po kawałku, a części od
 - **The Great Serpent** (Wielki Wąż) śpi, otulając swoim ciałem środek planety. Hydra szuka jego błogosławieństw. Może to on sprawia, że głowy rosną (§16, odrost).
 - **Głos Węża.** Śpiący Wąż mówi do głów hydry, do każdej trochę inaczej. Głowy różnie rozumieją jego słowa i stąd często ich niezgoda. Komunikaty są niejasne i oniryczne, czasem brzmią jak zagadki i zdradzają fragmenty historii. Pojawiają się w głowach głów w podróży, w walce albo w czasie odpoczynku.
 - **Old Mother Toad** pomaga je trochę interpretować, ale do niej Wąż nie mówi od dawna. Nie wie dlaczego, łaknie tej wiedzy i czasem cicho zazdrości głowom. O Hushed coś wie, ale niewiele.
-- **The Hushed** zniknęli dawno temu. Nie wiadomo, czy byli humanoidami, czy bliżej im było do węży. Podtrzymywali rytm i melodię Węża, która według nich nadaje rytm i równowagę całemu światu; czy to prawda, nie wiadomo. Zostały po nich ryciny w starych księgach, artefakty i maszyny dźwiękowo-parowe (roboczo: grzane ciepłem z wnętrza planety, trzymały pieśń na właściwej częstotliwości).
+- **The Hushed** zniknęli dawno temu. Nie wiadomo, czy byli humanoidami, czy bliżej im było do węży. Podtrzymywali rytm i melodię Węża, która według nich nadaje rytm i równowagę całemu światu; czy to prawda, nie wiadomo. Zostały po nich ryciny w starych księgach, artefakty i maszyny dźwiękowo-parowe (roboczo: grzane ciepłem z wnętrza planety, trzymały pieśń na właściwej częstotliwości). Luźna inspiracja: Dwemerowie z Morrowinda (decyzja Piotra z 2026-12-22). Piotr widzi ich jako rasę mieszaną, wężowo-ludzką, ale gra tego nie rozstrzyga: daje tylko wskazówki. Dla gracza zniknęli nie wiadomo dlaczego. Może kiedyś gracz spotka jednego z nich (`TODO(design)`).
 - **Tajemnice do odkrycia w grze:** czy to przez zniknięcie Hushed hydra zaczęła słyszeć głosy? Dlaczego dopiero teraz, skoro Wąż tyle lat milczał, a Hushed zniknęli dawno temu? Czy bez ich interpretacji hydra zrozumie, co się dzieje? Odpowiedzi: `TODO(design)`.
 - **The Discordant**, kultyści Węża: górnicy, grabarze i ludzie z predyspozycjami słyszą strzępki pieśni Węża. Hushed utrzymywali jej harmonię, a bez nich kakofonia dźwięków doprowadza tych ludzi do szaleństwa. Miejscami są jak kultyści Cthulhu. Każdy idzie własną drogą i inaczej wygląda: jedni się okaleczają, inni upodabniają do węża, jeszcze inni próbują połączyć się z muzyką. Trzy odłamy (nazwy robocze): **Wakers** chcą obudzić Węża, **the Ninefold** wspierają hydrę, a **the One Coil** atakują ją jako aberrację, bo „wąż jest tylko jeden".
-- **Kultyści w grze: mała frakcja.** Są tylko w podziemiach, w małych grupach: jedni walczą z hydrą, inni jej pomagają. Nie mają Alertu ani wypraw, więc głównym wrogiem zostaje Zakon. Ich jednostki, spotkania i eventy: `TODO(design)`.
-- **The Cinderkin:** owady z gorącej skały, które jedzą ciepło. Żyją w ulach z królową, a ule to katedry z zastygłej lawy. Ciągnie je każdy ogień, także ogień Zakonu. Łatwo przechodzą między warstwami, bo je topią. Ich cel jest nieznany; zachowują się nieco irracjonalnie, ale jak rój. Czy walczą w bitwach: `TODO(design)`.
+- **Kultyści w grze: mała frakcja.** Są tylko w podziemiach, w małych grupach: jedni walczą z hydrą, inni jej pomagają. Nie mają Alertu ani wypraw, więc głównym wrogiem zostaje Zakon. Ich jednostki, spotkania i eventy: `TODO(design)`. Gracz poznaje ich na poziomie -1, a ich wątek rozwija się na -2 (§5.1, decyzja Piotra z 2026-12-22).
+- **The Cinderkin:** owady z gorącej skały, które jedzą ciepło. Żyją w ulach z królową, a ule to katedry z zastygłej lawy. Ciągnie je każdy ogień, także ogień Zakonu. Łatwo przechodzą między warstwami, bo je topią. Ich cel jest nieznany; zachowują się nieco irracjonalnie, ale jak rój. To „robale” z głębin (decyzja Piotra z 2026-12-22): ich tunele i ślady do zbadania pojawiają się od poziomu -3, a kontakt z nimi na -4 (§5.1). Na razie kontakt tylko przez eventy i dialogi, bez bitew. Czy walczą w bitwach: `TODO(design)`.
 - **Grzybnia** (Mycelium): grzyby i grzybnia, lekka psychodelia, współistnienie wszystkich żywych istot, wielowymiarowość. To ścieżka obok Węża, nie bezpośrednio z nim związana, ale ważna. Grzybnia łączy tak wiele, że ma z tego moc i zrozumienie. To potężna siła, której nikt jeszcze nie okiełznał. Pisać o niej z nutką tajemnicy.
 - **Częstotliwości.** Grzybnia jest między innymi przewodnikiem po częstotliwościach. Odpowiednio zgrana pozwala wyraźniej słyszeć pieśń Węża, doznać błogości (bliss) i dostrzegać więcej niż zwykle. Częstotliwość Węża to jednak tylko jedna z wielu, więc czasem kakofonia innych wymiarów doprowadza do szaleństwa. Grzyby mogą więc być odpowiedzią, źródłem wiedzy, która wykracza poza świat Węża, ale dla wielu istot są też klątwą i szaleństwem. Inne wymiary i istoty z nich pojawiają się bardzo oszczędnie, jako ciekawostka.
 - **Grzybnia, dopiski Claude** (z wiedzy o grzybach i psychodelikach, na prośbę Piotra):
@@ -100,9 +100,9 @@ Trzy poziomy pętli:
 
 **Tura:** ruch po mapie heksagonalnej, odkrywanie, decyzje. Wejście na heks z ludźmi uruchamia bitwę.
 
-**Run, czyli jedno pokolenie:** hydra startuje w leżu na nowej, wygenerowanej mapie. Eksploruje, odkrywa kawałki tajemnicy Węża (lokacje, mini questy, głos Węża), walczy, zbiera, znosi jaja, buduje komnaty. Czujność Zakonu rośnie razem z tym, co hydra robi i zdobywa. Wyprawy atakują leże, a gaszenie kapliczek na powierzchni czujność obniża. Gdy czujność dojdzie do maksimum, Zakon ogłasza Great Burning: szturm na leże pod wodzą Mistrza Zakonu (boss). Przetrwanie otwiera kolejny akt: Zakon się wzmacnia (nowe typy wrogów), w podziemiach otwiera się głębsza warstwa, a Alert zaczyna od nowa. W M3 akt 2 jest w lekkiej wersji (decyzja Piotra z 2026-10-23): Alert od zera, silniejszy Zakon (nowi wrogowie od początku aktu, więcej patroli), ta sama mapa; głębsza warstwa przyjdzie w osobnym etapie. Run trwa, dopóki hydra żyje.
+**Run, czyli jedno pokolenie:** hydra startuje w leżu na nowej, wygenerowanej mapie. Eksploruje, odkrywa kawałki tajemnicy Węża (lokacje, mini questy, głos Węża), walczy, zbiera, znosi jaja, buduje komnaty. Czujność Zakonu rośnie razem z tym, co hydra robi i zdobywa. Wyprawy atakują leże, a gaszenie kapliczek na powierzchni czujność obniża. Gdy czujność dojdzie do maksimum, Zakon ogłasza Great Burning: szturm na leże pod wodzą Mistrza Zakonu (boss). Przetrwanie otwiera kolejny akt: Zakon się wzmacnia (nowe typy wrogów), w podziemiach otwiera się głębsza warstwa, a Alert zaczyna od nowa. W M3 akt 2 jest w lekkiej wersji (decyzja Piotra z 2026-10-23): Alert od zera, silniejszy Zakon (nowi wrogowie od początku aktu, więcej patroli), ta sama mapa; głębsza warstwa przyjdzie w osobnym etapie. Od 2026-12-22 każda głębsza warstwa to osobna mapa, na którą hydra schodzi w trakcie runu (poziomy -1 do -5, §5.1). Zejście nie jest dostępne od razu: zwykła droga w dół otwiera się z kolejnym aktem, ale bystry gracz może znaleźć drogę na skróty (`TODO(design)`: jaką). Run trwa, dopóki hydra żyje.
 
-**Ród:** po śmierci wybierasz jedno z ocalałych jaj. Nowa hydra zaczyna od aktu 1 na nowej mapie, ale dziedziczy mutacje i zaklęcia rodu (sekcja 12). Wiedza o świecie przechodzi na kolejne pokolenia i zostaje także po końcu rodu, więc tajemnica Węża odsłania się po kawałku przez całą grę (§12).
+**Ród:** po śmierci wybierasz jedno z ocalałych jaj. Nowa hydra zaczyna od aktu 1 na nowej mapie poziomu -1, ale dziedziczy mutacje i zaklęcia rodu (sekcja 12). Wiedza o świecie przechodzi na kolejne pokolenia i zostaje także po końcu rodu, więc tajemnica Węża odsłania się po kawałku przez całą grę (§12).
 
 **Zakończenia:** gra ma kilka zakończeń związanych z Wężem. Zgaszenie Wiecznego Płomienia i przejęcie powierzchni (sekcja 5.7) to jedno z nich. Pozostałe: `TODO(design)` (propozycje w §16).
 
@@ -112,6 +112,23 @@ Trzy poziomy pętli:
 Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powierzchnia). Łączą je **Passages** (zapadliska, studnie, krypty), czyli heksy przejścia między warstwami. W podziemiach hydra porusza się swobodnie. Na powierzchnię wychodzi tylko przez Passage i tylko na heksy z Mist.
 
 **Podziemia aktu 1 to pierścienie** (decyzja Piotra z 2026-10-04): leże w środku i trzy **Rings** wokół niego (roboczo do 15, 28 i 40 heksów od leża; do 2026-11-07 było 8, 14 i 20), każdy groźniejszy od poprzedniego. Pierścienie są umowne: mają nierówny kształt i bywają przesunięte względem leża. Oddzielają je pasy litej skały, przez które prowadzi tylko kilka **Thresholds** (§9). Leże łączy się z pierścieniem 1 kilkoma szerokimi wyjściami. Głębsze warstwy przychodzą z kolejnymi aktami (§4).
+
+**Poziomy głębokości** (decyzja Piotra z 2026-12-22, wariant 1): podziemia mają pięć poziomów, od -1 do -5. Każdy poziom to osobna, wygenerowana mapa, a hydra schodzi na nią w trakcie runu przez Passage w dół (np. The Hushed Stair, §9.4). Obecna mapa z leżem i sześcioma biomami to poziom -1.
+- Leże zostaje na -1. Zakon słabnie z głębokością: im niżej, tym mniej go widać.
+- Każde pokolenie zaczyna od -1. Pamięć rodu (§12) odkrywa znane już przejścia w dół.
+- Głębsze mapy mają tę samą skalę co -1 (§5.1, „Skala”). Jeśli to będzie problem z wydajnością, poziomy wczytują się osobno.
+- Zejście nie jest dostępne od razu (§4); istnieje droga na skróty dla bystrego gracza (`TODO(design)`).
+- Treść poziomów:
+
+| Poziom | Co gracz tu poznaje |
+|---|---|
+| -1 | wstęp do The Discordant |
+| -2 | wątek The Discordant |
+| -3 | pierwsze wskazówki o The Hushed; pierwsze tunele Cinderkin bez kontaktu, z badalnym śladem (np. zrzucony pancerz albo jaja) |
+| -4 | kontakt z Cinderkin (eventy i dialogi), więcej wskazówek o The Hushed |
+| -5 | pierwsze fragmenty zaginionych miast The Hushed |
+
+- Szkice Piotra w stylu notatnika da Vinci (kultyści, maszyny dźwiękowo-parowe, kula świata z Wężem) to strony kodeksu i ekrany odkrycia, nie grafiki mapy. Znalezienie strzępu notatek jest nagrodą. Robal z lawą (render 3D) wymaga przerobienia na pixel art.
 
 **Skala** (decyzja Piotra z 2026-11-07, etap „Wielki świat”): podziemia mają skalę średniej mapy Heroes, roboczo promień 40, czyli 4921 heksów i około 4 ekranów szerokości przy zwykłym zoomie. Eksploracja jest podstawą gry, więc mapa ma być na tyle duża, żeby odkrywanie biomu było wydarzeniem.
 
@@ -581,7 +598,11 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 **Wielki świat** (decyzja Piotra z 2026-11-07, dokument Claude „Hydra: większy świat i eksploracja”; zgoda na wszystkie polecane odpowiedzi). Podziemia i powierzchnia o promieniu 40 (§5.1, §5.6, §9), duże biomy z momentem odkrycia (§9.2), wzrok 5 i ruch 8, szybkie szlaki i mutacje ruchu (§5.2, §5.3), widok Blisko / Daleko (§5.9), mapa bliżej Songs of Conquest (§13). Grafiki: najpierw próba Flooded Caves, pozostałe biomy po akceptacji. Pytania o bitwy z M3, M4 i M7 (§16) czekają; gra działa na polecanych odpowiedziach.
 
+**Głębiny** (decyzja Piotra z 2026-12-22). Poziomy -1 do -5 jako osobne mapy (§5.1, §4), wątek The Discordant, ślady The Hushed, Cinderkin, zaginione miasta. Przed budową plan i OK Piotra. Zanim się zacznie: praca GPT Astra nad grafiką (gałąź `astra-v2`, w tym szersze bagno wokół leża) wchodzi do podglądu v2, a potem do gry.
+
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
+
+- **Poziomy głębokości (§5.1):** jaka droga na skróty w dół dla bystrego gracza; jakie biomy na poziomach -2 do -5; co dokładnie robi Zakon niżej; czy można wrócić na wyższy poziom.
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
 - **Odrost (pomysł Piotra po playteście M1b):** nowe głowy są mniejsze i na początku zadają połowę obrażeń, żeby odrost nie dawał od razu siły. Głowy potem rosną, i dlatego z czasem hydra jest mocna. Do ustalenia: od czego rosną (doświadczenie z walk, błogosławieństwa, czas). Decyzja Piotra z 2026-10-23: jeszcze nie wprowadzamy; najpierw gra z pełnym składem klas.
