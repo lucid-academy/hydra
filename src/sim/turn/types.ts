@@ -194,6 +194,11 @@ export interface StoryConditions {
   /** A new generation: she inherited at least this many mutations, and one of these enemy types killed her mother. */
   inheritedAtLeast?: number;
   motherKilledBy?: readonly string[];
+  /**
+   * The hydra is on one of these depth levels (1 = level -1 with the lair, 2 = -2...). An event without it comes by
+   * chance only on level -1 (and on the surface).
+   */
+  levels?: readonly number[];
 }
 
 /**
@@ -242,6 +247,8 @@ export interface EventOutcome {
   newHead: string | null;
   /** The Cinderkin melt a tunnel through the rock nearby (RunRules.bore). */
   bore: boolean;
+  /** A shaft down to the level below opens where the event is: stairs down that no seal stops. */
+  shaft?: boolean;
   /** The hydra gains this mutation (mutations.json), for herself and her heiresses. */
   mutation: string | null;
   /**
@@ -296,6 +303,8 @@ export interface EventRules {
   drawChoices?: number | null;
   /** Never drawn for an event site: it happens only where a lead (an outcome's `lead`) put it. */
   byLeadOnly?: boolean;
+  /** The picture of its site on the map (a manifest key) while it waits, when the event is put there by name. */
+  mapFigure?: string | null;
 }
 
 export interface StoryRules {
@@ -611,11 +620,19 @@ export interface BiomeMapRule {
 
 /** A deeper level of the underground (depths.json, GAME_DESIGN.md §5.1). */
 export interface DepthLevelRules {
-  /** 2 to 5: the level -2 to -5. */
+  /** 2 to 6: the level -2 to -6. */
   level: number;
   name: string;
-  /** What opens the stairs down to this level: a survived Great Burning (a new act), or nothing (always open). */
-  opensWith: 'greatBurning' | 'always';
+  /**
+   * What opens the stairs down to this level: a survived Great Burning (a new act), a story flag (opensWithFlag,
+   * a key from a quest on the level above), or nothing (always open). A Cinderkin shaft goes down regardless.
+   */
+  opensWith: 'greatBurning' | 'always' | 'flag';
+  opensWithFlag: string | null;
+  /** Events put on the level by name when it is made. */
+  sites: readonly DepthSite[];
+  /** At most this many event sites left for chance events (the rest of the generator's sites go), or null for all. */
+  randomEventSites: number | null;
   /** The biome around the stairs where the hydra comes down (in place of the lair's swamp). */
   landingBiome: string;
   /** Each ring's own biomes and the biomes of its patches, from the first ring out. */
@@ -624,9 +641,18 @@ export interface DepthLevelRules {
   encounterTierBonus: number;
 }
 
+/** An event put on a level by name: on `count` of its event sites in these rings (1 = the first). */
+export interface DepthSite {
+  eventId: string;
+  rings: readonly number[];
+  count: number;
+}
+
 export interface DepthRules {
   /** The levels below -1, from -2 down. */
   levels: readonly DepthLevelRules[];
+  /** Events put on level -1 by name when the run's map is made. */
+  levelOneSites: readonly DepthSite[];
   /** Which ring of a level the stairs down are in (1 = the first). */
   stairsDownRing: number;
   /** Movement points it takes to go down or up the stairs. */
@@ -843,6 +869,8 @@ export type RunEvent =
   | { type: 'tunnelBored'; at: Hex; path: Hex[] }
   /** The Cinderkin found no rock thin enough nearby, and wandered off. */
   | { type: 'boreFailed' }
+  /** A Cinderkin shaft opened next to the hydra: stairs down that no seal stops. */
+  | { type: 'shaftOpened'; at: Hex }
   | { type: 'burned'; at: Hex; amount: number }
   | { type: 'tunnelCooled' }
   | { type: 'mutationGained'; id: string }

@@ -515,6 +515,46 @@ const echo = drawer((g, cx, b, width, height) => {
   void width;
 });
 
+/** A few hooded figures around a small fire: a group of the Discordant (cultist events on the deeper levels). */
+const cultists = drawer((g, cx, b) => {
+  ellipse(g, cx, b - 1, 10, 2, '#1a1412', 0.6);
+  px(g, '#e0702a', cx - 1, b - 4, 3, 3); // the fire
+  px(g, '#f0c060', cx, b - 5, 1, 2);
+  for (const [dx, hood, robe] of [[-8, '#3a2e28', '#4a3a30'], [5, '#2e2a26', '#3e3630'], [-2, '#4a2a24', '#5a3a2e']] as const) {
+    const back = dx === -2 ? 5 : 0;
+    px(g, '#0b0908', cx + dx - 1, b - 15 - back, 7, 14);
+    px(g, robe, cx + dx, b - 12 - back, 5, 11);
+    px(g, hood, cx + dx, b - 14 - back, 5, 4);
+    px(g, '#0b0908', cx + dx + 1, b - 13 - back, 3, 2); // face in the hood
+    px(g, '#c8503a', cx + dx + 2, b - 9 - back, 1, 3); // a scale sewn on
+  }
+});
+
+/** A lone Cinderkin: a long grub of hot rock with glowing seams. */
+const cinderkin = drawer((g, cx, b) => {
+  ellipse(g, cx, b - 1, 11, 2, '#140c08', 0.6);
+  for (let k = 0; k < 5; k++) {
+    const x = cx - 10 + k * 4;
+    const y = b - 6 - (k === 3 ? 2 : k === 4 ? 3 : 0);
+    px(g, '#140c08', x - 1, y - 1, 7, 7);
+    px(g, '#3a2418', x, y, 5, 5);
+    px(g, '#ff8a3a', x + 4, y + 1, 1, 3); // a glowing seam between segments
+  }
+  px(g, '#ffd080', cx + 7, b - 8, 1, 1); // an eye
+});
+
+/** A Cinderkin shaft: a round hole melted straight down, its lip glowing. */
+const cinderShaft = drawer((g, cx, b) => {
+  ellipse(g, cx, b - 6, 13, 6, '#1a0e08');
+  ellipse(g, cx, b - 6, 11, 5, '#c85a20');
+  ellipse(g, cx, b - 6, 9, 4, '#3a1a0c');
+  ellipse(g, cx, b - 6, 7, 3, '#050302');
+  px(g, '#ffb060', cx - 9, b - 7, 2, 1);
+  px(g, '#ffb060', cx + 6, b - 4, 3, 1);
+  px(g, '#e0702a', cx - 1, b - 14, 2, 2, 0.5); // heat rising
+  px(g, '#e0702a', cx + 1, b - 18, 1, 2, 0.35);
+});
+
 export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   map_threshold_rubbleChoke: rubbleChoke,
   map_threshold_rootWall: rootWall,
@@ -561,6 +601,9 @@ export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>
   map_place_quietRoom: hushedStair,
   map_remains: remains,
   map_event: serpentStone,
+  map_cultists: cultists,
+  map_cinderkin: cinderkin,
+  map_cinder_shaft: cinderShaft,
   map_hoard: hoard,
   map_muck_rich: muckRich,
   map_moisture_rich: moistureRich,

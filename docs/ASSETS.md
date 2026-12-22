@@ -426,6 +426,26 @@ In HD the game draws soft shadows, lines and soft Mist patches in code instead, 
 
 A leaning stone with the Serpent's teal spiral carved into its face, moss on the edges and pale mushrooms at its foot. The game adds a faint teal light at the spiral.
 
+
+## map_cultists, map_cinderkin, map_cinder_shaft (depth levels, 2026-12-22)
+
+| | |
+|---|---|
+| Size | map_cultists 26×24 units (52×48 px); map_cinderkin 28×16 (56×32 px); map_cinder_shaft 30×22 (60×44 px) |
+| Frames | 1 |
+| Anchor | bottom middle, on the hex's ground |
+| Background | transparent (magenta `#FF00FF` in the GPT image) |
+| Used in | the map. map_cultists: a camp or group of the Discordant (three or four hooded figures in robes with scales sewn on, a small fire); map_cinderkin: one big Cinderkin grazing, a long grub of black glassy rock with glowing orange seams, side view; map_cinder_shaft: a round hole melted straight down, its lip glowing orange, heat rising. Placeholders drawn in code until then. |
+
+## battle_enemy_discordantBrother, battle_enemy_oneCoilZealot, battle_enemy_cinderMite, battle_enemy_cinderDrone
+
+| | |
+|---|---|
+| Size | Brother and Zealot 26×38 units (52×76 px); cinderMite 20×16 (40×32 px); cinderDrone 48×26 (96×52 px) |
+| Frames | 1 (animated in code) |
+| Anchor | bottom middle, feet on the hex |
+| Background | transparent |
+| Used in | battles started by events on the deeper levels. Brother: a ragged cultist in a sackcloth robe with scales sewn on, a torch. Zealot: shaved head, a single coiled rope over the shoulder, an axe. Mite: a handful of rice-sized insects of hot rock, glowing. Drone: a long segmented grub of cooled lava with glowing seams. |
 ## The surface (M4)
 
 Fields, woods, hills, villages and the Order's castle share the underground map's camera angle (GAME_DESIGN.md §5.6, §5.7). Draw objects in daylight with the light from the upper left, a transparent background and the feet at the bottom middle. The game darkens the scene at night. The [surface sources](../art/raw/v2/MAP.md) supply the ground, trees, buildings and units. Surface outcrops share the mossy rock and cliff face of Lair Swamp. The remaining fallback drawings live in `src/assets/surfacePlaceholders.ts`.

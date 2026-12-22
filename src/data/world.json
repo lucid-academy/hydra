@@ -227,7 +227,8 @@
     "cultMines": "remains",
     "ashVeins": "richDeposit",
     "hiveCathedrals": "richDeposit",
-    "hushedRuins": "remains"
+    "hushedRuins": "remains",
+    "songChannels": "remains"
   },
 
   "echoes": {
@@ -240,7 +241,8 @@
     "cultMines": "Somewhere ahead, someone hums the same three notes. Wrongly.",
     "ashVeins": "A warm draught, smelling of struck matches.",
     "hiveCathedrals": "A deep, many-legged hum, like a choir that has never met.",
-    "hushedRuins": "Far ahead, a tuning fork rings once, for no one."
+    "hushedRuins": "Far ahead, a tuning fork rings once, for no one.",
+    "songChannels": "A long, cold draught rises from somewhere very far below, still humming."
   },
 
   "conditions": {

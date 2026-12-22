@@ -104,6 +104,13 @@
       "ground": { "mud": 0.5, "salt": 0.3, "water": 0.2 },
       "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42 },
       "colors": { "ground": "#2d3230", "detail": "#4c5550", "water": "#163033", "rock": "#262b2a", "glow": "#4bc8bb" }
+    },
+    "songChannels": {
+      "displayName": "Song Channels",
+      "discoveryLine": "Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.",
+      "decorations": ["pebbles", "pebbles"],
+      "ground": { "mud": 0.55, "salt": 0.35, "water": 0.1 },
+      "colors": { "ground": "#2a2d33", "detail": "#454a55", "water": "#14202c", "rock": "#1c1f26", "glow": "#9ab8d8" }
     }
   }
 }
