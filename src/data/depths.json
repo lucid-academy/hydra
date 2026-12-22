@@ -7,12 +7,12 @@
       "level": 2,
       "name": "The Discordant Workings",
       "opensWith": "greatBurning",
-      "landingBiome": "discordantWorkings",
+      "landingBiome": "cultMines",
       "encounterTierBonus": 0,
       "rings": [
-        { "mainBiomes": ["discordantWorkings"], "patchBiomes": { "saltMines": 50, "fungalDeeps": 50 } },
-        { "mainBiomes": ["saltMines", "fungalDeeps"], "patchBiomes": { "discordantWorkings": 100 } },
-        { "mainBiomes": ["discordantWorkings"], "patchBiomes": { "saltMines": 40, "fungalDeeps": 40, "ashVeins": 20 } }
+        { "mainBiomes": ["cultMines"], "patchBiomes": { "saltMines": 50, "fungalDeeps": 50 } },
+        { "mainBiomes": ["saltMines", "fungalDeeps"], "patchBiomes": { "cultMines": 100 } },
+        { "mainBiomes": ["cultMines"], "patchBiomes": { "saltMines": 40, "fungalDeeps": 40, "ashVeins": 20 } }
       ]
     },
     {
@@ -22,8 +22,8 @@
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
       "rings": [
-        { "mainBiomes": ["ashVeins"], "patchBiomes": { "discordantWorkings": 60, "fungalDeeps": 40 } },
-        { "mainBiomes": ["ashVeins", "discordantWorkings"], "patchBiomes": { "fungalDeeps": 100 } },
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "cultMines": 60, "fungalDeeps": 40 } },
+        { "mainBiomes": ["ashVeins", "cultMines"], "patchBiomes": { "fungalDeeps": 100 } },
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "hiveCathedrals": 60, "hushedRuins": 40 } }
       ]
     },
