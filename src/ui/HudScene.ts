@@ -348,6 +348,9 @@ export class HudScene extends Phaser.Scene {
         case 'boreFailed':
           this.toast(text.hud.boreFailed, '#c8c0b0');
           break;
+        case 'shaftOpened':
+          this.toast(getContext(this).data.depths.texts.shaftOpened, palette.order.orange);
+          break;
         case 'leadPlaced': {
           const title = this.run.rules.story.events.find((e) => e.id === event.eventId)?.title ?? event.eventId;
           this.toast(fill(text.hud.leadPlaced, { name: title, direction: this.directionWord(this.run.state.hydra.position, event.at) }), palette.underground.bioluminescence);
@@ -746,14 +749,15 @@ export class HudScene extends Phaser.Scene {
     const { state, rules } = this.run;
     const object = tileHere(state, state.hydra.position)?.object;
     const down = object?.kind === 'stairs' && object.down;
+    const shaft = object?.kind === 'stairs' && object.shaft === true;
     const check = canUseStairs(state, rules);
     const words = depths.texts;
     const why = check.can ? null : check.why === 'sealed' ? words.sealed : check.why === 'noMovement' ? words.noMovement : null;
     return {
-      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: down ? 'map_stairs_down' : 'map_stairs_up' },
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: shaft ? 'map_cinder_shaft' : down ? 'map_stairs_down' : 'map_stairs_up' },
       kind: down ? words.kindDown : words.kindUp,
-      name: down ? words.stairsDownName : words.stairsUpName,
-      text: down ? words.stairsDownText : words.stairsUpText,
+      name: shaft ? words.shaftName : down ? words.stairsDownName : words.stairsUpName,
+      text: shaft ? words.shaftText : down ? words.stairsDownText : words.stairsUpText,
       status: null,
       result: null,
       leave: text.place.leaveButton,

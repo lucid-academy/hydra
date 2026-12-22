@@ -139,7 +139,7 @@ export function checkCrossReferences(
     }
   }
   if (data.balance && data.biomes && data.world) problems.push(...worldProblems(data.balance, data.biomes, data.world, data.heads, data.depths));
-  if (data.balance && data.biomes && data.depths) problems.push(...depthProblems(data.balance, data.biomes, data.depths));
+  if (data.balance && data.biomes && data.depths) problems.push(...depthProblems(data.balance, data.biomes, data.depths, data.events));
   if (data.order && data.enemies && data.balance && data.mutations) problems.push(...orderProblems(data.order, data.enemies, data.balance, data.mutations));
   if (data.surface && data.order && data.enemies && data.mutations) problems.push(...surfaceProblems(data.surface, data.order, data.enemies, data.mutations, data.heads));
   if (data.castle && data.enemies) problems.push(...castleProblems(data.castle, data.enemies, data.surface, statuses));
@@ -236,13 +236,15 @@ function storyProblems(data: GameData): string[] {
     (d.choices ?? []).forEach((c, j) => (c.reply ?? []).forEach((l, k) => checkSpeaker(`${path}.choices.${j}.reply.${k}`, l.speaker)));
   });
   const eventIds = data.events.events.map((e) => e.id);
-  const leadTargets = new Set<string>();
+  // Events put on a level by name (depths.json sites) happen there, like those a lead puts on the map.
+  const leadTargets = new Set<string>([...(data.depths?.levelOneSites ?? []), ...(data.depths?.levels ?? []).flatMap((l) => l.sites ?? [])].map((s) => s.event));
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);
     checkConditions('events.json', `${path}.conditions`, e.conditions);
-    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead") points to this event, so it can never happen');
+    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead") nor depths.json site points to this event, so it can never happen');
+    if (e.mapFigure && !data.manifest.images[e.mapFigure]) where('events.json', `${path}.mapFigure`, `unknown image "${e.mapFigure}" (src/assets/manifest.json)`);
     eachEventChoice(e.choices, (c, at, outcomes) => {
       if (c.needsHead && !classes.includes(c.needsHead)) where('events.json', `${path}.${at}.needsHead`, `unknown head class "${c.needsHead}"; ${known(classes)}`);
       if (c.needsCondition && !data.world.conditions[c.needsCondition]) where('events.json', `${path}.${at}.needsCondition`, `unknown condition "${c.needsCondition}"; ${known(Object.keys(data.world.conditions))}`);
@@ -403,7 +405,7 @@ function surfaceProblems(surface: SurfaceData, order: OrderData, enemies: Enemie
 }
 
 /** The deeper levels (depths.json) use biomes that exist, with as many rings as level -1 (balance.json). */
-function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData): string[] {
+function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData, events: EventsData | undefined): string[] {
   const problems: string[] = [];
   const ringCount = balance.undergroundGenerator.rings.length;
   const known = Object.keys(biomes.biomes).filter((id) => id !== biomes.surfaceBiome);
@@ -412,7 +414,15 @@ function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData)
     if (!known.includes(id)) where(path, `unknown biome "${id}"; known (from biomes.json, the surface aside): ${known.join(', ')}`);
   };
   if (depths.stairsDownRing > ringCount) where('stairsDownRing', `there is no ring ${depths.stairsDownRing} (rings: ${ringCount})`);
+  const eventIds = events?.events.map((e) => e.id);
+  const checkSites = (path: string, sites: DepthsData['levelOneSites']) =>
+    (sites ?? []).forEach((site, j) => {
+      if (eventIds && !eventIds.includes(site.event)) where(`${path}.${j}.event`, `unknown event "${site.event}" (events.json)`);
+      for (const ring of site.rings) if (ring > ringCount) where(`${path}.${j}.rings`, `there is no ring ${ring} (rings: ${ringCount})`);
+    });
+  checkSites('levelOneSites', depths.levelOneSites);
   depths.levels.forEach((level, i) => {
+    checkSites(`levels.${i}.sites`, level.sites);
     check(`levels.${i}.landingBiome`, level.landingBiome);
     if (level.rings.length !== ringCount) where(`levels.${i}.rings`, `needs ${ringCount} rings, like balance.json undergroundGenerator.rings (now ${level.rings.length})`);
     level.rings.forEach((ring, k) => {

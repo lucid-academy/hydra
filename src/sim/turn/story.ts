@@ -22,6 +22,8 @@ import type {
   StoryTrigger,
 } from './types';
 import { gainMutation } from './mutations';
+import { openShaft } from './depths';
+import { depthNow } from './levels';
 import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, startCondition, tileHere, visibilityOf } from './world';
 
 /** What happened just now, for the conditions of a dialogue (and the names in its lines). */
@@ -69,7 +71,8 @@ export function conditionsHold(state: RunState, c: StoryConditions, facts: Story
     (c.maxGeneration === undefined || state.generation <= c.maxGeneration) &&
     (c.mutations ?? []).every((id) => hydra.mutations.includes(id)) &&
     (c.inheritedAtLeast === undefined || (facts.inherited ?? []).length >= c.inheritedAtLeast) &&
-    (c.motherKilledBy === undefined || (facts.motherKilledBy !== undefined && facts.motherKilledBy !== null && c.motherKilledBy.includes(facts.motherKilledBy)))
+    (c.motherKilledBy === undefined || (facts.motherKilledBy !== undefined && facts.motherKilledBy !== null && c.motherKilledBy.includes(facts.motherKilledBy))) &&
+    (c.levels === undefined || c.levels.includes(depthNow(state)))
   );
 }
 
@@ -226,7 +229,9 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
   const { story } = state;
   if (object.eventId === null) {
     // On the surface, only events that name its biome: the rest happen underground. Events a lead places never come by chance.
-    const fitsHere = (e: EventRules) => state.hydra.layer !== 'surface' || (e.conditions.biomes ?? []).includes(tile!.biome);
+    // Underground, an event without levels comes by chance only on level -1: the deeper levels have their own.
+    const fitsHere = (e: EventRules) =>
+      state.hydra.layer === 'surface' ? (e.conditions.biomes ?? []).includes(tile!.biome) : (e.conditions.levels ?? [1]).includes(depthNow(state));
     const fitting = rules.story.events.filter((e) => !e.byLeadOnly && fitsHere(e) && !(e.once && story.seen.includes(e.id)) && conditionsHold(state, e.conditions));
     if (fitting.length === 0) {
       object.done = true;
@@ -389,6 +394,10 @@ function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex
   if (o.bore) {
     const tunnel = withRng(state.story, (rng) => boreTunnel(state, rules, at, rng));
     events.push(tunnel ? { type: 'tunnelBored', at: tunnel.at, path: tunnel.path } : { type: 'boreFailed' });
+  }
+  if (o.shaft) {
+    const shaft = openShaft(state, rules, at);
+    if (shaft) events.push({ type: 'shaftOpened', at: shaft });
   }
   if (o.battle) {
     state.pendingBattle = { at, layer: state.hydra.layer, groupId: o.battle };

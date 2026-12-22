@@ -862,8 +862,12 @@ export class MapScene extends Phaser.Scene {
         return this.landmarkPicture(world.places[object.placeId]?.type === 'landmark' ? world.places[object.placeId]?.biome : undefined) ?? `map_place_${object.placeId}`;
       case 'lair':
         return this.landmarkPicture(biomes.lairBiome) ?? 'map_lair';
-      case 'event':
-        return object.done ? null : 'map_event';
+      case 'event': {
+        if (object.done) return null;
+        // An event put there by name may have its own figure (cultists at a camp, a Cinderkin), when its image is loaded.
+        const figure = object.eventId ? this.run.rules.story.events.find((e) => e.id === object.eventId)?.mapFigure : null;
+        return figure && this.textures.exists(figure) ? figure : 'map_event';
+      }
       case 'flameShrine':
         return object.burning ? 'map_flame_shrine' : 'map_flame_shrine_out';
       case 'settlement':
@@ -877,7 +881,7 @@ export class MapScene extends Phaser.Scene {
         return this.run.state.surface.castle.opened ? 'map_castle_open' : 'map_castle';
       case 'stairs':
         // Down: an arch over steps into the dark; up: steps with daylight of the level above on them.
-        return object.down ? 'map_stairs_down' : 'map_stairs_up';
+        return object.shaft ? 'map_cinder_shaft' : object.down ? 'map_stairs_down' : 'map_stairs_up';
       default:
         return `map_${object.kind}`;
     }

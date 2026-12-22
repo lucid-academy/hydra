@@ -216,6 +216,29 @@ interface SoldierLook {
   mitre?: string;
 }
 
+/** A Cinderkin in battle: segments of hot rock with glowing seams, `segments` long (a swarm is a short one). */
+function battleGrub(segments: number, size: number): PlaceholderDrawer {
+  return (scene, key, width, height) => {
+    const g = scene.make.graphics({}, false);
+    const feet = height - 1;
+    const left = Math.floor((width - segments * (size - 1)) / 2);
+    for (let k = 0; k < segments; k++) {
+      const x = left + k * (size - 1);
+      const y = feet - size - (k === segments - 1 ? Math.floor(size / 2) : 0);
+      g.fillStyle(0x140c08);
+      g.fillRect(x - 1, y - 1, size + 1, size + 1);
+      g.fillStyle(0x3a2418);
+      g.fillRect(x, y, size - 1, size - 1);
+      g.fillStyle(0xff8a3a);
+      g.fillRect(x + size - 2, y + 1, 1, size - 3);
+    }
+    g.fillStyle(0xffd080);
+    g.fillRect(left + (segments - 1) * (size - 1) + size - 4, feet - size - Math.floor(size / 2) + 2, 2, 2);
+    g.generateTexture(key, width, height);
+    g.destroy();
+  };
+}
+
 function battleSoldier(tabard: string, emblem: string, gear: SoldierGear, heavy: boolean, look: SoldierLook = {}): PlaceholderDrawer {
   return (scene, key, width, height, palette) => {
     const g = scene.make.graphics({}, false);
@@ -451,6 +474,10 @@ export const placeholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   battle_enemy_censerPriest: battleSoldier('#e0d8c4', '#c23a2a', 'censer', false, { tonsure: true }),
   battle_enemy_brazierBearer: battleSoldier('#5a4030', '#d9a93b', 'brazier', false),
   battle_enemy_grandMaster: battleSoldier('#ece4d0', '#c23a2a', 'torch', true, { mitre: '#f0c040' }),
+  battle_enemy_discordantBrother: battleSoldier('#4a3a30', '#c8503a', 'torch', false, { hat: true }),
+  battle_enemy_oneCoilZealot: battleSoldier('#2a2a24', '#d8d0b0', 'axe', false, { tonsure: true }),
+  battle_enemy_cinderMite: battleGrub(2, 6),
+  battle_enemy_cinderDrone: battleGrub(5, 9),
   battle_brazier: drawBrazier,
   battle_eternal_flame: drawEternalFlame,
   // The castle of the Eternal Flame (castle.json parts arena): the flagstones of its yard and cloister, and the

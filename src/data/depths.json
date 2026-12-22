@@ -1,7 +1,11 @@
 {
-  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; always = open (TODO(design): keys from quests on the level above). encounterTierBonus: added to every encounter's tier on the level. Biome names and the level names are working names, TODO(design). Order from 2026-12-22 (Piotr): the Cinderkin's main cities lie nearest the planet's core (-5), the Hushed cities above them (-4); higher up only traces of both.",
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level (the Order does not come below -1, so there are no encounters there now). sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). Six levels from 2026-12-22 (Piotr): -2 the Discordant's workings, -3 Cinderkin traces and the first word of the Hushed, -4 the song channels (shafts and cliffs the song rose by, built by somebody, no way down to what is seen below), -5 the Hushed cities, -6 the Cinderkin's main cities nearest the core.",
   "stairsDownRing": 3,
   "stairsMovement": 2,
+  "levelOneSites": [
+    { "event": "discordantOutskirts", "rings": [2] },
+    { "event": "ninefoldPilgrims", "rings": [3] }
+  ],
   "levels": [
     {
       "level": 2,
@@ -13,34 +17,72 @@
         { "mainBiomes": ["cultMines"], "patchBiomes": { "saltMines": 50, "fungalDeeps": 50 } },
         { "mainBiomes": ["saltMines", "fungalDeeps"], "patchBiomes": { "cultMines": 100 } },
         { "mainBiomes": ["cultMines"], "patchBiomes": { "saltMines": 40, "fungalDeeps": 40, "ashVeins": 20 } }
-      ]
+      ],
+      "sites": [
+        { "event": "overzealousCamp", "rings": [1] },
+        { "event": "oneCoilCheckpoint", "rings": [1, 2] },
+        { "event": "scaleTailors", "rings": [2] },
+        { "event": "oneCoilReliquary", "rings": [3] }
+      ],
+      "randomEventSites": 8
     },
     {
       "level": 3,
       "name": "The Ash Veins",
-      "opensWith": "always",
+      "opensWith": "flag",
+      "opensWithFlag": "discordantKey",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
       "rings": [
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "cultMines": 60, "fungalDeeps": 40 } },
         { "mainBiomes": ["ashVeins", "cultMines"], "patchBiomes": { "fungalDeeps": 100 } },
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "hushedRuins": 60, "hiveCathedrals": 40 } }
-      ]
+      ],
+      "sites": [
+        { "event": "shedCarapace", "rings": [1] },
+        { "event": "lonelyCinderkin", "rings": [1, 2], "count": 2 },
+        { "event": "cinderEggs", "rings": [2] },
+        { "event": "meltedTunnel", "rings": [2] },
+        { "event": "lonelyCinderkin", "rings": [3] },
+        { "event": "hushedFootnote", "rings": [3] }
+      ],
+      "randomEventSites": 6
     },
     {
       "level": 4,
-      "name": "The Hushed Cities",
+      "name": "The Song Channels",
       "opensWith": "always",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
       "rings": [
-        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hushedRuins": 100 } },
-        { "mainBiomes": ["hushedRuins", "ashVeins"], "patchBiomes": { "hiveCathedrals": 100 } },
-        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "ashVeins": 60, "hiveCathedrals": 40 } }
-      ]
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "songChannels": 100 } },
+        { "mainBiomes": ["songChannels", "ashVeins"], "patchBiomes": { "hushedRuins": 100 } },
+        { "mainBiomes": ["songChannels"], "patchBiomes": { "hushedRuins": 60, "ashVeins": 40 } }
+      ],
+      "sites": [
+        { "event": "hushedBalcony", "rings": [1, 2] },
+        { "event": "channelEdge", "rings": [2] }
+      ],
+      "randomEventSites": 4
     },
     {
       "level": 5,
+      "name": "The Hushed Cities",
+      "opensWith": "always",
+      "landingBiome": "songChannels",
+      "encounterTierBonus": 0,
+      "rings": [
+        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "songChannels": 100 } },
+        { "mainBiomes": ["hushedRuins", "songChannels"], "patchBiomes": { "hiveCathedrals": 100 } },
+        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "songChannels": 50, "hiveCathedrals": 50 } }
+      ],
+      "sites": [
+        { "event": "firstHushedCity", "rings": [1] }
+      ],
+      "randomEventSites": 4
+    },
+    {
+      "level": 6,
       "name": "The Hive Cathedrals",
       "opensWith": "always",
       "landingBiome": "hushedRuins",
@@ -49,7 +91,11 @@
         { "mainBiomes": ["hushedRuins"], "patchBiomes": { "hiveCathedrals": 100 } },
         { "mainBiomes": ["hiveCathedrals", "hushedRuins"], "patchBiomes": { "ashVeins": 100 } },
         { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "ashVeins": 100 } }
-      ]
+      ],
+      "sites": [
+        { "event": "firstHiveCity", "rings": [1] }
+      ],
+      "randomEventSites": 4
     }
   ],
   "texts": {
@@ -62,10 +108,13 @@
     "kindUp": "A way up",
     "goDown": "Go down",
     "goUp": "Go up",
-    "sealed": "Sealed. Something below is not ready for you.",
+    "sealed": "Sealed. Something below is not ready for you, or someone up here has the key.",
     "noMovement": "Not enough movement left this turn",
     "wentDown": "Level -{level}: {name}",
     "wentUp": "Back up to level -{level}",
-    "levelLabel": "Level -{level}"
+    "levelLabel": "Level -{level}",
+    "shaftName": "Cinder Shaft",
+    "shaftText": "A hole melted straight down, its lip still glowing. It goes down whether or not anyone below has finished locking up.",
+    "shaftOpened": "A Cinder Shaft opens beside you, straight down."
   }
 }

@@ -405,6 +405,28 @@ const SHOTS = [
   { name: 'depth-landing', query: '?seed=123&scene=map&depth=2', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-world', query: '?seed=123&scene=map&depth=2&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-5-world', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-4-world', query: '?seed=123&scene=map&depth=4&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-6-world', query: '?seed=123&scene=map&depth=6&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  // The Discordant and the Cinderkin (2026-12-22): a camp on -2 and its panel, a fight with the One Coil, a Cinderkin shaft.
+  { name: 'depth-camp-map', query: '?seed=123&scene=map&depth=2&event=overzealousCamp&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-camp-panel', query: '?seed=123&scene=map&depth=2&event=overzealousCamp', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'depth-onecoil-battle', query: '?seed=123&scene=battle&group=oneCoilWardens', viewport: DESKTOP, scene: 'battle', act: async (page) => {
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(5000);
+  } },
+  { name: 'depth-cinderkin-battle', query: '?seed=123&scene=battle&group=cinderDroneAlone', viewport: DESKTOP, scene: 'battle', act: async (page) => {
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(5000);
+  } },
+  { name: 'depth-cinderkin-shaft', query: '?seed=123&scene=map&depth=3&event=lonelyCinderkin&conditions=warmed&zoom=1.6', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await stepOntoEvent(page);
+    let panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[0]); // offer it your warmth
+    await page.waitForTimeout(400);
+    panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.leave);
+    await page.waitForTimeout(800);
+  } },
   // The surface (M4).
   { name: 'surface-start', query: '?seed=123&scene=map&surface=1&debug=1', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'surface-world', query: '?seed=123&scene=map&surface=1&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
