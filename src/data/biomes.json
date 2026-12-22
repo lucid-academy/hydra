@@ -1,5 +1,5 @@
 {
-  "//": "TODO(design): working values. The underground is split into biomes: the swamp round the lair, and the biomes of the rings (which ring has which: balance.json undergroundGenerator.rings). ground: share of each kind of open ground (water, mud, roots, salt) in the biome; rock is wherever the caves are not. decorations: what is scattered over its ground (a kind listed twice comes up twice as often; kinds: reeds, bones, pebbles, stalagmite, puddle, roots, sprout, mushroom, glowMushroom, crystal, urn, brokenPillar). encounterDensity: how likely encounters are here (1 = normal). discoveryLine: the line under its name when a hydra first finds it (TODO(design): working texts by Claude). colors: for the placeholder graphics, until real art exists. scenery: how the Big World art of the biome is used once its pictures exist (docs/ART_PROMPTS.md): clumps, the names of its map_clump_<biome>_<name> pictures; clumpsInWater, the ones that may stand in water; propsInWater, the numbers (1-8, as in the prompt) of the props of map_props_<biome> that stand in water, the others stand on dry ground; glowingProps, the props that give off light in the biome's glow colour. mapRule (GAME_DESIGN.md §9.2, Piotr's choice of 2026-11-14; TODO(design): the numbers are working values): the biome's own rule on the map, where the hydra stands (a battle: where it is fought), told on the new land's card by text, and in a few words (short) on the line under the top bar while the hydra is there. sight: she sees this many hexes further; seenFrom: the Order sees her from this many hexes further; echoRangeTimes: echoes are heard this many times as far; battleAlertPercent: a battle here raises the Alert this many percent more; hiding: on these grounds the Order notices her only from seenWithin hexes; sporeClouds: clouds over its open ground that nobody sees through, about size hexes across, drifting driftPerTurn hexes a turn (thickerThan, from -1 to 1: higher means fewer clouds), and under one the Order notices her only from seenWithin hexes. The currents of the Flooded Caves are fast lanes (balance.json map.fastLanes).",
+  "//": "TODO(design): working values. The underground is split into biomes: the swamp round the lair, and the biomes of the rings (which ring has which: balance.json undergroundGenerator.rings). ground: share of each kind of open ground (water, mud, roots, salt) in the biome; rock is wherever the caves are not. decorations: what is scattered over its ground (a kind listed twice comes up twice as often; kinds: reeds, bones, pebbles, stalagmite, puddle, roots, sprout, mushroom, glowMushroom, crystal, urn, brokenPillar). encounterDensity: how likely encounters are here (1 = normal). discoveryLine: the line under its name when a hydra first finds it (TODO(design): working texts by Claude). colors: for the placeholder graphics, until real art exists. scenery: how the Big World art of the biome is used once its pictures exist (docs/ART_PROMPTS.md): clumps, the names of its map_clump_<biome>_<name> pictures; clumpsInWater, the ones that may stand in water; propsInWater, the numbers (1-8, as in the prompt) of the props of map_props_<biome> that stand in water, the others stand on dry ground; glowingProps, the props that give off light in the biome's glow colour. mapRule (GAME_DESIGN.md §9.2, Piotr's choice of 2026-11-14; TODO(design): the numbers are working values): the biome's own rule on the map, where the hydra stands (a battle: where it is fought), told on the new land's card by text, and in a few words (short) on the line under the top bar while the hydra is there. sight: she sees this many hexes further; seenFrom: the Order sees her from this many hexes further; echoRangeTimes: echoes are heard this many times as far; battleAlertPercent: a battle here raises the Alert this many percent more; hiding: on these grounds the Order notices her only from seenWithin hexes; sporeClouds: clouds over its open ground that nobody sees through, about size hexes across, drifting driftPerTurn hexes a turn (thickerThan, from -1 to 1: higher means fewer clouds), and under one the Order notices her only from seenWithin hexes. The currents of the Flooded Caves are fast lanes (balance.json map.fastLanes). Discordant Workings, Ash Veins, Hive Cathedrals and Hushed Ruins are the biomes of the deeper levels (depths.json, GAME_DESIGN.md §5.1). Their names are provisional.",
   "lairBiome": "lairSwamp",
   "surfaceBiome": "surface",
   "biomes": {
@@ -72,6 +72,38 @@
       "ground": { "water": 0.15, "mud": 0.85 },
       "colors": { "ground": "#2a2032", "detail": "#5a3d66", "water": "#1a2a3a", "rock": "#2f2836", "glow": "#8a46dd" },
       "mapRule": { "text": "Spore clouds drift through the deeps. Nobody sees through them, the Order least of all.", "short": "Spore clouds block all sight", "sporeClouds": { "size": 4, "thickerThan": 0.25, "driftPerTurn": 0.5, "seenWithin": 1 } }
+    },
+    "cultMines": {
+      "displayName": "Discordant Workings",
+      "discoveryLine": "Someone dug here for salt, then kept digging for a sound only they could hear.",
+      "decorations": ["pebbles", "bones", "pebbles"],
+      "ground": { "mud": 0.6, "salt": 0.25, "water": 0.15 },
+      "scenery": { "clumps": ["headframe", "hornarray", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [2, 4, 5, 6, 8], "chamberLight": 0.7 },
+      "colors": { "ground": "#3a302a", "detail": "#5a4636", "water": "#1d2a2c", "rock": "#2e2724", "glow": "#c6e04a" }
+    },
+    "ashVeins": {
+      "displayName": "Ash Veins",
+      "discoveryLine": "The rock here is warm, as if something has only just left.",
+      "decorations": ["pebbles"],
+      "ground": { "mud": 0.75, "salt": 0.15, "water": 0.1 },
+      "scenery": { "clumps": ["spires", "vents", "buriedPipes"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [5], "rareProps": [4, 6], "chamberLight": 0.55 },
+      "colors": { "ground": "#2f2b29", "detail": "#4a403a", "water": "#20201f", "rock": "#262220", "glow": "#e0702a" }
+    },
+    "hiveCathedrals": {
+      "displayName": "Hive Cathedrals",
+      "discoveryLine": "Vaults of cooled lava, built by something that has never seen a cathedral and got it right anyway.",
+      "decorations": ["pebbles"],
+      "ground": { "mud": 0.85, "water": 0.15 },
+      "scenery": { "clumps": ["spires", "nursery", "melted"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [2, 4, 7], "rareProps": [2, 5, 7], "propGlow": { "scale": 0.42, "alpha": 0.38 }, "chamberLight": 0.48 },
+      "colors": { "ground": "#2a1f1a", "detail": "#47302a", "water": "#1e1a18", "rock": "#1f1714", "glow": "#ff8a3a" }
+    },
+    "hushedRuins": {
+      "displayName": "Hushed Ruins",
+      "discoveryLine": "Streets. Doors at the wrong height. Nobody home for a very long time.",
+      "decorations": ["pebbles", "bones"],
+      "ground": { "mud": 0.5, "salt": 0.3, "water": 0.2 },
+      "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42 },
+      "colors": { "ground": "#2d3230", "detail": "#4c5550", "water": "#163033", "rock": "#262b2a", "glow": "#4bc8bb" }
     }
   }
 }

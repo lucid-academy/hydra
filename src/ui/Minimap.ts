@@ -8,7 +8,7 @@ import { color } from '../scenes/context';
 import type { RunController } from '../scenes/RunController';
 import { hexKey, hexRound } from '../sim/hex';
 import type { Hex } from '../sim/hex';
-import { hasMist, mapOf, visibilityOf } from '../sim/turn';
+import { hasMist, levelOf, mapOf, visibilityOf } from '../sim/turn';
 
 /** Size of one hex on the minimap, in screen pixels: across, and from row to row (for a map of FULL_SIZE_RADIUS or less). */
 const DOT = { across: 2.2, down: 1.85 };
@@ -73,7 +73,7 @@ export class Minimap {
     const map = mapOf(state);
     const visibility = visibilityOf(state);
     const up = hydra.layer === 'surface';
-    const echoes = up ? [] : state.echoes;
+    const echoes = up ? [] : levelOf(state).echoes;
     // Terrain dots are a little taller than the row step, so rows touch instead of leaving dark stripes between them.
     const { across, down, scale } = this.cell;
     const dot = (h: Hex, fill: number, alpha = 1, size = 2) => {

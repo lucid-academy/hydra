@@ -249,6 +249,7 @@ const passageDown = drawer((g, cx, b) => {
 
 export const surfacePlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   map_passage_down: passageDown,
+  map_stairs_down: passageDown,
   map_castle: castle,
   map_castle_open: castleOpen,
   map_settlement_camp: camp,
