@@ -223,7 +223,7 @@ Places are the things worth finding in the world (`src/data/world.json`, `places
 | map_muck_rich | 24×10 | A larger bank with a half-buried rib cage, moss and two bubbling spots. |
 | map_moisture_rich | 24×10 | Several adjoining pools with separate ripples. |
 
-## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo
+## Map helpers: map_glow, map_mark, map_fog_edge, map_draught, map_echo, map_track_print, map_track_ripple
 
 Can stay code placeholders:
 
@@ -232,6 +232,8 @@ Can stay code placeholders:
 - **map_fog_edge** (30×28): a ragged pattern of dark pixels laid over known hexes next to the unknown, so the darkness doesn't end in a hard line.
 - **map_draught** (24×16): three pale wavy streaks of moving air in gusts, bright in the middle and fading at the ends. Drawn over the hexes next to a hidden threshold, drifting and pulsing; centred 4 px above the hex centre.
 - **map_echo** (16×16): a bright dot with two pairs of arcs spreading left and right, like sound. Floats 16 px above a hex at the edge of the known map, where an echo of a place was heard, until the place is seen.
+- **map_track_print** (7×6): one claw print of the hydra pressed into mud, seen at the map's slant: three thin claw marks pointing up (away from the viewer) and an oval pad, a dark hollow with a lighter lip of mud on its near edge, transparent around. The game lays it where her feet come down (soft ground only), flips it for the right feet and when she walks toward the viewer, and fades it after a while.
+- **map_track_ripple** (16×8): a thin flat ring on dark water, brighter on its near half, transparent inside and around. Spreads and fades where her feet come down in water.
 
 ## Battle graphics: the slanted view
 

@@ -20,9 +20,10 @@ import surfaceJson from './surface.json';
 import depthsJson from './depths.json';
 import castleJson from './castle.json';
 import soundsJson from './sounds.json';
+import hydraWalkJson from './hydraWalk.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -41,6 +42,7 @@ import type {
   CastleData,
   DepthsData,
   SoundsData,
+  HydraWalkData,
   EnemiesData,
   GameText,
   HeadsData,
@@ -71,6 +73,7 @@ export interface GameData {
   depths: DepthsData;
   castle: CastleData;
   sounds: SoundsData;
+  hydraWalk: HydraWalkData;
 }
 
 export function loadGameData(): GameData {
@@ -96,6 +99,7 @@ export function loadGameData(): GameData {
     depths: validateData('src/data/depths.json', depthsSchema, depthsJson),
     castle: validateData('src/data/castle.json', castleSchema, castleJson),
     sounds: validateData('src/data/sounds.json', soundsSchema, soundsJson),
+    hydraWalk: validateData('src/data/hydraWalk.json', hydraWalkSchema, hydraWalkJson),
   };
   checkCrossReferences(data);
   return data;

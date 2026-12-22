@@ -515,6 +515,34 @@ const echo = drawer((g, cx, b, width, height) => {
   void width;
 });
 
+/** One claw print pressed into soft ground, seen at the map's slant, claws pointing away: three thin claw marks
+ * and the pad (# hollow, + its wet floor). The light from above catches the near wall under every hollow, so the
+ * print reads on dark ground too. */
+const PRINT_ROWS = ['#..#..#', '.#.#.#.', '.#####.', '###+###', '.#####.', '.......'];
+const trackPrint = drawer((g, cx, b) => {
+  const left = cx - 3;
+  const top = b - PRINT_ROWS.length + 1;
+  const hollow = (x: number, y: number) => PRINT_ROWS[y]?.[x] === '#' || PRINT_ROWS[y]?.[x] === '+';
+  PRINT_ROWS.forEach((row, y) => {
+    [...row].forEach((cell, x) => {
+      if (cell === '#') px(g, '#0a0705', left + x, top + y);
+      else if (cell === '+') px(g, '#3d4a3c', left + x, top + y);
+      else if (hollow(x, y - 1)) px(g, '#7a6e50', left + x, top + y, 1, 1, 0.8);
+    });
+  });
+});
+
+/** A ring on dark water, spreading from where a foot came down. */
+const trackRipple = drawer((g, cx, b, width, height) => {
+  const cy = b - Math.floor(height / 2);
+  const rx = Math.floor(width / 2) - 1;
+  const ry = Math.floor(height / 2) - 1;
+  for (let a = 0; a < Math.PI * 2; a += 0.12) {
+    const front = Math.sin(a) > 0;
+    px(g, front ? '#d8ece6' : '#9fb8b2', cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 1, 1, front ? 0.9 : 0.6);
+  }
+});
+
 export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   map_threshold_rubbleChoke: rubbleChoke,
   map_threshold_rootWall: rootWall,
@@ -550,4 +578,6 @@ export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>
   map_moisture_rich: moistureRich,
   map_draught: draught,
   map_echo: echo,
+  map_track_print: trackPrint,
+  map_track_ripple: trackRipple,
 };
