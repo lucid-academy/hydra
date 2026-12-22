@@ -7,11 +7,11 @@ Co tu jest, w kolejności robienia:
 | Część | Poziom | Ile obrazków | Po co najpierw |
 |---|---|---|---|
 | A. The Discordant | -1, -2 | 6 mapa + 3 portrety | kultyści są pierwszym nowym wątkiem i pojawiają się już na -1 |
-| B. Przejścia między poziomami | wszystkie | 3 | bez nich nie da się zejść ani wrócić |
-| C. Biom -2: kopalnie kultystów | -2 | 11 | pierwszy nowy poziom |
-| D. Biom -3: popielne żyły i ślady Cinderkin | -3 | 11 + 3 ślady | |
+| B. Przejścia między poziomami | wszystkie | 4 | bez nich nie da się zejść ani wrócić |
+| C. Biom -2: kopalnie kultystów | -2 | 12 | pierwszy nowy poziom |
+| D. Biom -3: popielne żyły i ślady Cinderkin | -3 | 12 + 3 ślady | |
 | E. Biom -4: ule-katedry i Cinderkin | -4 | 11 + 3 Cinderkin | |
-| F. Biom -5: ruiny miast The Hushed | -5 | 11 + 2 | |
+| F. Biom -5: ruiny miast The Hushed | -5 | 12 + 2 | |
 | G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
 
 Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
@@ -99,9 +99,15 @@ then add one of:
 
 ## B. Przejścia między poziomami
 
-Zejście w dół już ma obrazek (`map_passage_down`, schody w twoim arkuszu obiektów) i The Hushed Stair (`map_place_hushedStair`). Brakuje drogi w górę i skrótu przez Cinder Scar.
+Gra ma już klucze schodów `map_stairs_down` i `map_stairs_up` (na razie pożyczają obrazki Passage). Do tego skrót przez Cinder Scar.
 
-### `map_passage_up.png`: droga na wyższy poziom (32×36)
+### `map_stairs_down.png`: zejście na niższy poziom (32×36)
+
+```text
+One isolated map object: the way down to the next, deeper level. Worn stone steps spiralling down into a dark round opening in the cave floor, a broken iron railing on one side, a faint glow from below in the colour of the level beneath (keep it a dim warm-orange glow, the game may tint it). Clearly a way DOWN, deep and a little frightening. Base at the bottom middle.
+```
+
+### `map_stairs_up.png`: droga na wyższy poziom (32×36)
 
 ```text
 One isolated map object: the way back up to the level above. A steep ramp of rough-cut stone steps climbing into a dark opening in a rock face, a rope hand-line pegged along one side, the top of the steps catching a faint pale-green glow from the swamp level above (not sunlight, it is still underground). Clearly a way UP, the opposite of the passage down. Base at the bottom middle.
@@ -127,7 +133,7 @@ Każdy biom ma ten sam zestaw co biomy Wielkiego świata (`docs/ART_PROMPTS.md`,
 
 | Plik | Rozmiar (jednostki) | Co to jest |
 |---|---|---|
-| `texture_ground_<biom>_<a>`, `texture_ground_<biom>_<b>` | jak obecne tekstury | dwa rodzaje podłoża, płasko z góry, bez szwów |
+| `texture_ground_<biom>_<mud\|salt\|water>` | jak obecne tekstury | rodzaje podłoża, płasko z góry, bez szwów; gra zna tylko `water`, `mud`, `roots`, `salt` (`src/data/biomes.json`), więc pliki muszą mieć te końcówki |
 | `texture_rock_<biom>` | jak obecne | wierzch litej skały |
 | `texture_wall_<biom>` | 96×32 | ściana uskoku z przodu, powtarzana w bok |
 | `map_props_<biom>` | 24×28 na sztukę | arkusz 8 drobiazgów |
@@ -148,8 +154,9 @@ This picture belongs to a deeper underground level of "Hydra", below the hydra's
 
 Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń. Drewno, tory, łańcuchy, prowizoryczne rogi do słuchania, ślady życia ludzi, którzy przestali wychodzić na górę. Zazębia się z Salt Mines i Fungal Deeps (§5.1), więc ma kolor pośredni: szarobrązowe drewno i skała, żółtozielone lampki kultystów, gdzieniegdzie sól. Zasada biomu na mapie: `TODO(design)`.
 
-- `texture_ground_cultMines_floor.png`: *packed dark grey-brown mine floor with old cart ruts, crushed stone, splinters of timber, a few dropped iron nails; low contrast.*
-- `texture_ground_cultMines_slag.png`: *heaps of loose dark grey spoil and slag from digging, rough and uneven, a few rusty glints; should look slow to cross.*
+- `texture_ground_cultMines_mud.png` (60% podłoża): *packed dark grey-brown mine floor with old cart ruts, crushed stone, splinters of timber, a few dropped iron nails; low contrast.*
+- `texture_ground_cultMines_salt.png` (25%, ciężki teren): *loose dark grey spoil and slag from digging mixed with dirty salt crust, rough and uneven, a few rusty glints; should look slow to cross.*
+- `texture_ground_cultMines_water.png` (15%): *still, rust-brown mine water flooding old galleries, a faint oily sheen, a sunken rail tie or two.*
 - `texture_rock_cultMines.png`: *dark grey shale with pick marks in rows and thin rust-red seams, one solid mass.*
 - `texture_wall_cultMines.png`: *a mine face shored with old timber props and crossbeams every so often, pick-scarred shale between them, a rope and a hook here and there, a stripe of chalk spirals scrawled along it; repeats sideways.*
 - `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a short piece of rail track; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a small copper ear-trumpet nailed to a post; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
@@ -166,8 +173,9 @@ Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń.
 
 Gorąca skała, popiół, ciemny bazalt z żyłami żaru. Tu gracz znajduje pierwsze tunele Cinderkin, jeszcze bez kontaktu, i pierwsze ślady The Hushed. Światło: żar z pęknięć, pomarańczowy i ciemnoczerwony, przygaszony. Zasada biomu: `TODO(design)`.
 
-- `texture_ground_ashVeins_ash.png`: *soft grey-black volcanic ash with faint footprint dimples and a few dull embers, low contrast.*
-- `texture_ground_ashVeins_crust.png`: *cracked black basalt crust with thin glowing orange veins in the cracks (#e0702a to #9e2323), dim; should look hot to walk on.*
+- `texture_ground_ashVeins_mud.png` (75%): *soft grey-black volcanic ash with faint footprint dimples and a few dull embers, low contrast.*
+- `texture_ground_ashVeins_water.png` (10%): *dark, steaming hot spring water over black stone, mineral crust in pale yellow rings at the edges, faint warm glints.*
+- `texture_ground_ashVeins_salt.png` (15%, ciężki teren): *cracked black basalt crust with thin glowing orange veins in the cracks (#e0702a to #9e2323), dim; should look hot to walk on.*
 - `texture_rock_ashVeins.png`: *dark grey-black basalt with rusty streaks and a few dim ember seams.*
 - `texture_wall_ashVeins.png`: *a wall of layered basalt and ash strata, a few glowing seams running sideways, soot stains above them.*
 - `map_props_ashVeins.png`: *1. a basalt spire (tallest); 2. a crack venting a thin wisp of heat; 3. a lump of glassy obsidian; 4. a charred bone; 5. a small heap of cinders glowing; 6. a broken piece of bronze pipe with a spiral boss (a Hushed trace); 7. a melted puddle of black glass; 8. three ash-covered pebbles (smallest).*
@@ -190,8 +198,8 @@ Gorąca skała, popiół, ciemny bazalt z żyłami żaru. Tu gracz znajduje pier
 
 Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które nikt nie zaprojektował, bo rój je wylał. Tu jest kontakt z robalami (eventy i dialogi, bez bitew). Światło: mocny roztopiony pomarańcz w szczelinach, reszta czarna. Zasada biomu: `TODO(design)`.
 
-- `texture_ground_hiveCathedrals_flow.png`: *black ropy pahoehoe lava, coiled and folded, dim orange light in a few creases.*
-- `texture_ground_hiveCathedrals_comb.png`: *a floor of honeycomb-like cells of cooled black glass, uneven and organic (not a regular grid, no hexagons), some cells glowing orange.*
+- `texture_ground_hiveCathedrals_mud.png` (85%): *black ropy pahoehoe lava, coiled and folded, here and there a patch of honeycomb-like cells of cooled black glass (uneven and organic, not a grid, no hexagons), dim orange light in a few creases.*
+- `texture_ground_hiveCathedrals_water.png` (15%): *a still pool of black water over cooled lava, thin wisps of steam drawn as a few pale pixels, orange glow reflected from below.*
 - `texture_rock_hiveCathedrals.png`: *black glassy lava rock with orange glints.*
 - `texture_wall_hiveCathedrals.png`: *a wall of poured black lava formed into crude ribbed arches and dripping columns, as if a gothic cathedral had been made of candle wax, orange light inside the recesses.*
 - `map_props_hiveCathedrals.png`: *1. a dripping lava spire like a gothic pinnacle (tallest); 2. a small ember-cell with something curled inside; 3. a lava drip frozen mid-fall; 4. a cluster of glowing larva-shaped stones; 5. a melted Order helmet half-sunk in black glass; 6. a broken rib of a lava arch; 7. a pool of molten orange; 8. three glowing cinders (smallest).*
@@ -214,8 +222,9 @@ Ule Cinderkin to katedry z zastygłej lawy (§1): łuki, iglice i nawy, które n
 
 Pierwsze fragmenty zaginionych miast (§5.1). Wzór: szkice Piotra (`art/concept/codex/hushed_city_two.png`, `hushed_engines_three.png`, `hushed_horns_and_hall.png`), luźno Dwemerowie z Morrowind. Miasto jest martwe i ciche: zimny brąz, zielona patyna, mosiężne rogi, mosty i akwedukty nad przepaścią, para, która już nie bucha. Jedyne światło to turkusowe runy (#3fb8a6 do #9ff0e0) i czasem resztka ciepła w maszynie. Zasada biomu: `TODO(design)`.
 
-- `texture_ground_hushedRuins_paving.png`: *worn flagstones of dark green-grey stone with thin inlaid bronze lines forming spirals, dust and fallen grit, a few faint turquoise rune glints.*
-- `texture_ground_hushedRuins_condensate.png`: *a still, shallow sheet of dark water over paving, condensed steam, reflecting faint turquoise light.*
+- `texture_ground_hushedRuins_mud.png` (50%): *worn flagstones of dark green-grey stone with thin inlaid bronze lines forming spirals, dust and fallen grit, a few faint turquoise rune glints.*
+- `texture_ground_hushedRuins_salt.png` (30%, ciężki teren): *fallen masonry and rubble over paving: broken dressed blocks, bent bronze strips, a toppled column drum, grit; should look slow to cross.*
+- `texture_ground_hushedRuins_water.png` (20%): *a still, shallow sheet of dark water over paving, condensed steam, reflecting faint turquoise light.*
 - `texture_rock_hushedRuins.png`: *dressed dark stone blocks fused with the cave rock, verdigris streaks.*
 - `texture_wall_hushedRuins.png`: *the front of a Hushed terrace: an arcade of tall narrow arches with serpent-knot keystones, bronze pipes running along it, one horn mouth every few arches, turquoise runes, dark empty windows.*
 - `map_props_hushedRuins.png`: *1. a tall broken bronze pipe ending in a horn bell (tallest); 2. a statue of a robed serpent-headed figure, mask with closed eyes and no mouth; 3. a fallen pressure gauge; 4. a small brass bell on a stand; 5. a coiled-serpent knot ornament on a plinth; 6. a valve wheel; 7. a cracked glass vial with a dried turquoise residue; 8. a handful of bronze cogs (smallest).*
