@@ -1,5 +1,5 @@
 {
-  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; always = open (TODO(design): keys from quests on the level above). encounterTierBonus: added to every encounter's tier on the level. Biome names and the level names are working names, TODO(design).",
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; always = open (TODO(design): keys from quests on the level above). encounterTierBonus: added to every encounter's tier on the level. Biome names and the level names are working names, TODO(design). Order from 2026-12-22 (Piotr): the Cinderkin's main cities lie nearest the planet's core (-5), the Hushed cities above them (-4); higher up only traces of both.",
   "stairsDownRing": 3,
   "stairsMovement": 2,
   "levels": [
@@ -24,31 +24,31 @@
       "rings": [
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "cultMines": 60, "fungalDeeps": 40 } },
         { "mainBiomes": ["ashVeins", "cultMines"], "patchBiomes": { "fungalDeeps": 100 } },
-        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hiveCathedrals": 60, "hushedRuins": 40 } }
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hushedRuins": 60, "hiveCathedrals": 40 } }
       ]
     },
     {
       "level": 4,
-      "name": "The Hive Cathedrals",
+      "name": "The Hushed Cities",
       "opensWith": "always",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
       "rings": [
-        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hiveCathedrals": 100 } },
-        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "ashVeins": 60, "hushedRuins": 40 } },
-        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "hushedRuins": 100 } }
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hushedRuins": 100 } },
+        { "mainBiomes": ["hushedRuins", "ashVeins"], "patchBiomes": { "hiveCathedrals": 100 } },
+        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "ashVeins": 60, "hiveCathedrals": 40 } }
       ]
     },
     {
       "level": 5,
-      "name": "The Hushed Cities",
+      "name": "The Hive Cathedrals",
       "opensWith": "always",
-      "landingBiome": "hiveCathedrals",
+      "landingBiome": "hushedRuins",
       "encounterTierBonus": 0,
       "rings": [
-        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "hushedRuins": 100 } },
-        { "mainBiomes": ["hushedRuins", "hiveCathedrals"], "patchBiomes": { "ashVeins": 100 } },
-        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "hiveCathedrals": 100 } }
+        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "hiveCathedrals": 100 } },
+        { "mainBiomes": ["hiveCathedrals", "hushedRuins"], "patchBiomes": { "ashVeins": 100 } },
+        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "ashVeins": 100 } }
       ]
     }
   ],
