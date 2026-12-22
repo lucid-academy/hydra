@@ -1,18 +1,18 @@
-// The deeper levels of the underground (GAME_DESIGN.md §5.1, depths.json): -2 to -5, each its own map, reached by
+// The deeper levels of the underground (GAME_DESIGN.md §5.1, depths.json): -2 to -6, each its own map, reached by
 // stairs during a run. A level is made from the run's seed the first time the hydra goes down to it, laid out by the
 // same generator as level -1 with that level's biomes; the stairs she came down by stand where the lair would be.
 
-import { hexDistance, hexKey } from '../hex';
+import { hexDistance, hexKey, hexNeighbors } from '../hex';
 import type { Hex } from '../hex';
 import { generateUnderground, updateVisibility } from '../map';
 import type { HexMap, MapObject, Tile } from '../map';
 import { Rng } from '../rng';
 import { depthNow, levelOf } from './levels';
-import type { DepthLevelRules, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
+import type { DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
 import { tileHere, visibilityOf } from './world';
 
-/** The deepest level (-5). */
-export const DEEPEST_LEVEL = 5;
+/** The deepest level (-6). */
+export const DEEPEST_LEVEL = 6;
 
 export function newDepths(): DepthsState {
   return { level: 1, levels: {}, deepest: 1 };
@@ -66,10 +66,13 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
     },
     rules.terrain,
   );
-  // The Passages lead to the surface, which lies only over level -1.
-  for (const tile of map.tiles.values()) if (tile.object?.kind === 'passage') tile.object = null;
+  // The Passages lead to the surface, which lies only over level -1. The Order does not come down here (Piotr,
+  // 2026-12-22): no groups wait on the deeper levels, and a hoard keeps no guard.
+  for (const tile of map.tiles.values()) if (tile.object?.kind === 'passage' || tile.object?.kind === 'encounter') tile.object = null;
   map.tiles.get(hexKey(map.lair))!.object = { kind: 'stairs', down: false };
   if (level < lowestLevel(rules)) layStairsDown(map, levelSeed(state.seed, level) ^ 0x57a125, rules);
+  placeSites(map, depth.sites, levelSeed(state.seed, level) ^ 0x5173, rules);
+  if (depth.randomEventSites !== null) thinEventSites(map, depth.randomEventSites, levelSeed(state.seed, level) ^ 0x7e1);
   return { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
 }
 
@@ -91,10 +94,57 @@ export function layStairsDown(map: HexMap, seed: number, rules: RunRules): Hex |
   return tile.hex;
 }
 
-/** Where the stairs of one kind stand on a map. */
+/**
+ * Events put on a map by name (depths.json sites): each on `count` of the waiting event sites of its rings, or, when
+ * those run out, on a free hex of the rings. Its own stream of numbers.
+ */
+export function placeSites(map: HexMap, sites: readonly DepthSite[], seed: number, rules: RunRules): void {
+  const rng = new Rng(seed);
+  const passable = (t: Tile) => t.region === 'ring' && (rules.terrain[t.terrain].moveCost ?? null) !== null && t.terrain !== 'water';
+  for (const site of sites) {
+    for (let n = 0; n < site.count; n++) {
+      const inRings = [...map.tiles.values()].filter((t) => site.rings.includes(t.ring) && passable(t));
+      const waiting = inRings.filter((t) => t.object?.kind === 'event' && t.object.eventId === null && !t.object.done);
+      const free = inRings.filter((t) => t.object === null && hexDistance(t.hex, map.lair) > 3);
+      const pool = waiting.length > 0 ? waiting : free;
+      if (pool.length === 0) break;
+      rng.pick(pool).object = { kind: 'event', eventId: site.eventId, done: false };
+    }
+  }
+}
+
+/** Keeps only `keep` of the event sites left to chance, picked at random; the others go. */
+function thinEventSites(map: HexMap, keep: number, seed: number): void {
+  const rng = new Rng(seed);
+  const open = [...map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null);
+  while (open.length > keep) open.splice(rng.int(0, open.length - 1), 1)[0]!.object = null;
+}
+
+/**
+ * A Cinderkin shaft next to `at` (or on it, when no neighbour is free): stairs down that no seal stops. Null on the
+ * deepest level, or when there is nowhere to open it.
+ */
+export function openShaft(state: RunState, rules: RunRules, at: Hex): Hex | null {
+  if (depthNow(state) >= lowestLevel(rules) || state.hydra.layer === 'surface') return null;
+  const map = levelOf(state).map;
+  const spots = [...hexNeighbors(at), at].map((h) => map.tiles.get(hexKey(h))).filter((t): t is Tile => t !== undefined && (rules.terrain[t.terrain].moveCost ?? null) !== null);
+  const spot = spots.find((t) => t.object === null) ?? spots.find((t) => t.object?.kind === 'event' && t.object.done) ?? map.tiles.get(hexKey(at));
+  if (!spot) return null;
+  spot.object = { kind: 'stairs', down: true, shaft: true };
+  const visibility = visibilityOf(state);
+  if (!visibility.has(hexKey(spot.hex))) visibility.set(hexKey(spot.hex), 'remembered');
+  return spot.hex;
+}
+
+/** Where the stairs of one kind stand on a map (the real stairs before a Cinderkin shaft). */
 function stairsOn(map: HexMap, down: boolean): Hex | null {
-  for (const tile of map.tiles.values()) if (tile.object?.kind === 'stairs' && tile.object.down === down) return tile.hex;
-  return null;
+  let shaft: Hex | null = null;
+  for (const tile of map.tiles.values()) {
+    if (tile.object?.kind !== 'stairs' || tile.object.down !== down) continue;
+    if (!tile.object.shaft) return tile.hex;
+    shaft ??= tile.hex;
+  }
+  return shaft;
 }
 
 type StairsObject = Extract<MapObject, { kind: 'stairs' }>;
@@ -109,20 +159,22 @@ function stairsHere(state: RunState): StairsObject | null {
 }
 
 /**
- * Is the way down to `level` open? Down to -2 only once a Great Burning is survived (a new act); deeper, by what
- * depths.json says (TODO(design): keys from quests on the level above).
+ * Is the way down to `level` open? By what depths.json says: always, once a Great Burning is survived (a new act),
+ * or once a story flag is set (a key from a quest on the level above).
  */
 export function levelOpen(state: RunState, level: number, rules: RunRules): boolean {
   const depth = depthLevelRules(level, rules);
   if (!depth) return false;
-  return depth.opensWith === 'always' || state.order.act >= 2;
+  if (depth.opensWith === 'always') return true;
+  if (depth.opensWith === 'flag') return depth.opensWithFlag !== null && state.story.flags.includes(depth.opensWithFlag);
+  return state.order.act >= 2;
 }
 
 /** Can she go up or down the stairs she stands on? */
 export function canUseStairs(state: RunState, rules: RunRules): StairsCheck {
   const stairs = stairsHere(state);
   if (state.over || !stairs) return { can: false, why: 'notOnStairs' };
-  if (stairs.down && !levelOpen(state, depthNow(state) + 1, rules)) return { can: false, why: 'sealed' };
+  if (stairs.down && !stairs.shaft && !levelOpen(state, depthNow(state) + 1, rules)) return { can: false, why: 'sealed' };
   if (state.hydra.movementLeft < rules.depths.stairsMovement) return { can: false, why: 'noMovement' };
   return { can: true };
 }

@@ -122,6 +122,44 @@
         "mistRadius": 2,
         "bodySlowMultiplier": 1.5
       }
+    },
+    "discordantBrother": {
+      "//": "The Discordant (GAME_DESIGN.md §1): people of the deep who hear the Serpent's song and do not understand it. A Brother fights badly and hums while he does it. Only in battles an event starts (the deeper levels, Piotr 2026-12-22). TODO(design): all numbers.",
+      "displayName": "Discordant Brother",
+      "maxHp": 60,
+      "armor": 0,
+      "stepSeconds": 0.85,
+      "attack": { "damage": 3, "cooldownSeconds": 2.4, "range": 1 },
+      "behavior": "fighter"
+    },
+    "oneCoilZealot": {
+      "//": "The One Coil believe the Serpent is one, so a hydra is an abomination with too many heads. They go for the heads. TODO(design): all numbers.",
+      "displayName": "One Coil Zealot",
+      "maxHp": 90,
+      "armor": 1,
+      "stepSeconds": 0.75,
+      "attack": { "damage": 6, "cooldownSeconds": 2.5, "range": 1 },
+      "bonusDamageVsHeads": 1.5,
+      "behavior": "headhunter"
+    },
+    "cinderMite": {
+      "//": "The Cinderkin (GAME_DESIGN.md §1): insects of hot rock that eat heat. A handful of them hot enough to seal a neck. TODO(design): all numbers.",
+      "displayName": "Cinderkin Swarm",
+      "maxHp": 40,
+      "armor": 0,
+      "stepSeconds": 0.6,
+      "attack": { "damage": 2, "cooldownSeconds": 2, "range": 1 },
+      "cauterizeSeconds": 3,
+      "behavior": "torchbearer"
+    },
+    "cinderDrone": {
+      "//": "A single big Cinderkin, the kind that wanders the Ash Veins alone. Slow, heavy, not looking for a fight. TODO(design): all numbers.",
+      "displayName": "Cinderkin Drone",
+      "maxHp": 160,
+      "armor": 2,
+      "stepSeconds": 1.3,
+      "attack": { "damage": 10, "cooldownSeconds": 3.2, "range": 1 },
+      "behavior": "fighter"
     }
   },
   "encounterGroups": [
@@ -145,6 +183,11 @@
     { "id": "censerProcession", "tier": 2, "weight": 1, "orderOnly": true, "members": ["censerPriest", "manAtArms", "manAtArms", "torchbearer"] },
     { "id": "castleGate", "tier": 3, "weight": 1, "orderOnly": true, "members": ["knight", "manAtArms", "manAtArms", "crossbowman", "crossbowman", "brazierBearer"] },
     { "id": "castleCloister", "tier": 3, "weight": 1, "orderOnly": true, "members": ["censerPriest", "censerPriest", "headhunter", "torchbearer", "torchbearer", "titheCollector"] },
-    { "id": "castleCathedral", "tier": 3, "weight": 1, "orderOnly": true, "members": ["grandMaster", "knight", "censerPriest", "torchbearer", "manAtArms"] }
+    { "id": "castleCathedral", "tier": 3, "weight": 1, "orderOnly": true, "members": ["grandMaster", "knight", "censerPriest", "torchbearer", "manAtArms"] },
+    { "id": "discordantMob", "tier": 1, "weight": 1, "eventOnly": true, "members": ["discordantBrother", "discordantBrother", "discordantBrother"] },
+    { "id": "oneCoilWardens", "tier": 2, "weight": 1, "eventOnly": true, "members": ["oneCoilZealot", "oneCoilZealot", "discordantBrother"] },
+    { "id": "oneCoilReliquary", "tier": 2, "weight": 1, "eventOnly": true, "members": ["oneCoilZealot", "oneCoilZealot", "oneCoilZealot", "discordantBrother", "discordantBrother"] },
+    { "id": "cinderSwarmAngry", "tier": 2, "weight": 1, "eventOnly": true, "members": ["cinderMite", "cinderMite", "cinderMite", "cinderMite"] },
+    { "id": "cinderDroneAlone", "tier": 3, "weight": 1, "eventOnly": true, "members": ["cinderDrone", "cinderMite", "cinderMite"] }
   ]
 }

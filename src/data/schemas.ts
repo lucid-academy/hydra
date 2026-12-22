@@ -319,6 +319,8 @@ export const enemiesSchema = section({
         members: z.array(z.string()).min(1),
         // Only the Order brings this group (order.json): it never waits on the map as an encounter.
         orderOnly: z.boolean().optional(),
+        // Only an event's battle brings this group (events.json "battle"): it never waits on the map either.
+        eventOnly: z.boolean().optional(),
       }),
     )
     .min(1),
@@ -1009,6 +1011,7 @@ const storyConditionsSchema = section({
   mutations: z.array(z.string().min(1)).optional(),
   inheritedAtLeast: z.number().int().min(0).optional(),
   motherKilledBy: z.array(z.string().min(1)).optional(),
+  levels: z.array(z.number().int().min(1).max(6)).optional(),
 });
 const speakerSchema = z
   .string()
@@ -1050,6 +1053,7 @@ export interface EventOutcomeData {
   dialogue?: string;
   newHead?: string;
   bore?: boolean;
+  shaft?: boolean;
   mutation?: string;
   then?: EventStageData;
   lead?: { '//'?: string; event: string; distance: [number, number] };
@@ -1092,6 +1096,8 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   dialogue: z.string().min(1).optional(),
   newHead: z.string().min(1).optional(),
   bore: z.boolean().optional(),
+  // A shaft straight down to the level below opens where the event is, sealed or not (the Cinderkin shortcut).
+  shaft: z.boolean().optional(),
   mutation: z.string().min(1).optional(),
   // The story goes on: a next scene of the same event, with its own choices.
   then: z.lazy(() => eventStageSchema).optional(),
@@ -1131,6 +1137,7 @@ export const eventsSchema = section({
       weight: z.number().positive().optional(),
       once: z.boolean().optional(),
       byLeadOnly: z.boolean().optional(),
+      mapFigure: z.string().min(1).optional(),
       conditions: storyConditionsSchema.optional(),
       drawChoices: z.number().int().min(1).optional(),
       choices: z.array(eventChoiceSchema).min(1),
@@ -1523,6 +1530,9 @@ export const manifestSchema = z
   .strict();
 
 export type Balance = z.infer<typeof balanceSchema>;
+/** An event put on a level when it is made: on `count` of the event sites in these rings (events.json, by id). */
+const depthSiteSchema = section({ event: z.string().min(1), rings: z.array(z.number().int().min(1)).min(1), count: z.number().int().min(1).optional() });
+
 /** The depth levels below -1 (depths.json, GAME_DESIGN.md §5.1). */
 export const depthsSchema = section({
   stairsDownRing: z.number().int().min(1),
@@ -1530,15 +1540,19 @@ export const depthsSchema = section({
   levels: z
     .array(
       section({
-        level: z.number().int().min(2).max(5),
+        level: z.number().int().min(2).max(6),
         name: z.string().min(1),
-        opensWith: z.enum(['greatBurning', 'always']),
+        opensWith: z.enum(['greatBurning', 'always', 'flag']),
+        opensWithFlag: z.string().min(1).optional(),
         landingBiome: z.string().min(1),
         encounterTierBonus: z.number().int(),
         rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
+        sites: z.array(depthSiteSchema).optional(),
+        randomEventSites: z.number().int().min(0).optional(),
       }),
     )
     .min(1),
+  levelOneSites: z.array(depthSiteSchema).optional(),
   texts: section({
     stairsDownName: z.string().min(1),
     stairsDownText: z.string().min(1),
@@ -1553,10 +1567,14 @@ export const depthsSchema = section({
     wentDown: z.string().min(1),
     wentUp: z.string().min(1),
     levelLabel: z.string().min(1),
+    shaftName: z.string().min(1),
+    shaftText: z.string().min(1),
+    shaftOpened: z.string().min(1),
   }),
 }).superRefine((data, ctx) => {
   data.levels.forEach((l, i) => {
     if (l.level !== i + 2) ctx.addIssue({ code: 'custom', path: ['levels', i, 'level'], message: `levels go down one by one from 2 (-2): expected ${i + 2}` });
+    if (l.opensWith === 'flag' && !l.opensWithFlag) ctx.addIssue({ code: 'custom', path: ['levels', i, 'opensWithFlag'], message: 'opensWith "flag" needs opensWithFlag: the flag that opens the stairs down' });
   });
 });
 
