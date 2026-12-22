@@ -17,11 +17,12 @@ import flagsJson from './flags.json';
 import orderJson from './order.json';
 import broodJson from './brood.json';
 import surfaceJson from './surface.json';
+import depthsJson from './depths.json';
 import castleJson from './castle.json';
 import soundsJson from './sounds.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, soundsSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -38,6 +39,7 @@ import type {
   ShrinesData,
   SurfaceData,
   CastleData,
+  DepthsData,
   SoundsData,
   EnemiesData,
   GameText,
@@ -66,6 +68,7 @@ export interface GameData {
   order: OrderData;
   brood: BroodData;
   surface: SurfaceData;
+  depths: DepthsData;
   castle: CastleData;
   sounds: SoundsData;
 }
@@ -90,6 +93,7 @@ export function loadGameData(): GameData {
     order: validateData('src/data/order.json', orderSchema, orderJson),
     brood: validateData('src/data/brood.json', broodSchema, broodJson),
     surface: validateData('src/data/surface.json', surfaceSchema, surfaceJson),
+    depths: validateData('src/data/depths.json', depthsSchema, depthsJson),
     castle: validateData('src/data/castle.json', castleSchema, castleJson),
     sounds: validateData('src/data/sounds.json', soundsSchema, soundsJson),
   };
@@ -100,7 +104,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'castle' | 'sounds'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -130,7 +134,8 @@ export function checkCrossReferences(
       if (!tiers.has(group.tier)) problems.push(`  - src/data/enemies.json, encounterGroups ${group.id}: tier ${group.tier} is in no ring (balance.json undergroundGenerator.rings)`);
     }
   }
-  if (data.balance && data.biomes && data.world) problems.push(...worldProblems(data.balance, data.biomes, data.world, data.heads));
+  if (data.balance && data.biomes && data.world) problems.push(...worldProblems(data.balance, data.biomes, data.world, data.heads, data.depths));
+  if (data.balance && data.biomes && data.depths) problems.push(...depthProblems(data.balance, data.biomes, data.depths));
   if (data.order && data.enemies && data.balance && data.mutations) problems.push(...orderProblems(data.order, data.enemies, data.balance, data.mutations));
   if (data.surface && data.order && data.enemies && data.mutations) problems.push(...surfaceProblems(data.surface, data.order, data.enemies, data.mutations, data.heads));
   if (data.castle && data.enemies) problems.push(...castleProblems(data.castle, data.enemies, data.surface, statuses));
@@ -393,8 +398,29 @@ function surfaceProblems(surface: SurfaceData, order: OrderData, enemies: Enemie
   return problems;
 }
 
+/** The deeper levels (depths.json) use biomes that exist, with as many rings as level -1 (balance.json). */
+function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData): string[] {
+  const problems: string[] = [];
+  const ringCount = balance.undergroundGenerator.rings.length;
+  const known = Object.keys(biomes.biomes).filter((id) => id !== biomes.surfaceBiome);
+  const where = (path: string, message: string) => problems.push(`  - src/data/depths.json, ${path}: ${message}`);
+  const check = (path: string, id: string) => {
+    if (!known.includes(id)) where(path, `unknown biome "${id}"; known (from biomes.json, the surface aside): ${known.join(', ')}`);
+  };
+  if (depths.stairsDownRing > ringCount) where('stairsDownRing', `there is no ring ${depths.stairsDownRing} (rings: ${ringCount})`);
+  depths.levels.forEach((level, i) => {
+    check(`levels.${i}.landingBiome`, level.landingBiome);
+    if (level.rings.length !== ringCount) where(`levels.${i}.rings`, `needs ${ringCount} rings, like balance.json undergroundGenerator.rings (now ${level.rings.length})`);
+    level.rings.forEach((ring, k) => {
+      ring.mainBiomes.forEach((id, b) => check(`levels.${i}.rings.${k}.mainBiomes.${b}`, id));
+      for (const id of Object.keys(ring.patchBiomes)) check(`levels.${i}.rings.${k}.patchBiomes`, id);
+    });
+  });
+  return problems;
+}
+
 /** The rings (balance.json) and the world's places and thresholds (world.json) must use biomes, kinds and head classes that exist. */
-function worldProblems(balance: Balance, biomes: BiomesData, world: WorldData, heads: HeadsData): string[] {
+function worldProblems(balance: Balance, biomes: BiomesData, world: WorldData, heads: HeadsData, depths: DepthsData | undefined): string[] {
   const problems: string[] = [];
   const gen = balance.undergroundGenerator;
   const ringBiomes = Object.keys(biomes.biomes).filter((id) => id !== biomes.lairBiome && id !== biomes.surfaceBiome);
@@ -412,7 +438,8 @@ function worldProblems(balance: Balance, biomes: BiomesData, world: WorldData, h
     }
   });
   for (const id of ringBiomes) {
-    if (!gen.rings.some((r) => r.mainBiomes.includes(id))) where('balance.json', 'undergroundGenerator.rings', `biome "${id}" is the main biome of no ring`);
+    const deep = (depths?.levels ?? []).some((l) => l.rings.some((r) => r.mainBiomes.includes(id)));
+    if (!deep && !gen.rings.some((r) => r.mainBiomes.includes(id))) where('balance.json', 'undergroundGenerator.rings', `biome "${id}" is the main biome of no ring (nor of a deeper level's ring in depths.json)`);
   }
   const ringCount = gen.rings.length;
   for (const k of [gen.passages.firstRing, ...gen.passages.secondRings]) {

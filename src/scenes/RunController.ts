@@ -25,6 +25,9 @@ import {
   isNight,
   layEgg,
   leavePlace,
+  levelOf,
+  lowestLevel,
+  makeLevel,
   lookAround,
   mapOf,
   moveHydra,
@@ -40,6 +43,7 @@ import {
   startCondition,
   storyDialogue,
   usePassage,
+  useStairs,
   stormCastle,
   visibilityOf,
   workThreshold,
@@ -110,6 +114,11 @@ export class RunController extends Phaser.Events.EventEmitter {
   /** Up or down the Passage whose panel is open. */
   usePassage(): void {
     this.publish(usePassage(this.state, this.rules));
+  }
+
+  /** Down or up the stairs whose panel is open (GAME_DESIGN.md §5.1). */
+  useStairs(): void {
+    this.publish(useStairs(this.state, this.rules));
   }
 
   /** Exhale Mist, on the surface. */
@@ -279,7 +288,7 @@ export class RunController extends Phaser.Events.EventEmitter {
   placeNear(kind: string): void {
     const { hydra } = this.state;
     const map = mapOf(this.state);
-    const from = hydra.layer === 'surface' ? (this.state.surface.map.passages[0] ?? hydra.position) : this.state.map.lair;
+    const from = hydra.layer === 'surface' ? (this.state.surface.map.passages[0] ?? hydra.position) : levelOf(this.state).map.lair;
     const matches = (object: MapObject | null): boolean =>
       object?.kind === kind ||
       (object?.kind === 'settlement' && object.settlementId === kind) ||
@@ -387,6 +396,19 @@ export class RunController extends Phaser.Events.EventEmitter {
     // Moisture to breathe mist with, as if she had gathered some below.
     state.resources.moisture = Math.max(state.resources.moisture, 20);
     state.surface.nextPatrolTurn ??= state.turn + this.rules.surface.order.patrols.firstOnTurn;
+    lookAround(state, this.rules, []);
+  }
+
+  /** For `?depth=2`: the hydra starts on that depth level, where its stairs up stand (every level above made too). Testing only. */
+  depthForTest(level: number): void {
+    const { state } = this;
+    const to = Math.min(level, lowestLevel(this.rules));
+    if (to < 2) return;
+    for (let l = 2; l <= to; l++) state.depths.levels[String(l)] ??= makeLevel(state, l, this.rules);
+    state.depths.level = to;
+    state.depths.deepest = Math.max(state.depths.deepest, to);
+    state.hydra.layer = 'deep';
+    state.hydra.position = levelOf(state).map.lair;
     lookAround(state, this.rules, []);
   }
 

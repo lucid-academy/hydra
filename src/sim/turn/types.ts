@@ -609,6 +609,30 @@ export interface BiomeMapRule {
   sporeClouds?: { size: number; thickerThan: number; driftPerTurn: number; seenWithin: number };
 }
 
+/** A deeper level of the underground (depths.json, GAME_DESIGN.md §5.1). */
+export interface DepthLevelRules {
+  /** 2 to 5: the level -2 to -5. */
+  level: number;
+  name: string;
+  /** What opens the stairs down to this level: a survived Great Burning (a new act), or nothing (always open). */
+  opensWith: 'greatBurning' | 'always';
+  /** The biome around the stairs where the hydra comes down (in place of the lair's swamp). */
+  landingBiome: string;
+  /** Each ring's own biomes and the biomes of its patches, from the first ring out. */
+  rings: ReadonlyArray<{ mainBiomes: readonly string[]; patchBiomes: ReadonlyArray<{ id: string; weight: number }> }>;
+  /** Added to every encounter's tier on this level (the deeper, the stranger). */
+  encounterTierBonus: number;
+}
+
+export interface DepthRules {
+  /** The levels below -1, from -2 down. */
+  levels: readonly DepthLevelRules[];
+  /** Which ring of a level the stairs down are in (1 = the first). */
+  stairsDownRing: number;
+  /** Movement points it takes to go down or up the stairs. */
+  stairsMovement: number;
+}
+
 export interface RunRules {
   movementPointsPerTurn: number;
   sightRangeHexes: number;
@@ -659,6 +683,7 @@ export interface RunRules {
   brood: BroodRules;
   experience: HeadExperienceRules;
   surface: SurfaceRules;
+  depths: DepthRules;
   castle: CastleRules;
 }
 
@@ -702,6 +727,28 @@ export interface HeardEcho {
   mark: Hex;
   placeId: string | null;
   biome: string;
+}
+
+/**
+ * One level of the underground, with what the hydra knows of it. Level -1 is the RunState itself (map, visibility,
+ * echoes, draughtsFelt, hotUntil); the deeper ones are in RunState.depths.
+ */
+export interface UndergroundLevel {
+  map: HexMap;
+  visibility: Visibility;
+  echoes: HeardEcho[];
+  draughtsFelt: string[];
+  hotUntil: Record<string, number>;
+}
+
+/** The deeper levels (GAME_DESIGN.md §5.1): made when the hydra first goes down to them. */
+export interface DepthsState {
+  /** The level the hydra is on while her layer is `deep` (2 = level -2); the last deep one she was on otherwise. */
+  level: number;
+  /** Levels made so far, by number ("2" to "5"). */
+  levels: Record<string, UndergroundLevel>;
+  /** The deepest level she has stood on (1 = only -1). */
+  deepest: number;
 }
 
 export interface RunState {
@@ -751,6 +798,7 @@ export interface RunState {
   order: OrderState;
   lair: LairState;
   surface: SurfaceState;
+  depths: DepthsState;
 }
 
 /** The event the hydra stands at (GAME_DESIGN.md §10). */
@@ -847,8 +895,10 @@ export type RunEvent =
   | { type: 'turnEnded'; turn: number }
   /** She stood on a Passage: its panel opened. */
   | { type: 'passageReached'; at: Hex; layer: Layer }
-  /** She went up or down a Passage: now on `layer`. */
-  | { type: 'climbed'; layer: Layer; at: Hex }
+  /** She reached stairs to another depth level (their panel opens). */
+  | { type: 'stairsReached'; at: Hex; down: boolean }
+  /** She went up or down a Passage, or stairs (then `level` is the depth level she is on now, 1 for -1, and `down` says which way). */
+  | { type: 'climbed'; layer: Layer; at: Hex; level?: number; down?: boolean }
   /** Exhale Mist: mist now lies on these hexes (or was breathed ahead of her on the way: in `moved`). */
   | { type: 'mistExhaled'; hexes: Hex[]; moisture: number }
   /** Mist breathed ahead of her, step by step, on the way she walked. */

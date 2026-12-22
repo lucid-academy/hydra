@@ -28,6 +28,7 @@ import {
   canLayEgg,
   canOpenSealed,
   canUsePassage,
+  canUseStairs,
   canWorkThreshold,
   hasMist,
   hiddenUnlessWithin,
@@ -72,6 +73,7 @@ const SEALED_WAY = '__sealed:';
 const LAIR = { rest: '__lair:rest', lay: '__lair:lay', next: '__lair:next', defender: '__lair:defender', scout: '__lair:scout', hide: '__lair:hide' } as const;
 /** Action id in a Passage's panel: up, or down. */
 const PASSAGE = '__passage';
+const STAIRS = '__stairs';
 /** Action id in the castle's panel: storm its next part. */
 const CASTLE_STORM = '__castle:storm';
 const ALERT_BAR_WIDTH = 100;
@@ -204,6 +206,7 @@ export class HudScene extends Phaser.Scene {
       (id) => {
         if (id === WORK_THRESHOLD) this.run.workThreshold();
         else if (id === PASSAGE) this.run.usePassage();
+        else if (id === STAIRS) this.run.useStairs();
         else if (id === CASTLE_STORM) this.run.stormCastle();
         else if (id.startsWith('__lair:')) this.lairAction(id);
         else if (id.startsWith(SEALED_WAY)) this.run.openSealed(Number(id.slice(SEALED_WAY.length)));
@@ -444,6 +447,13 @@ export class HudScene extends Phaser.Scene {
     const mist = palette.mist;
     switch (event.type) {
       case 'climbed':
+        if (event.level !== undefined) {
+          const { depths } = getContext(this).data;
+          const level = depths.levels.find((l) => l.level === event.level);
+          const said = event.down ? depths.texts.wentDown : depths.texts.wentUp;
+          this.toast(fill(said, { level: event.level, name: level?.name ?? '' }), palette.underground.bioluminescence);
+          break;
+        }
         this.toast(event.layer === 'surface' ? words.climbedUp : words.wentDown, event.layer === 'surface' ? '#e8e0c0' : palette.underground.bioluminescence);
         break;
       case 'mistExhaled':
@@ -667,13 +677,15 @@ export class HudScene extends Phaser.Scene {
     if (this.run.animating) return;
     const { state, rules } = this.run;
     const { biomes, text, palette } = getContext(this).data;
-    const tile = state.hydra.layer === 'underground' ? state.map.tiles.get(hexKey(state.hydra.position)) : undefined;
+    const tile = state.hydra.layer !== 'surface' ? tileHere(state, state.hydra.position) : undefined;
     const biome = tile ? biomes.biomes[tile.biome] : undefined;
     this.landText.setVisible(biome !== undefined);
     if (!biome) return;
     const within = hiddenUnlessWithin(state, rules);
     const hidden = Number.isFinite(within) ? (within <= 1 ? text.hud.hiddenNextTo : fillText(text.hud.hiddenWithin, { n: within })) : null;
-    this.landText.setText([biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
+    // Below level -1 the line starts with the level (GAME_DESIGN.md §5.1).
+    const level = state.hydra.layer === 'deep' ? fillText(getContext(this).data.depths.texts.levelLabel, { level: state.depths.level }) : null;
+    this.landText.setText([level, biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
     this.landText.setColor(hidden ? palette.underground.bioluminescence : '#e8e0c0');
   }
 
@@ -725,6 +737,27 @@ export class HudScene extends Phaser.Scene {
       result: null,
       leave: text.place.leaveButton,
       actions: [{ id: PASSAGE, label: up ? surface.texts.climbUp : surface.texts.goDown, enabled: check.can, why: check.can || check.why !== 'noMovement' ? null : surface.texts.noMovement }],
+    };
+  }
+
+  /** Stairs to another depth level (GAME_DESIGN.md §5.1): down (sealed until the way opens) or back up. */
+  private stairsView(): PlacePanelView {
+    const { text, depths } = getContext(this).data;
+    const { state, rules } = this.run;
+    const object = tileHere(state, state.hydra.position)?.object;
+    const down = object?.kind === 'stairs' && object.down;
+    const check = canUseStairs(state, rules);
+    const words = depths.texts;
+    const why = check.can ? null : check.why === 'sealed' ? words.sealed : check.why === 'noMovement' ? words.noMovement : null;
+    return {
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: down ? 'map_stairs_down' : 'map_stairs_up' },
+      kind: down ? words.kindDown : words.kindUp,
+      name: down ? words.stairsDownName : words.stairsUpName,
+      text: down ? words.stairsDownText : words.stairsUpText,
+      status: null,
+      result: null,
+      leave: text.place.leaveButton,
+      actions: [{ id: STAIRS, label: down ? words.goDown : words.goUp, enabled: check.can, why }],
     };
   }
 
@@ -868,6 +901,7 @@ export class HudScene extends Phaser.Scene {
 
     if (state.pendingPlace && state.hydra.layer === 'underground' && hexKey(state.pendingPlace) === hexKey(state.map.lair)) return this.lairView();
     if (state.pendingPlace && tileHere(state, state.pendingPlace)?.object?.kind === 'passage') return this.passageView();
+    if (state.pendingPlace && tileHere(state, state.pendingPlace)?.object?.kind === 'stairs') return this.stairsView();
     if (castlePanelOpen(state)) return this.castleView();
 
     const place = pendingPlaceTile(state);

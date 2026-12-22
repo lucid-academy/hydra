@@ -1,0 +1,71 @@
+{
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; always = open (TODO(design): keys from quests on the level above). encounterTierBonus: added to every encounter's tier on the level. Biome names and the level names are working names, TODO(design).",
+  "stairsDownRing": 3,
+  "stairsMovement": 2,
+  "levels": [
+    {
+      "level": 2,
+      "name": "The Discordant Workings",
+      "opensWith": "greatBurning",
+      "landingBiome": "discordantWorkings",
+      "encounterTierBonus": 0,
+      "rings": [
+        { "mainBiomes": ["discordantWorkings"], "patchBiomes": { "saltMines": 50, "fungalDeeps": 50 } },
+        { "mainBiomes": ["saltMines", "fungalDeeps"], "patchBiomes": { "discordantWorkings": 100 } },
+        { "mainBiomes": ["discordantWorkings"], "patchBiomes": { "saltMines": 40, "fungalDeeps": 40, "ashVeins": 20 } }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "The Ash Veins",
+      "opensWith": "always",
+      "landingBiome": "ashVeins",
+      "encounterTierBonus": 0,
+      "rings": [
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "discordantWorkings": 60, "fungalDeeps": 40 } },
+        { "mainBiomes": ["ashVeins", "discordantWorkings"], "patchBiomes": { "fungalDeeps": 100 } },
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hiveCathedrals": 60, "hushedRuins": 40 } }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "The Hive Cathedrals",
+      "opensWith": "always",
+      "landingBiome": "ashVeins",
+      "encounterTierBonus": 0,
+      "rings": [
+        { "mainBiomes": ["ashVeins"], "patchBiomes": { "hiveCathedrals": 100 } },
+        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "ashVeins": 60, "hushedRuins": 40 } },
+        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "hushedRuins": 100 } }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "The Hushed Cities",
+      "opensWith": "always",
+      "landingBiome": "hiveCathedrals",
+      "encounterTierBonus": 0,
+      "rings": [
+        { "mainBiomes": ["hiveCathedrals"], "patchBiomes": { "hushedRuins": 100 } },
+        { "mainBiomes": ["hushedRuins", "hiveCathedrals"], "patchBiomes": { "ashVeins": 100 } },
+        { "mainBiomes": ["hushedRuins"], "patchBiomes": { "hiveCathedrals": 100 } }
+      ]
+    }
+  ],
+  "texts": {
+    "//": "What the stairs' panel and the messages say. {level} is the level's number (2 for -2), {name} its name.",
+    "stairsDownName": "Stairs Down",
+    "stairsDownText": "Steps cut by someone with very regular habits. They go down further than is polite.",
+    "stairsUpName": "Stairs Up",
+    "stairsUpText": "The way you came. The air up there smells faintly of home and of the Order.",
+    "kindDown": "A way down",
+    "kindUp": "A way up",
+    "goDown": "Go down",
+    "goUp": "Go up",
+    "sealed": "Sealed. Something below is not ready for you.",
+    "noMovement": "Not enough movement left this turn",
+    "wentDown": "Level -{level}: {name}",
+    "wentUp": "Back up to level -{level}",
+    "levelLabel": "Level -{level}"
+  }
+}

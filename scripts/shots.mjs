@@ -392,6 +392,19 @@ const SHOTS = [
     await goTo(page, shrine);
     await readThroughToShrine(page);
   } },
+  // The depth levels (GAME_DESIGN.md §5.1): the stairs down on -1 (sealed before a Great Burning), and level -2.
+  { name: 'depth-stairs-sealed', query: '?seed=123&scene=map&near=stairs', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const target = points.find((p) => p.object === 'stairs');
+    if (!target) throw new Error('No stairs next to the hydra');
+    await goTo(page, target);
+    await waitForPanel(page);
+    await page.waitForTimeout(300);
+  } },
+  { name: 'depth-landing', query: '?seed=123&scene=map&depth=2', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-world', query: '?seed=123&scene=map&depth=2&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-5-world', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   // The surface (M4).
   { name: 'surface-start', query: '?seed=123&scene=map&surface=1&debug=1', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'surface-world', query: '?seed=123&scene=map&surface=1&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },

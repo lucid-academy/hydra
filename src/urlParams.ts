@@ -36,6 +36,8 @@
 //   ?castle=2     with ?scene=battle: the test battle is that part of the castle's assault (castle.json parts, from 0;
 //                 the last has the Eternal Flame); with ?scene=map: the castle's gate stands open and that many parts
 //                 are taken (with ?surface=1&near=castle she starts at its walls)
+//   ?depth=2      with ?scene=map: the hydra starts on that depth level (2 = level -2, GAME_DESIGN.md §5.1), where she
+//                 comes down its stairs (with ?near=, next to the nearest of that kind down there, e.g. stairs)
 //   ?terraces=1   a look to try: the ground of the underground map rises in terraces (only drawn, see mapGround.ts)
 // A URL with any of these but seed, debug, speed, zoom and terraces is a test: the saved game is neither loaded nor saved
 // (testUrl). ?seed= alone picks the world of a lineage started from the title.
@@ -93,6 +95,8 @@ export interface UrlParams {
   ults: boolean;
   /** Start on the surface. */
   surface: boolean;
+  /** Start on this depth level (2 to 5), or null for level -1. */
+  depth: number | null;
   /** Start at nightfall. */
   night: boolean;
   /** On the surface, with no mist under her. */
@@ -142,6 +146,7 @@ export function parseUrlParams(search: string): UrlParams {
     mutations: list('mutations'),
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
+    depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 5 ? Number(params.get('depth')) : null,
     night: params.get('night') === '1' || params.get('night') === 'true',
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
@@ -177,6 +182,7 @@ export function testUrl(params: UrlParams): boolean {
     params.mutations.length > 0 ||
     params.ults ||
     params.surface ||
+    params.depth !== null ||
     params.night ||
     params.exposed ||
     params.castle !== null

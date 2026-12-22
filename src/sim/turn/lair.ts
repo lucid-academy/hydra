@@ -8,7 +8,7 @@ import { hexesSeenFrom } from '../map';
 import { Rng } from '../rng';
 import { waysFrom, pathTo } from './order';
 import type { BroodlingRole, Egg, LairState, RunEvent, RunRules, RunState, Scout } from './types';
-import { hydraOn, tileAt } from './world';
+import { hydraOn, tileOn } from './world';
 
 /** The lair a hydra hatches into: her mother's eggs (startingEggs of them), each with its share of her mutations. */
 export function newLair(state: RunState, rules: RunRules): LairState {
@@ -145,7 +145,7 @@ function scoutAhead(state: RunState, scout: Scout, rules: RunRules, events: RunE
   const walked: Hex[] = [];
   let left = rules.brood.scouts.movement;
   for (const step of pathTo(ways, goal.at)) {
-    const cost = rules.terrain[tileAt(state, step)!.terrain].moveCost ?? Infinity;
+    const cost = rules.terrain[tileOn(state, 'underground', step)!.terrain].moveCost ?? Infinity;
     if (cost > left) break;
     left -= cost;
     walked.push(step);
