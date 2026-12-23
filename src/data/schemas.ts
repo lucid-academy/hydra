@@ -975,6 +975,8 @@ export const textSchema = z
       bookLandFound: z.string().min(1),
       bookLandUnknown: z.string().min(1),
       landDiscovered: z.string().min(1),
+      /** Under the card of a land an earlier hydra found, the first time this one enters it. */
+      landKnown: z.string().min(1),
       backButton: z.string().min(1),
       hudName: z.string().min(1),
       mutationGained: z.string().min(1),
