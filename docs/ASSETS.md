@@ -32,7 +32,7 @@ General rules for all graphics (use them in every image-generator prompt):
 
 ## title_illustration
 
-The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored unchanged in `public/images/title_illustration.png` outside the pixel art importer. It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
+The v2 title screen uses Piotr's original opaque 1672×941 painting, one frame, stored in `public/images/title_illustration.png` outside the pixel art importer. Its one change: the second, spiny neck painted behind the long-tongued head (one head on two necks once they move) is filled with the sky plate, with a dark rim on the remaining neck (2026-12-23). The untouched original is in [art/archive/2026-12-23-title](../art/archive/2026-12-23-title/public/title_illustration.png). It fills the 640×360 layout with smooth filtering and a centred crop. The painting carries no text. The game places the name and subtitle in the clouds between the hydra and tree, and the menu below the figures.
 
 Hand-traced masks isolate all eight heads and their necks. Eye glows follow the heads, and breath and drops start at the moving mouths. With reduced motion enabled, the game shows the static original.
 
