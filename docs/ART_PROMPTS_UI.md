@@ -15,12 +15,12 @@ Klimat: starożytna pieczęć z Ameryki Południowej i Mezoameryki (rzeźbiony k
 
 | Plik | W grze (jednostki ekranu) | Co to jest |
 |---|---|---|
-| `ui_seal_goOn.png` | 32×32 | Go on: idź dalej zaznaczoną trasą |
-| `ui_seal_wait.png` | 32×32 | Wait: oko tuż nad wodą |
-| `ui_seal_meditate.png` | 32×32 | Meditate: zwinięty wąż, spirala |
-| `ui_seal_lair.png` | 32×32 | Lair: jama w błocie z dwoma jajami |
-| `ui_seal_find.png` | 32×32 | Find: trzy szyje z jednego ciała |
-| `ui_seal_endTurn.png` | 54×54 | End Turn: duża pieczęć z małą klepsydrą, pod nią miejsce na napis END TURN |
+| `ui_seal_goOn.png` | 30×30 | Go on: idź dalej zaznaczoną trasą |
+| `ui_seal_wait.png` | 30×30 | Wait: oko tuż nad wodą |
+| `ui_seal_meditate.png` | 30×30 | Meditate: zwinięty wąż, spirala |
+| `ui_seal_lair.png` | 30×30 | Lair: jama w błocie z dwoma jajami |
+| `ui_seal_find.png` | 30×30 | Find: trzy szyje z jednego ciała |
+| `ui_seal_endTurn.png` | 58×58 | End Turn: duża pieczęć z małą klepsydrą, pod nią miejsce na napis END TURN |
 | `ui_seal_menu.png` | 26×26 | Menu: trzy poziome kreski |
 | `ui_seal_zoomIn.png` / `ui_seal_zoomOut.png` | 28×28 | Lupa z plusem / z minusem |
 | `ui_ring.png` | 136×136 | Pierścień zwiniętego węża wokół End Turn, na którym leżą pieczęcie |
@@ -42,7 +42,7 @@ Interface piece, not a map object: seen straight on, flat front view, no perspec
 A style sheet for the game's interface, on a 1536 by 1024 canvas: three round seals of different sizes in a row (large, medium, small), each with a different glyph (a serpent biting its tail, a spiral, an eye above water lines), plus below them a short straight section of a bronze-scaled serpent body and a strip of the stepped fret rim pattern on its own. All pieces separate, with magenta between them.
 ```
 
-## Pieczęcie akcji (32×32 w grze, płótno 1024×1024)
+## Pieczęcie akcji (30×30 w grze, płótno 1024×1024)
 
 Wspólny początek dla pięciu promptów:
 
@@ -75,7 +75,7 @@ a low cave arch over a hollow in the mud, with two round eggs inside, glowing fa
 three serpent necks rising from one body, like a trident, each ending in a small head: the hydra seen from the front.
 ```
 
-## `ui_seal_endTurn.png` (54×54 w grze, płótno 1024×1024)
+## `ui_seal_endTurn.png` (58×58 w grze, płótno 1024×1024)
 
 ```text
 [stały blok stylu v2]

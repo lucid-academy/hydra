@@ -1,26 +1,70 @@
-// The head counter (Piotr 2026-12-23): a round seal at the serpent's tail showing every place for a head the hydra
-// has (heads.json maxHeads). Necks radiate from the middle like the hydra's own: the heads she has in their class's
-// colour, burnt stumps (scars) charred, places still empty greyed. In the middle: heads now / most heads.
-// Hover (or tap) a head for its name, class, level and HP. Drawn in code until Astra's art (docs/ART_PROMPTS_UI.md).
+// The head counter (Piotr 2026-12-23): a row of small round portraits, close together, one for every place for a head
+// the hydra has (heads.json maxHeads). The heads she has are her heads' own painted portraits (dialogue_<class>), lit
+// and clickable; burnt stumps (scars) are charred; places still empty are grey. A press (or hover) on a head tells its
+// name, class, level and HP. The gold cameo frame is drawn in code until Astra's ui_head_frame comes.
 
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
 import type { HeadRecord } from '../sim/battle';
 import { FONT } from './fonts';
 import { fillText } from './mutationText';
-import { plate } from './metalwork';
-import { paintSeal } from './seal';
+import { gilt, plate } from './metalwork';
+import { SEAL_COLORS } from './seal';
 
-export const HEAD_COUNTER = { x: 384, y: 330, radius: 28, neckFrom: 9, neck: { width: 8, height: 12 } } as const;
-
-const STUMP_TINT = 0x6a2e1c;
-const EMPTY_TINT = 0x59605c;
+export const HEAD_COUNTER = {
+  /** The first cameo's centre, and the step to the next (a little less than a cameo across: they touch). */
+  x: 312,
+  y: 344,
+  step: 18.5,
+  radius: 9,
+} as const;
 
 type Slot = { kind: 'head'; head: HeadRecord } | { kind: 'stump' } | { kind: 'empty' };
 
+class Cameo {
+  readonly glow: Phaser.GameObjects.Image;
+  readonly face: Phaser.GameObjects.Image;
+  readonly frame: Phaser.GameObjects.Image;
+  private faceKey = '';
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    readonly x: number,
+    readonly y: number,
+  ) {
+    const size = HEAD_COUNTER.radius * 2;
+    this.glow = plate(scene, 'ui_head_glow', size + 10, size + 10, (c) => {
+      const g = c.createRadialGradient(0, 0, HEAD_COUNTER.radius - 2, 0, 0, HEAD_COUNTER.radius + 5);
+      g.addColorStop(0, 'rgba(198,224,74,0)');
+      g.addColorStop(0.35, 'rgba(198,224,74,0.8)');
+      g.addColorStop(1, 'rgba(198,224,74,0)');
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(0, 0, HEAD_COUNTER.radius + 5, 0, Math.PI * 2);
+      c.fill();
+    }).setPosition(x, y);
+    this.face = emptyFace(scene).setPosition(x, y);
+    this.frame = frame(scene).setPosition(x, y);
+  }
+
+  show(slot: Slot): void {
+    const key = slot.kind === 'head' ? portraitKey(this.scene, slot.head.classId) : slot.kind === 'stump' ? stumpFace(this.scene) : 'ui_head_empty';
+    if (key !== this.faceKey) {
+      this.faceKey = key;
+      this.face.setTexture(key);
+    }
+    const lit = slot.kind === 'head';
+    this.glow.setVisible(lit);
+    // A badly hurt head shows it: redder.
+    if (slot.kind === 'head' && slot.head.hp < slot.head.maxHp / 2) this.face.setTint(0xffb0a0);
+    else this.face.clearTint();
+    this.face.setAlpha(slot.kind === 'empty' ? 0.55 : 1);
+    this.frame.setAlpha(lit ? 1 : 0.55);
+  }
+}
+
 export class HeadCounter {
-  private readonly necks: Phaser.GameObjects.Image[] = [];
-  private readonly count: Phaser.GameObjects.Text;
+  private readonly cameos: Cameo[] = [];
   private readonly hint: Phaser.GameObjects.Text;
   private slots: Slot[] = [];
 
@@ -29,56 +73,43 @@ export class HeadCounter {
     private readonly data: GameData,
     private readonly say: (message: string) => void,
   ) {
-    const { x, y, radius, neckFrom } = HEAD_COUNTER;
-    const max = data.heads.maxHeads;
-    plate(scene, 'ui_headcounter', radius * 2 + 6, radius * 2 + 6, (c) => paintSeal(c, radius, false)).setPosition(x, y);
-    for (let i = 0; i < max; i++) {
-      const angle = (i / max) * Math.PI * 2;
-      const neck = neckImage(scene)
-        .setOrigin(0.5, 1)
-        .setPosition(x + Math.sin(angle) * neckFrom, y - Math.cos(angle) * neckFrom)
-        .setRotation(angle);
-      neck.setInteractive({ useHandCursor: true });
-      neck.on('pointerover', () => this.showHint(i));
-      neck.on('pointerout', () => this.hint.setVisible(false));
-      neck.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+    const { x, y, step, radius } = HEAD_COUNTER;
+    for (let i = 0; i < data.heads.maxHeads; i++) {
+      const cameo = new Cameo(scene, x + i * step, y);
+      cameo.frame.setInteractive({
+        useHandCursor: true,
+        hitArea: new Phaser.Geom.Circle(cameo.frame.width / 2, cameo.frame.height / 2, cameo.frame.width / 2),
+        hitAreaCallback: Phaser.Geom.Circle.Contains,
+      });
+      cameo.frame.on('pointerdown', () => cameo.face.setScale(cameo.face.scaleX * 0.92));
+      cameo.frame.on('pointerover', () => this.showHint(i));
+      cameo.frame.on('pointerout', () => {
+        this.restore(cameo);
+        this.hint.setVisible(false);
+      });
+      cameo.frame.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+        this.restore(cameo);
         if (pointer.wasTouch) this.say(this.describe(i));
       });
-      this.necks.push(neck);
+      this.cameos.push(cameo);
     }
-    // The middle: a dark boss with the count.
-    plate(scene, 'ui_headcounter_boss', 18, 18, (c) => {
-      c.fillStyle = '#05090a';
-      c.beginPath();
-      c.arc(0, 0, 7.6, 0, Math.PI * 2);
-      c.fill();
-      c.strokeStyle = '#b98a4c';
-      c.lineWidth = 0.6;
-      c.stroke();
-    }).setPosition(x, y);
-    this.count = scene.add.text(x, y, '', { fontFamily: FONT.text, fontSize: '9px', color: '#fff1c9' }).setOrigin(0.5, 0.5);
     this.hint = scene.add
-      .text(x - radius, y - radius - 4, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
+      .text(x - radius, y - radius - 3, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
       .setOrigin(0, 1)
       .setVisible(false);
   }
 
   show(heads: readonly HeadRecord[], scars: number): void {
-    const max = this.necks.length;
-    this.slots = Array.from({ length: max }, (_, i): Slot => {
+    this.slots = this.cameos.map((_, i): Slot => {
       const head = heads[i];
       if (head) return { kind: 'head', head };
       return i < heads.length + scars ? { kind: 'stump' } : { kind: 'empty' };
     });
-    this.slots.forEach((slot, i) => {
-      const neck = this.necks[i]!;
-      if (slot.kind === 'head') {
-        const tint = Phaser.Display.Color.HexStringToColor(this.data.heads.classes[slot.head.classId]?.color ?? '#c6e04a').color;
-        // A badly hurt head shows it: a little dimmer.
-        neck.setTint(tint).setAlpha(slot.head.hp < slot.head.maxHp / 2 ? 0.75 : 1);
-      } else neck.setTint(slot.kind === 'stump' ? STUMP_TINT : EMPTY_TINT).setAlpha(slot.kind === 'stump' ? 0.9 : 0.5);
-    });
-    this.count.setText(String(heads.length));
+    this.slots.forEach((slot, i) => this.cameos[i]!.show(slot));
+  }
+
+  private restore(cameo: Cameo): void {
+    cameo.face.setDisplaySize(HEAD_COUNTER.radius * 2, HEAD_COUNTER.radius * 2);
   }
 
   private describe(i: number): string {
@@ -102,23 +133,82 @@ export class HeadCounter {
   }
 }
 
-/** One neck and head, pointing up from the bottom middle, pale so the tint gives its colour. */
-function neckImage(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const { width, height } = HEAD_COUNTER.neck;
-  return plate(scene, 'ui_headcounter_neck', width, height, (c) => {
-    c.translate(0, height / 2);
-    const body = c.createLinearGradient(-2, 0, 2, 0);
-    body.addColorStop(0, '#ffffff');
-    body.addColorStop(1, '#9a9a9a');
-    c.fillStyle = body;
-    // A neck that leans a little, and a head with open jaws at its top.
-    c.fill(new Path2D('M-1.3 0 C-1.6 -4 -0.6 -6 -0.9 -8 L0.9 -8 C1.2 -6 1.6 -4 1.3 0 Z'));
-    c.fill(new Path2D('M-2.6 -7.6 C-2.8 -10.4 -1.2 -11.8 0 -11.8 C1.2 -11.8 2.8 -10.4 2.6 -7.6 L1.2 -8.6 L0 -7.4 L-1.2 -8.6 Z'));
-    c.fillStyle = '#0a0a0a';
-    c.fillRect(-1.5, -10.2, 0.8, 0.8);
-    c.fillRect(0.7, -10.2, 0.8, 0.8);
-    c.strokeStyle = 'rgba(0,0,0,0.6)';
-    c.lineWidth = 0.35;
-    c.stroke(new Path2D('M-2.6 -7.6 C-2.8 -10.4 -1.2 -11.8 0 -11.8 C1.2 -11.8 2.8 -10.4 2.6 -7.6 L1.2 -8.6 L0 -7.4 L-1.2 -8.6 Z'));
+// ------------------------------------------------------------ drawing
+
+const SIZE = HEAD_COUNTER.radius * 2;
+
+/** A head's painted portrait cut to a circle (its upper part, where the face is). Falls back to a plain disc. */
+function portraitKey(scene: Phaser.Scene, classId: string): string {
+  const key = `ui_head_${classId}`;
+  const source = `dialogue_${classId}`;
+  plate(scene, key, SIZE, SIZE, (c) => {
+    const r = HEAD_COUNTER.radius;
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.clip();
+    c.fillStyle = '#123937';
+    c.fillRect(-r, -r, SIZE, SIZE);
+    if (scene.textures.exists(source)) {
+      const image = scene.textures.get(source).getSourceImage() as HTMLImageElement;
+      // The face is in the upper middle of a portrait: a square of 70% of its width from the top.
+      const side = image.width * 0.7;
+      c.drawImage(image, (image.width - side) / 2, image.height * 0.02, side, side, -r, -r, SIZE, SIZE);
+    }
+    c.restore();
+  }).destroy();
+  return key;
+}
+
+function stumpFace(scene: Phaser.Scene): string {
+  plate(scene, 'ui_head_stump', SIZE, SIZE, (c) => {
+    const r = HEAD_COUNTER.radius;
+    const g = c.createRadialGradient(0, 1, 1, 0, 0, r);
+    g.addColorStop(0, '#ff8a3a');
+    g.addColorStop(0.25, '#6a2e1c');
+    g.addColorStop(1, '#1a0c08');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#2a120a';
+    c.lineWidth = 0.6;
+    c.stroke(new Path2D('M-4 -3 L-1 0 L-3 3 M3 -4 L1 -1 L4 2'));
+  }).destroy();
+  return 'ui_head_stump';
+}
+
+/** An empty place: dark enamel with the faint outline of a head. */
+function emptyFace(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  return plate(scene, 'ui_head_empty', SIZE, SIZE, (c) => {
+    const r = HEAD_COUNTER.radius;
+    c.fillStyle = '#0b1617';
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#5a625e';
+    c.lineWidth = 0.7;
+    c.stroke(new Path2D('M-4 5 C-4 0 -5 -2 -3.5 -4.5 C-2 -6.5 2 -6.5 3.5 -4.5 C5 -2 4 0 4 5'));
+    c.fillStyle = '#5a625e';
+    c.fillRect(-2.2, -3, 1, 1);
+    c.fillRect(1.2, -3, 1, 1);
+  });
+}
+
+function frame(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  const r = HEAD_COUNTER.radius;
+  return plate(scene, 'ui_head_frame', SIZE + 4, SIZE + 4, (c) => {
+    c.strokeStyle = '#05090a';
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.arc(0, 0.4, r + 0.3, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = gilt(c, -r, r);
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = SEAL_COLORS.icon;
+    c.fill(new Path2D(`M-1 ${-r - 0.6} L0 ${-r + 1.2} L1 ${-r - 0.6} Z`));
   });
 }
