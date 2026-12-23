@@ -1,10 +1,21 @@
 {
   "//": "TODO(design): first batch of events, written by Claude for M5 (GAME_DESIGN.md §10, §14); texts and numbers are working values, change them freely. An event happens when the hydra steps on an event site on the map (balance.json undergroundGenerator.rings[].eventSites). Of the events that fit (conditions, as in dialogues.json), those with the highest priority are drawn by weight. once: happens at most once in a hydra's life (default true). A step of a mini quest also has notFlags with its own flags, so that a step done in an earlier generation doesn't come again (the quest's flags are world knowledge, flags.json). quest: the mini quest the event is a step of (steps are chained by flags: a step sets a flag, the next step needs it). A choice can need a head (needsHead: class id) or a condition on the hydra (needsCondition: world.json conditions, e.g. warmed), cost resources (cost), and either have one outcome, or be a gamble: chance (0–1) of success, otherwise failure. An outcome has a text and may: give or take muck, moisture, bones; change the alert; heal or hurt the body (bodyHp) and every head (headsHp, never below 1); put a condition on the hydra (condition, world.json); show the map around (reveal: hexes); start a battle (battle: an encounter group, enemies.json); set flags (setFlags); start a dialogue (dialogue: an id from dialogues.json); grow a head (newHead: class id); have the Cinderkin melt a tunnel through the rock nearby (bore: true; how, in world.json thresholds.cinderBore); give the hydra a mutation for her and her heiresses (mutation: an id from mutations.json). FTL-style (2026-11-16, TODO(design)). A number of muck, moisture, bones, alert, bodyHp or headsHp can be a range [min, max], rolled when it happens: \"muck\": [4, 9]. An outcome can go on: \"then\": { \"choices\": [...] } is a next scene of the same event, with the outcome's text above its choices (the event ends at an outcome without then). drawChoices: n on an event (or in a then) shows only n of its choices, drawn at random each time; a choice with \"always\": true is always among them (keep a free choice always shown). A lead: \"lead\": { \"event\": \"<event id>\", \"distance\": [12, 20] } puts a new event site with that event this many hexes away, marked on the map. byLeadOnly: true on an event means it only happens where a lead put it. Depth levels (2026-12-22): conditions.levels lists the levels where the event can happen (1 = level -1 with the lair, 2 = -2...); an event without it comes by chance only on level -1 (and the surface). byLeadOnly events can also be put on a level by name (depths.json sites). mapFigure: the picture of such a site on the map while it waits (a manifest key; default the serpent stone). An outcome with \"shaft\": true opens a Cinderkin shaft next to the hydra: a way down to the level below that no seal stops.",
 
+  "markers": {
+    "//": "Markers (2026-12-23, Piotr: every event site looked like the same menhir and held something different each time): an event site left to chance shows what kind of thing waits there, before the hydra knows what exactly. When the map is made, each such site gets a marker, drawn by weight among the events that could happen on that level and biome; when she arrives, only events with that marker come (any fitting event if none of them can). image: the picture of that marker (a manifest key); while it has none, fallback. An event with no marker can come on any site. old: something ancient nobody explains (the upper levels must not give away who built it). TODO(design): kinds and pictures are working values; the pictures come from Astra (docs/ART_PROMPTS_DEPTHS.md).",
+    "people": { "image": "map_event_people", "fallback": "map_event" },
+    "find": { "image": "map_event_find", "fallback": "map_find" },
+    "omen": { "image": "map_event_omen", "fallback": "map_event" },
+    "wild": { "image": "map_event_wild", "fallback": "map_event" },
+    "old": { "image": "map_event_old", "fallback": "map_deco_brokenPillar" },
+    "heat": { "image": "map_event_heat", "fallback": "map_trace_shedCarapace" }
+  },
+
   "events": [
     {
       "id": "noviceChecklist",
       "title": "A Novice with a Checklist",
+      "marker": "people",
       "text": "A novice of the Order of the Eternal Flame is inspecting this cave for heresy. He has a checklist. He has reached 'hydra' and is looking for a pencil.",
       "choices": [
         { "text": "Eat him.", "outcome": { "text": "He tasted of chalk and diligence. Someone will notice the inspections have stopped.", "bones": 4, "alert": 5 } },
@@ -20,6 +31,7 @@
     {
       "id": "certifiedRelic",
       "title": "A Certified Relic",
+      "marker": "find",
       "text": "A wooden box on a ledge, sealed with the Order's wax. The certificate inside swears it holds the left toe of Saint Cinder. It is the fourth left toe of Saint Cinder you have heard of.",
       "choices": [
         { "text": "Eat the toe.", "outcome": { "text": "It is, against all odds, a toe. Holy or not, it goes down well.", "bodyHp": 30 } },
@@ -30,6 +42,7 @@
     {
       "id": "groaningRock",
       "title": "Groaning Rock",
+      "marker": "omen",
       "text": "The ceiling here creaks like an old man getting up. Small stones patter down. Something larger is thinking about it.",
       "choices": [
         {
@@ -44,6 +57,7 @@
     {
       "id": "theDrummer",
       "title": "The Drummer",
+      "marker": "people",
       "text": "A man sits in the dark, beating a drum made from his own shield. Every beat is slightly wrong. 'You hear it too,' he says. 'The song. It's out of tune. I am fixing it.' He is not fixing it.",
       "choices": [
         {
@@ -59,6 +73,7 @@
     {
       "id": "nineCandles",
       "title": "Nine Candles",
+      "marker": "omen",
       "text": "Nine unlit candles in a circle around a bowl of fish heads. A note in a shaky hand: 'For the Many-Headed. One candle for each head, when you have nine. We are patient.'",
       "choices": [
         { "text": "Eat the fish heads.", "outcome": { "text": "The heads count the candles, then each other. They arrive at different numbers.", "bodyHp": 15, "moisture": 4 } },
@@ -68,6 +83,7 @@
     {
       "id": "chalkWarning",
       "title": "A Warning in Chalk",
+      "marker": "omen",
       "text": "Chalk on the wall: a serpent with one head, and next to it a hydra, crossed out nine times. Underneath, in capitals: THE SERPENT IS ONE. The chalk dust on the floor is fresh.",
       "choices": [
         { "text": "Add a few heads to the serpent.", "outcome": { "text": "Better. The heads argue over whose likeness it is.", "setFlags": ["angeredOneCoil"] } },
@@ -78,6 +94,7 @@
     {
       "id": "warmCrack",
       "title": "A Warm Crack",
+      "marker": "heat",
       "text": "The rock here is warm to the touch, and humming. Something inside is eating the heat, a little at a time, with many small mouths.",
       "choices": [
         { "text": "Press the body against it.", "outcome": { "text": "Warm, for the first time in a long time. The humming moves closer. You leave before it gets ideas, and take the warmth with you.", "bodyHp": 25, "condition": { "id": "warmed", "turns": 6 } } },
@@ -88,6 +105,7 @@
     {
       "id": "cinderSwarm",
       "title": "The Cinderkin",
+      "marker": "heat",
       "weight": 2,
       "conditions": { "rings": [2, 3] },
       "text": "A swarm seeps out of a crack: insects of hot rock, each the size of a grain of rice and twice as hot. They circle you once, tasting the air, and settle on the wall to wait. They eat heat. They do not seem to mind where it comes from.",
@@ -101,6 +119,7 @@
     {
       "id": "titheBox",
       "title": "The Tithe Box",
+      "marker": "find",
       "text": "An iron box bolted to the rock. On its lid: TITHES FOR THE ETERNAL FLAME. TEN PARTS IN A HUNDRED. RECEIPTS ISSUED.",
       "choices": [
         { "text": "Break it open.", "outcome": { "text": "Inside: a small fortune in muck and a receipt book. The Order will want the book back.", "muck": 12, "alert": 4 } },
@@ -110,6 +129,7 @@
     {
       "id": "paleRing",
       "title": "A Ring of Pale Caps",
+      "marker": "wild",
       "text": "A perfect circle of pale mushrooms. Inside it the dust lies very still, and time seems to be holding its breath. Something on the far side of the air is looking back.",
       "conditions": { "biomes": ["fungalDeeps", "rootTangle", "floodedCaves"] },
       "choices": [
@@ -126,6 +146,7 @@
     {
       "id": "lostPilgrim",
       "title": "A Lost Pilgrim",
+      "marker": "people",
       "text": "A pilgrim of the Order, lost for days. He has eaten his candles. He asks, very politely, which way is up.",
       "choices": [
         { "text": "Point the way up.", "outcome": { "text": "He thanks you and leaves to tell everyone about the kind monster. Nobody will believe the kind part.", "alert": 5 } },
@@ -136,6 +157,7 @@
     {
       "id": "pillarOfSalt",
       "title": "A Pillar of Salt",
+      "marker": "find",
       "text": "A man made of salt, caught mid-step, holding a lantern made of salt. A plaque at his feet: BROTHER OSRIC, WHO WAS TOLD TO WAIT HERE. He is still waiting.",
       "choices": [
         { "text": "Lick him.", "outcome": { "text": "Salt. Very loyal salt. Your hide stiffens.", "moisture": -4, "condition": { "id": "salted", "turns": 3 } } },
@@ -146,6 +168,7 @@
     {
       "id": "oldSkull",
       "title": "An Old Skull",
+      "marker": "find",
       "text": "A skull with too many eye sockets, half sunk in the mud. Not human. Not quite yours. The teeth match your own.",
       "choices": [
         { "text": "Bury it.", "outcome": { "text": "None of the heads knows the words, so they hum something instead. For a moment it sounds like someone else's song.", "setFlags": ["foundAncestor"] } },
@@ -155,6 +178,7 @@
     {
       "id": "oldWallow",
       "title": "An Old Wallow",
+      "marker": "wild",
       "text": "A hollow of mud so old it has gone black and soft as velvet. Something large wallowed here for a very long time, and left its smell behind as a kind of will.",
       "conditions": { "biomes": ["floodedCaves", "rootTangle", "fungalDeeps"] },
       "choices": [
@@ -166,6 +190,7 @@
     {
       "id": "strangeSalt",
       "title": "A Vein of Strange Salt",
+      "marker": "find",
       "text": "A vein of salt that glitters blue-green, licked smooth by something with a very long tongue. A sign of the Order: DO NOT LICK. Beneath it, in another hand: WE KNOW.",
       "conditions": { "biomes": ["saltMines"] },
       "choices": [
@@ -182,6 +207,7 @@
     {
       "id": "emptyEgg",
       "title": "An Empty Egg",
+      "marker": "find",
       "text": "Half an eggshell, big as a cauldron, with the smell of your own kind still on it. Something hatched here long ago and left without cleaning up.",
       "choices": [
         { "text": "Eat the shell.", "outcome": { "text": "It goes down in pieces. Later the heads swear they can hear another one, very small, waiting its turn.", "mutation": "manyMouthed" } },
@@ -193,6 +219,7 @@
     {
       "id": "hushedCarving",
       "title": "A Carving in the Rock",
+      "marker": "old",
       "quest": "The Silent Song",
       "weight": 3,
       "conditions": { "notFlags": ["hushedCarving"] },
@@ -206,6 +233,7 @@
     {
       "id": "coldMachine",
       "title": "The Cold Machine",
+      "marker": "old",
       "quest": "The Silent Song",
       "priority": 5,
       "conditions": { "flags": ["hushedCarving"], "notFlags": ["hushedMachine"] },
@@ -224,6 +252,7 @@
     {
       "id": "lastNote",
       "title": "The Last Note",
+      "marker": "old",
       "quest": "The Silent Song",
       "priority": 5,
       "conditions": { "flags": ["hushedMachine"], "notFlags": ["hushedSongHeard", "hushedMaskTaken"], "rings": [2, 3] },
@@ -238,6 +267,7 @@
     {
       "id": "surveyStake",
       "title": "A Surveyor's Stake",
+      "marker": "find",
       "quest": "The Subterranean Survey",
       "weight": 3,
       "conditions": { "notFlags": ["surveyChain"] },
@@ -251,6 +281,7 @@
     {
       "id": "surveyors",
       "title": "The Surveyors",
+      "marker": "people",
       "quest": "The Subterranean Survey",
       "priority": 5,
       "conditions": { "flags": ["surveyChain"], "notFlags": ["surveyDone"] },
@@ -269,6 +300,7 @@
     {
       "id": "surveyOffice",
       "title": "The Survey Office",
+      "marker": "people",
       "quest": "The Subterranean Survey",
       "priority": 5,
       "conditions": { "flags": ["surveyDone"], "notFlags": ["surveyStamped"], "rings": [2, 3] },
@@ -336,6 +368,7 @@
       "//": "FTL-style events per land (2026-11-16, TODO(design)): each underground biome has its own; some lead on to a second scene, some roll their rewards, some draw their choices, some leave a lead on the map.",
       "id": "drownedBell",
       "title": "The Drowned Bell",
+      "marker": "omen",
       "text": "A bell of the Order hangs from a beam under the water. The current swings it, slowly, and it rings once every few breaths. Somebody above must still be wondering where the sound comes from.",
       "conditions": { "biomes": ["floodedCaves"] },
       "choices": [
@@ -352,6 +385,7 @@
     {
       "id": "eelsInSession",
       "title": "Eels in Session",
+      "marker": "people",
       "text": "Forty eels lie in a circle in the shallows. One of them is speaking, at length. As you come closer they all turn, and the speaking one says, 'The chair recognises the member with several heads.'",
       "conditions": { "biomes": ["floodedCaves"] },
       "choices": [
@@ -379,6 +413,7 @@
     {
       "id": "floatingLedger",
       "title": "A Floating Ledger",
+      "marker": "find",
       "text": "A ledger of the Order drifts past on the current, swollen to twice its size. FLOOD DAMAGE, LOWER STORES, it says on the cover. Someone has underlined LOWER three times.",
       "conditions": { "biomes": ["floodedCaves"] },
       "choices": [
@@ -405,6 +440,7 @@
     {
       "id": "reflectionWithHeads",
       "title": "A Reflection",
+      "marker": "omen",
       "text": "Still water, black as a mirror. The hydra in it has a different number of heads. Each of your heads counts them, and gets a different answer.",
       "conditions": { "biomes": ["floodedCaves", "lairSwamp"] },
       "choices": [
@@ -422,6 +458,7 @@
     {
       "id": "rootConfessional",
       "title": "The Root Confessional",
+      "marker": "omen",
       "text": "A novice of the Order has wedged himself into a knot of roots and is confessing to them. He has been at it some time. The roots seem to be listening; one of them has grown into his ear.",
       "conditions": { "biomes": ["rootTangle"] },
       "choices": [
@@ -445,6 +482,7 @@
     {
       "id": "hangingPods",
       "title": "Hanging Pods",
+      "marker": "wild",
       "text": "Fat seed pods hang from the roots overhead, each the size of a head, each a different colour. Some of them are humming.",
       "conditions": { "biomes": ["rootTangle"] },
       "drawChoices": 3,
@@ -459,6 +497,7 @@
     {
       "id": "knottedPrayers",
       "title": "Knotted Prayers",
+      "marker": "omen",
       "text": "Ribbons of the Order are tied to the roots here, one every few yards, each with a prayer stitched on it. FOR THOSE WHO WALK THE ROOTS. FOR THOSE THE ROOTS WALK. FOR BROTHER EADMER, WHO WENT AHEAD.",
       "conditions": { "biomes": ["rootTangle"] },
       "choices": [
@@ -481,6 +520,7 @@
     {
       "id": "ninefoldGardener",
       "title": "The Gardener of the Ninefold",
+      "marker": "people",
       "priority": 1,
       "text": "A thin woman is training roots into a shape with nine long necks. She has been at it for years. When she sees you she drops her shears and kneels, and then gets up again, because her knees are not what they were.",
       "conditions": { "biomes": ["rootTangle", "floodedCaves", "fungalDeeps"], "flags": ["ninefoldFriend"] },
@@ -493,6 +533,7 @@
     {
       "id": "ossuaryAudit",
       "title": "The Ossuary Audit",
+      "marker": "people",
       "text": "A friar of the Order sits among the stacked skulls with an abacus and a ledger. 'Four thousand and eleven,' he says, without looking up. 'It should be four thousand and fourteen. Someone has been at the bones.'",
       "conditions": { "biomes": ["oldCrypts"] },
       "choices": [
@@ -516,6 +557,7 @@
     {
       "id": "epitaphsForSale",
       "title": "Epitaphs, Reasonable Rates",
+      "marker": "people",
       "text": "A gravedigger sits by a pile of headstones with no names on them yet. He chisels in his sleep. 'Epitaphs,' he says. 'Written in advance. The song tells me who will need which.' He has a few that would fit you.",
       "conditions": { "biomes": ["oldCrypts"] },
       "drawChoices": 3,
@@ -531,6 +573,7 @@
     {
       "id": "sealedSarcophagus",
       "title": "A Sealed Sarcophagus",
+      "marker": "find",
       "text": "A stone coffin with the lid chained down. On the lid, a notice of the Order: DO NOT OPEN. THE OCCUPANT HAS BEEN DEALT WITH. Underneath, scratched from the inside: NOT ENTIRELY.",
       "conditions": { "biomes": ["oldCrypts"] },
       "choices": [
@@ -564,6 +607,7 @@
     {
       "id": "choirOfOne",
       "title": "A Choir of One",
+      "marker": "people",
       "text": "In a burial niche, a skeleton in a choir robe stands with its jaw open. Air moves through the crypt and through it, and it sings: one long note, slightly flat. The heads all want to correct it.",
       "conditions": { "biomes": ["oldCrypts", "saltMines"] },
       "choices": [
@@ -581,6 +625,7 @@
     {
       "id": "saltExcise",
       "title": "The Salt Excise",
+      "marker": "people",
       "text": "A clerk of the Order sits at a folding desk in the middle of the mine. A sign: SALT EXCISE. ALL SALT LEAVING THIS MINE IS SUBJECT TO DUTY. He looks at you. He looks at the salt on your scales. He takes out a form.",
       "conditions": { "biomes": ["saltMines"] },
       "choices": [
@@ -593,6 +638,7 @@
     {
       "id": "brineSpring",
       "title": "A Brine Spring",
+      "marker": "wild",
       "text": "Water wells up through a crack in the salt floor, clear as glass. Bubbles rise in it, though nothing is breathing down there that you know of.",
       "conditions": { "biomes": ["saltMines"] },
       "choices": [
@@ -604,6 +650,7 @@
     {
       "id": "lastShift",
       "title": "The Last Shift",
+      "marker": "people",
       "text": "A miner is digging at the end of an old gallery with his bare hands. His pick is long gone, and most of his nails. 'It's just behind here,' he says. 'The song. I can hear it in the salt. One more shift.'",
       "conditions": { "biomes": ["saltMines"] },
       "choices": [
@@ -643,6 +690,7 @@
     {
       "id": "sporeCommunion",
       "title": "The Communion",
+      "marker": "wild",
       "text": "A hollow full of soft blue light, where the spores hang in the air so thick they have weather. Spirals turn in it, slowly, and the spirals have a sound, and the sound has a colour.",
       "conditions": { "biomes": ["fungalDeeps"] },
       "choices": [
@@ -671,6 +719,7 @@
     {
       "id": "capThatTrades",
       "title": "A Cap That Trades",
+      "marker": "wild",
       "text": "A mushroom as tall as a man, with a cap like a shopkeeper's awning. When you come close it speaks, in a voice made of rustling. 'Memories,' it says. 'I trade in memories. Yours for mine. Fair rates.'",
       "conditions": { "biomes": ["fungalDeeps"] },
       "drawChoices": 3,
@@ -686,6 +735,7 @@
     {
       "id": "slowKnight",
       "title": "The Knight Who Walks Slowly",
+      "marker": "people",
       "text": "A knight of the Order walks past you, very slowly, in full armour. Pale threads grow out of his visor and his gauntlets. He is going somewhere with great purpose, one step a minute. He does not look round.",
       "conditions": { "biomes": ["fungalDeeps"] },
       "choices": [
@@ -714,6 +764,7 @@
     {
       "id": "pedlarOfWrongNotes",
       "title": "The Pedlar of Wrong Notes",
+      "marker": "people",
       "once": false,
       "weight": 0.6,
       "text": "A man with a cart full of junk and a bell that rings slightly off. Bits of tin hang from his hat and chime against each other on purpose. 'The song is out of tune,' he says, 'so everything is for sale.' The wares are different every time you look.",
@@ -748,6 +799,7 @@
     {
       "id": "deadLetterBox",
       "title": "The Dead Letter Box",
+      "marker": "find",
       "text": "A box nailed to a post where three tunnels meet: POST FOR THE BRETHREN BELOW. COLLECTED WEEKLY. Nobody has collected it in years. It is stuffed with letters.",
       "drawChoices": 3,
       "choices": [
@@ -772,6 +824,7 @@
     {
       "id": "oneCoilRegards",
       "title": "The One Coil Sends Regards",
+      "marker": "people",
       "priority": 1,
       "text": "Across the tunnel someone has stretched a rope with a single knot in it, and from the rope hangs a snake skin with every head but one cut off. A note: THE SERPENT IS ONE. YOU HAVE BEEN WARNED. THIS IS THE SECOND WARNING.",
       "conditions": { "flags": ["angeredOneCoil"], "rings": [1, 2, 3] },
@@ -785,6 +838,7 @@
     {
       "id": "stillPool",
       "title": "A Still Pool",
+      "marker": "omen",
       "priority": -10,
       "once": false,
       "conditions": { "levels": [1, 2, 3, 4, 5, 6] },
@@ -902,6 +956,7 @@
     {
       "id": "discordantPreacher",
       "title": "A Preacher of the Wrong Note",
+      "marker": "people",
       "text": "A man on an upturned bucket preaches to nobody: the song is coming, the song is here, the song was a misunderstanding and will be cleared up shortly. He sees you and changes sermon without drawing breath.",
       "weight": 2,
       "conditions": {"levels": [2]},
@@ -915,6 +970,7 @@
     {
       "id": "threeNotes",
       "title": "Three Notes",
+      "marker": "omen",
       "text": "The walls here hum the three notes. Somebody has chalked them on the rock, crossed them out, and chalked them again, smaller, and then again, smaller still, until the last one is a scratch.",
       "conditions": {"levels": [2]},
       "choices": [
@@ -927,6 +983,7 @@
     {
       "id": "mimicPilgrims",
       "title": "Dressed for the Serpent",
+      "marker": "people",
       "text": "Pilgrims with paper scales glued to their coats and a cardboard serpent's head on a stick. They do not know what the costume is for. They saw it in a dream, and it seemed important, and the shop had it.",
       "conditions": {"levels": [2]},
       "choices": [
@@ -1008,6 +1065,7 @@
     {
       "id": "warmAsh",
       "title": "Warm Ash",
+      "marker": "heat",
       "text": "A drift of ash, still warm. Something lay here not long ago and left the heat behind, like a coat on a chair.",
       "weight": 2,
       "once": false,
@@ -1021,6 +1079,7 @@
     {
       "id": "glassTracks",
       "title": "Tracks in the Glass",
+      "marker": "old",
       "text": "The floor here was melted once and set again, and in it, like footprints in a frozen puddle, a trail of something with a great many feet.",
       "conditions": {"levels": [3]},
       "choices": [
@@ -1058,6 +1117,7 @@
     {
       "id": "risingDraught",
       "title": "The Draught Upwards",
+      "marker": "old",
       "text": "A cold wind comes up the channel from below, steady as breathing, and carries a hum with it all the way to the surface.",
       "once": false,
       "conditions": {"levels": [4]},
@@ -1083,6 +1143,7 @@
     {
       "id": "streetOfInstruments",
       "title": "A Street of Instruments",
+      "marker": "old",
       "text": "A whole street of workshops, doors open, benches laid out: tuning forks by the thousand, every size, from a needle to a bridge, all labelled in a hand you cannot read and sorted in an order you almost can.",
       "once": false,
       "conditions": {"levels": [5]},
@@ -1109,6 +1170,7 @@
     {
       "id": "hiveBuilders",
       "title": "Builders",
+      "marker": "heat",
       "text": "A column of Cinderkin carries molten rock up a wall in their mouths, one drop each, and sets it in place. The wall is a mile high. They are not halfway.",
       "once": false,
       "conditions": {"levels": [6]},

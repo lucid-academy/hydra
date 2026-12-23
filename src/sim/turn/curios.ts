@@ -60,6 +60,24 @@ export function placeCurios(map: HexMap, seed: number, rules: RunRules, skip: Re
 }
 
 /**
+ * Gives every event site left to chance on a map of depth `level` its marker (events.json markers): the kind of event
+ * waiting there, drawn by weight among the events that could come on that level and biome. Its own stream of numbers.
+ */
+export function markEventSites(map: HexMap, level: number, seed: number, rules: RunRules): void {
+  const rng = new Rng(seed);
+  const random = rules.story.events.filter((e) => !e.byLeadOnly);
+  for (const tile of map.tiles.values()) {
+    const object = tile.object;
+    if (object?.kind !== 'event' || object.eventId !== null || object.done) continue;
+    const could = random.filter((e) => (e.conditions.levels ?? [1]).includes(level) && (!e.conditions.biomes || e.conditions.biomes.includes(tile.biome)));
+    const weights = new Map<string, number>();
+    for (const e of could) if (e.marker) weights.set(e.marker, (weights.get(e.marker) ?? 0) + e.weight);
+    if (weights.size === 0) continue;
+    object.marker = rng.weightedPick([...weights].map(([id, weight]) => ({ id, weight }))).id;
+  }
+}
+
+/**
  * What the hydra can still do with a thing on the map: `open` = it gives something (a soft glow marks it), `spent` =
  * she has used it up (it stays, marked as visited), null = nothing to get (scenery, the Order, ways between maps).
  */

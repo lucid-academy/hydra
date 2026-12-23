@@ -255,6 +255,7 @@ function storyProblems(data: GameData): string[] {
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);
     checkConditions('events.json', `${path}.conditions`, e.conditions);
     if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead"), depths.json site, curio (curios.json) nor place (world.json visitEvent) points to this event, so it can never happen');
+    if (e.marker && (e.marker === '//' || !data.events.markers?.[e.marker])) where('events.json', `${path}.marker`, `unknown marker "${e.marker}"; ${known(Object.keys(data.events.markers ?? {}).filter((k) => k !== '//'))}`);
     if (e.mapFigure && !data.manifest.images[e.mapFigure]) where('events.json', `${path}.mapFigure`, `unknown image "${e.mapFigure}" (src/assets/manifest.json)`);
     eachEventChoice(e.choices, (c, at, outcomes) => {
       if (c.needsHead && !classes.includes(c.needsHead)) where('events.json', `${path}.${at}.needsHead`, `unknown head class "${c.needsHead}"; ${known(classes)}`);
@@ -270,6 +271,10 @@ function storyProblems(data: GameData): string[] {
       }
     });
   });
+  for (const [id, m] of Object.entries(data.events.markers ?? {})) {
+    if (id === '//' || typeof m === 'string') continue;
+    if (!data.manifest.images[m.fallback]?.file) where('events.json', `markers.${id}.fallback`, `"${m.fallback}" has no picture in src/assets/manifest.json`);
+  }
   for (const [id, p] of Object.entries(data.world.places)) {
     if (p.visitEvent && !eventIds.includes(p.visitEvent)) where('world.json', `places.${id}.visitEvent`, `unknown event "${p.visitEvent}" (events.json)`);
   }

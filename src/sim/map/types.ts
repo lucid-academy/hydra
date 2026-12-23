@@ -51,7 +51,13 @@ export type MapObject =
    */
   | { kind: 'place'; placeId: string; visited: boolean; used: string[]; readyOnTurn: Record<string, number>; carryPath: Hex[] | null }
   /** Something happens here (an event, GAME_DESIGN.md §10): which one is decided when the hydra arrives. */
-  | { kind: 'event'; eventId: string | null; done: boolean }
+  | {
+      kind: 'event';
+      eventId: string | null;
+      done: boolean;
+      /** For a site left to chance: the kind of event waiting there (events.json markers), shown on the map. */
+      marker?: string;
+    }
   /**
    * A curio (curios.json): one of a biome's pictures that is more than scenery, a helmet or an urn the hydra can look
    * into. Stepping on it opens its event; done = she has, and it stays on the map, marked as visited.

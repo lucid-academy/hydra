@@ -796,7 +796,11 @@ export class MapScene extends Phaser.Scene {
         if (object.done) return null;
         // An event put there by name may have its own figure (cultists at a camp, a Cinderkin), when its image is loaded.
         const figure = object.eventId ? this.run.rules.story.events.find((e) => e.id === object.eventId)?.mapFigure : null;
-        return figure && this.textures.exists(figure) ? figure : 'map_event';
+        if (figure && this.textures.exists(figure)) return figure;
+        // A site left to chance shows its kind (events.json markers): its own picture, or a stand-in until it has one.
+        const marker = object.marker ? getContext(this).data.events.markers?.[object.marker] : undefined;
+        if (marker && typeof marker !== 'string') return hasPicture(this, getContext(this).data, marker.image) ? marker.image : marker.fallback;
+        return 'map_event';
       }
       case 'flameShrine':
         return object.burning ? 'map_flame_shrine' : 'map_flame_shrine_out';

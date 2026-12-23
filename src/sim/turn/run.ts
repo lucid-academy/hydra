@@ -13,7 +13,7 @@ import { beginAssault, castlePartWon, reachCastle } from './castle';
 import { gainExperience } from './experience';
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
-import { placeCurios } from './curios';
+import { markEventSites, placeCurios } from './curios';
 import { layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
@@ -126,6 +126,7 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   placeSites(map, rules.depths.levelOneSites, (seed ^ 0x5173) >>> 0, rules);
   // Curios last, in their own stream of numbers: nothing else moves for them.
   placeCurios(map, (seed ^ 0xc0710) >>> 0, rules, new Set(), state.story.seen);
+  markEventSites(map, 1, (seed ^ 0x3a7c) >>> 0, rules);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.
