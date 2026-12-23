@@ -5,7 +5,6 @@
 // The seals only show and press; what each may do now is worked out by the HUD (`ActionState`).
 
 import * as Phaser from 'phaser';
-import { playCue } from '../audio/SoundBoard';
 import { FONT } from './fonts';
 import { gilt, plate } from './metalwork';
 import { filteredCopy, GREY_FILTER } from './greyTexture';
@@ -101,7 +100,6 @@ class Medallion extends Phaser.GameObjects.Container {
     this.disc.on('pointerover', () => onHover(this.id));
     this.disc.on('pointerup', () => {
       lift();
-      if (this.now.can) playCue(scene, 'ui', 'button');
       onPress(this.id, this.now);
     });
     scene.add.existing(this);
