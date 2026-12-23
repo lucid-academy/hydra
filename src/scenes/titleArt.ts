@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
 import { SCREEN } from '../scaling';
 import { FONT } from '../ui/fonts';
+import { enamelPanel, grecaBand } from '../ui/frieze';
 import { gilt, plate } from '../ui/metalwork';
 import { makeSoftTextures, LIGHT_TEXTURE } from './mapLight';
 import { animateCover } from './titleMotion';
@@ -77,36 +78,11 @@ export function titleArt(scene: Phaser.Scene, title: string, subtitle: string): 
   }).setOrigin(0.5);
 }
 
-function enamel(c: Ink, primary: boolean): void {
-  const face = c.createLinearGradient(0, -16, 0, 16);
-  face.addColorStop(0, primary ? '#28635b' : '#263332');
-  face.addColorStop(0.45, primary ? '#123937' : '#101b1c');
-  face.addColorStop(1, '#050e10');
-  const edge = new Path2D('M-70 -15 H70 L75 -10 V-5 L80 0 L75 5 V10 L70 15 H-70 L-75 10 V5 L-80 0 L-75 -5 V-10 Z');
-  c.strokeStyle = '#070704';
-  c.lineWidth = 3;
-  c.stroke(edge);
-  c.fillStyle = face;
-  c.fill(edge);
-  c.strokeStyle = primary ? gilt(c, -15, 15) : '#a28963';
-  c.lineWidth = primary ? 1.25 : 0.75;
-  c.stroke(edge);
-  c.scale(0.975, 0.85);
-  c.lineWidth = 0.45;
-  c.stroke(edge);
-  for (const sign of [-1, 1]) {
-    c.save();
-    c.scale(sign, 1);
-    c.fillStyle = c.strokeStyle;
-    c.fill(new Path2D('M69 0 L64 -4 L59 0 L64 4 Z'));
-    if (primary) c.fill(new Path2D('M61 0 L54 -1 L49 0 L54 1 Z'));
-    c.restore();
-  }
-}
-
 export function titleButton(scene: Phaser.Scene, x: number, label: string, primary: boolean, press: () => void): { x: number; y: number } {
-  const face = plate(scene, primary ? 'title_primary' : 'title_secondary', 164, 34, c => enamel(c, primary));
+  // The menu's seal style (Piotr 2026-12-23): an enamel tablet in a gilt edge; the main button has a band of frets.
+  const face = enamelPanel(scene, primary ? 'title_primary_tablet' : 'title_secondary_tablet', 164, 34, primary);
   face.setPosition(x, MENU_Y).setInteractive({ useHandCursor: true });
+  if (primary) grecaBand(scene, x - 44, MENU_Y + 10, 88, 2.5);
   const caption = scene.add.text(x, MENU_Y, label, {
     fontFamily: FONT.title, fontSize: primary ? '17px' : '13px', color: primary ? '#fff1c9' : '#efdcb8', shadow,
   }).setOrigin(0.5);

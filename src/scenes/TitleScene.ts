@@ -11,9 +11,15 @@ import { exposeButtons, markReady } from '../testHooks';
 import { Button } from '../ui/Button';
 import { titleArt, titleButton } from './titleArt';
 import { FONT } from '../ui/fonts';
+import { enamelPanel } from '../ui/frieze';
+import { fullscreenAvailable, toggleFullscreen } from '../ui/fullscreen';
 import { onKeyDown } from '../ui/keys';
+import { SEAL_ICONS, SealButton } from '../ui/seal';
 import { fillText } from '../ui/mutationText';
 import { setAmbience } from '../audio/SoundBoard';
+
+/** The full screen seal at the top right of the title. */
+const FULL_SEAL = { radius: 11, margin: 16 } as const;
 
 export class TitleScene extends Phaser.Scene {
   private confirm: Phaser.GameObjects.Container | null = null;
@@ -66,7 +72,13 @@ export class TitleScene extends Phaser.Scene {
         return;
       }
       if (event.key === 'Enter' || event.key === ' ') primary();
+      if (event.key === 'f' || event.key === 'F') toggleFullscreen();
     });
+
+    // Full screen (also key F): the browser's bars keep the game from filling a laptop's screen.
+    if (fullscreenAvailable()) {
+      new SealButton(this, width - FULL_SEAL.margin, FULL_SEAL.margin, FULL_SEAL.radius, { key: 'ui_seal_fullscreen', draw: SEAL_ICONS.fullscreen }, () => toggleFullscreen());
+    }
 
     this.cameras.main.setBackgroundColor(color(palette.underground.black));
     exposeButtons(() => ({ ...this.buttons }));
@@ -94,18 +106,18 @@ export class TitleScene extends Phaser.Scene {
     const panel = this.add.container(width / 2, height / 2).setDepth(100);
     // Full-screen dimmer: also stops taps from reaching the buttons below.
     const dim = this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setInteractive();
-    const box = this.add.rectangle(0, 0, 380, 140, color(palette.underground.black), 0.97).setStrokeStyle(1, color(palette.order.bannerRed));
+    const box = enamelPanel(this, 'title_confirm_tablet', 380, 140);
     const title = this.add.text(0, -48, fillText(words.confirmTitle, { lineage: lineage.name }), { fontFamily: FONT.title, fontSize: '14px', color: palette.order.fire }).setOrigin(0.5);
     const name = keeper.heiressWaits() ? lineage.chronicle[lineage.chronicle.length - 1]?.name ?? lineage.hydraName : lineage.hydraName;
     const body = this.add
       .text(0, -10, fillText(words.confirmBody, { name }), { fontFamily: FONT.story, fontSize: '11px', color: '#e8e0d0', align: 'center', wordWrap: { width: 340 } })
       .setOrigin(0.5);
-    const look = { width: 130, height: 24, textColor: '#ffffff', fontSize: '11px' };
-    const yes = new Button(this, -74, 44, words.confirmYes, { ...look, fill: 0x3a1010, border: color(palette.order.bannerRed) }, () => {
+    const look = { width: 130, height: 24, textColor: '#f6e6bd', fontSize: '11px' };
+    const yes = new Button(this, -74, 44, words.confirmYes, { ...look, fill: 0x3a1010, border: color(palette.order.bannerRed), brass: 'small', textColor: '#f0b080' }, () => {
       keeper.newLineage();
       this.scene.start(SceneKey.Map);
     });
-    const no = new Button(this, 74, 44, words.confirmNo, { ...look, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence) }, () => this.closeConfirm());
+    const no = new Button(this, 74, 44, words.confirmNo, { ...look, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), brass: 'primary' }, () => this.closeConfirm());
     panel.add([dim, box, title, body, yes, no]);
     this.confirm = panel;
     this.buttons.confirmYes = { x: width / 2 - 74, y: height / 2 + 44 };

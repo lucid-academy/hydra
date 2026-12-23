@@ -28,7 +28,7 @@ const MAX_MAP_STEPS = 300;
 
 // Where things are on the 640×360 game screen. Update these if the layout changes.
 const GAME_WIDTH = 640;
-const END_TURN_BUTTON = { x: 569, y: 289 };
+const END_TURN_BUTTON = { x: 582, y: 302 };
 const RESUME_BUTTON = { x: 602, y: 328 };
 const CONTINUE_BUTTON = { x: 320, y: 148 };
 const ACCEPT_BLESSING_BUTTON = { x: 258, y: 248 };

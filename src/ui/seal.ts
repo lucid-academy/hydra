@@ -156,6 +156,22 @@ export const SEAL_ICONS = {
   },
   zoomIn: (c: Ink) => magnifier(c, true),
   zoomOut: (c: Ink) => magnifier(c, false),
+  /** Four corners pointing out: full screen. */
+  fullscreen: (c: Ink) => {
+    c.lineWidth = 1.4;
+    for (const [sx, sy] of [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ] as const) {
+      c.beginPath();
+      c.moveTo(sx * 5.5, sy * 1.5);
+      c.lineTo(sx * 5.5, sy * 5.5);
+      c.lineTo(sx * 1.5, sy * 5.5);
+      c.stroke();
+    }
+  },
 };
 
 function magnifier(c: Ink, plus: boolean): void {

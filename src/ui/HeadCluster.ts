@@ -7,6 +7,7 @@ import * as Phaser from 'phaser';
 import type { GameData } from '../data';
 import type { HeadRecord } from '../sim/battle';
 import { FONT } from './fonts';
+import { filteredCopy } from './greyTexture';
 import { fillText } from './mutationText';
 
 /** Faded: a greyer, darker copy of a portrait, made once. */
@@ -49,7 +50,7 @@ export class HeadCluster {
       image.on('pointerover', () => {
         if (scene.input.activePointer.wasTouch) return;
         fit(image, size * 1.08);
-        this.hint.setText(name).setPosition(left, top - 2).setVisible(true);
+        this.hint.setText(name).setPosition(left + 4, top + cluster.height + 2).setVisible(true);
       });
       image.on('pointerout', () => {
         fit(image, size);
@@ -67,7 +68,7 @@ export class HeadCluster {
     }
     this.hint = scene.add
       .text(left, top, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
-      .setOrigin(0, 1)
+      .setOrigin(0, 0)
       .setVisible(false);
   }
 
@@ -93,14 +94,5 @@ function fit(image: Phaser.GameObjects.Image, size: number): void {
 }
 
 function fadedCopy(scene: Phaser.Scene, key: string): string {
-  const faded = `${key}_faded`;
-  if (scene.textures.exists(faded)) return faded;
-  const source = scene.textures.get(key).getSourceImage() as HTMLImageElement;
-  const texture = scene.textures.createCanvas(faded, source.width, source.height)!;
-  const c = texture.context;
-  c.filter = FADE_FILTER;
-  c.drawImage(source, 0, 0);
-  c.filter = 'none';
-  texture.refresh();
-  return faded;
+  return filteredCopy(scene, key, FADE_FILTER, '_faded');
 }

@@ -8,6 +8,7 @@ import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
 import { FONT } from './fonts';
 import { gilt, plate } from './metalwork';
+import { filteredCopy, GREY_FILTER } from './greyTexture';
 import { paintIcon, paintSeal, SEAL_COLORS } from './seal';
 
 type Ink = CanvasRenderingContext2D;
@@ -32,14 +33,14 @@ export interface ActionWords {
 /** Layout in screen units (640×360). */
 export const ACTION_BAR = {
   /** End Turn: the big seal in the corner, the middle of the arc; far enough in that the whole ring shows (Piotr 2026-12-23). */
-  endTurn: { x: 569, y: 289, radius: 26 },
+  endTurn: { x: 582, y: 302, radius: 24 },
   /** The small seals: their radius, how far from End Turn's middle, and the arc they lie on (degrees, 180 = left, 270 = up). */
-  radius: 12,
-  arc: { distance: 56, from: 160, to: 266 },
+  radius: 11,
+  arc: { distance: 46, from: 158, to: 270 },
   /** Labels sit this far out from a seal's edge, away from End Turn. */
   labelGap: 4,
   /** The serpent ring behind the seals. */
-  ring: 136,
+  ring: 114,
 } as const;
 
 /** Where the i-th small seal stands. */
@@ -59,6 +60,8 @@ class Medallion extends Phaser.GameObjects.Container {
   private now: ActionState = { can: true };
   private pulse: Phaser.Tweens.Tween | null = null;
   private readonly restScale: number;
+  /** The seal's texture, and its grey copy (made the first time it is needed). */
+  private readonly keys: { lit: string; grey?: string; labelColor: string };
 
   constructor(
     scene: Phaser.Scene,
@@ -74,6 +77,7 @@ class Medallion extends Phaser.GameObjects.Container {
     super(scene, x, y);
     this.halo = halo(scene, radius).setAlpha(0);
     this.disc = sealButton(scene, id, radius);
+    
     // The hit area is in the texture's own pixels; a little bigger than the seal, for fingers.
     const size = this.disc.width;
     this.disc.setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size / 2), hitAreaCallback: Phaser.Geom.Circle.Contains });
@@ -84,6 +88,7 @@ class Medallion extends Phaser.GameObjects.Container {
           .text(0, 7, words.label.toUpperCase().replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
           .setOrigin(0.5, 0.5)
       : outwardLabel(scene, words.label, radius, labelAngle);
+    this.keys = { lit: this.disc.texture.key, labelColor: String(this.label.style.color) };
     this.add([this.halo, this.disc, this.label]);
     this.disc.on('pointerdown', () => this.disc.setScale(this.restScale * 0.92));
     const lift = (): void => {
@@ -104,8 +109,14 @@ class Medallion extends Phaser.GameObjects.Container {
 
   show(state: ActionState): void {
     this.now = state;
-    this.disc.setAlpha(state.can ? 1 : 0.42);
-    this.label.setAlpha(state.can ? 1 : 0.5);
+    // Can't be pressed now: grey, but solid, so it is still seen (Piotr 2026-12-23).
+    const key = state.can ? this.keys.lit : (this.keys.grey ??= filteredCopy(this.scene, this.keys.lit, GREY_FILTER, '_grey'));
+    if (this.disc.texture.key !== key) {
+      // The copy may have another pixel size than the art it was made from: keep the seal's size on the screen.
+      const { displayWidth, displayHeight } = this.disc;
+      this.disc.setTexture(key).setDisplaySize(displayWidth, displayHeight);
+    }
+    this.label.setColor(state.can ? this.keys.labelColor : '#9a978c');
     const calling = state.can && state.call === true;
     if (calling && !this.pulse) {
       this.halo.setAlpha(0.35);
