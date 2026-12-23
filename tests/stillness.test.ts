@@ -88,7 +88,9 @@ describe('the test jump between depth levels', () => {
     expect(depthNow(state)).toBe(4);
     expect(state.hydra.layer).toBe('deep');
     expect(Object.keys(state.depths.levels).sort()).toEqual(['2', '3', '4']);
-    expect(hexKey(state.hydra.position)).toBe(hexKey(levelOf(state).map.lair));
+    // She lands on the stairs up, which lean on the rock near the level's landing.
+    const up = [...levelOf(state).map.tiles.values()].find((t) => t.object?.kind === 'stairs' && !t.object.down)!;
+    expect(hexKey(state.hydra.position)).toBe(hexKey(up.hex));
     jumpToLevelForTest(state, 1, rules);
     expect(depthNow(state)).toBe(1);
     expect(state.hydra.layer).toBe('underground');

@@ -1,8 +1,9 @@
 // The deeper levels of the underground (GAME_DESIGN.md §5.1, depths.json): -2 to -6, each its own map, reached by
 // stairs during a run. A level is made from the run's seed the first time the hydra goes down to it, laid out by the
-// same generator as level -1 with that level's biomes; the stairs she came down by stand where the lair would be.
+// same generator as level -1 with that level's biomes; the stairs she came down by stand against the rock near where
+// the lair would be.
 
-import { hexDistance, hexKey, hexNeighbors } from '../hex';
+import { hex, hexDistance, hexKey, hexNeighbors } from '../hex';
 import type { Hex } from '../hex';
 import { generateUnderground, updateVisibility } from '../map';
 import type { HexMap, MapObject, Tile } from '../map';
@@ -70,12 +71,35 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
   // The Passages lead to the surface, which lies only over level -1. The Order does not come down here (Piotr,
   // 2026-12-22): no groups wait on the deeper levels, and a hoard keeps no guard.
   for (const tile of map.tiles.values()) if (tile.object?.kind === 'passage' || tile.object?.kind === 'encounter') tile.object = null;
-  map.tiles.get(hexKey(map.lair))!.object = { kind: 'stairs', down: false };
+  // The stairs up stand against the rock by the landing, not in the middle of it (Piotr, 2026-12-23).
+  const landing = map.tiles.get(hexKey(map.lair))!;
+  if (landing.object?.kind === 'lair') landing.object = null;
+  map.tiles.get(hexKey(stairsUpSpot(map, rules)))!.object = { kind: 'stairs', down: false };
   if (level < lowestLevel(rules)) layStairsDown(map, levelSeed(state.seed, level) ^ 0x57a125, rules);
   placeSites(map, depth.sites, levelSeed(state.seed, level) ^ 0x5173, rules);
   if (depth.randomEventSites !== null) thinEventSites(map, depth.randomEventSites, levelSeed(state.seed, level) ^ 0x7e1);
   placeCurios(map, levelSeed(state.seed, level) ^ 0xc0710, rules, curiosMade(state), state.story.seen);
   return { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
+}
+
+/** Rock right behind a hex (up the screen), for things that should lean on a wall. */
+function rockBehind(map: HexMap, h: Hex): boolean {
+  return [hex(h.q, h.r - 1), hex(h.q + 1, h.r - 1)].some((b) => (map.tiles.get(hexKey(b))?.terrain ?? 'rock') === 'rock');
+}
+
+/** How far from the landing the stairs up may stand, to reach a wall. */
+const STAIRS_UP_REACH = 4;
+
+/**
+ * Where the stairs up stand on a deeper level: the free dry hex nearest the landing (the generator's lair) with rock
+ * behind it, else the landing itself.
+ */
+function stairsUpSpot(map: HexMap, rules: RunRules): Hex {
+  const spots = [...map.tiles.values()]
+    .filter((t) => hexDistance(t.hex, map.lair) <= STAIRS_UP_REACH && t.object === null && t.terrain !== 'water' && (rules.terrain[t.terrain].moveCost ?? null) !== null)
+    .filter((t) => rockBehind(map, t.hex))
+    .sort((a, b) => hexDistance(a.hex, map.lair) - hexDistance(b.hex, map.lair) || hexKey(a.hex).localeCompare(hexKey(b.hex)));
+  return spots[0]?.hex ?? map.lair;
 }
 
 /**
@@ -91,6 +115,13 @@ export function layStairsDown(map: HexMap, seed: number, rules: RunRules): Hex |
     .flatMap((c) => c.hexes.map((h) => map.tiles.get(hexKey(h))).filter(open))
     .sort((a, b) => hexDistance(b.hex, map.lair) - hexDistance(a.hex, map.lair));
   if (spots.length === 0) return null;
+  // Against the back wall of the chamber where it can, so the stairs lean on rock instead of hanging in the open.
+  const byWall = spots.filter((t) => rockBehind(map, t.hex));
+  if (byWall.length > 0) {
+    const tile = rng.pick(byWall.slice(0, Math.max(1, Math.ceil(byWall.length / 2))));
+    tile.object = { kind: 'stairs', down: true };
+    return tile.hex;
+  }
   const tile = rng.pick(spots.slice(0, Math.max(1, Math.ceil(spots.length / 2))));
   tile.object = { kind: 'stairs', down: true };
   return tile.hex;
@@ -204,7 +235,7 @@ export function takeStairs(state: RunState, rules: RunRules): RunEvent[] {
     depths.deepest = Math.max(depths.deepest, to);
   }
   const map = levelOf(state).map;
-  hydra.position = (down ? map.lair : stairsOn(map, true)) ?? map.lair;
+  hydra.position = stairsOn(map, !down) ?? map.lair;
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down }];
 }
 
@@ -228,6 +259,7 @@ export function jumpToLevelForTest(state: RunState, level: number, rules: RunRul
     depths.level = to;
     depths.deepest = Math.max(depths.deepest, to);
   }
-  hydra.position = levelOf(state).map.lair;
+  const landing = levelOf(state).map;
+  hydra.position = to <= 1 ? landing.lair : (stairsOn(landing, false) ?? landing.lair);
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down: to >= from }];
 }
