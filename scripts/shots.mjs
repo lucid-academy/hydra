@@ -174,6 +174,15 @@ const SHOTS = [
     await goTo(page, shrine);
     await readThroughToShrine(page);
   } },
+  // 2026-12-23 bug: a shrine on a deeper level showed no panel and the game hung.
+  { name: 'map-shrine-deep', query: '?seed=123&scene=map&depth=2&near=shrine', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const shrine = points.find((p) => p.object === 'shrine');
+    if (!shrine) throw new Error('No shrine next to the hydra on level -2');
+    await goTo(page, shrine);
+    await readThroughToShrine(page);
+  } },
   { name: 'battle-start', query: '?seed=123&scene=battle&group=burningDetail', viewport: DESKTOP, scene: 'battle', act: async (page) => {
     await page.keyboard.press('1'); // battles start paused; select the first head
   } },
