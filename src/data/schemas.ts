@@ -395,6 +395,12 @@ export const biomesSchema = section({
         patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
         // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
         storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
+        // Size of each prop against its role's usual size, by prop number ("6": 0.45 draws the helmet at under half).
+        propScales: z.record(z.string().regex(/^\d+$/, 'a prop number, like "6"'), z.number().positive()).optional(),
+        // Size of each big clump against the usual, by its name.
+        clumpScales: z.record(z.string(), z.number().positive()).optional(),
+        // Props that look good together: a group takes one of these, the first prop leads it.
+        propCombos: z.array(z.array(z.number().int().min(1).max(12)).min(2)).optional(),
         // The light its glowing props give (size and strength override the usual 0.55 / 0.5): tighter and dimmer in a biome that drowned in light.
         propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
         // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).

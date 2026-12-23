@@ -32,6 +32,8 @@ export interface PropKind {
   glow: boolean;
   /** Lies flat (a puddle): no contact shadow. */
   flat?: boolean;
+  /** Its own size against its role's (biomes.json propScales): a helmet is far smaller than a bush. */
+  size?: number;
 }
 
 export interface PatchKind {
@@ -46,6 +48,8 @@ export interface ClumpKind {
   image: string;
   /** May stand in water. */
   wet: boolean;
+  /** Its own size against the usual (biomes.json clumpScales). */
+  size?: number;
 }
 
 /** What a biome has to lay out. `unit` scales its props (the older 14-unit pictures are drawn bigger than the sheets). */
@@ -54,6 +58,8 @@ export interface SceneryKit {
   patches: PatchKind[];
   clumps: ClumpKind[];
   unit: number;
+  /** Props that look good together (biomes.json propCombos): the first leads a group, the others go round it. */
+  combos?: PropKind[][];
 }
 
 /** Older single pictures by role, for a biome without its props sheet (they are drawn this much bigger). */
@@ -84,7 +90,7 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
   const minus1 = (numbers: readonly number[] | undefined) => (numbers ?? []).map((n) => n - 1);
   const clumps = (s?.clumps ?? [])
     .filter((name) => frames(`map_clump_${biome}_${name}`) > 0)
-    .map((name) => ({ image: `map_clump_${biome}_${name}`, wet: (s?.clumpsInWater ?? []).includes(name) }));
+    .map((name) => ({ image: `map_clump_${biome}_${name}`, wet: (s?.clumpsInWater ?? []).includes(name), size: s?.clumpScales?.[name] ?? 1 }));
   let props: PropKind[];
   let unit = 1;
   if (sheet > 0) {
@@ -95,6 +101,7 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
       role: rare!.includes(frame) ? 'story' : tall!.includes(frame) ? 'tall' : small!.includes(frame) ? 'small' : 'bush',
       wet: inWater!.includes(frame),
       glow: glowing!.includes(frame),
+      size: s?.propScales?.[String(frame + 1)] ?? 1,
     }));
   } else {
     unit = DECORATION_UNIT;
@@ -116,7 +123,11 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
     onWater: inWater.includes(frame),
     onLand: onLand === null || onLand.includes(frame),
   }));
-  return { props, patches, clumps, unit };
+  // Story props stay once per chamber, so they never join a combo.
+  const combos = (s?.propCombos ?? [])
+    .map((numbers) => numbers.map((n) => props.find((k) => k.frame === n - 1)).filter((k): k is PropKind => k !== undefined && k.role !== 'story'))
+    .filter((combo) => combo.length >= 2);
+  return { props, patches, clumps, unit, combos };
 }
 
 type Range = readonly [number, number];
@@ -300,7 +311,7 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       const covers = [anchor, hex(anchor.q - 1, anchor.r), hex(anchor.q + 1, anchor.r)].filter(open);
       // A narrow ledge gets a smaller clump, so it never hangs over the facing cliff.
       const [from, to] = layout.scale.clump;
-      const scale = from + ((to - from) * (covers.length - 1)) / 2 + (rng.next() - 0.5) * 0.04;
+      const scale = (from + ((to - from) * (covers.length - 1)) / 2 + (rng.next() - 0.5) * 0.04) * (choice.size ?? 1);
       const piece: ScenePiece = { hex: anchor, layer: 'clump', image: choice.image, dx: 0, dy: 0, scale, flip: rng.chance(0.5), glow: false, flat: false, covers };
       clumps.push(piece);
       add(piece);
@@ -330,12 +341,17 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
     // A tall one leads by a wall; a bush leads in the open (or a tall one, if the biome has no bush).
     const leaders = byWall(at) ? [...of('tall'), ...of('bush')] : of('bush').length > 0 ? of('bush') : of('tall');
     const freshLeaders = leaders.filter((k) => !nearCopy(nameOf(k.image, k.frame), at, layout.sameImageSpacing));
-    if (freshLeaders.length === 0) continue;
-    const lead = rng.pick(byWall(at) && of('tall').some((k) => freshLeaders.includes(k)) && rng.chance(0.65) ? freshLeaders.filter((k) => k.role === 'tall') : freshLeaders);
-    // Its second kind: a bush beside a tall one, else small fillers.
-    const seconds = kit.props.filter((k) => k !== lead && (k.role === 'small' || (lead.role === 'tall' && k.role === 'bush')));
+    // Mostly a combo of things that look good together (a stump with mushrooms), led by its first prop.
+    const combos = (kit.combos ?? []).filter((c) => fits(c[0]!, t) && !nearCopy(nameOf(c[0]!.image, c[0]!.frame), at, layout.sameImageSpacing));
+    const combo = combos.length > 0 && rng.chance(0.75) ? rng.pick(combos) : null;
+    if (!combo && freshLeaders.length === 0) continue;
+    const lead = combo ? combo[0]! : rng.pick(byWall(at) && of('tall').some((k) => freshLeaders.includes(k)) && rng.chance(0.65) ? freshLeaders.filter((k) => k.role === 'tall') : freshLeaders);
+    // Its second kind: from the combo, else a bush beside a tall one, else small fillers.
+    const comboRest = combo ? combo.slice(1) : [];
+    const seconds = comboRest.length > 0 ? comboRest : kit.props.filter((k) => k !== lead && (k.role === 'small' || (lead.role === 'tall' && k.role === 'bush')));
     const second = seconds.length > 0 ? rng.pick(seconds) : null;
-    const smalls = kit.props.filter((k) => k.role === 'small');
+    const comboSmalls = comboRest.filter((k) => k.role === 'small');
+    const smalls = comboSmalls.length > 0 ? comboSmalls : kit.props.filter((k) => k.role === 'small');
     centers.push({ at, filler: smalls.length > 0 ? smalls : second ? [second] : [] });
 
     // Grow along the wall or shore it starts by, else round it.
@@ -404,7 +420,7 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       role: kind.role,
       dx: slot.x + rng.int(-2, 2),
       dy: slot.y + rng.int(-1, 1),
-      scale: inRange(rng, layout.scale[kind.role]) * shrink * unit,
+      scale: inRange(rng, layout.scale[kind.role]) * shrink * unit * (kind.size ?? 1),
       flip: rng.chance(0.5),
       glow: kind.glow,
       flat: kind.flat ?? false,
