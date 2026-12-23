@@ -1684,6 +1684,9 @@ export const headPagesSchema = section({
   cluster: section({
     width: z.number().positive(),
     height: z.number().positive(),
+    // Heads the hydra has are drawn this much bigger, the others this much smaller (1 = as in heads[].size).
+    ownedScale: z.number().positive(),
+    missingScale: z.number().positive(),
     heads: z.array(
       section({
         class: z.string().min(1),

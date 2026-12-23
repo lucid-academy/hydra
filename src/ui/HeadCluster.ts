@@ -18,6 +18,8 @@ interface ClusterHead {
   image: Phaser.GameObjects.Image;
   count: Phaser.GameObjects.Text;
   size: number;
+  /** Its size now: bigger when the hydra has such a head, smaller when not. */
+  shown: number;
   /** Keys of the portrait in colour and faded. */
   keys: { lit: string; faded: string };
 }
@@ -49,22 +51,22 @@ export class HeadCluster {
       const name = data.heads.classes[place.class]?.displayName ?? place.class;
       image.on('pointerover', () => {
         if (scene.input.activePointer.wasTouch) return;
-        fit(image, size * 1.08);
+        fit(image, this.shownSize(place.class) * 1.08);
         this.hint.setText(name).setPosition(left + 4, top + cluster.height + 2).setVisible(true);
       });
       image.on('pointerout', () => {
-        fit(image, size);
+        fit(image, this.shownSize(place.class));
         this.hint.setVisible(false);
       });
       image.on('pointerup', () => {
-        fit(image, size);
+        fit(image, this.shownSize(place.class));
         this.hint.setVisible(false);
         onOpen(place.class);
       });
       const count = scene.add
         .text(x + (place.flip ? -size * 0.3 : size * 0.3), y + size * 0.28, '', { fontFamily: FONT.title, fontSize: '8px', color: '#fff1c9', stroke: '#05090a', strokeThickness: 2 })
         .setOrigin(0.5, 0.5);
-      this.heads.push({ classId: place.class, image, count, size, keys: { lit, faded } });
+      this.heads.push({ classId: place.class, image, count, size, shown: size, keys: { lit, faded } });
     }
     this.hint = scene.add
       .text(left, top, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
@@ -72,15 +74,18 @@ export class HeadCluster {
       .setVisible(false);
   }
 
+  private shownSize(classId: string): number {
+    return this.heads.find((h) => h.classId === classId)?.shown ?? 0;
+  }
+
   show(heads: readonly HeadRecord[]): void {
     const { labels } = this.data.headPages;
     for (const head of this.heads) {
       const n = heads.filter((h) => h.classId === head.classId).length;
       const key = n > 0 ? head.keys.lit : head.keys.faded;
-      if (head.image.texture.key !== key) {
-        head.image.setTexture(key);
-        fit(head.image, head.size);
-      }
+      if (head.image.texture.key !== key) head.image.setTexture(key);
+      head.shown = head.size * (n > 0 ? this.data.headPages.cluster.ownedScale : this.data.headPages.cluster.missingScale);
+      fit(head.image, head.shown);
       head.image.setAlpha(n > 0 ? 1 : 0.8);
       head.count.setText(n > 1 ? fillText(labels.count, { n }) : '').setVisible(n > 1);
     }
