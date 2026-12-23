@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data';
 import { runRulesFrom } from '../src/data/runRules';
 import { readRun, writeRun } from '../src/save/format';
-import { hexEquals, hexKey } from '../src/sim/hex';
+import { hex, hexDistance, hexEquals, hexKey } from '../src/sim/hex';
 import type { Hex } from '../src/sim/hex';
 import { floodFill, isKeyless } from '../src/sim/map/rules';
 import type { HexMap } from '../src/sim/map';
@@ -14,6 +14,10 @@ import type { RunState } from '../src/sim/turn';
 
 const data = loadGameData();
 const rules = runRulesFrom(data);
+
+function rockBehind(map: HexMap, h: Hex): boolean {
+  return [hex(h.q, h.r - 1), hex(h.q + 1, h.r - 1)].some((b) => (map.tiles.get(hexKey(b))?.terrain ?? 'rock') === 'rock');
+}
 
 function stairs(map: HexMap, down: boolean): Hex[] {
   return [...map.tiles.values()].filter((t) => t.object?.kind === 'stairs' && t.object.down === down).map((t) => t.hex);
@@ -27,24 +31,37 @@ function onStairsDown(state: RunState): void {
 }
 
 describe('the depth levels', () => {
-  it('level -1 has one stairs down, in the ring depths.json names, reachable without keys', () => {
+  it('level -1 has one stairs down, in the ring depths.json names, reachable without keys, against the rock', () => {
+    let againstRock = 0;
     for (let seed = 0; seed < 20; seed++) {
       const { map } = createRun(seed, rules);
       const down = stairs(map, true);
       expect(down).toHaveLength(1);
       expect(map.tiles.get(hexKey(down[0]!))!.ring).toBe(rules.depths.stairsDownRing);
       expect(floodFill(map.tiles, map.lair, rules.terrain, isKeyless).has(hexKey(down[0]!))).toBe(true);
+      againstRock += rockBehind(map, down[0]!) ? 1 : 0;
     }
+    expect(againstRock).toBeGreaterThanOrEqual(18);
   });
 
   it('every deeper level has stairs up where she lands, stairs down but on the last, no Passages, and is the same for the same seed', () => {
+    let made = 0;
+    let upAgainstRock = 0;
+    let downAgainstRock = 0;
     for (let seed = 0; seed < 12; seed++) {
       const state = createRun(seed, rules);
       for (let level = 2; level <= lowestLevel(rules); level++) {
         const { map } = makeLevel(state, level, rules);
         state.depths.levels[String(level)] = { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
-        expect(stairs(map, false)).toEqual([map.lair]);
         const down = stairs(map, true);
+        // The stairs up lean on the rock near the landing (Piotr, 2026-12-23), reachable from it.
+        const up = stairs(map, false);
+        expect(up).toHaveLength(1);
+        expect(hexDistance(up[0]!, map.lair)).toBeLessThanOrEqual(4);
+        expect(floodFill(map.tiles, map.lair, rules.terrain, isKeyless).has(hexKey(up[0]!))).toBe(true);
+        upAgainstRock += rockBehind(map, up[0]!) ? 1 : 0;
+        if (down[0]) downAgainstRock += rockBehind(map, down[0]) ? 1 : 0;
+        made++;
         expect(down).toHaveLength(level < lowestLevel(rules) ? 1 : 0);
         if (down[0]) expect(floodFill(map.tiles, map.lair, rules.terrain, isKeyless).has(hexKey(down[0]))).toBe(true);
         expect([...map.tiles.values()].some((t) => t.object?.kind === 'passage')).toBe(false);
@@ -52,6 +69,9 @@ describe('the depth levels', () => {
       const again = makeLevel(createRun(seed, rules), 3, rules).map;
       expect([...again.tiles.values()].map((t) => t.biome)).toEqual([...makeLevel(createRun(seed, rules), 3, rules).map.tiles.values()].map((t) => t.biome));
     }
+    // Almost always against the rock, not in the open middle of a chamber.
+    expect(upAgainstRock / made).toBeGreaterThan(0.9);
+    expect(downAgainstRock / (made - 12)).toBeGreaterThan(0.9);
   });
 
   it('a level has the biomes depths.json gives it, the shared ones too (Fungal Deeps and Salt Mines on -2)', () => {
@@ -82,7 +102,7 @@ describe('the depth levels', () => {
     expect(state.hydra.layer).toBe('deep');
     expect(state.depths.level).toBe(2);
     const level2 = levelOf(state);
-    expect(hexEquals(state.hydra.position, level2.map.lair)).toBe(true);
+    expect(hexEquals(state.hydra.position, stairs(level2.map, false)[0]!)).toBe(true);
     expect(level2.visibility.size).toBeGreaterThan(0);
     expect(state.hydra.movementLeft).toBe(state.hydra.movementPerTurn - rules.depths.stairsMovement);
 
