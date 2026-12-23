@@ -67,6 +67,7 @@
       "type": "landmark",
       "biome": "rootTangle",
       "name": "The Sunken Oak",
+      "seenThroughRock": false,
       "text": "A whole oak fell through the ceiling and landed upside down. It has gone on growing, out of spite.",
       "visitEvent": "visitSunkenOak"
     },

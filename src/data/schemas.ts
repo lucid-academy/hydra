@@ -645,6 +645,8 @@ const placeSchema = section({
   silencesBattlesWithin: z.number().int().min(0).optional(),
   // The event (events.json) that opens the first time the hydra comes here, instead of the place's panel.
   visitEvent: z.string().min(1).optional(),
+  // A landmark is seen from afar through rock (map.landmarkSightRange) unless this is false (a low one, like the Sunken Oak).
+  seenThroughRock: z.boolean().optional(),
 }).superRefine((place, ctx) => {
   if (place.type !== 'rare' && place.biome === undefined) ctx.addIssue({ code: 'custom', path: ['biome'], message: `a ${place.type} needs the biome it belongs to` });
   if (place.type === 'rare' && (place.chance === undefined || place.where === undefined)) {

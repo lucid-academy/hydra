@@ -433,7 +433,7 @@ Wtrącenie to cała komora w obcym biomie, zawsze z jedną rzeczą z tego biomu.
 
 **Biom jako kraina, jak w Terrarii** (decyzja Piotra z 2026-11-07, etap „Wielki świat”):
 - **Duże, zwarte biomy:** pierścień ma 2–3 biomy po roboczo 300–800 heksów, czyli kilka ekranów każdy. Wtrącenia zostają jako zapowiedź.
-- **Zapowiedź z daleka:** światło i kolor biomu prześwitują przez ciemność na jego granicy; landmarki widać przez skałę, echa słychać zza zakrętu (§9.4).
+- **Zapowiedź z daleka:** światło i kolor biomu prześwitują przez ciemność na jego granicy; landmarki widać przez skałę (poza niskimi, jak Sunken Oak: decyzja Piotra z 2026-12-23, `seenThroughRock` w world.json), echa słychać zza zakrętu (§9.4).
 - **Moment odkrycia:** pierwszy krok w biom, którego ta hydra jeszcze nie widziała: duża nazwa biomu na ekranie, własny dźwięk tła biomu, krótka kwestia którejś głowy. Księga zapisuje, które pokolenie odkryło biom pierwsze.
 - **Coś, czego nie ma gdzie indziej:** każdy biom ma własne znaleziska i jedną własną zasadę na mapie. Zasada działa tam, gdzie stoi hydra (bitwa: tam, gdzie się toczy), i gracz poznaje ją z karty nowej krainy. Liczby są robocze i żyją w danych.
 

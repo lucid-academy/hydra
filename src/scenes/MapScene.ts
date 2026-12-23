@@ -173,6 +173,8 @@ const EVENT_GLOW = '#5fd8c8';
 /** A fresh Cinder Bore glows on every hex that still burns, flickering (one flicker lasts `flickerMs`, give or take). */
 const HEAT = { tint: '#ff7a2a', scale: 0.55, alpha: 0.75, flickerMs: 520 };
 const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha: number; height: number }>> = {
+  // A pale green-gold light in its crown, so the brown oak stands out from the brown roots (Piotr, 2026-12-23).
+  sunkenOak: { tint: '#cfe07a', scale: 0.85, alpha: 0.65, height: 24 },
   drownedChapel: { tint: '#7fd0e0', scale: 0.7, alpha: 0.4, height: 29 },
   ossuaryCathedral: { tint: '#e0b060', scale: 0.7, alpha: 0.45, height: 24 },
   saltSaint: { tint: '#f0d8d0', scale: 0.6, alpha: 0.35, height: 29 },
@@ -834,7 +836,13 @@ export class MapScene extends Phaser.Scene {
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
     const [texture, frame] = key.includes(':') ? [key.slice(0, key.indexOf(':')), Number(key.slice(key.indexOf(':') + 1))] : [key, undefined];
     view.object = this.add.image(x, feet, texture, frame).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
-    if (object.kind === 'curio') view.object.setData('scale', getContext(this).data.curios.curios[object.curioId]?.scale ?? CURIO_SCALE);
+    if (object.kind === 'curio') {
+      // As big as the same picture among the scenery: the biome's propScales shrink a helmet next to a bush.
+      const { curios, biomes } = getContext(this).data;
+      const curio = curios.curios[object.curioId];
+      const size = curio ? (biomes.biomes[curio.biome]?.scenery?.propScales?.[String(curio.picture)] ?? 1) : 1;
+      view.object.setData('scale', curio?.scale ?? CURIO_SCALE * size);
+    }
     // A closed threshold fills its hex, so it has no shadow of its own.
     if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.displayWidth));
     if (object.kind === 'place') {
