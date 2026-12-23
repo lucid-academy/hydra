@@ -22,9 +22,10 @@ import castleJson from './castle.json';
 import soundsJson from './sounds.json';
 import hydraWalkJson from './hydraWalk.json';
 import curiosJson from './curios.json';
+import headPagesJson from './headPages.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -45,6 +46,7 @@ import type {
   SoundsData,
   HydraWalkData,
   CuriosData,
+  HeadPagesData,
   EnemiesData,
   GameText,
   HeadsData,
@@ -77,6 +79,7 @@ export interface GameData {
   sounds: SoundsData;
   hydraWalk: HydraWalkData;
   curios: CuriosData;
+  headPages: HeadPagesData;
 }
 
 export function loadGameData(): GameData {
@@ -104,6 +107,7 @@ export function loadGameData(): GameData {
     sounds: validateData('src/data/sounds.json', soundsSchema, soundsJson),
     hydraWalk: validateData('src/data/hydraWalk.json', hydraWalkSchema, hydraWalkJson),
     curios: validateData('src/data/curios.json', curiosSchema, curiosJson),
+    headPages: validateData('src/data/headPages.json', headPagesSchema, headPagesJson),
   };
   checkCrossReferences(data);
   return data;
@@ -112,7 +116,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -268,6 +272,17 @@ function storyProblems(data: GameData): string[] {
   });
   for (const [id, p] of Object.entries(data.world.places)) {
     if (p.visitEvent && !eventIds.includes(p.visitEvent)) where('world.json', `places.${id}.visitEvent`, `unknown event "${p.visitEvent}" (events.json)`);
+  }
+  if (data.headPages) {
+    const classes = Object.keys(data.heads.classes);
+    for (const id of classes) {
+      if (!data.headPages.pages[id]) where('headPages.json', `pages.${id}`, `the head class "${id}" (heads.json) has no page`);
+      if (!data.headPages.cluster.heads.some((h) => h.class === id)) where('headPages.json', 'cluster.heads', `the head class "${id}" (heads.json) has no place in the group`);
+    }
+    for (const id of Object.keys(data.headPages.pages)) if (!classes.includes(id)) where('headPages.json', `pages.${id}`, `unknown head class "${id}"; ${known(classes)}`);
+    data.headPages.cluster.heads.forEach((h, i) => {
+      if (!classes.includes(h.class)) where('headPages.json', `cluster.heads.${i}.class`, `unknown head class "${h.class}"; ${known(classes)}`);
+    });
   }
   if (data.curios) {
     const rings = data.balance.undergroundGenerator.rings.length;

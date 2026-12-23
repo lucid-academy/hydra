@@ -2,7 +2,7 @@
 
 Interfejs na mapie jest okrągły jak stara pieczęć. End Turn to duża pieczęć w prawym dolnym rogu, a pozostałe przyciski leżą na łuku wokół niej, zwarcie, jak w Heroes VII. Obok rząd małych portretów głów: aktywne podświetlone, pozostałe wyszarzone.
 
-Zmiany z 2026-12-23 po uwagach Piotra: zamiast węża pod przyciskami jest pierścień `ui_ring.png` wokół End Turn; End Turn dostał małą klepsydrę; licznik głów to teraz małe portrety (z obecnych portretów głów) w ramce `ui_head_frame.png`, a szyja, tarcza i środek licznika odpadły. Na razie gra rysuje je w kodzie. Gdy przyjdzie obrazek pod tym samym kluczem, gra pokaże obrazek zamiast rysunku, bez zmian w kodzie.
+Zmiany z 2026-12-23 po uwagach Piotra: zamiast węża pod przyciskami jest pierścień `ui_ring.png` wokół End Turn; End Turn dostał małą klepsydrę; licznik głów to grupa portretów głów (opis niżej, bez ramek). Na razie gra rysuje je w kodzie. Gdy przyjdzie obrazek pod tym samym kluczem, gra pokaże obrazek zamiast rysunku, bez zmian w kodzie.
 
 Klimat: starożytna pieczęć z Ameryki Południowej i Mezoameryki (rzeźbiony kamień z Chavín, złoto Moche, schodkowy meander, schodkowy krzyż Inków, pierzasty wąż), ale w barwach Hydry: zielononiebieska emalia jak jadeit, stare złoto, obsydian, bladozielona poświata.
 
@@ -24,7 +24,6 @@ Klimat: starożytna pieczęć z Ameryki Południowej i Mezoameryki (rzeźbiony k
 | `ui_seal_menu.png` | 26×26 | Menu: trzy poziome kreski |
 | `ui_seal_zoomIn.png` / `ui_seal_zoomOut.png` | 28×28 | Lupa z plusem / z minusem |
 | `ui_ring.png` | 136×136 | Pierścień zwiniętego węża wokół End Turn, na którym leżą pieczęcie |
-| `ui_head_frame.png` | 22×22 | Mała złota ramka portretu głowy (środek pusty) |
 
 ## Blok pieczęci
 
@@ -114,23 +113,8 @@ Gra kładzie go środkiem na End Turn. Widać głównie jego lewą górną ćwia
 A large round frame on a 1024 by 1024 canvas, for a cluster of round buttons laid around a central seal: a thick bronze-and-gold serpent coiled into a full circle, its body a ring about one eighth of the canvas wide, centred, with the stepped fret meander carved along its back. The serpent's scales are old bronze and gold (#f0c36e highlights, #9a5a24 mid, #3a1f0e shadow); its head rests on its own tail at the top right, small, eye glowing green. Wisps of pale mist (#a9b8a8) curl over the coil, and a few small glowing swamp mushrooms with pale yellow-green caps grow from it at the left. The whole middle inside the ring is flat magenta (it is a hole: the big seal sits there), and so is everything outside the ring. Seen straight on, like a carved relief; no ground.
 ```
 
-## Licznik głów
+## Licznik głów (zmiana z 2026-12-23, wieczór)
 
-Gra pokazuje wszystkie miejsca na głowy hydry (do 9) jako rząd małych okrągłych portretów, ciasno obok siebie. Portrety bierze z obecnych portretów głów (`portraits/<klasa>.png`), więc nowe obrazki nie są konieczne. Głowy, które hydra ma, są w kolorze i podświetlone, kikuty przyciemnione na czerwono, puste miejsca szare. Kliknięcie głowy pokazuje jej imię, klasę, poziom i HP.
+Piotr pokazał wzór: wszystkie 9 głów jako jedna ciasna grupa wyrastająca z jednego miejsca, bez ramek. Gra składa ją sama z portretów głów (`dialogue_<klasa>`, przezroczyste tło): miejsce, wielkość i odbicie każdej głowy są w `src/data/headPages.json` (`cluster`). Głowy, które hydra ma, są w pełnych kolorach, reszta przyćmiona (szarość + ciemniej). Kliknięcie głowy otwiera jej stronę (portret, mocne i słabe strony, umiejętności, combo, stan, nawyk) w kolorze tej głowy (`accent`).
 
-### `ui_head_frame.png` (22×22 w grze, płótno 512×512)
-```text
-[stały blok stylu v2]
-[blok pieczęci]
-A small round cameo frame on a 512 by 512 canvas: a ring of old gold about one tenth of the canvas wide, with tiny stepped frets and a small serpent-scale notch at the top. The whole inside of the ring is flat magenta (a hole: a portrait shows through it), and so is everything outside.
-```
-
-### Opcjonalnie później: `ui_head_<klasa>.png` (18×18 w grze, płótno 512×512)
-
-Jeśli portrety okażą się za drobne w tak małym kółku, Astra może narysować osobne małe głowy, po jednej na klasę (biter, acidSpitter, mistBreather, screamer, glutton, spare, strangler, tender, lantern), na podstawie portretu tej klasy dołączonego do promptu:
-
-```text
-[stały blok stylu v2]
-[blok pieczęci]
-A tiny round icon on a 512 by 512 canvas: the head of the attached hydra head portrait, seen from the front and a little from the side, filling a circle, bold and readable at a very small size, its signature features exaggerated; dark teal enamel behind it inside the circle, magenta outside the circle.
-```
+Nowe obrazki nie są do tego potrzebne. Ramka `ui_head_frame` odpadła. Jeśli kiedyś Astra narysuje lepsze portrety głów, wystarczy podmienić pliki `dialogue_<klasa>`; wzór od Piotra leży w `art/concept/heads/hydra-heads-cluster-gemini.jpeg`.

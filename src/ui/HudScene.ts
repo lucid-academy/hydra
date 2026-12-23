@@ -51,7 +51,8 @@ import type { EventOutcome } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { playCue } from '../audio/SoundBoard';
 import { ActionBar } from './ActionBar';
-import { HeadCounter } from './HeadCounter';
+import { HeadCluster } from './HeadCluster';
+import { HeadPage } from './HeadPage';
 import { SEAL_ICONS, SealButton } from './seal';
 import type { ActionId, ActionState } from './ActionBar';
 import { Button } from './Button';
@@ -116,7 +117,8 @@ export class HudScene extends Phaser.Scene {
   /** Can the turn end now (no battle, shrine or event waits for an answer)? */
   private endTurnReady = true;
   /** A row of small portraits, one per place for a head: her heads lit, burnt stumps charred, empty places grey. */
-  private headCounter!: HeadCounter;
+  private headCluster!: HeadCluster;
+  private headPage!: HeadPage;
   /** On the surface: Exhale Mist (key M), and a line on day or night, the flames and the mist. */
   private exhaleButton!: Button;
   private surfaceText!: Phaser.GameObjects.Text;
@@ -190,6 +192,11 @@ export class HudScene extends Phaser.Scene {
     this.landText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     onKeyDown(this, (event) => {
       if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista) return;
+      // A head's page takes the keys while it is open: Esc closes it.
+      if (this.headPage.visible) {
+        if (event.key === 'Escape') this.headPage.close();
+        return;
+      }
       // Esc opens and closes the menu (with a panel open, it leaves the panel instead).
       if (event.key === 'Escape' && (this.menu.visible || !this.placePanel.visible)) {
         this.menu.toggle();
@@ -261,7 +268,11 @@ export class HudScene extends Phaser.Scene {
       .setVisible(false);
 
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
-    this.headCounter = new HeadCounter(this, getContext(this).data, (message) => this.toast(message, '#efe0c2'));
+    this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
+    this.headCluster = new HeadCluster(this, getContext(this).data, (classId) => {
+      if (this.menu.visible || this.run.talking) return;
+      this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars);
+    });
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -759,7 +770,7 @@ export class HudScene extends Phaser.Scene {
     const restingPanel = panel === 'lair' || panel === 'passage' || panel === 'castle';
     this.endTurnReady = pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over;
     this.actionBar.show(this.actionStates());
-    this.headCounter.show(hydra.heads, hydra.scars);
+    this.headCluster.show(hydra.heads);
     this.refreshSurface();
     this.refreshLand();
     const data = getContext(this).data;
