@@ -14,7 +14,8 @@
     "balance:runs": "node scripts/runBalance.mjs",
     "smoke": "node scripts/smoke.mjs",
     "art": "node scripts/art.mjs",
-    "music": "node scripts/music.mjs"
+    "music": "node scripts/music.mjs",
+    "skills": "node scripts/phaser-skills.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1",

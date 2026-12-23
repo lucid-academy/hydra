@@ -28,5 +28,6 @@
 ## Libraries
 
 - [Phaser](https://phaser.io) — MIT
+- Phaser agent skills in `.claude/skills/` (copied unchanged from the Phaser npm package by `npm run skills`) — MIT, © Richard Davey, Phaser Studio Inc.
 - [zod](https://zod.dev) — MIT
 - [sharp](https://sharp.pixelplumbing.com) — Apache-2.0, used only by the art import script (`npm run art`), not in the game
