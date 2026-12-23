@@ -70,6 +70,11 @@ export interface BattleSetup {
   allies?: number;
   /** Burning a stump shut takes this many percent longer (Fireproof Scales). */
   cauterizePercent?: number;
+  /** A stump regrows this many percent sooner (negative) or later (Quick Regrowth, The Flesh). */
+  regrowPercent?: number;
+  /** She takes this many percent more damage (negative: less) from every enemy (Scar Tissue), and from these enemy types on top (Adaptive Strain). */
+  damageTakenPercent?: number;
+  damageTakenPercentByType?: Readonly<Record<string, number>>;
   /**
    * A battle on the surface (GAME_DESIGN.md §5.6, M4): `inMist`, the board starts with clouds of the hydra's mist;
    * `damagePercent`, her heads deal this many percent more damage (negative: less; Exposed).
@@ -208,6 +213,9 @@ export function createBattle(setup: BattleSetup, rules: BattleRules): BattleStat
     pools: [],
     beacons: [],
     headDamageMultiplier: Math.max(0, 1 + (setup.surface?.damagePercent ?? 0) / 100),
+    regrowMultiplier: Math.max(0.1, 1 + (setup.regrowPercent ?? 0) / 100),
+    damageTakenPercent: setup.damageTakenPercent ?? 0,
+    damageTakenPercentByType: { ...(setup.damageTakenPercentByType ?? {}) },
     nextId,
     ultimatesUnlocked: setup.ultimatesUnlocked ?? false,
     nextRegrowthHeads: null,
@@ -570,9 +578,9 @@ function updateEnemy(state: BattleState, enemy: Enemy, rules: BattleRules): void
         const damage = type.attack.damage * (enemy.charging && type.charge ? type.charge.firstHitMultiplier : 1) * blessed;
         enemy.charging = type.charge ? false : undefined;
         if (enemy.shotsLeft !== undefined && enemy.shotsLeft > 0) enemy.shotsLeft -= 1;
-        if (target.kind === 'body') damageBody(state, damage, enemy.id);
+        if (target.kind === 'body') damageBody(state, damage * takenMultiplier(state, enemy.typeId), enemy.id);
         else if (target.kind === 'ally') damageAlly(state, target.ally, damage, enemy.id);
-        else damageHead(state, target.head, damage * type.bonusDamageVsHeads, enemy.id, rules);
+        else damageHead(state, target.head, damage * type.bonusDamageVsHeads * takenMultiplier(state, enemy.typeId), enemy.id, rules);
       }
       return;
     }
@@ -855,7 +863,7 @@ function damageHead(state: BattleState, head: BattleHead, damage: number, attack
   const stump: Stump = {
     id: state.nextId++,
     anchorAngle: head.anchorAngle,
-    regrowAtTick: state.tick + rules.regrowTicks,
+    regrowAtTick: state.tick + Math.round(rules.regrowTicks * (state.regrowMultiplier ?? 1)),
     cauterizeProgress: 0,
     cauterized: false,
   };
@@ -874,6 +882,11 @@ function twinLoss(state: BattleState, lost: BattleHead, rules: BattleRules): voi
     twin.buffs.push({ kind: 'attackSpeed', multiplier, untilTick: state.tick + rules.twinLoss.ticks, mood });
     state.events.push({ type: 'mood', tick: state.tick, headId: twin.id, mood });
   }
+}
+
+/** How hard the hydra takes a blow from this kind of enemy, with her forms of The Flesh (Scar Tissue, Adaptive Strain). */
+function takenMultiplier(state: BattleState, typeId: string): number {
+  return Math.max(0.1, 1 + ((state.damageTakenPercent ?? 0) + (state.damageTakenPercentByType?.[typeId] ?? 0)) / 100);
 }
 
 function damageBody(state: BattleState, damage: number, attackerId: number): void {

@@ -151,7 +151,7 @@ Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powier
 - Warstwa strategiczna jest turowa. Hydra to jeden żeton na mapie.
 - Hydra ma punkty ruchu na turę (startowo 8, roboczo; od 2026-11-07, wcześniej 6, a do M2b 5). Koszt wejścia na heks zależy od terenu (roboczo: woda 1, błoto 1, korzenie 2, sól 3, lita skała nieprzechodnia).
 - **Szybkie szlaki** (decyzja Piotra z 2026-11-07), jak drogi w Heroes: prądy we Flooded Caves niosą hydrę za darmo w stronę nurtu, a stare korytarze w Old Crypts i Salt Mines kosztują połowę. Szlaki dają mapie kształt: wiadomo, którędy opłaca się iść.
-- **Mutacje ruchu** (decyzja Piotra z 2026-11-07), zawsze coś za coś: *Long-bodied* (+1 ruchu, ciało −30 HP), *Eel-Spined* (+2 ruchu w turze, która zaczyna się w wodzie; ciało −20 HP), *Root-Slither* (korzenie kosztują 1 zamiast 2; wzrok −1), *Salt-Crusted Belly* (sól kosztuje 1 zamiast 3; regeneracja −2), *Restless* (+2 ruchu; Alert +1 co turę). Liczby robocze, w danych.
+- **Mutacje ruchu** (decyzja Piotra z 2026-11-07), zawsze coś za coś: *Long-bodied* (+1 ruchu, ciało −30 HP), *Eel-Spined* (+2 ruchu w turze, która zaczyna się w wodzie; ciało −20 HP), *Root-Slither* (korzenie kosztują 1 zamiast 2; wzrok −1), *Salt-Crusted Belly* (sól kosztuje 1 zamiast 3; regeneracja −2), *Restless* (+2 ruchu; Alert +1 co turę). Liczby robocze, w danych. Od 2026-12-23 cztery pierwsze są formami w gałęzi Body drzewka The Flesh (§12.1); *Restless* zostaje mutacją dziką.
 - Przycisk **End Turn** uruchamia turę świata: ruszają się ludzkie jednostki, Mist na powierzchni zanika, jaja się wykluwają, mogą pojawić się eventy. Sam upływ tur podnosi Alert minimalnie albo wcale (sekcja 8).
 - Na powierzchni obowiązuje cykl dnia i nocy liczony w turach (roboczo 6 tur dnia, 4 tury nocy).
 
@@ -319,7 +319,7 @@ Woda (Body szybsze, powolne leczenie), błoto, suchy grunt (Body wolniejsze), ch
 
 ### 6.9 Umiejętności i drzewko talentów
 - Każda głowa ma atak podstawowy, 3 umiejętności (skille) i umiejętność ostateczną (ult). Na bitwę wybiera się 2 z 3 skilli (klawisze Q i W). Ult (klawisz E) jest dostępny, jeśli hydra znajdzie odpowiednie zaklęcie albo kapliczkę. (Decyzja Piotra z 2026-10-04; wcześniej 2–4 umiejętności i 1–2 na bitwę.)
-- Skille rozwija się w drzewku talentów i można je ulepszać. W drzewku rozwija się też całą hydrę: mutacje, szybszy ruch, regeneracja itd. Drzewko i specjalizacje są jeszcze do zaprojektowania.
+- Hydra ma dwa drzewka talentów, The Flesh i The Song (§12.1, decyzja Piotra z 2026-12-23). Rozwija się w nich całą hydrę: mutacje, ruch, regenerację, słuch. Ulepszanie skilli głów i specjalizacje jeszcze nie są zaprojektowane; mogą dojść później jako czwarta gałąź The Flesh, gdy zmieni się model bitwy.
 - Liczby niżej są robocze i trafią do danych (`src/data/`), nie do kodu.
 
 **Biter**
@@ -391,7 +391,8 @@ Woda (Body szybsze, powolne leczenie), błoto, suchy grunt (Body wolniejsze), ch
 ## 7. Leże i królestwo
 
 - Leże to heks-baza. Tam hydra odpoczywa (leczenie, usuwanie blizn), znosi jaja, buduje komnaty i zarządza głowami (specjalizacje).
-- Zasoby (trzy, to decyzja ostateczna): **Muck** (budowa), **Moisture** (paliwo mgły), **Bones** (z ludzi; jaja i wzrost).
+- Zasoby (trzy, to decyzja ostateczna): **Muck** (budowa), **Moisture** (paliwo mgły), **Bones** (jaja i wzrost, w tym formy drzewka The Flesh). Bones są z ludzi, ale od 2026-12-23 także ze szczątków na mapie, Cinderkin, zwierząt z eventów i ciekawostek, żeby drzewko nie pchało do walki (§12.1).
+- Oprócz zasobów jest **Resonance**: pierścień postępu drzewka The Song (§12.1), jak doświadczenie. Nie jest czwartym zasobem: nie leży na górnym pasku, nie wydaje się go na mapie i nikt go nie zabiera (decyzja Piotra z 2026-12-23).
 - **Jaja** kosztują Bones i Muck i czekają w leżu, aż hydra każe im się wykluć (decyzja Piotra z 2026-10-23). Wykluwanie trwa roboczo 3 tury, a młode to **Broodling**: obrońca w bitwie o leże albo zwiadowca na mapie (mały żeton, odsłania teren, może zginąć). Niewyklute jaja to kandydaci na następne pokolenie, więc każdy Broodling to jedna następczyni mniej.
 - **Komnaty** buduje się na Nest Sites w sąsiedztwie leża, każda poszerza terytorium (jak granice w Cywilizacji): Brood Pool (więcej jaj), Mist Well (więcej Moisture), Bone Pit, Trophy Wall (morale), Shrine Grotto.
 - Bitwa obronna toczy się na arenie leża, z Broodlingami i efektami komnat. Przegrana obrona oznacza, że Zakon niszczy jaja i komnaty, łącznie z możliwością zniszczenia wszystkich jaj. Komnaty nie wchodzą do M3 (decyzja Piotra z 2026-10-23), więc do tego czasu bitwa obronna toczy się bez ich efektów.
@@ -524,6 +525,7 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
     - **Ile przechodzi** (decyzja Piotra z 2026-10-21): losowa połowa mutacji matki, zaokrąglona w górę. Od M3 każde jajo niesie inną połowę, więc wybór jaja jest wyborem mutacji.
     - **Skąd w M6** (decyzja Piotra z 2026-10-21): z kilku eventów i z rzadkiej kapliczki Węża, która zamiast błogosławieństwa na to życie daje znamię na cały ród. Bossowie (M3) i płomienie (M4) dojdą później. W M6 tylko mutacje działające na mapie i w statystykach hydry; te, które działają w bitwie (np. *Fireproof Scales*), po M2a.
   - **Lineage Grimoire:** zaklęcia znalezione w trakcie życia można w leżu wpisać do księgi rodu. Potomek zaczyna z wybranymi zaklęciami z księgi. Liczba miejsc w księdze rośnie powoli.
+- **Mutacje a drzewko The Flesh** (decyzja Piotra z 2026-12-23): formy drzewka są mutacjami. Kapliczka albo event, które dają mutację z drzewka, dają ją za darmo, bez kolejności pięter. Mutacje spoza drzewka (np. *Paranoid*, *Hoarder's Gut*, *Echo-eared*, *Restless* i te z bossów) to mutacje dzikie: nie da się ich kupić. Dziedziczy się je tak samo, losowa połowa.
 - **Hidden Egg, czyli zapis rodu:** gdy rodowi dobrze się wiedzie, gracz może w leżu poprosić Old Mother Toad, żeby ukryła jedno jajo w sekretnym miejscu. Jajo zapamiętuje dziedzictwo rodu z tej chwili (mutacje i księgę zaklęć). Naraz może istnieć tylko jedno ukryte jajo i nie da się go podmienić na nowsze, więc moment ukrycia to prawdziwa decyzja. Po wykorzystaniu można ukryć następne.
 - **Wymarcie rodu:** gdy hydra umiera, a nie ma żadnego jaja (bo nie zdążyła ich znieść albo wyprawa zniszczyła wszystkie), gracz dostaje wybór:
   - **End the Lineage:** ród się kończy i trafia do Księgi Rodów. Nowy ród zaczyna bez mutacji i zaklęć, odblokowania konta zostają.
@@ -532,6 +534,27 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
 - **Wiedza o świecie** (odkryte tajemnice, postęp mini questów) przechodzi na kolejne pokolenia (decyzja Piotra z 2026-10-04) i zostaje także po końcu rodu, jak odblokowania konta, bo Old Mother Toad pamięta wszystkie pokolenia. Mutacje przepadają z rodem. (Decyzja Piotra z 2026-10-21.)
 - **Flagi** (decyzja Piotra z 2026-10-21): flagi wiedzy (spotkany Wąż, tajemnice, postęp mini questów) zostają, flagi życia znikają ze śmiercią hydry. Lista flag z opisem i zasięgiem jest w danych. Kwestie jednorazowe padają raz na ród, nie raz na życie.
 - **Księga Rodów:** kronika pokoleń z epitafiami, np. *„Morwenna II. Slain by a tithe collector. He gave her a receipt."* Osobny ekran z ekranu tytułowego: wszystkie hydry rodu i wcześniejsze rody.
+
+### 12.1 Drzewka talentów: The Flesh i The Song
+
+Decyzja Piotra z 2026-12-23 (propozycja Claude „Hydra: dwa drzewka talentów”, wszystkie cztery polecane odpowiedzi). Gracz rozwija oba drzewka naraz. Nazwy, liczby i opisy form i wersów są robocze, w danych (`src/data/talents.json`).
+
+**The Flesh** (ciało, w duchu ewolucji Zergów ze StarCrafta 2):
+- Trzy gałęzie: **Body** (ruch i teren), **Hide** (przetrwanie), **Maw** (głowy i jedzenie), każda po trzy piętra. Na każdym piętrze są dwie formy: wybierasz jedną, a druga zamyka się na całe życie. Wykluczanie to sedno drzewka.
+- Formy kupuje się od dołu gałęzi, piętro po piętrze, za Bones (roboczo 8, 16, 28). Hydra ewoluuje tylko w leżu: płaci i spędza turę w kokonie.
+- Formy są mutacjami (§12): córka dziedziczy losową połowę form matki; odziedziczone formy są gotowe od startu, a ich siostrzane formy zamknięte. Każda forma ma haczyk.
+
+**The Song** (pieśń Węża, medytacja):
+- Spirala, bo pieśń ma kształt zwiniętej spirali (§1). Trzy nici: **Stillness** (medytacja i odpoczynek), **Hearing** (słuch, odkrywanie, lore), **Voice** (wpływ na innych), każda po cztery wersy na czterech pierścieniach.
+- Waluta to **Resonance** (§7): przybywa z medytacji (więcej w miejscu rezonansu: krąg grzybów, ruina Hushed, kanał pieśni) i z odkryć. Wersy kosztują roboczo 3, 5, 8 i 12.
+- Pierścienie to głębokość: wers z pierścienia N można poznać dopiero po medytacji w miejscu rezonansu na poziomie −N albo niżej. Najgłębsze wersy są na −4 (Song Channels), gdzie pieśń jest najgłośniej.
+- Każdy wers daje też kawałek lore (kwestię Węża albo stronę kodeksu), więc drzewko nagradza eksplorację.
+- **Dissonance:** trzy wersy poza spiralą, z grzybni. Są mocne, ale każdy daje 1 **Fraying** (szaleństwo, §1: inne częstotliwości niosą obłęd). Fraying spada tylko przy *Bliss* i nie przechodzi na córkę.
+
+**Co zostaje po śmierci:**
+- The Flesh: córka dostaje losową połowę form matki. Reszta form przepada, Bones też.
+- The Song: wersy zostają w rodzie w całości (Old Mother Toad nuci je jajom). Resonance i Fraying zerują się z każdą hydrą.
+- Koniec rodu: formy i wersy przepadają. Lore z wersów zostaje na zawsze w kodeksie, jak cała wiedza o świecie.
 
 ## 13. Styl wizualny
 

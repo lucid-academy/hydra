@@ -22,6 +22,7 @@ import type {
   StoryTrigger,
 } from './types';
 import { gainMutation } from './mutations';
+import { bonesGained, knowsVerse, noteDiscovery } from './talents';
 import { openShaft } from './depths';
 import { depthNow } from './levels';
 import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, startCondition, tileHere, visibilityOf } from './world';
@@ -310,17 +311,19 @@ export function currentEventStage(state: RunState, rules: RunRules): EventStage 
 
 /** Indices of the choices of a scene shown this time: all, or those marked `always` and a random draw of the rest. */
 function drawShown(state: RunState, stage: EventStage): number[] {
-  const all = stage.choices.map((_, i) => i);
+  // A choice of a verse of the Song is there only for a hydra who knows it, and then always.
+  const verse = (i: number) => stage.choices[i]!.needsVerse ?? null;
+  const all = stage.choices.map((_, i) => i).filter((i) => verse(i) === null || knowsVerse(state, verse(i)!));
   if (stage.drawChoices === null || stage.drawChoices >= all.length) return all;
-  const kept = all.filter((i) => stage.choices[i]!.always);
-  const rest = all.filter((i) => !stage.choices[i]!.always);
+  const kept = all.filter((i) => stage.choices[i]!.always || verse(i) !== null);
+  const rest = all.filter((i) => !stage.choices[i]!.always && verse(i) === null);
   withRng(state.story, (rng) => {
     while (kept.length < stage.drawChoices! && rest.length > 0) kept.push(rest.splice(rng.int(0, rest.length - 1), 1)[0]!);
   });
   return kept.sort((a, b) => a - b);
 }
 
-export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsCondition' | 'cost' | 'done' };
+export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsCondition' | 'needsVerse' | 'cost' | 'done' };
 
 export function canChooseEventOption(state: RunState, rules: RunRules, index: number): EventChoiceCheck {
   const pending = state.pendingEvent;
@@ -328,6 +331,7 @@ export function canChooseEventOption(state: RunState, rules: RunRules, index: nu
   if (!choice || !pending || pending.result || !pending.shown.includes(index)) return { can: false, why: 'done' };
   if (choice.needsHead && !state.hydra.heads.some((h) => h.classId === choice.needsHead && h.hp > 0)) return { can: false, why: 'needsHead' };
   if (choice.needsCondition && !state.hydra.conditions.some((c) => c.id === choice.needsCondition)) return { can: false, why: 'needsCondition' };
+  if (choice.needsVerse && !knowsVerse(state, choice.needsVerse)) return { can: false, why: 'needsVerse' };
   const { resources } = state;
   if (resources.muck < choice.cost.muck || resources.moisture < choice.cost.moisture || resources.bones < choice.cost.bones) return { can: false, why: 'cost' };
   return { can: true };
@@ -376,6 +380,8 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
     return events;
   }
   pending.result = { text: outcome.text, choice: index, success, outcome };
+  // Finding something of the song's (talents.json discoveryEvents) gives Resonance.
+  noteDiscovery(state, rules, event.id, events);
   const object = tileHere(state, pending.at)?.object;
   if (object?.kind === 'event' || object?.kind === 'curio') object.done = true;
   return events;
@@ -412,7 +418,7 @@ export function placeLead(state: RunState, rules: RunRules, eventId: string, dis
 
 function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex, events: RunEvent[]): void {
   const { hydra, resources } = state;
-  for (const kind of ['muck', 'moisture', 'bones'] as const) resources[kind] = Math.max(0, resources[kind] + o.loot[kind]);
+  for (const kind of ['muck', 'moisture', 'bones'] as const) resources[kind] = Math.max(0, resources[kind] + (kind === 'bones' ? bonesGained(state, rules, o.loot.bones) : o.loot[kind]));
   if (o.alert !== 0) raiseAlert(state, o.alert, rules);
   if (o.bodyHp !== 0) hydra.bodyHp = Math.max(1, Math.min(hydra.bodyMaxHp, hydra.bodyHp + o.bodyHp));
   if (o.headsHp !== 0) for (const head of hydra.heads) head.hp = Math.max(1, Math.min(head.maxHp, head.hp + o.headsHp));

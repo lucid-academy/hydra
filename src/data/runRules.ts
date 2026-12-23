@@ -2,7 +2,7 @@
 
 import type { BiomeSettings, PlaceSettings, SurfaceGeneratorSettings, UndergroundGeneratorSettings } from '../sim/map';
 import type { LineageRules } from '../sim/lineage';
-import type { DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules } from '../sim/turn';
+import type { DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules, TalentRules } from '../sim/turn';
 import { experienceRulesFrom } from './battleRules';
 import type { GameData } from './index';
 import type { AmountData, Balance, EventChoiceData, EventOutcomeData, OrderData } from './schemas';
@@ -233,6 +233,28 @@ export function runRulesFrom(data: GameData): RunRules {
       placement: { inLair: data.curios.placement.inLair, perRing: data.curios.placement.perRing, minFromLair: data.curios.placement.minFromLair, spacing: data.curios.placement.spacing },
       curios: Object.entries(data.curios.curios).map(([id, c]) => ({ id, biome: c.biome, eventId: c.event, inWater: c.inWater === true })),
     },
+    talents: talentRulesFrom(data),
+  };
+}
+
+/** The talent trees (talents.json): every verse with its strand, ring and price filled in. */
+export function talentRulesFrom(data: GameData): TalentRules {
+  const { flesh, song } = data.talents;
+  return {
+    flesh: { tierCosts: flesh.tierCosts, burrowCost: flesh.burrowCost, burrowAlert: flesh.burrowAlert, branches: flesh.branches.map((b) => ({ id: b.id, tiers: b.tiers })) },
+    song: {
+      verses: [
+        ...song.strands.flatMap((s) => s.verses.map((v, i) => ({ id: v.id, strand: s.id, ring: i + 1, cost: v.cost ?? song.ringCosts[i]!, fraying: v.fraying ?? 0, effects: v.effects }))),
+        ...song.dissonance.verses.map((v) => ({ id: v.id, strand: null, ring: 0, cost: v.cost ?? song.ringCosts[0]!, fraying: v.fraying ?? 0, effects: v.effects })),
+      ],
+      resonance: { ...song.resonance },
+      resonantBiomes: song.resonantBiomes,
+      resonantFromLevel: song.resonantFromLevel,
+      myceliumBiomes: song.myceliumBiomes,
+      frayingMissChance: song.frayingMissChance,
+      lullabyRange: song.lullabyRange,
+      discoveryEvents: song.discoveryEvents,
+    },
   };
 }
 
@@ -367,6 +389,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
     always: c.always === true,
     needsHead: c.needsHead ?? null,
     needsCondition: c.needsCondition ?? null,
+    needsVerse: c.needsVerse ?? null,
     cost: { muck: c.cost?.muck ?? 0, moisture: c.cost?.moisture ?? 0, bones: c.cost?.bones ?? 0 },
     chance: c.chance ?? null,
     success: outcome((c.outcome ?? c.success)!),

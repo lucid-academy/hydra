@@ -10,6 +10,7 @@ import { hexEquals } from '../hex';
 import { exposedNow } from './surface';
 import { endTurn } from './run';
 import { storyMoment } from './story';
+import { meditateCooldown, meditateSong, verseTotal } from './talents';
 import { isWaiting, movementForTurn, startCondition } from './world';
 import type { RunEvent, RunRules, RunState } from './types';
 
@@ -30,7 +31,8 @@ export function waitTurn(state: RunState, rules: RunRules): RunEvent[] {
   if (!canWait(state, rules).can) return [];
   const events: RunEvent[] = [];
   // Two turns: this one, and the next, until she moves (the condition ends on her first step).
-  startCondition(state, rules.stillness.wait.condition, 2, rules, events);
+  // Coiled Sleep (The Song) hides her longer.
+  startCondition(state, rules.stillness.wait.condition, 2 + verseTotal(state, rules, 'waitTurns'), rules, events);
   events.push({ type: 'waited' });
   return [...events, ...endTurn(state, rules)];
 }
@@ -45,8 +47,9 @@ export function canMeditate(state: RunState, rules: RunRules): StillnessCheck {
   if (!still.can) return still;
   if (inLair(state)) return { can: false, why: 'inLair' };
   const last = state.story.lastMeditationTurn;
-  if (last !== undefined && state.turn - last < rules.stillness.meditate.cooldownTurns) {
-    return { can: false, why: 'notYet', turn: last + rules.stillness.meditate.cooldownTurns };
+  const cooldown = meditateCooldown(state, rules);
+  if (last !== undefined && state.turn - last < cooldown) {
+    return { can: false, why: 'notYet', turn: last + cooldown };
   }
   return { can: true };
 }
@@ -55,13 +58,14 @@ export function canMeditate(state: RunState, rules: RunRules): StillnessCheck {
 export function meditate(state: RunState, rules: RunRules): RunEvent[] {
   if (!canMeditate(state, rules).can) return [];
   const { hydra, story } = state;
-  const { meditate: rule } = rules.stillness;
   const events: RunEvent[] = [];
   story.lastMeditationTurn = state.turn;
+  // The Song (GAME_DESIGN.md §12.1): Resonance, and what her verses do; it says how much extra healing she gets.
+  const healing = meditateSong(state, rules, events);
   // Out of the mist, nothing heals (GAME_DESIGN.md §5.6), not even this.
   if (!exposedNow(state)) {
-    hydra.bodyHp = Math.min(hydra.bodyMaxHp, hydra.bodyHp + hydra.regeneration * rule.extraHealingTurns);
-    for (const head of hydra.heads) head.hp = Math.min(head.maxHp, head.hp + rules.healing.headHpPerTurn * rule.extraHealingTurns);
+    hydra.bodyHp = Math.min(hydra.bodyMaxHp, hydra.bodyHp + hydra.regeneration * healing);
+    for (const head of hydra.heads) head.hp = Math.min(head.maxHp, head.hp + rules.healing.headHpPerTurn * healing);
   }
   const heard = storyMoment(state, rules, 'meditation', {}, events) || storyMoment(state, rules, 'serpentOnTheWay', {}, events);
   // The Serpent has spoken this turn: the end of the turn won't make it speak again.

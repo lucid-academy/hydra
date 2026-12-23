@@ -172,6 +172,25 @@ export const SEAL_ICONS = {
       c.stroke();
     }
   },
+  /** A branching tree: the talent trees (the Meditate seal already has the spiral). */
+  talents: (c: Ink) => {
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.moveTo(0, 5.5);
+    c.lineTo(0, -1);
+    c.moveTo(0, 2);
+    c.lineTo(-4, -2.5);
+    c.moveTo(0, 2);
+    c.lineTo(4, -2.5);
+    c.moveTo(0, -1);
+    c.lineTo(0, -4.5);
+    c.stroke();
+    for (const [x, y] of [[-4, -3.2], [4, -3.2], [0, -5]] as const) {
+      c.beginPath();
+      c.arc(x, y, 1.3, 0, Math.PI * 2);
+      c.fill();
+    }
+  },
 };
 
 function magnifier(c: Ink, plus: boolean): void {

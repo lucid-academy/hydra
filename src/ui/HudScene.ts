@@ -67,6 +67,8 @@ import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
+import { TalentScreen } from './TalentScreen';
+import { verseReady } from '../sim/turn';
 import { exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
@@ -90,7 +92,7 @@ const EVENT_CHOICE = '__event:';
 /** Action ids of the ways to open a sealed threshold: this and the way's index. */
 const SEALED_WAY = '__sealed:';
 /** Action ids in the lair's panel. */
-const LAIR = { rest: '__lair:rest', lay: '__lair:lay', next: '__lair:next', defender: '__lair:defender', scout: '__lair:scout', hide: '__lair:hide' } as const;
+const LAIR = { flesh: '__lair:flesh', rest: '__lair:rest', lay: '__lair:lay', next: '__lair:next', defender: '__lair:defender', scout: '__lair:scout', hide: '__lair:hide' } as const;
 /** Action id in a Passage's panel: up, or down. */
 const PASSAGE = '__passage';
 const STAIRS = '__stairs';
@@ -113,6 +115,10 @@ const NAME_WIDTH = 186;
 const ACTION_KEYS: Readonly<Record<string, ActionId>> = { ' ': 'goOn', w: 'wait', q: 'meditate', h: 'lair', c: 'find' };
 /** Mutations: messages and the line at the bottom. */
 const MUTATION_COLOR = '#c8b0f0';
+/** The Song's messages. */
+const SONG_COLOR = '#c9b8ff';
+/** The talent trees' seal, right of the Menu's on the top bar. */
+const TALENTS_SEAL = { x: 34, y: 11, radius: 10 } as const;
 
 export class HudScene extends Phaser.Scene {
   private run!: RunController;
@@ -128,6 +134,8 @@ export class HudScene extends Phaser.Scene {
   /** A row of small portraits, one per place for a head: her heads lit, burnt stumps charred, empty places grey. */
   private headCluster!: HeadCluster;
   private headPage!: HeadPage;
+  /** The talent trees, The Flesh and The Song (GAME_DESIGN.md §12.1); key T, the seal by the Menu, or the lair. */
+  private talents!: TalentScreen;
   /** On the surface: Exhale Mist (key M), and a line on day or night, the flames and the mist. */
   private exhaleButton!: Button;
   private surfaceText!: Phaser.GameObjects.Text;
@@ -165,7 +173,7 @@ export class HudScene extends Phaser.Scene {
 
     // Top bar. Interactive, so taps on it don't reach the map below.
     barEnamel(this, width, BAR_HEIGHT).setOrigin(0, 0).setPosition(0, 0).setInteractive();
-    this.info = this.add.text(MENU_SEAL.x + MENU_SEAL.radius + 8, 3, '', { ...mono, color: '#d8e4d0' });
+    this.info = this.add.text(TALENTS_SEAL.x + TALENTS_SEAL.radius + 8, 3, '', { ...mono, color: '#d8e4d0' });
     grecaBand(this, 0, BAR_HEIGHT, width, BAND_HEIGHT);
     this.resourceTexts = Object.fromEntries(
       (['muck', 'moisture', 'bones'] as const).map((r) => {
@@ -202,6 +210,11 @@ export class HudScene extends Phaser.Scene {
     this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     onKeyDown(this, (event) => {
       if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista) return;
+      // The talent trees take the keys while they are open: Esc or T closes them.
+      if (this.talents.visible) {
+        if (event.key === 'Escape' || event.key === 't' || event.key === 'T') this.talents.close();
+        return;
+      }
       // A head's page takes the keys while it is open: Esc closes it.
       if (this.headPage.visible) {
         if (event.key === 'Escape') this.headPage.close();
@@ -217,6 +230,7 @@ export class HudScene extends Phaser.Scene {
       const action = ACTION_KEYS[event.key.toLowerCase()];
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
+      if ((event.key === 't' || event.key === 'T') && !this.placePanel.visible) this.openTalents();
       if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
@@ -281,6 +295,10 @@ export class HudScene extends Phaser.Scene {
 
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
+    this.talents = new TalentScreen(this, getContext(this).data, this.run, MENU_DEPTH - 3);
+    const talentsSeal: SealButton = new SealButton(this, TALENTS_SEAL.x, TALENTS_SEAL.y, TALENTS_SEAL.radius, { key: 'ui_seal_talents', draw: SEAL_ICONS.talents }, () => this.openTalents(), (over) =>
+      this.showSealHint(over ? getContext(this).data.talents.texts['openButton']! : null, talentsSeal),
+    );
     const headsCentre = {
       x: this.minimap.left + this.minimap.radius + HEADS_ABOVE_MINIMAP.dx,
       y: height * HEADS_ABOVE_MINIMAP.fromTop,
@@ -324,6 +342,9 @@ export class HudScene extends Phaser.Scene {
         if (modifier && typeof modifier === 'object') this.toast(`${modifier.name}. ${modifier.text}`, '#e0c890');
       }
     }
+    // Test URLs: the talent trees open at the start (?talents=flesh or song).
+    const talentsPage = getContext(this).params.talents;
+    if (talentsPage) this.time.delayedCall(400, () => this.talents.open(talentsPage));
     // What happened just before this screen opened, e.g. the Bones from the battle that just ended.
     this.announce(this.run.lastEvents);
     this.run.lastEvents = [];
@@ -334,6 +355,7 @@ export class HudScene extends Phaser.Scene {
   private announce(events: readonly RunEvent[]): void {
     const { text, palette, shrines, world } = getContext(this).data;
     const hint = '#a8c8d8';
+    const talk = getContext(this).data.talents.texts;
     const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
     for (const event of events) {
       playCue(this, 'map', event.type);
@@ -487,6 +509,27 @@ export class HudScene extends Phaser.Scene {
           break;
         case 'meditated':
           this.toast(event.heard ? text.actions.meditated : `${text.actions.meditated} ${text.actions.silent}`, palette.mist);
+          if (verseReady(this.run.state, this.run.rules)) this.toast(talk['verseReady']!, SONG_COLOR);
+          break;
+        case 'evolved':
+          this.toast(fill(talk['evolved']!, { name: mutationName(getContext(this).data, event.formId) }), '#ff8a9c');
+          break;
+        case 'verseLearned': {
+          const verse = this.verseWords(event.verseId);
+          this.toast(`${fill(talk['verseLearned']!, { name: verse?.name ?? event.verseId })} “${verse?.serpent ?? ''}”`, SONG_COLOR);
+          break;
+        }
+        case 'resonanceGained':
+          this.toast(fill(talk['resonanceGained']!, { n: event.amount }), SONG_COLOR);
+          break;
+        case 'wrongSong':
+        case 'blissFelt':
+        case 'lullabySung':
+        case 'serpentAnswered':
+        case 'songLinesShown':
+        case 'chrysalisWoke':
+        case 'dug':
+          this.toast(talk[event.type]!, event.type === 'wrongSong' ? '#9fe6c0' : event.type === 'chrysalisWoke' || event.type === 'dug' ? '#ff8a9c' : SONG_COLOR);
           break;
         case 'headLevelled':
           this.toast(fill(text.hud.headLevelled, { name: event.name, level: event.level }), palette.underground.bioluminescence);
@@ -507,6 +550,18 @@ export class HudScene extends Phaser.Scene {
           break;
       }
     }
+  }
+
+  /** A verse's words from talents.json. */
+  private verseWords(verseId: string): { name: string; serpent: string } | undefined {
+    const { song } = getContext(this).data.talents;
+    return [...song.strands.flatMap((s) => s.verses), ...song.dissonance.verses].find((v) => v.id === verseId);
+  }
+
+  /** The talent trees; on the map only, not while something else covers it. */
+  private openTalents(page?: 'flesh' | 'song'): void {
+    if (this.menu.visible || this.run.talking || this.headPage.visible) return;
+    this.talents.open(page);
   }
 
   /** Messages of the surface (M4). */
@@ -843,7 +898,8 @@ export class HudScene extends Phaser.Scene {
   private lairAction(id: string): void {
     const { eggs } = this.run.state.lair;
     const egg = eggs[Math.min(this.selectedEgg, eggs.length - 1)];
-    if (id === LAIR.rest) this.run.endTurn();
+    if (id === LAIR.flesh) this.openTalents('flesh');
+    else if (id === LAIR.rest) this.run.endTurn();
     else if (id === LAIR.lay) this.run.layEgg();
     else if (id === LAIR.next) {
       this.selectedEgg = eggs.length > 0 ? (this.selectedEgg + 1) % eggs.length : 0;
@@ -972,6 +1028,7 @@ export class HudScene extends Phaser.Scene {
         { id: LAIR.defender, label: fill(words.hatchDefender, { n }), enabled: hatch.can, why: why(hatch) },
         { id: LAIR.scout, label: fill(words.hatchScout, { n }), enabled: hatch.can, why: why(hatch) },
         { id: LAIR.hide, label: fill(words.hide, { n }), enabled: hide.can, why: why(hide) },
+        { id: LAIR.flesh, label: data.talents.texts['fleshTitle']!, enabled: true, why: null },
         { id: LAIR.rest, label: words.rest, enabled: true, why: null },
       ],
     };

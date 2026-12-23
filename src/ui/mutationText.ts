@@ -6,7 +6,7 @@ import type { MUTATION_EFFECTS } from '../data/schemas';
 type Effect = (typeof MUTATION_EFFECTS)[number];
 
 /** Effects where less is good for the hydra. */
-const LOWER_IS_BETTER: readonly Effect[] = ['alertPercent', 'alertPerTurn', 'rootsCost', 'saltCost'];
+const LOWER_IS_BETTER: readonly Effect[] = ['alertPercent', 'alertPerTurn', 'rootsCost', 'saltCost', 'meditateCooldown', 'regrowPercent', 'scarDamagePercent', 'adaptPercent'];
 
 export interface MutationEffectText {
   text: string;

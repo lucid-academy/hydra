@@ -9,6 +9,7 @@ import { Rng } from '../rng';
 import { biomeRuleHere, sightBlockedBy } from './biomeRules';
 import { levelOf } from './levels';
 import { headMaxHp, mutationTotal } from './mutations';
+import { bonesGained, graftedClass, sightBonusHere, verseTotal } from './talents';
 import type { HeardEcho, PlaceAction, RunEvent, RunRules, RunState } from './types';
 
 type ThresholdTile = Tile & { object: Extract<MapObject, { kind: 'threshold' }> };
@@ -66,7 +67,7 @@ export function hydraOn(state: RunState, layer: Layer): Hex | null {
 /** How far the hydra sees now: on the surface at night, less (GAME_DESIGN.md §5.3); in the Salt Mines, further (§9.2). */
 export function sightNow(state: RunState, rules: RunRules): number {
   const night = state.hydra.layer === 'surface' && isNight(state.turn, rules);
-  const biome = biomeRuleHere(state, rules)?.sight ?? 0;
+  const biome = sightBonusHere(state, rules);
   return Math.max(1, state.hydra.sightRange + biome - (night ? rules.surface.dayNight.nightSight : 0));
 }
 
@@ -119,11 +120,11 @@ export function arriveAt(state: RunState, step: Hex, rules: RunRules, events: Ru
     events.push({ type: 'collected', resource: object.kind, amount, rich: object.rich, at: step });
     tile.object = null;
   } else if (object?.kind === 'remains' && !object.looted) {
-    addLoot(state, object.loot);
+    addLoot(state, { ...object.loot, bones: bonesGained(state, rules, object.loot.bones ?? 0) });
     object.looted = true;
     events.push({ type: 'remainsFound', at: step, pool: object.pool, line: object.line, loot: object.loot });
   } else if (object?.kind === 'hoard') {
-    addLoot(state, object.loot);
+    addLoot(state, { ...object.loot, bones: bonesGained(state, rules, object.loot.bones ?? 0) });
     tile.object = null;
     events.push({ type: 'hoardTaken', at: step, loot: object.loot });
   } else if (object?.kind === 'encounter') {
@@ -150,7 +151,9 @@ export function growHeads(state: RunState, rules: RunRules, count: number, class
   const rng = Rng.fromState(state.rngState);
   const ids: string[] = [];
   for (let i = 0; i < count && state.hydra.heads.length < rules.maxHeads; i++) {
-    const cls = classId === null ? rng.pick(rules.hatchlingClasses) : { classId, maxHp: rules.headMaxHp[classId] ?? 1 };
+    // Grafting (The Flesh): a class she has none of yet, when there is one.
+    const grafted = classId === null ? graftedClass(state, rules, []) : null;
+    const cls = grafted !== null ? { classId: grafted, maxHp: rules.headMaxHp[grafted] ?? 1 } : classId === null ? rng.pick(rules.hatchlingClasses) : { classId, maxHp: rules.headMaxHp[classId] ?? 1 };
     const taken = new Set(state.hydra.heads.map((h) => h.name));
     const free = rules.headNames.filter((name) => !taken.has(name));
     const maxHp = headMaxHp(state.hydra, rules, cls.maxHp);
@@ -240,7 +243,7 @@ export function knownDraughts(state: RunState): Hex[] {
 /** A place or a patch not yet seen, close enough, is heard: an echo marked at the known hex nearest to it. */
 function hearEchoes(state: RunState, rules: RunRules, events: RunEvent[]): void {
   // The Old Crypts carry sound (GAME_DESIGN.md §9.2).
-  const echoRange = rules.echoRange * (biomeRuleHere(state, rules)?.echoRangeTimes ?? 1) + mutationTotal(state.hydra, rules, 'echoRange');
+  const echoRange = rules.echoRange * (biomeRuleHere(state, rules)?.echoRangeTimes ?? 1) + mutationTotal(state.hydra, rules, 'echoRange') + verseTotal(state, rules, 'echoRange');
   for (const source of levelOf(state).map.layout.echoSources) {
     if (levelOf(state).visibility.has(hexKey(source.at)) || levelOf(state).echoes.some((e) => hexEquals(e.source, source.at))) continue;
     if (hexDistance(state.hydra.position, source.at) > echoRange) continue;

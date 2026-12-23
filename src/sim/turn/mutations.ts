@@ -2,7 +2,8 @@
 // mutations.json; this file applies them to the hydra, at birth or when she gains one in her life.
 
 import { hexesSeenFrom, updateVisibility } from '../map';
-import { biomeRuleHere, sightBlockedBy } from './biomeRules';
+import { sightBlockedBy } from './biomeRules';
+import { sightBonusHere } from './talents';
 import { levelOf } from './levels';
 import type { Hydra, MutationEffects, RunEvent, RunRules, RunState } from './types';
 
@@ -39,7 +40,7 @@ function applyLasting(state: RunState, effects: MutationEffects, rules: RunRules
     hydra.sightRange = Math.max(1, hydra.sightRange + effects.sight);
     // What she sees on the map she is on (the underground level she is on, or the surface).
     const here = hydra.layer === 'surface' ? state.surface : levelOf(state);
-    const range = hydra.sightRange + (biomeRuleHere(state, rules)?.sight ?? 0);
+    const range = hydra.sightRange + sightBonusHere(state, rules);
     updateVisibility(here.visibility, hexesSeenFrom(here.map, hydra.position, range, rules.terrain, sightBlockedBy(state, hydra.layer, rules)));
   }
   if (effects.bodyMaxHp) {

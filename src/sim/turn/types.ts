@@ -50,6 +50,17 @@ export interface MutationEffects {
   saltCost?: number;
   /** The Alert rises this much at the end of every turn (Restless). */
   alertPerTurn?: number;
+  // The Flesh (talents.json, GAME_DESIGN.md §12.1); the forms that use them say how in mutations.json.
+  meditateCooldown?: number;
+  lurkingSteps?: number;
+  bonesPercent?: number;
+  burrow?: number;
+  movementCarry?: number;
+  chrysalis?: number;
+  regrowPercent?: number;
+  scarDamagePercent?: number;
+  adaptPercent?: number;
+  grafting?: number;
 }
 
 /** What a hydra hatches with (GAME_DESIGN.md §12), given by her lineage (sim/lineage). */
@@ -72,6 +83,8 @@ export interface Heritage {
   mother: { name: string; killedBy: string | null } | null;
   /** Old Mother Toad already keeps an egg of the lineage hidden (then no other can be hidden). */
   hiddenEgg?: boolean;
+  /** Verses of the Song her lineage knows (GAME_DESIGN.md §12.1). */
+  verses?: readonly string[];
 }
 
 /** How a kind of threshold opens (world.json thresholds). */
@@ -293,6 +306,8 @@ export interface EventChoiceRules {
   needsHead: string | null;
   /** Needs this condition on the hydra (world.json conditions), e.g. Warm. */
   needsCondition: string | null;
+  /** Only for a hydra who knows this verse; hidden from the others. */
+  needsVerse?: string | null;
   /** Paid when chosen; can't be chosen without it. */
   cost: { muck: number; moisture: number; bones: number };
   /** A gamble: `success` with this chance, else `failure`. Null: always `success`. */
@@ -761,6 +776,8 @@ export interface RunRules {
   castle: CastleRules;
   /** Curios: pictures on the map the hydra can look into (curios.json). */
   curios: CurioRulesSet;
+  /** The two talent trees, The Flesh and The Song (talents.json, GAME_DESIGN.md §12.1). */
+  talents: TalentRules;
 }
 
 export interface Hydra {
@@ -875,6 +892,8 @@ export interface RunState {
   lair: LairState;
   surface: SurfaceState;
   depths: DepthsState;
+  /** The Song and what the trees remember in this life (missing in saves from before them: talentsOf makes it). */
+  talents?: TalentsState;
 }
 
 /** The event the hydra stands at (GAME_DESIGN.md §10). */
@@ -929,6 +948,16 @@ export type RunEvent =
   | { type: 'rested'; healedScars: number; newHeadIds: string[] }
   | { type: 'waited' }
   | { type: 'meditated'; heard: boolean }
+  | { type: 'evolved'; formId: string }
+  | { type: 'verseLearned'; verseId: string }
+  | { type: 'resonanceGained'; amount: number }
+  | { type: 'wrongSong' }
+  | { type: 'blissFelt' }
+  | { type: 'lullabySung'; at: Hex }
+  | { type: 'serpentAnswered'; at: Hex | null }
+  | { type: 'songLinesShown'; at: Hex | null }
+  | { type: 'chrysalisWoke' }
+  | { type: 'dug'; at: Hex }
   | { type: 'hydraDied' }
   | { type: 'eventReached'; at: Hex; eventId: string }
   | { type: 'eventResolved'; at: Hex; eventId: string; choice: number; success: boolean }
@@ -1019,4 +1048,66 @@ export interface Reachable {
 /** A travel plan: the way to a hex further than one turn, and the turn each step is taken in (0 = this turn). */
 export interface Journey extends Reachable {
   turns: number[];
+}
+
+/** What a verse of the Song does (talents.json). Missing = nothing. */
+export interface VerseEffects {
+  meditateCooldown?: number;
+  meditateHealing?: number;
+  waitTurns?: number;
+  echoRange?: number;
+  sight?: number;
+  myceliumSight?: number;
+  meditateResonance?: number;
+  ignoresDepth?: number;
+  bliss?: number;
+  songLines?: number;
+  lullaby?: number;
+  serpentAnswers?: number;
+}
+
+export interface VerseRules {
+  id: string;
+  /** Its strand (stillness, hearing, voice), or null for Dissonance. */
+  strand: string | null;
+  /** 1 to 4 on the spiral; 0 for Dissonance. */
+  ring: number;
+  cost: number;
+  fraying: number;
+  effects: VerseEffects;
+}
+
+/** The talent trees (talents.json, GAME_DESIGN.md §12.1). */
+export interface TalentRules {
+  flesh: {
+    /** Bones for a form of each tier (1 first). */
+    tierCosts: readonly number[];
+    burrowCost: number;
+    burrowAlert: number;
+    /** Each branch: its tiers, each two forms (mutation ids). */
+    branches: ReadonlyArray<{ id: string; tiers: ReadonlyArray<readonly [string, string]> }>;
+  };
+  song: {
+    verses: readonly VerseRules[];
+    resonance: { meditate: number; resonantPlace: number; newLand: number; discovery: number };
+    resonantBiomes: readonly string[];
+    resonantFromLevel: number;
+    myceliumBiomes: readonly string[];
+    frayingMissChance: number;
+    lullabyRange: number;
+    discoveryEvents: readonly string[];
+  };
+}
+
+/** The Song in this life, and the once-in-a-life things of both trees. */
+export interface TalentsState {
+  resonance: number;
+  /** Verses she knows: her lineage's, then those she learned. */
+  verses: string[];
+  fraying: number;
+  /** The deepest level (1 = -1) where she meditated at a resonant place; 0: nowhere yet. */
+  resonantDepth: number;
+  /** Once-in-a-life things done: bliss, lullaby, serpentAnswers, chrysalis. */
+  used: string[];
+  rngState: number;
 }

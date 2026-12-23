@@ -68,6 +68,7 @@ export function heritageOf(profile: Profile, lineage: Lineage): Heritage {
     placesSeen: [...profile.knowledge.placesSeen],
     mother: lineage.mother ? { ...lineage.mother } : null,
     hiddenEgg: lineage.hiddenEgg !== null,
+    verses: [...(lineage.verses ?? [])],
   };
 }
 
@@ -95,6 +96,8 @@ export function remember(profile: Profile, lineage: Lineage, run: RunState, rule
     if (tile.object?.kind === 'place' && run.visibility.has(hexKey(tile.hex))) addOnce(profile.knowledge.placesSeen, tile.object.placeId);
   }
   noteLandsFound(profile, lineage, run);
+  // The Song stays with the lineage: Old Mother Toad hums every verse to the eggs.
+  for (const verse of run.talents?.verses ?? []) addOnce((lineage.verses ??= []), verse);
 }
 
 /** Biomes she entered that no hydra had before go into the Book under her name. */
