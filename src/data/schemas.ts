@@ -1013,6 +1013,9 @@ export const textSchema = z
       viewFar: z.string().min(1),
       // The test-only row that moves the hydra to a depth level (balance.json testTools).
       testLevels: z.string().min(1),
+      // Full screen on and off (also key F).
+      fullScreen: z.string().min(1),
+      windowed: z.string().min(1),
     }),
     // The action bar on the map: each button's label and hover hint, and why a button can't be used now.
     actions: section({

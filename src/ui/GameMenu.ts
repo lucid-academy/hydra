@@ -11,6 +11,7 @@ import { SCREEN } from '../scaling';
 import { Button } from './Button';
 import { FONT } from './fonts';
 import { enamelPanel, grecaBand } from './frieze';
+import { fullscreenAvailable, isFullscreen, toggleFullscreen } from './fullscreen';
 
 /** The volumes the Sound button goes round (0 = off). */
 const VOLUMES = [1, 0.6, 0.3, 0] as const;
@@ -19,6 +20,8 @@ const PANEL = { width: 220, height: 150 } as const;
 const VIEW_ROW = 24;
 /** The test-only row of depth levels (balance.json testTools) adds this much. */
 const LEVELS_ROW = 12;
+/** The Full screen button adds a row (where the browser can do it). */
+const FULL_ROW = 24;
 const LEVEL_BUTTON = { width: 26, height: 18, gap: 4 } as const;
 /** The band of frets under the title. */
 const TITLE_BAND = 120;
@@ -40,6 +43,7 @@ export class GameMenu {
   private readonly soundButton: Button;
   private readonly musicButton: Button;
   private readonly viewButton: Button | null;
+  private readonly fullButton: Button | null;
   private readonly levelButtons: Button[] = [];
 
   constructor(
@@ -51,7 +55,10 @@ export class GameMenu {
     const words = text.menu;
     const { width, height } = SCREEN;
     const cx = width / 2;
-    const extra = options.view ? VIEW_ROW : 0;
+    const fullRow = fullscreenAvailable() ? FULL_ROW : 0;
+    const viewRow = options.view ? VIEW_ROW : 0;
+    // Rows below the view button move down by the rows above them.
+    const extra = viewRow + fullRow;
     const levelsRow = options.levels ? LEVELS_ROW : 0;
     const panelHeight = PANEL.height + extra + levelsRow;
     const top = height / 2 - panelHeight / 2;
@@ -85,6 +92,7 @@ export class GameMenu {
           this.showView();
         })
       : null;
+    this.fullButton = fullRow ? new Button(scene, cx, top + 86 + viewRow, '', style, () => toggleFullscreen()) : null;
     const quit = new Button(scene, cx, top + 86 + extra, words.quit, { ...style, brass: 'small', textColor: '#f0b080' }, () => this.options.onQuit());
     const seed = scene.add.text(cx, top + 104 + extra, words.seed.replace('{seed}', String(options.seed)), { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }).setOrigin(0.5, 0);
     const note = scene.add
@@ -106,8 +114,13 @@ export class GameMenu {
         levelParts.push(button);
       }
     }
-    const parts = [dim, panel, title, band, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
+    const parts = [dim, panel, title, band, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...levelParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
+    if (this.fullButton) {
+      const onChange = (): void => this.showFull();
+      document.addEventListener('fullscreenchange', onChange);
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => document.removeEventListener('fullscreenchange', onChange));
+    }
     this.showVolume();
   }
 
@@ -119,6 +132,7 @@ export class GameMenu {
     if (this.visible) return;
     this.showVolume();
     this.showView();
+    this.showFull();
     const level = this.options.levels?.now();
     this.levelButtons.forEach((button, i) => button.setEnabled(i + 1 !== level));
     this.layer.setVisible(true);
@@ -157,6 +171,12 @@ export class GameMenu {
     if (!this.viewButton || !this.options.view) return;
     const { menu } = getContext(this.scene).data.text;
     this.viewButton.setLabel(this.options.view.now() === 'far' ? menu.viewFar : menu.viewNear);
+  }
+
+  /** The Full screen button says what it will do; the browser leaves full screen on Esc too, so it is read on change. */
+  private showFull(): void {
+    const { menu } = getContext(this.scene).data.text;
+    this.fullButton?.setLabel(isFullscreen() ? menu.windowed : menu.fullScreen);
   }
 
   private showVolume(): void {
