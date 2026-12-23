@@ -669,3 +669,6 @@ Drawn in code until art comes (`src/ui/TalentScreen.ts`, through `plate()`); pro
 | `ui_talents_flesh` | 608×326 | 1216×652 | centre, at (320, 185) on screen | 1 | opaque panel, rounded corners on magenta |
 | `ui_talents_song` | 608×326 | 1216×652 | centre, at (320, 185); the spiral's middle at 198, 180 from the panel's top left | 1 | opaque panel, rounded corners on magenta |
 | `ui_seal_talents` | 20×20 | 40×40 | centre | 1 | magenta |
+| `ui_talent_node_song` | 16×16 | 32×32 | centre | 1 | magenta (planned, prompts v2) |
+| `ui_talent_node_dissonance` | 18×18 | 36×36 | centre | 1 | magenta (planned, prompts v2) |
+| `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta (planned, prompts v2) |

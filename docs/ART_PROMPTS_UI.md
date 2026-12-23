@@ -150,44 +150,81 @@ A flat rectangular stone tablet seen straight on, its corners cut at 45 degrees:
 A long horizontal strip of dark teal enamel, faintly lit from above, with a thin old-gold edge along the bottom. Seamless: the left and right ends must join without a visible seam. Nothing else on it.
 ```
 
-## Drzewka talentów: The Flesh i The Song (2026-12-23)
+## Drzewka talentów: The Flesh i The Song (wersja 2, 2026-12-23 wieczór)
 
-Dwa ekrany drzewek (GAME_DESIGN.md §12.1, klawisz T albo spiralna pieczęć obok Menu). Gra rysuje je teraz w kodzie: tło, węzły i linie. Od Astry potrzebne są tylko **tła** obu stron i mała pieczęć. Węzły (bąble mięsa, gwiazdy i kółka pieśni) i napisy gra rysuje sama na wierzchu, więc tło nie może mieć napisów ani wyraźnych kształtów w miejscach węzłów.
+Zastępuje pierwsze prompty na tła drzewek (są w historii gita). Piotr chce, żeby oba ekrany były mistyczne i klimatyczne, z estetyką trochę z menu (pieczęć: jadeitowa emalia, stare złoto, schodkowy meander), ale wyraźnie różne:
 
-Po przyjściu plików: dopisać klucze do `src/assets/manifest.json` (rozmiary z tabeli). `plate()` w `src/ui/metalwork.ts` pokaże wtedy obrazek zamiast rysunku z kodu, bez innych zmian.
+- **The Song**: zwinięty wąż w środku, dookoła mistyczne znaki pieśni. Wielki Wąż nigdy nie pokazuje głowy (GAME_DESIGN §1), więc na obrazku jest tylko jego ciało: sploty, które giną w ciemności poza kadrem. Cztery sploty to cztery pierścienie głębokości, a wersy leżą na splotach.
+- **The Flesh**: hydra. Jedno ciało na dole, trzy szyje rosną do góry, a każda szyja to jedna gałąź (Body, Hide, Maw). Formy wiszą po obu stronach szyi jak narośle. Dookoła łuski, kokony, ścięgna, coś, co rośnie i się zmienia.
+
+Węzły i napisy gra nadal rysuje sama na wierzchu. Obrazek ma dać kształt (sploty, szyje), a miejsca na węzły i napisy zostawić spokojne. Dla Astry są dwa obrazki-ściągi z dokładnymi miejscami: `docs/guides/talents_song_layout.png` i `docs/guides/talents_flesh_layout.png` (białe kółka to węzły, żółte prostokąty to napisy gry, prawa ramka to panel z opisem). Dołącz je do promptu. Jeśli Astra narysuje coś trochę inaczej, przesunę węzły w kodzie pod obrazek; nie trzeba trafiać co do piksela.
+
+**Kolejność:** 1) `ui_talents_song.png`, 2) `ui_talents_flesh.png`, 3) trzy węzły (`ui_talent_node_song.png`, `ui_talent_node_dissonance.png`, `ui_talent_node_flesh.png`), 4) `ui_seal_talents.png`. Każdy w osobnej wiadomości, w tej samej rozmowie, żeby trzymała styl. Do 1) i 2) dołącz arkusz stylu UI (`ui_style_sheet.png`) albo zrzut menu oraz odpowiednią ściągę.
+
+Po przyjściu plików: dopisuję klucze do `src/assets/manifest.json`, węzły podpinam w `TalentScreen.ts` (gra je zabarwi według stanu: kupione, dostępne, zamknięte) i dopasowuję pozycje węzłów do obrazka.
 
 | Plik | W grze (jednostki ekranu) | Płótno | Co to jest |
 |---|---|---|---|
-| `ui_talents_flesh.png` | 608×326 | 1536×824 | Tło strony The Flesh: żywe mięso z żyłami |
-| `ui_talents_song.png` | 608×326 | 1536×824 | Tło strony The Song: fioletowa noc ze świecącą spiralą |
-| `ui_seal_talents.png` | 20×20 | 1024×1024 | Mała pieczęć otwierająca drzewka: rozgałęzione drzewko |
+| `ui_talents_song.png` | 608×326 | 1536×824 | Tło The Song: zwinięte ciało węża, znaki pieśni dookoła |
+| `ui_talents_flesh.png` | 608×326 | 1536×824 | Tło The Flesh: hydra z trzema szyjami, łuski, narośle |
+| `ui_talent_node_song.png` | 16×16 | 1024×1024 | Węzeł wersu: mały złoty krążek z glifem dźwięku |
+| `ui_talent_node_dissonance.png` | 18×18 | 1024×1024 | Węzeł Dissonance: pęknięty, zielonkawy znak |
+| `ui_talent_node_flesh.png` | 30×26 | 1024×1024 | Węzeł formy: narośl, kokon w łuskach |
+| `ui_seal_talents.png` | 20×20 | 1024×1024 | Mała pieczęć otwierająca drzewka |
 
-Wspólny blok dla obu teł (zamiast `[blok pieczęci]`):
-
-```text
-Interface background, not a map object: seen straight on, flat, no perspective, no ground and no cast shadow; ignore the camera angle of the style block. A wide rounded-rectangle panel that fills the whole canvas edge to edge (no magenta margin inside the rounded corners except at the four corners themselves). No text, no letters, no symbols, no frame ornaments on the left two thirds, because the game draws its own nodes and words on top; keep the left two thirds calm and dark in the middle, and let detail gather at the edges and in the right third.
-```
-
-### `ui_talents_flesh.png`
+Wspólny blok dla obu teł (wklej zamiast `[blok tła drzewek]`):
 
 ```text
-[stały blok stylu v2]
-[wspólny blok tła drzewek]
-Raw living flesh seen up close, like the inside of a great serpent-beast in a dark swamp: deep wet crimson and maroon meat (#2a0b12 to #4a1620) with darker veins (#5a1a28) branching up from the bottom edge like roots, fine pores and flecks of pale fat, a slick wet sheen from the upper left. Three thicker sinews rise from the bottom edge at about one sixth, one half and five sixths of the left two thirds of the panel, fading out before the top. A thin rim of dark scaly hide (bronze-green, #3a2a14) along the panel's edge. Grotesque and organic, like the evolution chambers of an insect-swarm, but dark and quiet, not gory: no blood splashes, no eyes, no teeth.
+Interface background, not a map object: seen straight on, flat front view, no perspective, no ground and no cast shadow; ignore the camera angle of the style block. A wide panel 1536 by 824 that fills the whole canvas edge to edge, with slightly rounded corners (magenta only in the four corner cut-outs). Same family as the game's seal interface: old hammered gold (#d9a93b, dark bronze #6b3a16 in recesses) and a thin stepped fret meander (greca) border round the panel, like the friezes of Mitla and Chavín de Huántar. The attached layout guide shows where the game will draw its own round nodes (white circles) and its own words (yellow boxes): keep those spots calm, dark and free of detail, and never draw circles, buttons, frames, letters, numbers or readable runes there. The framed area on the right third is a reading panel for game text: make it a plain dark recessed slab with only a faint texture. No text anywhere in the picture.
 ```
 
-### `ui_talents_song.png`
+### 1. `ui_talents_song.png`
 
 ```text
 [stały blok stylu v2]
-[wspólny blok tła drzewek]
-A deep violet night (#0d0a18) with a faint glowing coil of sound in it: a thin Archimedean spiral of pale lavender light (#c9b8ff), three and a bit turns, wound around a point one third of the way in from the left edge and a little below the middle. The spiral glows softly, like breath on cold glass, brightest at its centre. Tiny motes of pale light drift in the dark like dust in a sunbeam. In the far right third, very faint carvings of the Hushed: long thin figures with open mouths standing round a coiled shape, almost invisible, like a fresco in the dark. Mystical, calm, cold; no bright colours other than the lavender glow.
+[blok tła drzewek]
+The Song: a mystical, cold, quiet picture. On a deep violet night (#0d0a18 to #1d1533) lies the body of a vast serpent seen from straight above, coiled in a flat spiral of four loose turns around a point one third of the way in from the left edge and a little below the middle (see the layout guide: the four purple rings are the four coils, the nodes sit on top of the coils). Only its body is shown, never its head: the outermost coil runs out past the bottom-left edge of the panel into darkness, and the innermost coil narrows to the tip of its tail at the centre, where a small pale glowing point marks the first note. The body is carved like an ancient relief in dark jade and obsidian scales (#123937 to #2c6a5f) with inlaid lines of pale gold, and each coil glows faintly lavender (#c9b8ff) along its back, as if the song runs through it; the glow is brightest near the centre and fades outward. Around the coils, floating in the dark, a sparse ring of mystical signs of the song: concentric sound ripples, open mouths drawn as single lines, an ear spiral, wavy lines of chant, tiny stepped glyphs like musical notation of a lost people, all in faint pale gold or lavender, half dissolved in the dark. Three of those signs, at the places of the green circles in the guide, are cracked and tinted a sickly pale green (#9fe6c0): a wrong note in the choir. Fine motes of light drift like dust in a sunbeam. On the right, on the reading slab, at most a very faint fresco of long thin figures with open mouths standing round a coil.
 ```
 
-### `ui_seal_talents.png`
+### 2. `ui_talents_flesh.png`
+
+```text
+[stały blok stylu v2]
+[blok tła drzewek]
+The Flesh: an organic, unsettling, warm picture, the opposite of the cold Song. A dark hydra rendered like a living anatomical relief, seen straight on: one heavy body at the bottom edge, half sunk in black swamp mud, and three long necks rising from it, one under each of the three columns of nodes in the layout guide (the red lines). Each neck climbs straight up between its pairs of nodes and ends just under the top words in a small, dim, closed-eyed serpent head bowed slightly, so the heads never cover the words. The hide is bronze-green scales (#3a2a14 to #6b5a24) splitting open in places to show wet crimson flesh (#4a1620, #8a2a3a) beneath: the body is changing. Beside each neck, at the places of the white circles, the flesh swells into soft dark pockets where the game will put its growths; keep those pockets plain and shadowed. Between and around the necks: shed scales, translucent cocoon husks, tendons stretched like roots, veins that branch from the body upward, small pale pustules and fat flecks, all dark and quiet. Grotesque and alive like the evolution chambers of an insect swarm, but never gory: no blood splashes, no open eyes, no teeth showing. Background behind the hydra: a deep maroon-black (#1a070c to #2a0b12) membrane with faint veins, like the inside of an egg.
+```
+
+### 3. Węzły
+
+Każdy osobno, na płótnie 1024×1024 z tłem magenta. Gra przyciemni je albo rozjaśni w zależności od stanu, więc rysujemy jeden, „neutralny”, średnio jasny wariant.
+
+#### `ui_talent_node_song.png`
 
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc: a small branching tree of three stems rising from one trunk, each ending in a round bud, half plant and half vein (not a spiral: the Meditate seal has the spiral).
+A tiny round node for a skill tree, on a 1024 by 1024 canvas, about two thirds of the canvas wide: a small disc of dark violet enamel (#1d1533) in a thin rim of old gold, with one simple glyph of sound carved in its middle (three short curved lines like a ripple from a mouth), glowing faint lavender (#c9b8ff). Must read clearly at 16 by 16 pixels: bold shapes, no fine detail.
+```
+
+#### `ui_talent_node_dissonance.png`
+
+```text
+[stały blok stylu v2]
+[blok pieczęci]
+A tiny node for a skill tree, on a 1024 by 1024 canvas, about two thirds of the canvas wide: a five-pointed jagged star of dark green-black stone (#0f1f18) with a thin crack running across it, its edges lit sickly pale green (#9fe6c0), like a wrong note. Same size and gold rim weight as the round song node, but clearly not round. Must read at 18 by 18 pixels.
+```
+
+#### `ui_talent_node_flesh.png`
+
+```text
+[stały blok stylu v2]
+A tiny node for a skill tree, seen straight on, no ground, no cast shadow, on a 1024 by 1024 canvas, about two thirds of the canvas wide and a bit wider than tall: a swollen growth of living flesh, a soft crimson pustule (#8a2a3a) half wrapped in overlapping bronze-green scales (#6b5a24), with a wet highlight at the upper left and a faint pink glow from inside, like a cocoon about to open. Must read clearly at 30 by 26 pixels: one bold silhouette, no fine detail.
+```
+
+### 4. `ui_seal_talents.png`
+
+```text
+[stały blok stylu v2]
+[blok pieczęci]
+A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc and joins both trees: on the left half a single scaled hydra neck rising, on the right half a curl of serpent coil with a sound ripple above it, meeting at the bottom in one shared root. Bold and simple, readable at 20 by 20 pixels (not a plain spiral: the Meditate seal has the spiral).
 ```
