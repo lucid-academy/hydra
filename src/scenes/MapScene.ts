@@ -32,7 +32,7 @@ import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
 import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
-import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit } from './mapScenery';
+import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit, softPatchesKey } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
 import { planScenery } from './sceneryPlan';
 import type { ScenePiece, SceneryKit } from './sceneryPlan';
@@ -665,7 +665,7 @@ export class MapScene extends Phaser.Scene {
     const { data } = getContext(this);
     if (piece.layer === 'patch') {
       view.props.push(
-        this.add.image(x + piece.dx, y + piece.dy, piece.image, piece.frame).setScale(piece.scale).setFlipX(piece.flip).setAlpha(data.biomes.sceneryLayout.patchAlpha).setDepth(DEPTH.decal),
+        this.add.image(x + piece.dx, y + piece.dy, softPatchesKey(this, piece.image), piece.frame).setScale(piece.scale).setFlipX(piece.flip).setAlpha(data.biomes.sceneryLayout.patchAlpha).setDepth(DEPTH.decal),
       );
       return;
     }

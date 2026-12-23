@@ -12,6 +12,7 @@ import { getContext } from './context';
 import { SceneKey, startableScenes } from './sceneKeys';
 import { artDensity, HD_DENSITY } from '../assets/density';
 import { useDensity } from './view';
+import { makeSoftPatches } from './mapScenery';
 
 export class BootScene extends Phaser.Scene {
   private fontsReady: Promise<void> = Promise.resolve();
@@ -78,6 +79,10 @@ export class BootScene extends Phaser.Scene {
       const draw = placeholderFor(key);
       if (!draw) throw new Error(`Manifest image "${key}" has no file and no placeholder drawer.`);
       draw(this, key, entry.width, entry.height, data.palette, data);
+    }
+    // Ground patches with soft edges, so the floor painted round them melts into the map's ground (mapScenery.ts).
+    for (const [key, entry] of Object.entries(data.manifest.images)) {
+      if (key.startsWith('map_patches_') && entry.file && this.textures.exists(key)) makeSoftPatches(this, key, data.biomes.sceneryLayout.patchSoftEdge);
     }
     buildTerrainTiles(this, data);
     soundBoard(this, data.sounds);
