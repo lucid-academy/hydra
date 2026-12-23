@@ -4,7 +4,7 @@
 // saved after every move, so quitting loses nothing (in a battle, the battle starts over when the game goes on).
 
 import * as Phaser from 'phaser';
-import { soundBoard } from '../audio/SoundBoard';
+import { playCue, soundBoard } from '../audio/SoundBoard';
 import type { MapView } from '../save/settings';
 import { color, getContext } from '../scenes/context';
 import { SCREEN } from '../scaling';
@@ -136,10 +136,12 @@ export class GameMenu {
     const level = this.options.levels?.now();
     this.levelButtons.forEach((button, i) => button.setEnabled(i + 1 !== level));
     this.layer.setVisible(true);
+    playCue(this.scene, 'ui', 'menuOpen');
     this.options.onOpen?.();
   }
 
   close(): void {
+    if (this.visible) playCue(this.scene, 'ui', 'menuClose');
     this.layer.setVisible(false);
   }
 
