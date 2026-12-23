@@ -157,7 +157,7 @@ const SHOTS = [
   { name: 'title-phone-landscape', query: '?seed=123', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'title' },
   { name: 'map-start', query: '?seed=123&scene=map&debug=1', viewport: DESKTOP, scene: 'map' },
   // ashVeins: a wide painting of the depths; cultMines: no painting yet, its light instead.
-  ...['rootTangle', 'floodedCaves', 'oldCrypts', 'saltMines', 'fungalDeeps', 'ashVeins', 'cultMines'].map((biome) => ({
+  ...['rootTangle', 'floodedCaves', 'oldCrypts', 'saltMines', 'fungalDeeps', 'ashVeins', 'cultMines', 'songChannels'].map((biome) => ({
     name: `discovery-${biome}`, query: `?seed=123&scene=map&vista=${biome}`, viewport: DESKTOP, scene: 'map',
     act: (page) => page.waitForTimeout(1700),
   })),

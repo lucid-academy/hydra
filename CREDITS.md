@@ -3,6 +3,7 @@
 ## Graphics
 
 - [The Depths](art/raw/v2/depths/README.md) includes the four underground regions, passages, cultists, Cinderkin, Hushed relics, four portraits and six illustrated codex leaves. Created with OpenAI image generation in Codex from Piotr's sketches and the [Depths brief](https://github.com/lucid-academy/hydra/blob/4daceca92bba3efcee24c1682b5610c8f541801f/docs/ART_PROMPTS_DEPTHS.md).
+- The round seal interface (`ui_seal_*`, `ui_ring`, `ui_head_frame`, style sheet `art/raw/v2/ui_style_sheet.png`) and the Song Channels cover (`discovery_songChannels`): made by Piotr with GPT image generation (OpenAI) from `docs/ART_PROMPTS_UI.md` and `docs/ART_PROMPTS_DEPTHS.md`, December 2026.
 
 - Piotr supplied the v2 title painting as `okladka.png`. The game keeps an [unchanged copy](public/images/title_illustration.png) and animates all eight heads and necks from it using hand-traced masks. The gilded lettering, eye ornament and buttons are drawn in code.
 - The [background behind the moving heads](public/images/title_sky.webp) was made with OpenAI image generation in Codex in December 2026. Only the small gaps left by the hydra's movement reveal it. See the [source and prompt](art/raw/v2/TITLE.md).
