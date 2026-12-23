@@ -174,7 +174,7 @@ export function runRulesFrom(data: GameData): RunRules {
       Object.entries(world.places).map(([id, p]) => [
         id,
         {
-          landmark: p.type === 'landmark',
+          landmark: p.type === 'landmark' && p.seenThroughRock !== false,
           actions: (p.actions ?? []).map(
             (a): PlaceAction => ({
               id: a.id,
