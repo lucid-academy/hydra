@@ -51,6 +51,8 @@ import type { EventOutcome } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { playCue } from '../audio/SoundBoard';
 import { ActionBar } from './ActionBar';
+import { HeadCounter } from './HeadCounter';
+import { SEAL_ICONS, SealButton } from './seal';
 import type { ActionId, ActionState } from './ActionBar';
 import { Button } from './Button';
 import { resourceIcon } from './metalwork';
@@ -66,8 +68,10 @@ import { exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
 const BAR_HEIGHT = 16;
-/** The Menu button at the left end of the top bar, and the menu over everything. */
-const MENU_BUTTON = { width: 36, height: 13, fontSize: '9px' } as const;
+/** The Menu seal at the left end of the top bar, and the menu over everything. */
+const MENU_SEAL = { x: 12, y: 11, radius: 10 } as const;
+/** The seal above the minimap that zooms the map out and in (Near and Far views). */
+const VIEW_SEAL = { radius: 11 } as const;
 const MENU_DEPTH = 1000;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
 const WORK_THRESHOLD = '__work';
@@ -83,7 +87,6 @@ const STAIRS = '__stairs';
 /** Action id in the castle's panel: storm its next part. */
 const CASTLE_STORM = '__castle:storm';
 const ALERT_BAR_WIDTH = 100;
-const VIEW_BUTTON = { width: 56, height: 14 } as const;
 /** Where each resource counter starts in the top bar. */
 const RESOURCE_X = { muck: 228, moisture: 296, bones: 390 } as const;
 const TOAST_MS = 2400;
@@ -92,8 +95,8 @@ const TOAST_TOP = BAR_HEIGHT + 18;
 /** Longer messages stay a little longer: this much per character on top of TOAST_MS. */
 const TOAST_MS_PER_CHAR = 25;
 /** The hydra's name and mutations at the bottom: between the minimap and the action bar. */
-const NAME_X = 252;
-const NAME_WIDTH = 270;
+const NAME_X = 232;
+const NAME_WIDTH = 236;
 /** Keys of the action bar's buttons (End Turn is Enter). */
 const ACTION_KEYS: Readonly<Record<string, ActionId>> = { ' ': 'goOn', w: 'wait', q: 'meditate', h: 'lair', c: 'find' };
 /** Mutations: messages and the line at the bottom. */
@@ -106,9 +109,12 @@ export class HudScene extends Phaser.Scene {
   private alertValue!: Phaser.GameObjects.Text;
   /** Marks of the Alert stages on the bar (order.json), by stage id. */
   private alertMarks: Array<{ id: string; mark: Phaser.GameObjects.Rectangle }> = [];
-  private endTurnButton!: Button;
   /** Go on, Wait, Meditate, Lair and Find, strung on the serpent beside End Turn. */
   private actionBar!: ActionBar;
+  /** Can the turn end now (no battle, shrine or event waits for an answer)? */
+  private endTurnReady = true;
+  /** All the hydra's heads round a seal: grown ones in colour, burnt stumps and empty places greyed. */
+  private headCounter!: HeadCounter;
   /** On the surface: Exhale Mist (key M), and a line on day or night, the flames and the mist. */
   private exhaleButton!: Button;
   private surfaceText!: Phaser.GameObjects.Text;
@@ -116,7 +122,9 @@ export class HudScene extends Phaser.Scene {
   private landText!: Phaser.GameObjects.Text;
   private minimap!: Minimap;
   /** Above the minimap: switches the map between the Near and Far views (GAME_DESIGN.md §5.9); key Z. */
-  private viewButton!: Button;
+  private viewButton!: SealButton;
+  /** Hover hint of the small seals (Menu, zoom). */
+  private sealHint!: Phaser.GameObjects.Text;
   /** The hydra's name, generation and mutations, at the bottom. */
   private nameText!: Phaser.GameObjects.Text;
   private shrinePanel!: ShrinePanel;
@@ -144,7 +152,7 @@ export class HudScene extends Phaser.Scene {
 
     // Top bar. Interactive, so taps on it don't reach the map below.
     this.add.rectangle(0, 0, width, BAR_HEIGHT, color(palette.underground.black), 0.85).setOrigin(0, 0).setInteractive();
-    this.info = this.add.text(MENU_BUTTON.width + 10, 3, '', { ...mono, color: '#d8e4d0' });
+    this.info = this.add.text(MENU_SEAL.x + MENU_SEAL.radius + 8, 3, '', { ...mono, color: '#d8e4d0' });
     this.add.rectangle(0, BAR_HEIGHT, width, 0.55, 0xa6804c, 0.62).setOrigin(0);
     this.resourceTexts = Object.fromEntries(
       (['muck', 'moisture', 'bones'] as const).map((r) => {
@@ -167,19 +175,11 @@ export class HudScene extends Phaser.Scene {
       return { id: stage.id, mark: this.add.rectangle(x, 2, 1, 12, color(palette.order.gold)).setOrigin(0.5, 0) };
     });
 
-    this.endTurnButton = new Button(
-      this,
-      width - 43,
-      height - 24,
-      text.hud.endTurn,
-      { width: 80, height: 28, brass: 'primary', fill: 0x123937, border: 0xa6804c, textColor: '#fff1c9', fontSize: '11px' },
-      () => this.run.endTurn(),
-    );
     const words = getContext(this).data.surface.texts;
     this.exhaleButton = new Button(
       this,
       width - 50,
-      height - 58,
+      height - 70,
       words.exhaleMist,
       { width: 88, height: 24, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#e8f0e8', fontSize: '10px' },
       () => this.run.exhaleMist(),
@@ -207,13 +207,14 @@ export class HudScene extends Phaser.Scene {
     this.conditionsText = this.add.text(6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
 
     this.minimap = new Minimap(this, 4, height - 4, this.run, getContext(this).data, (h) => this.lookAt(h));
-    this.viewButton = new Button(
+    this.viewButton = new SealButton(
       this,
-      this.minimap.left + VIEW_BUTTON.width / 2,
-      this.minimap.top - VIEW_BUTTON.height / 2 - 2,
-      '',
-      { ...VIEW_BUTTON, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#efe0c2', fontSize: '9px' },
+      this.minimap.left + VIEW_SEAL.radius + 2,
+      this.minimap.top - VIEW_SEAL.radius - 4,
+      VIEW_SEAL.radius,
+      { key: 'ui_seal_zoomOut', draw: SEAL_ICONS.zoomOut },
       () => this.mapView()?.toggleView(),
+      (over) => this.showSealHint(over ? this.viewHint() : null, this.viewButton),
     );
     this.shrinePanel = new ShrinePanel(this, getContext(this).data, () => this.run.acceptBlessing(), () => this.run.refuseBlessing());
     this.placePanel = new PlacePanel(
@@ -250,9 +251,15 @@ export class HudScene extends Phaser.Scene {
         this.scene.start(SceneKey.Title);
       },
     });
-    new Button(this, MENU_BUTTON.width / 2 + 3, BAR_HEIGHT / 2, text.menu.button, { ...MENU_BUTTON, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#efe0c2' }, () => this.menu.open());
+    const menuSeal: SealButton = new SealButton(this, MENU_SEAL.x, MENU_SEAL.y, MENU_SEAL.radius, { key: 'ui_seal_menu', draw: SEAL_ICONS.menu }, () => this.menu.open(), (over) =>
+      this.showSealHint(over ? text.menu.button : null, menuSeal),
+    );
+    this.sealHint = this.add
+      .text(0, 0, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
+      .setVisible(false);
 
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
+    this.headCounter = new HeadCounter(this, getContext(this).data, (message) => this.toast(message, '#efe0c2'));
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -652,13 +659,33 @@ export class HudScene extends Phaser.Scene {
   /** The view button offers the other view: Zoom out when near, Zoom in when far. */
   private showView(): void {
     const view = this.mapView()?.viewNow() ?? 'near';
-    const { hud } = getContext(this).data.text;
-    this.viewButton.setLabel(view === 'far' ? hud.zoomIn : hud.zoomOut);
+    this.viewButton.setIcon(view === 'far' ? { key: 'ui_seal_zoomIn', draw: SEAL_ICONS.zoomIn } : { key: 'ui_seal_zoomOut', draw: SEAL_ICONS.zoomOut });
   }
 
   private lookAt(h: Hex): void {
     const map = this.scene.get(SceneKey.Map) as unknown as { lookAt?: (h: Hex) => void };
     map.lookAt?.(h);
+  }
+
+  /** The words for the zoom seal: what a press will do. */
+  private viewHint(): string {
+    const { hud } = getContext(this).data.text;
+    return this.mapView()?.viewNow() === 'far' ? hud.zoomIn : hud.zoomOut;
+  }
+
+  /** A hover hint beside a small seal (the mouse only: a finger sees what the press does). */
+  private showSealHint(words: string | null, seal: SealButton): void {
+    if (!words || this.input.activePointer.wasTouch) {
+      this.sealHint.setVisible(false);
+      return;
+    }
+    const right = seal.x < SCREEN.width / 2;
+    this.sealHint
+      .setText(words)
+      .setOrigin(right ? 0 : 1, 0.5)
+      .setPosition(seal.x + (right ? 1 : -1) * (seal.width / 2 + 16), seal.y)
+      .setDepth(MENU_DEPTH - 1)
+      .setVisible(true);
   }
 
   /** What each button of the action bar can do now, and why not. */
@@ -678,6 +705,7 @@ export class HudScene extends Phaser.Scene {
       meditate: busy ? no(why.busy) : still(canMeditate(state, rules)),
       lair: busy ? no(why.busy) : state.hydra.layer !== 'underground' ? no(why.lairElsewhere) : atLair ? no(why.atLair) : { can: true },
       find: { can: true },
+      endTurn: this.endTurnReady ? { can: true } : no(why.busy),
     };
   }
 
@@ -692,6 +720,7 @@ export class HudScene extends Phaser.Scene {
     else if (id === 'wait') this.run.waitTurn();
     else if (id === 'meditate') this.run.meditate();
     else if (id === 'lair') map?.markJourney(this.run.state.map.lair);
+    else if (id === 'endTurn') this.run.endTurn();
     else this.lookAt(this.run.state.hydra.position);
   }
 
@@ -726,8 +755,9 @@ export class HudScene extends Phaser.Scene {
     const panel = pendingPlace ? tileHere(this.run.state, pendingPlace)?.object?.kind : undefined;
     // The panels of the lair, of a Passage and of the castle need no answer: the turn can end with them open.
     const restingPanel = panel === 'lair' || panel === 'passage' || panel === 'castle';
-    this.endTurnButton.setEnabled(pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over);
+    this.endTurnReady = pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over;
     this.actionBar.show(this.actionStates());
+    this.headCounter.show(hydra.heads, hydra.scars);
     this.refreshSurface();
     this.refreshLand();
     const data = getContext(this).data;

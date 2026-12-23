@@ -2,10 +2,18 @@ import type * as Phaser from 'phaser';
 
 type Ink = CanvasRenderingContext2D;
 
-/** Reuse the same small, smooth textures on returning from the Book of Lineages. */
+/** Plates drawn here (the rest under a plate's key is art from the manifest). */
+const drawn = new Set<string>();
+
+/**
+ * A small, smooth picture drawn in code, reused on returning from the Book of Lineages. When the manifest has art
+ * under the same key (e.g. ui_seal_endTurn from Astra), that art is shown instead, at the same size.
+ */
 export function plate(scene: Phaser.Scene, key: string, width: number, height: number, paint: (c: Ink) => void): Phaser.GameObjects.Image {
   const scale = 4;
+  if (scene.textures.exists(key) && !drawn.has(key)) return scene.add.image(0, 0, key).setDisplaySize(width, height);
   if (!scene.textures.exists(key)) {
+    drawn.add(key);
     const texture = scene.textures.createCanvas(key, width * scale, height * scale)!;
     const c = texture.context;
     c.save();

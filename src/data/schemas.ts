@@ -1031,6 +1031,7 @@ export const textSchema = z
         lairElsewhere: z.string().min(1),
         atLair: z.string().min(1),
       }),
+      heads: section({ head: z.string().min(1), stump: z.string().min(1), empty: z.string().min(1) }),
       waited: z.string().min(1),
       meditated: z.string().min(1),
       silent: z.string().min(1),

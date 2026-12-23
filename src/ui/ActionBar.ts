@@ -7,12 +7,13 @@ import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
 import { FONT } from './fonts';
 import { gilt, plate } from './metalwork';
+import { paintIcon, paintSeal, SEAL_COLORS } from './seal';
 
 type Ink = CanvasRenderingContext2D;
 
-export type ActionId = 'goOn' | 'wait' | 'meditate' | 'lair' | 'find';
+export type ActionId = 'goOn' | 'wait' | 'meditate' | 'lair' | 'find' | 'endTurn';
 
-/** Left to right, as on screen (End Turn, the HUD's own button, comes after them). */
+/** The small seals, left to right; End Turn, the big seal, comes after them. */
 export const ACTION_ORDER: readonly ActionId[] = ['find', 'lair', 'meditate', 'wait', 'goOn'];
 
 /** What a button can do now: usable, or why not (said when it is pressed anyway); `call`: it glows to be pressed. */
@@ -29,18 +30,17 @@ export interface ActionWords {
 
 /** Layout in screen units (640×360). */
 export const ACTION_BAR = {
-  /** Centre of the rightmost medallion, and the step between medallions. */
-  rightX: 527,
+  /** Centre of the rightmost small seal, and the step between them. */
+  rightX: 566,
   y: 334,
-  step: 34,
+  step: 32,
   radius: 13,
-  labelY: 349,
-  /** The plate texture for a medallion is this big (room for the rim's shadow). */
-  plate: 32,
+  labelY: 350,
+  /** End Turn: the big seal at the serpent's head. */
+  endTurn: { x: 608, y: 330, radius: 24 },
 } as const;
 
-const ICON = '#f6dc9c';
-const GLOW = '#c6e04a';
+const GLOW = SEAL_COLORS.glow;
 
 class Medallion extends Phaser.GameObjects.Container {
   private readonly disc: Phaser.GameObjects.Image;
@@ -48,26 +48,37 @@ class Medallion extends Phaser.GameObjects.Container {
   private readonly label: Phaser.GameObjects.Text;
   private now: ActionState = { can: true };
   private pulse: Phaser.Tweens.Tween | null = null;
+  private readonly restScale: number;
 
   constructor(
     scene: Phaser.Scene,
     x: number,
+    y: number,
+    radius: number,
     readonly id: ActionId,
     words: ActionWords,
     onPress: (id: ActionId, state: ActionState) => void,
     onHover: (id: ActionId | null) => void,
   ) {
-    super(scene, x, ACTION_BAR.y);
-    this.halo = halo(scene).setAlpha(0);
-    this.disc = medallion(scene, id);
-    this.disc.setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Circle(ACTION_BAR.plate * 2, ACTION_BAR.plate * 2, ACTION_BAR.radius * 4 + 6), hitAreaCallback: Phaser.Geom.Circle.Contains });
-    this.label = scene.add
-      .text(0, ACTION_BAR.labelY - ACTION_BAR.y, words.label, { fontFamily: FONT.text, fontSize: '8px', color: '#efe0c2', stroke: '#05090a', strokeThickness: 2 })
-      .setOrigin(0.5, 0.5);
+    super(scene, x, y);
+    this.halo = halo(scene, radius).setAlpha(0);
+    this.disc = sealButton(scene, id, radius);
+    // The hit area is in the texture's own pixels; a little bigger than the seal, for fingers.
+    const size = this.disc.width;
+    this.disc.setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Circle(size / 2, size / 2, size / 2), hitAreaCallback: Phaser.Geom.Circle.Contains });
+    this.restScale = this.disc.scaleX;
+    const inside = id === 'endTurn';
+    this.label = inside
+      ? scene.add
+          .text(0, 0.5, words.label.toUpperCase().replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
+          .setOrigin(0.5, 0.5)
+      : scene.add
+          .text(0, ACTION_BAR.labelY - y, words.label, { fontFamily: FONT.text, fontSize: '8px', color: '#efe0c2', stroke: '#05090a', strokeThickness: 2 })
+          .setOrigin(0.5, 0.5);
     this.add([this.halo, this.disc, this.label]);
-    this.disc.on('pointerdown', () => this.disc.setScale(this.disc.scaleX * 0.92));
+    this.disc.on('pointerdown', () => this.disc.setScale(this.restScale * 0.92));
     const lift = (): void => {
-      this.disc.setScale(1 / 4);
+      this.disc.setScale(this.restScale);
     };
     this.disc.on('pointerout', () => {
       lift();
@@ -109,16 +120,18 @@ export class ActionBar {
     onPress: (id: ActionId, state: ActionState) => void,
   ) {
     this.words = words;
-    const { rightX, y, step } = ACTION_BAR;
+    const { rightX, y, step, radius, endTurn } = ACTION_BAR;
     const leftX = rightX - step * (ACTION_ORDER.length - 1);
-    // Mist behind everything, then the serpent, then the medallions on it.
-    mistWisps(scene, leftX - 20, rightX + 20, y);
-    serpent(scene).setPosition((leftX + rightX) / 2 + 4, y + 4);
+    // Mist behind everything, then the serpent, then the seals on it.
+    mistWisps(scene, leftX - 20, endTurn.x, y);
+    serpent(scene).setPosition((leftX + endTurn.x) / 2 - 10, y + 4);
+    const hover = (hovered: ActionId | null): void => this.showHint(hovered);
     ACTION_ORDER.forEach((id, i) => {
-      this.buttons.set(id, new Medallion(scene, leftX + step * i, id, words[id], onPress, (hovered) => this.showHint(hovered)));
+      this.buttons.set(id, new Medallion(scene, leftX + step * i, y, radius, id, words[id], onPress, hover));
     });
+    this.buttons.set('endTurn', new Medallion(scene, endTurn.x, endTurn.y, endTurn.radius, 'endTurn', words.endTurn, onPress, hover));
     this.hint = scene.add
-      .text(rightX + ACTION_BAR.radius, y - ACTION_BAR.radius - 6, '', {
+      .text(endTurn.x + endTurn.radius, endTurn.y - endTurn.radius - 4, '', {
         fontFamily: FONT.text,
         fontSize: '9px',
         color: '#efe0c2',
@@ -135,6 +148,12 @@ export class ActionBar {
     for (const [id, button] of this.buttons) button.show(states[id]);
   }
 
+  /** Testing and layout: where a seal is on the screen. */
+  centre(id: ActionId): { x: number; y: number } {
+    const button = this.buttons.get(id)!;
+    return { x: button.x, y: button.y };
+  }
+
   private showHint(id: ActionId | null): void {
     // Hover hints are for the mouse; a finger reads the label (and is told why, if a press can't be done).
     if (!id || this.scene.input.activePointer.wasTouch) {
@@ -147,52 +166,39 @@ export class ActionBar {
 
 // ------------------------------------------------------------ drawing
 
-function medallion(scene: Phaser.Scene, id: ActionId): Phaser.GameObjects.Image {
-  const r = ACTION_BAR.radius;
-  return plate(scene, `act_medallion_${id}`, ACTION_BAR.plate, ACTION_BAR.plate, (c) => {
-    // A dark socket, the enamel, a gilt rim, and scale-shaped notches round it.
-    c.fillStyle = '#05090a';
-    c.beginPath();
-    c.arc(0, 0.6, r + 1.4, 0, Math.PI * 2);
-    c.fill();
-    const enamel = c.createRadialGradient(-3, -4, 1, 0, 0, r);
-    enamel.addColorStop(0, '#2c6a5f');
-    enamel.addColorStop(0.55, '#123937');
-    enamel.addColorStop(1, '#061415');
-    c.fillStyle = enamel;
-    c.beginPath();
-    c.arc(0, 0, r, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = gilt(c, -r, r);
-    c.lineWidth = 1.3;
-    c.stroke();
-    c.lineWidth = 0.35;
-    c.beginPath();
-    c.arc(0, 0, r - 2.1, 0, Math.PI * 2);
-    c.stroke();
-    c.fillStyle = '#b98a4c';
-    for (let i = 0; i < 12; i++) {
-      c.save();
-      c.rotate((i / 12) * Math.PI * 2);
-      c.beginPath();
-      c.moveTo(-0.9, -r + 0.7);
-      c.quadraticCurveTo(0, -r + 2.2, 0.9, -r + 0.7);
-      c.fill();
-      c.restore();
-    }
-    c.save();
-    c.shadowColor = GLOW;
-    c.shadowBlur = 3;
-    c.strokeStyle = ICON;
-    c.fillStyle = ICON;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    ICONS[id](c);
-    c.restore();
+function sealButton(scene: Phaser.Scene, id: ActionId, r: number): Phaser.GameObjects.Image {
+  const size = r * 2 + 6;
+  return plate(scene, `ui_seal_${id}`, size, size, (c) => {
+    paintSeal(c, r);
+    // End Turn: a serpent biting its tail, its name written inside the ring (Medallion's label).
+    paintIcon(c, r, ICONS[id]);
   });
 }
 
 const ICONS: Record<ActionId, (c: Ink) => void> = {
+  // A serpent biting its own tail: the turn comes round.
+  endTurn: (c) => {
+    const R = 9.4;
+    const from = -Math.PI / 2 + 0.5;
+    const to = from + Math.PI * 2 - 0.75;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(0, 0, R, from, to);
+    c.stroke();
+    c.lineWidth = 0.3;
+    c.strokeStyle = '#6b3a16';
+    for (let a = from + 0.2; a < to - 0.1; a += 0.32) {
+      c.beginPath();
+      c.arc(Math.cos(a) * R, Math.sin(a) * R, 0.55, a + 0.4, a + Math.PI - 0.4);
+      c.stroke();
+    }
+    // The head at the end of the arc, jaws on the tail.
+    c.save();
+    c.translate(Math.cos(to) * R, Math.sin(to) * R);
+    c.rotate(to + Math.PI / 2);
+    c.fill(new Path2D('M-1.4 0.6 L0 -2.6 L1.4 0.6 Z'));
+    c.restore();
+  },
   // Dots of a marked way, and the way's head.
   goOn: (c) => {
     for (const [x, y, s] of [
@@ -293,9 +299,8 @@ const ICONS: Record<ActionId, (c: Ink) => void> = {
 };
 
 /** A soft green ring behind a medallion that calls to be pressed. */
-function halo(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const r = ACTION_BAR.radius;
-  return plate(scene, 'act_halo', ACTION_BAR.plate + 8, ACTION_BAR.plate + 8, (c) => {
+function halo(scene: Phaser.Scene, r: number): Phaser.GameObjects.Image {
+  return plate(scene, `act_halo_${r}`, r * 2 + 14, r * 2 + 14, (c) => {
     const glow = c.createRadialGradient(0, 0, r - 2, 0, 0, r + 5);
     glow.addColorStop(0, 'rgba(198,224,74,0)');
     glow.addColorStop(0.45, 'rgba(198,224,74,0.75)');
@@ -316,9 +321,9 @@ const SERPENT = { width: 208, height: 36 } as const;
  */
 function serpent(scene: Phaser.Scene): Phaser.GameObjects.Image {
   const { width } = SERPENT;
-  return plate(scene, 'act_serpent', SERPENT.width, SERPENT.height, (c) => {
+  return plate(scene, 'ui_serpent', SERPENT.width, SERPENT.height, (c) => {
     const left = -width / 2 + 10;
-    const right = width / 2 - 20;
+    const right = width / 2 - 27;
     const point = (t: number): { x: number; y: number; w: number } => {
       const x = left + (right - left) * t;
       // Weaves down between the medallions and up under them; flatter towards the head.
