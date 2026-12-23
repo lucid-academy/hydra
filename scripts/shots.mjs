@@ -324,12 +324,12 @@ const SHOTS = [
     await page.waitForTimeout(1200);
   } },
   // Curios (2026-12-23): a glowing thing to look into, its event, and the claw mark it keeps once visited.
-  { name: 'curio-glow', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
+  { name: 'curio-glow', query: '?seed=7&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await readThrough(page);
     await page.waitForTimeout(600);
   } },
-  { name: 'curio-event', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => stepOntoCurio(page, 'drownedHelmet') },
-  { name: 'curio-visited', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
+  { name: 'curio-event', query: '?seed=7&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => stepOntoCurio(page, 'drownedHelmet') },
+  { name: 'curio-visited', query: '?seed=7&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoCurio(page, 'drownedHelmet');
     const panel = await page.evaluate(() => window.__hydra.placePanel());
     await tapGame(page, panel.actions[0]);

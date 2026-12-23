@@ -1131,17 +1131,6 @@
       ]
     },
 
-    {
-      "id": "curioHollowStump",
-      "title": "The Hollow Stump",
-      "text": "A stump rotted hollow, furred with moss. Inside, something has been keeping things: a button, three teeth, a spoon, a very small crown. The something is not at home.",
-      "byLeadOnly": true,
-      "choices": [
-        {"text": "Take the teeth.", "outcome": {"text": "Good teeth. Not human. Not anything you know. One head is jealous of them for a whole afternoon.", "bones": [3, 5]}},
-        {"text": "Leave the crown, take a swallow of the rainwater in the bottom.", "outcome": {"text": "Old water, sweet with rot. You feel briefly royal.", "moisture": [5, 8]}},
-        {"text": "Put something of yours in.", "outcome": {"text": "A scale, prised off and left beside the spoon. Somewhere, somebody's collection is now complete."}}
-      ]
-    },
 
     {
       "id": "curioDrownedHelmet",
@@ -1167,16 +1156,6 @@
       ]
     },
 
-    {
-      "id": "curioMossyStone",
-      "title": "A Stone Someone Moved",
-      "text": "A stone in the shallows, furred with moss on every side but one. Somebody turns it over, now and then. Recently. On the bare side, a mark like three waves, or three snakes, or three tired lines.",
-      "byLeadOnly": true,
-      "choices": [
-        {"text": "Turn it over again.", "outcome": {"text": "Under it, a hollow, and in the hollow, muck packed tight as a fist, put there for later. It is later.", "muck": [7, 10]}},
-        {"text": "Read the mark.", "outcome": {"text": "Three waves, says one head. Three snakes, says another. Three lines, says the third, and wins, because it's true. Somewhere a door you haven't found yet is marked the same way.", "reveal": 5}}
-      ]
-    },
 
     {
       "id": "curioGiantAcorn",
