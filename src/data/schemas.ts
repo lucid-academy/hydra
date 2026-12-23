@@ -157,6 +157,13 @@ export const balanceSchema = section({
     bodyHpPerTurn: z.number().min(0),
     headHpPerTurn: z.number().min(0),
   }),
+  // Tools for testing in the game itself; turn them off for a real release.
+  testTools: section({ levelJumpInMenu: z.boolean() }),
+  stillness: section({
+    needsFullMoves: z.boolean(),
+    wait: section({ condition: z.string().min(1) }),
+    meditate: section({ cooldownTurns: z.number().int().min(0), extraHealingTurns: z.number().min(0) }),
+  }),
 });
 
 const attackSchema = section({
@@ -714,7 +721,7 @@ export const worldSchema = section({
   guardedHoard: section({ ...named, loot: lootSchema }),
   patchFinds: entries(z.enum(PATCH_FINDS)),
   echoes: entries(z.string().min(1)),
-  conditions: entries(section({ ...named, movement: z.number().int().optional(), revealsEncounters: z.boolean().optional() })),
+  conditions: entries(section({ ...named, movement: z.number().int().optional(), revealsEncounters: z.boolean().optional(), seenWithin: z.number().int().min(0).optional(), endsOnMove: z.boolean().optional() })),
   runModifiers: section({
     wetYear: section({ ...named, unlock: unlockSchema, waterShareBonus: share, moistureMultiplier: z.number().positive() }),
     myceliumBloom: section({ ...named, unlock: unlockSchema, extraFungalPatches: intRange(0), fungalBiome: z.string().min(1) }),
@@ -765,6 +772,8 @@ export const paletteSchema = z
     hydraMapTint: hexColor,
   })
   .strict();
+
+const actionText = section({ label: z.string().min(1), hint: z.string().min(1) });
 
 export const textSchema = z
   .object({
@@ -988,13 +997,38 @@ export const textSchema = z
       // The Big World: the map's Near and Far views.
       viewNear: z.string().min(1),
       viewFar: z.string().min(1),
+      // The test-only row that moves the hydra to a depth level (balance.json testTools).
+      testLevels: z.string().min(1),
+    }),
+    // The action bar on the map: each button's label and hover hint, and why a button can't be used now.
+    actions: section({
+      goOn: actionText,
+      wait: actionText,
+      meditate: actionText,
+      lair: actionText,
+      find: actionText,
+      endTurn: actionText,
+      why: section({
+        noJourney: z.string().min(1),
+        journeyWaits: z.string().min(1),
+        moved: z.string().min(1),
+        busy: z.string().min(1),
+        inLair: z.string().min(1),
+        // {turn}
+        notYet: z.string().min(1),
+        lairElsewhere: z.string().min(1),
+        atLair: z.string().min(1),
+      }),
+      waited: z.string().min(1),
+      meditated: z.string().min(1),
+      silent: z.string().min(1),
     }),
   })
   .strict();
 
 // ---------------------------------------------------------------- story: dialogues.json and events.json
 
-const STORY_TRIGGERS = ['afterBattle', 'newBiome', 'enemyAhead', 'restInLair', 'serpentOnTheWay', 'serpentInBattle', 'eventOnly', 'newGeneration', 'ancestorInSleep', 'shrineOut', 'shrineRelit', 'exposed', 'castleOpened', 'castlePartWon', 'eternalFlameOut'] as const;
+const STORY_TRIGGERS = ['afterBattle', 'newBiome', 'enemyAhead', 'restInLair', 'serpentOnTheWay', 'meditation', 'serpentInBattle', 'eventOnly', 'newGeneration', 'ancestorInSleep', 'shrineOut', 'shrineRelit', 'exposed', 'castleOpened', 'castlePartWon', 'eternalFlameOut'] as const;
 const flagList = z.array(z.string().min(1));
 const storyConditionsSchema = section({
   rings: z.array(z.number().int().min(0)).optional(),

@@ -57,10 +57,12 @@ export function sightBlockedBy(state: RunState, layer: Layer, rules: RunRules): 
  * of the Root Tangle, a spore cloud of the Fungal Deeps.
  */
 export function hiddenUnlessWithin(state: RunState, rules: RunRules): number {
-  const rule = biomeRuleHere(state, rules);
-  if (!rule) return Infinity;
-  const tile = levelOf(state).map.tiles.get(hexKey(state.hydra.position));
+  // A condition can hide her anywhere (Lurking, after Wait).
   let within = Infinity;
+  for (const c of state.hydra.conditions) within = Math.min(within, rules.conditions[c.id]?.seenWithin ?? Infinity);
+  const rule = biomeRuleHere(state, rules);
+  if (!rule) return within;
+  const tile = levelOf(state).map.tiles.get(hexKey(state.hydra.position));
   if (rule.hiding && tile && rule.hiding.grounds.includes(tile.terrain)) within = Math.min(within, rule.hiding.seenWithin);
   if (rule.sporeClouds && sporeCloudOver(state, tile, rules)) within = Math.min(within, rule.sporeClouds.seenWithin);
   return within;

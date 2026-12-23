@@ -150,6 +150,7 @@ export function runRulesFrom(data: GameData): RunRules {
     blessings: Object.fromEntries(data.shrines.blessings.map((b) => [b.id, b.effects])),
     headNames: heads.names,
     healing: { bodyHpPerTurn: balance.healing.bodyHpPerTurn, headHpPerTurn: balance.healing.headHpPerTurn },
+    stillness: { needsFullMoves: balance.stillness.needsFullMoves, wait: { ...balance.stillness.wait }, meditate: { ...balance.stillness.meditate } },
     encounterGroupMembers: Object.fromEntries(enemies.encounterGroups.map((g) => [g.id, g.members])),
     encounterGroupTiers: Object.fromEntries(enemies.encounterGroups.map((g) => [g.id, g.tier])),
     thresholds: Object.fromEntries(
@@ -191,7 +192,7 @@ export function runRulesFrom(data: GameData): RunRules {
         },
       ]),
     ),
-    conditions: Object.fromEntries(Object.entries(world.conditions).map(([id, c]) => [id, { movement: c.movement ?? 0, revealsEncounters: c.revealsEncounters === true }])),
+    conditions: Object.fromEntries(Object.entries(world.conditions).map(([id, c]) => [id, { movement: c.movement ?? 0, revealsEncounters: c.revealsEncounters === true, seenWithin: c.seenWithin ?? null, endsOnMove: c.endsOnMove === true }])),
     headMaxHp: Object.fromEntries(Object.entries(heads.classes).map(([id, c]) => [id, c.maxHp])),
     story: storyRulesFrom(data),
     order: orderRulesFrom(data.order),

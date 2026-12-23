@@ -510,7 +510,7 @@ export class MapScene extends Phaser.Scene {
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
     this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
     this.path = this.add.graphics().setDepth(DEPTH.mark);
-    this.journey = null;
+    this.setJourney(null);
     this.journeyDots = this.add.graphics().setDepth(DEPTH.mark);
     this.journeyTurns = this.add
       .text(0, 0, '', { fontFamily: FONT.title, fontSize: '10px', color: '#ffe6a8', stroke: '#081211', strokeThickness: 2 })
@@ -1025,7 +1025,7 @@ export class MapScene extends Phaser.Scene {
     if (!this.journey || this.animating) return;
     const journey = this.run.plan(this.journey);
     if (!journey) {
-      this.journey = null;
+      this.setJourney(null);
       return;
     }
     const { turns, path } = journey;
@@ -1439,7 +1439,7 @@ export class MapScene extends Phaser.Scene {
         this.animating = false;
         this.gait = STANDING;
         this.token.setAngle(0).setScale(this.iconScale);
-        if (this.journey && hexEquals(this.journey, this.run.state.hydra.position)) this.journey = null;
+        if (this.journey && hexEquals(this.journey, this.run.state.hydra.position)) this.setJourney(null);
         if (!this.run.state.pendingBattle) this.panTo(revealed?.at ?? this.run.state.hydra.position);
         this.run.animating = false;
         this.refresh();
@@ -1925,7 +1925,7 @@ export class MapScene extends Phaser.Scene {
       // A tap on a hex in reach goes there at once. A mouse plans first, as in Heroes: the first click shows the way,
       // a second click on the same hex sets off. A tap or a click further away plans a journey of several turns.
       if (target && pointer.wasTouch) {
-        this.journey = null;
+        this.setJourney(null);
         this.run.moveTo(target);
         return;
       }
@@ -1937,13 +1937,39 @@ export class MapScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.path.clear());
   }
 
+  /** The travel plan changes; the HUD hears it (its Go on button). */
+  private setJourney(target: Hex | null): void {
+    const was = this.journey;
+    this.journey = target;
+    if (was !== target) this.events.emit('journey');
+  }
+
+  /** For the HUD's Go on button: is a way marked, and can she take a step along it this turn? */
+  journeyNow(): 'none' | 'today' | 'later' {
+    if (!this.journey) return 'none';
+    const journey = this.run.plan(this.journey);
+    if (!journey) return 'none';
+    return journey.turns[0] === 0 ? 'today' : 'later';
+  }
+
+  /** The HUD's Go on button: as far along the marked way as this turn allows. */
+  goOn(): void {
+    if (this.journey && !this.animating && !this.run.talking && !this.leaving) this.travel(this.journey);
+  }
+
+  /** The HUD's Lair button: marks the way to a hex (as a first click would), and shows it. */
+  markJourney(target: Hex): void {
+    if (this.animating || this.run.talking || this.leaving) return;
+    this.planJourney(target);
+  }
+
   /** Plans a journey to a hex and shows it, or says there is no way there. */
   private planJourney(target: Hex): void {
     if (!this.run.plan(target)) {
       this.run.notice('noWayThere');
       return;
     }
-    this.journey = target;
+    this.setJourney(target);
     this.path.clear();
     this.drawJourney();
   }
@@ -1953,7 +1979,7 @@ export class MapScene extends Phaser.Scene {
     const journey = this.run.plan(target);
     const today = journey ? journey.turns.filter((t) => t === 0).length : 0;
     if (!journey || today === 0) {
-      if (!journey) this.journey = null;
+      if (!journey) this.setJourney(null);
       this.run.notice(journey ? 'journeyWaits' : 'noWayThere');
       this.drawJourney();
       return;
