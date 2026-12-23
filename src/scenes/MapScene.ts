@@ -153,6 +153,12 @@ const PLACE_FOOTING = { share: 1.15, alpha: 0.55, max: 60 } as const;
  * sits in the dark of the underground like the ground does. The hydra keeps its own colours.
  */
 const AMBIENT_TINT = 0xd4d6de;
+/**
+ * Things standing in a biome take on a little of its ground's colour (this share), as if lit by the light bouncing off
+ * it, so a pink statue on grey salt or a green stump on brown roots sits in the land instead of on top of it (Piotr,
+ * 2026-12-23: objects stand out instead of blending in).
+ */
+const BIOME_GRADE = 0.28;
 /** Decorations that lie flat, with no shadow. */
 const FLAT_DECORATIONS: readonly DecorationKind[] = ['puddle'];
 /**
@@ -324,6 +330,7 @@ export class MapScene extends Phaser.Scene {
   private iconScale = 1;
   /** The Big World pictures each biome has, as found when the map was drawn. */
   private scenery = new Map<string, BiomeScenery>();
+  private tints = new Map<string, number>();
   /** The view the player last switched to (until the wheel or fingers zoom the map again). */
   private chosenView: MapView | null = null;
   private animating = false;
@@ -632,6 +639,17 @@ export class MapScene extends Phaser.Scene {
     return terrain === 'rock' ? `map_rock_${tile.biome}` : `map_ground_${tile.biome}_${terrain}`;
   }
 
+  /** AMBIENT_TINT, shaded toward the biome's ground colour (BIOME_GRADE), once per biome. */
+  private ambientTint(biome: string): number {
+    let tint = this.tints.get(biome);
+    if (tint === undefined) {
+      const ground = getContext(this).data.biomes.biomes[biome]?.colors.ground;
+      tint = ground ? gradeTint(AMBIENT_TINT, ground, BIOME_GRADE) : AMBIENT_TINT;
+      this.tints.set(biome, tint);
+    }
+    return tint;
+  }
+
   /** The Big World pictures a biome has (worked out once per map scene). */
   private sceneryOf(biome: string): BiomeScenery {
     let scenery = this.scenery.get(biome);
@@ -928,7 +946,7 @@ export class MapScene extends Phaser.Scene {
     for (const [key, view] of this.views) {
       const state = visibility.get(key);
       const known = state !== undefined;
-      const tint = state === 'remembered' ? REMEMBERED_TINT : AMBIENT_TINT;
+      const tint = state === 'remembered' ? REMEMBERED_TINT : this.ambientTint(view.tile.biome);
       view.groundKey = this.groundKey(view.tile);
       this.syncObject(view);
       for (const image of view.props) image.setVisible(known).setTint(tint);
@@ -2158,4 +2176,17 @@ function makeLaneTextures(scene: Phaser.Scene): void {
     texture.refresh();
     useDensity(texture, HD_DENSITY);
   }
+}
+
+/**
+ * `base` (0xrrggbb) multiplied by a tint leaning `share` of the way from white to `ground` (a "#rrggbb" colour) made as
+ * bright as it can be: its hue, not its darkness.
+ */
+export function gradeTint(base: number, ground: string, share: number): number {
+  const g = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16));
+  const top = Math.max(1, ...g);
+  const lean = g.map((c) => 255 * (1 - share) + ((c * 255) / top) * share);
+  const b = [(base >> 16) & 255, (base >> 8) & 255, base & 255];
+  const [r, gr, bl] = b.map((c, i) => Math.round((c * lean[i]!) / 255));
+  return (r! << 16) | (gr! << 8) | bl!;
 }
