@@ -402,6 +402,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
       drawChoices: e.drawChoices ?? null,
       byLeadOnly: e.byLeadOnly === true,
       mapFigure: e.mapFigure ?? null,
+      marker: e.marker ?? null,
     })),
     biomeNames: Object.fromEntries(Object.entries(data.biomes.biomes).map(([id, b]) => [id, b.displayName])),
     headClassNames: Object.fromEntries(Object.entries(data.heads.classes).map(([id, c]) => [id, c.displayName])),

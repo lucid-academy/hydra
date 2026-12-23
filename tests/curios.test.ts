@@ -100,3 +100,29 @@ describe('a place with an event of its own', () => {
     }
   });
 });
+
+describe('event site markers', () => {
+  it('every site left to chance shows a kind, and stepping on it brings an event of that kind', () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const state = createRun(seed, rules);
+      const sites = [...state.map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null);
+      for (const site of sites) expect((site.object as { marker?: string }).marker).toBeDefined();
+      const site = sites[0];
+      if (!site) continue;
+      const marker = (site.object as { marker: string }).marker;
+      const map = flatMap(4, (tiles) => {
+        tiles.get(hexKey(hex(2, 0)))!.object = { kind: 'event', eventId: null, done: false, marker };
+        for (const t of tiles.values()) (t as { biome: string }).biome = site.biome;
+      });
+      const run = runOn(map);
+      moveHydra(run, hex(2, 0), rules);
+      const event = rules.story.events.find((e) => e.id === run.pendingEvent?.eventId);
+      if (event) {
+        expect(event.marker).toBe(marker);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+});

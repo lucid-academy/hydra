@@ -320,6 +320,8 @@ export interface EventRules {
   byLeadOnly?: boolean;
   /** The picture of its site on the map (a manifest key) while it waits, when the event is put there by name. */
   mapFigure?: string | null;
+  /** The kind of thing it is (events.json markers): a site left to chance shows it, and draws only events of its kind. */
+  marker?: string | null;
 }
 
 export interface StoryRules {

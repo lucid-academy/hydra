@@ -233,7 +233,10 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
     // Underground, an event without levels comes by chance only on level -1: the deeper levels have their own.
     const fitsHere = (e: EventRules) =>
       state.hydra.layer === 'surface' ? (e.conditions.biomes ?? []).includes(tile!.biome) : (e.conditions.levels ?? [1]).includes(depthNow(state));
-    const fitting = rules.story.events.filter((e) => !e.byLeadOnly && fitsHere(e) && !(e.once && story.seen.includes(e.id)) && conditionsHold(state, e.conditions));
+    const any = rules.story.events.filter((e) => !e.byLeadOnly && fitsHere(e) && !(e.once && story.seen.includes(e.id)) && conditionsHold(state, e.conditions));
+    // A marked site keeps its promise when it can (events.json markers); otherwise anything that fits.
+    const marked = object.marker ? any.filter((e) => e.marker === object.marker) : [];
+    const fitting = marked.length > 0 ? marked : any;
     if (fitting.length === 0) {
       object.done = true;
       return false;

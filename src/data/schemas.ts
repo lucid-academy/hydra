@@ -1186,6 +1186,9 @@ const eventStageSchema: z.ZodType<EventStageData> = section({
 });
 
 export const eventsSchema = section({
+  // What an event site left to chance shows of the kind of thing waiting there (2026-12-23).
+  // A note under "//", then each marker by name.
+  markers: z.record(z.string(), z.union([z.string(), section({ image: z.string().min(1), fallback: z.string().min(1) })])).optional(),
   events: z.array(
     section({
       id: z.string().min(1),
@@ -1197,6 +1200,7 @@ export const eventsSchema = section({
       once: z.boolean().optional(),
       byLeadOnly: z.boolean().optional(),
       mapFigure: z.string().min(1).optional(),
+      marker: z.string().min(1).optional(),
       conditions: storyConditionsSchema.optional(),
       drawChoices: z.number().int().min(1).optional(),
       choices: z.array(eventChoiceSchema).min(1),

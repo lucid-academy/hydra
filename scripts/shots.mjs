@@ -354,6 +354,10 @@ const SHOTS = [
     await readThrough(page);
     await page.waitForTimeout(600);
   } },
+  { name: 'curio-event-markers', query: '?seed=7&scene=map&near=event&reveal=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.waitForTimeout(600);
+  } },
   { name: 'place-visit-event', query: '?seed=11&scene=map&near=drownedChapel', viewport: DESKTOP, scene: 'map', act: async (page) => stepOntoPlace(page, 'drownedChapel') },
   // M5 thresholds of the story: the Sealed Door (a step of "The Silent Song") and a tunnel the Cinderkin melt.
   { name: 'sealed-door', query: '?seed=123&scene=map&near=sealedDoor', viewport: DESKTOP, scene: 'map', act: async (page) => tapThreshold(page, 'sealedDoor') },

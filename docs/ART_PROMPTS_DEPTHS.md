@@ -36,6 +36,7 @@ Co tu jest, w kolejności robienia:
 | H. Biom -4: kanały pieśni i rozpadliny wyżej | -4 (i wyloty na -1 do -3) | 12 + 5 | nowy poziom, zanim gracz dotrze do miast |
 | I. Okładki krain z głębin (jak na -1) | -2 do -6 | 5 | Piotr chce, żeby wejście w krainę było wydarzeniem |
 | G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
+| J. Znaczniki wydarzeń | wszystkie | 6 | gracz od razu widzi, jakiego rodzaju wydarzenie czeka; małe i szybkie |
 
 Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
 
@@ -378,3 +379,56 @@ then one of:
 4. `codex_discordantScrawl`: *a page torn from a mine ledger and filled by a Discordant cultist: frantic spirals drawn over and over, serpent scales, half-crossed-out lines of tally marks, a crude drawing of a miner with cloth round his ears digging downwards, ink blots. The hand of someone who hears something he cannot understand. No horns or machines.*
 5. `codex_depthsMap`: *a cutaway of the planet as a sphere: the coils of the Great Serpent's body fill a large part of the inside, wrapped round a glowing core; no head is visible anywhere. Six layers from the surface down: a swamp, mines, ash with round tunnels, a layer cut by huge vertical shafts and chasms, a buried city of domes and horns, and deepest, nearest the core and among the coils, cathedrals of lava with glowing hives. Small icons in each layer.*
 6. `codex_oneCoilTract`: *a One Coil tract: one great single coiled serpent drawn in heavy strokes at the top, below it a many-headed beast struck through with thick crossing lines, chains and hooks drawn around it, stern ruled lines of illegible text. A warning, not worship.*
+
+---
+
+## J. Znaczniki wydarzeń (`map_event_<rodzaj>`, 2026-12-23)
+
+Piotr: każde losowe wydarzenie wyglądało na mapie tak samo (menhir ze spiralą), a w środku za każdym razem było coś innego. Teraz miejsce wydarzenia pokazuje **rodzaj** tego, co tam czeka (`events.json` → `markers`), a dokładne wydarzenie gra losuje dopiero na miejscu. Do czasu tych obrazków gra pokazuje zastępniki: menhir ze spiralą (`map_event`), skrzynię (`map_find`), złamaną kolumnę (`map_deco_brokenPillar`) i wylinkę Cinderkin (`map_trace_shedCarapace`).
+
+Zasady dla wszystkich sześciu: zasady 1–3 i 7 z briefu wyżej. Każdy obrazek to **jeden mały obiekt na ziemi 16×24 jednostek** (plik 128×192, gęstość 8), stopy na dole pośrodku, przezroczyste tło. Ma być czytelny z daleka jako „tu coś jest” i różnić się od pozostałych sylwetką, nie tylko kolorem. Żadnych ludzi ani stworów, które wyglądają jak wróg do walki (to nie są spotkania). Gra sama doda wokół miękką poświatę, więc obrazek ma nie mieć własnej aury.
+
+| Klucz | Rodzaj | Co tam bywa |
+|---|---|---|
+| `map_event_people` | ludzie | nowicjusze Zakonu, pielgrzymi, kultyści, mierniczy, handlarz |
+| `map_event_find` | znalezisko | relikwia, skarbonka, czaszka, puste jajo, księga, sarkofag |
+| `map_event_omen` | znak, głos | jęcząca skała, świece, odbicie w wodzie, dzwon, trzy nuty |
+| `map_event_wild` | dzika natura | krąg grzybów, legowisko, strąki, komunia zarodników, solanka |
+| `map_event_old` | coś starego | rzeźba, zimna maszyna, ostatnia nuta, szklane tropy |
+| `map_event_heat` | ciepło z głębi | ciepła szczelina, Cinderkin, ciepły popiół |
+
+### `map_event_people.png` (16×24)
+
+```text
+One small isolated map marker on the ground: signs that people are near, without showing them. A small travellers' camp: a leaning walking staff with a cloth bundle tied to it, a tin cup and a little cooking fire of three sticks with a thin curl of smoke, footprints in the mud leading away. Warm small firelight, everything else in cool cave tones. Readable as "somebody is here" from far away. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
+
+### `map_event_find.png` (16×24)
+
+```text
+One small isolated map marker on the ground: something lying here worth picking up. A half-buried old satchel spilling a rolled scroll and a glint of metal, with a small mound of disturbed earth beside it and one bone sticking out. A single bright highlight on the metal catches the eye. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
+
+### `map_event_omen.png` (16×24)
+
+```text
+One small isolated map marker on the ground: an omen. A short weathered standing stone with a coiled-serpent spiral carved into it, the spiral holding a faint pale-teal light, three small stones laid in a row before it and a wisp of mist round its foot. Quiet and uncanny, not a shrine and not a building. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
+
+### `map_event_wild.png` (16×24)
+
+```text
+One small isolated map marker on the ground: wild life doing something strange. A small fairy ring of pale glowing mushrooms round a mossy hollow, a thin thread of spores rising from the middle, roots curling up out of the ground at the edge. Feels alive and a little psychedelic, soft violet and pale green glow. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
+
+### `map_event_old.png` (16×24)
+
+```text
+One small isolated map marker on the ground: something very old that nobody can explain. A broken fragment of dark green-bronze metalwork half sunk in the rock, a curved plate with a few rivets and one small spiral engraved on it, crusted with verdigris and lime; a thin crack in the rock beside it. No faces, no masks, no runes that glow, no clear machine: it must not tell the player who made it. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
+
+### `map_event_heat.png` (16×24)
+
+```text
+One small isolated map marker on the ground: heat from below. A small crack in black rock breathing out warm air, its edges glowing dull orange, a ring of ash round it and a heat shimmer drawn as two wavy pixel lines above it, one scorched pebble beside it. No creature visible. Feet at the bottom middle, transparent background, 16 by 24 units.
+```
