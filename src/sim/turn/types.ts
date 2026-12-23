@@ -128,6 +128,8 @@ export interface PlaceRules {
   actions: readonly PlaceAction[];
   /** Battles this many hexes away or closer don't raise the Alert (null = no such effect). */
   silencesBattlesWithin: number | null;
+  /** The event (events.json) that opens the first time the hydra comes here, instead of the place's panel (null: none). */
+  visitEvent: string | null;
 }
 
 /** A condition on the hydra that lasts a few turns (world.json conditions). */
@@ -674,6 +676,34 @@ export interface DepthRules {
   stairsMovement: number;
 }
 
+/** One curio (curios.json): where it can stand and the event it opens. */
+export interface CurioRules {
+  id: string;
+  /** The biome whose chambers it stands in (its picture is one of that biome's). */
+  biome: string;
+  /** The event (events.json) the hydra finds there. */
+  eventId: string;
+  /** It stands in shallow water rather than on dry ground. */
+  inWater: boolean;
+}
+
+/** How many curios a map gets, and where (curios.json placement). */
+export interface CurioPlacement {
+  /** Curios in the lair's swamp (ring 0). */
+  inLair: number;
+  /** Curios in each ring, from the first out. */
+  perRing: readonly number[];
+  /** Never closer to the lair (or to the stairs a level starts from) than this. */
+  minFromLair: number;
+  /** Two curios never closer than this. */
+  spacing: number;
+}
+
+export interface CurioRulesSet {
+  placement: CurioPlacement;
+  curios: readonly CurioRules[];
+}
+
 export interface RunRules {
   movementPointsPerTurn: number;
   sightRangeHexes: number;
@@ -727,6 +757,8 @@ export interface RunRules {
   surface: SurfaceRules;
   depths: DepthRules;
   castle: CastleRules;
+  /** Curios: pictures on the map the hydra can look into (curios.json). */
+  curios: CurioRulesSet;
 }
 
 export interface Hydra {

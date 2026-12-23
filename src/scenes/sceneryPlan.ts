@@ -95,14 +95,16 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
   let unit = 1;
   if (sheet > 0) {
     const [rare, tall, small, inWater, glowing] = [s?.rareProps, s?.tallProps, s?.smallProps, s?.propsInWater, s?.glowingProps].map(minus1) as number[][];
-    props = Array.from({ length: sheet }, (_, frame) => ({
+    // Pictures that are curios here (curios.json) are never plain scenery, so a thing with a glow has no look-alike.
+    const curioFrames = new Set(Object.values(data.curios?.curios ?? {}).filter((c) => c.biome === biome).map((c) => c.picture - 1));
+    props = Array.from({ length: sheet }, (_, frame): PropKind => ({
       image: `map_props_${biome}`,
       frame,
       role: rare!.includes(frame) ? 'story' : tall!.includes(frame) ? 'tall' : small!.includes(frame) ? 'small' : 'bush',
       wet: inWater!.includes(frame),
       glow: glowing!.includes(frame),
       size: s?.propScales?.[String(frame + 1)] ?? 1,
-    }));
+    })).filter((kind) => kind.frame === undefined || !curioFrames.has(kind.frame));
   } else {
     unit = DECORATION_UNIT;
     props = [...new Set(def?.decorations ?? [])].map((kind) => ({

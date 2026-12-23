@@ -7,6 +7,7 @@ import type { Hex } from '../hex';
 import { generateUnderground, updateVisibility } from '../map';
 import type { HexMap, MapObject, Tile } from '../map';
 import { Rng } from '../rng';
+import { curiosMade, placeCurios } from './curios';
 import { depthNow, levelOf } from './levels';
 import type { DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
 import { tileHere, visibilityOf } from './world';
@@ -73,6 +74,7 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
   if (level < lowestLevel(rules)) layStairsDown(map, levelSeed(state.seed, level) ^ 0x57a125, rules);
   placeSites(map, depth.sites, levelSeed(state.seed, level) ^ 0x5173, rules);
   if (depth.randomEventSites !== null) thinEventSites(map, depth.randomEventSites, levelSeed(state.seed, level) ^ 0x7e1);
+  placeCurios(map, levelSeed(state.seed, level) ^ 0xc0710, rules, curiosMade(state), state.story.seen);
   return { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
 }
 

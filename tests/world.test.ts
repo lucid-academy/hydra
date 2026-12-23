@@ -123,15 +123,17 @@ describe('thresholds', () => {
 
 describe('places', () => {
   it('walking onto a place for the first time stops there and opens its panel', () => {
+    // Without its first-visit event (world.json visitEvent), which would open instead of the panel (tests/curios.test.ts).
+    const r = { ...testRules, places: { ...testRules.places, sunkenOak: { ...testRules.places['sunkenOak']!, visitEvent: null } } };
     const state = runOn(flatMap(5, (tiles) => (tiles.get('2,0')!.object = place('sunkenOak'))));
-    expect(reachableHexes(state, testRules).has('3,0')).toBe(true); // around it, not through
-    const events = moveHydra(state, hex(2, 0), testRules);
+    expect(reachableHexes(state, r).has('3,0')).toBe(true); // around it, not through
+    const events = moveHydra(state, hex(2, 0), r);
     expect(events.some((e) => e.type === 'placeReached' && e.placeId === 'sunkenOak' && e.firstVisit)).toBe(true);
     expect(state.pendingPlace).toEqual(hex(2, 0));
     leavePlace(state);
     // Visited: now it can be crossed, and a landmark with nothing to do doesn't open its panel again.
-    moveHydra(state, hex(1, 0), testRules);
-    expect(moveHydra(state, hex(3, 0), testRules).some((e) => e.type === 'placeReached')).toBe(false);
+    moveHydra(state, hex(1, 0), r);
+    expect(moveHydra(state, hex(3, 0), r).some((e) => e.type === 'placeReached')).toBe(false);
     expect(state.pendingPlace).toBeNull();
   });
 

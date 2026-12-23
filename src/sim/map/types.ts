@@ -53,6 +53,11 @@ export type MapObject =
   /** Something happens here (an event, GAME_DESIGN.md §10): which one is decided when the hydra arrives. */
   | { kind: 'event'; eventId: string | null; done: boolean }
   /**
+   * A curio (curios.json): one of a biome's pictures that is more than scenery, a helmet or an urn the hydra can look
+   * into. Stepping on it opens its event; done = she has, and it stays on the map, marked as visited.
+   */
+  | { kind: 'curio'; curioId: string; done: boolean }
+  /**
    * A Flame Shrine on the surface (GAME_DESIGN.md §5.7): while it burns, its guard (an encounter group, and the group's
    * tier) stands on it, and walking onto it is a battle. Put out, it holds nothing.
    */
