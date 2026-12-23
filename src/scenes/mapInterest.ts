@@ -6,20 +6,33 @@ import * as Phaser from 'phaser';
 import type { Interest } from '../sim/turn';
 import { HD_DENSITY } from '../assets/density';
 import { useDensity } from './view';
+import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, makeSoftTextures } from './mapLight';
 
 /** How the glow and the mark look. TODO(design): working values. */
 export const INTEREST_LOOK = {
   /** Colour of the glow round things that give something: pale, between mist and the swamp's light. */
   glowTint: 0xc8f4de,
   /** The glow breathes between these strengths, once every breathMs. */
-  glowAlpha: [0.24, 0.55] as const,
+  glowAlpha: [0.16, 0.36] as const,
   breathMs: 2800,
-  /** How far the glow reaches past the picture's outline, in screen units. */
-  glowReach: 1.4,
+  /**
+   * How far the glow reaches past the picture's outline, in screen units. Wide and fading from the edge out, so it
+   * reads as light round the thing, not a pale cut-out line that makes it look pasted on (Piotr, 2026-12-23).
+   */
+  glowReach: 3,
   /** The claw mark left on a used-up thing: its colour, strength, and where it sits against the picture's feet. */
   markTint: 0xe6dcc0,
   markAlpha: 0.85,
   markOffset: { x: 0.32, y: 1 },
+  /**
+   * A picture taller than this (screen units: a chapel, an oak) glows as a soft pool of light on the ground round its
+   * feet instead of a rim round its outline: a rim round branches and spires fills the gaps and looks cut out. The pool
+   * is this share of its width across and `poolFlat` as deep, at this strength against the rim's.
+   */
+  rimUpTo: 30,
+  poolWidth: 1.3,
+  poolFlat: 0.42,
+  poolStrength: 1.6,
 } as const;
 
 const MARK_TEXTURE = 'map_visit_mark';
@@ -28,6 +41,8 @@ interface Marked {
   /** The picture the glow or mark belongs to (pictures are remade when what's on a hex changes). */
   of: Phaser.GameObjects.Image;
   halo: Phaser.GameObjects.Image | null;
+  /** The halo is a pool of light at the feet (big pictures), not a rim round the outline. */
+  pool: boolean;
   mark: Phaser.GameObjects.Image | null;
 }
 
@@ -37,6 +52,7 @@ export class MapInterest {
 
   constructor(private readonly scene: Phaser.Scene) {
     makeMarkTexture(scene);
+    makeSoftTextures(scene);
   }
 
   /**
@@ -53,11 +69,13 @@ export class MapInterest {
     }
     if (!image || interest === null) return;
     if (!entry) {
-      entry = { of: image, halo: null, mark: null };
+      entry = { of: image, halo: null, pool: false, mark: null };
       this.marked.set(key, entry);
     }
     if (interest === 'open' && !entry.halo) {
-      entry.halo = this.scene.add.image(image.x, image.y, haloTexture(this.scene, image)).setBlendMode(Phaser.BlendModes.ADD).setTint(INTEREST_LOOK.glowTint);
+      entry.pool = image.frame.cutHeight / pictureDensity(image) > INTEREST_LOOK.rimUpTo;
+      const texture = entry.pool ? LIGHT_TEXTURE : haloTexture(this.scene, image);
+      entry.halo = this.scene.add.image(image.x, image.y, texture).setBlendMode(Phaser.BlendModes.ADD).setTint(INTEREST_LOOK.glowTint);
     }
     if (interest === 'spent' && !entry.mark) {
       entry.mark = this.scene.add.image(image.x, image.y, MARK_TEXTURE).setOrigin(0.5, 1).setTint(INTEREST_LOOK.markTint).setAlpha(INTEREST_LOOK.markAlpha);
@@ -72,7 +90,14 @@ export class MapInterest {
     const entry = this.marked.get(key);
     if (!entry) return;
     const image = entry.of;
-    if (entry.halo) {
+    if (entry.halo && entry.pool) {
+      const across = (image.displayWidth * INTEREST_LOOK.poolWidth) / LIGHT_TEXTURE_SIZE;
+      entry.halo
+        .setOrigin(0.5, 0.5)
+        .setPosition(image.x, image.y - 1)
+        .setScale(across, across * INTEREST_LOOK.poolFlat)
+        .setDepth(image.depth - 0.00001);
+    } else if (entry.halo) {
       const frame = image.frame;
       const pad = haloPad(image);
       // The glow's picture is the object's, padded on every side; its feet stay where the object's are.
@@ -101,7 +126,7 @@ export class MapInterest {
     this.time += delta;
     const [low, high] = INTEREST_LOOK.glowAlpha;
     const alpha = low + ((high - low) * (1 - Math.cos((this.time / INTEREST_LOOK.breathMs) * Math.PI * 2))) / 2;
-    for (const entry of this.marked.values()) if (entry.halo?.visible) entry.halo.setAlpha(alpha);
+    for (const entry of this.marked.values()) if (entry.halo?.visible) entry.halo.setAlpha(entry.pool ? Math.min(1, alpha * INTEREST_LOOK.poolStrength) : alpha);
   }
 }
 
@@ -131,10 +156,10 @@ function haloTexture(scene: Phaser.Scene, image: Phaser.GameObjects.Image): stri
   const texture = scene.textures.createCanvas(key, width, height)!;
   const c = texture.context;
   // Rings of stamps, fainter the further out: a soft edge without a blur filter (which not every browser has).
-  const rings = 6;
+  const rings = 10;
   for (let k = rings; k >= 1; k--) {
     const r = (pad * k) / rings;
-    c.globalAlpha = 0.12 + 0.4 * (1 - k / rings);
+    c.globalAlpha = 0.04 + 0.16 * (1 - k / rings) ** 2;
     const steps = 12 + k * 3;
     for (let i = 0; i < steps; i++) {
       const angle = (i / steps) * Math.PI * 2;
