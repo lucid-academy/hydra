@@ -17,9 +17,14 @@
     "battle": "battleHum"
   },
   "music": {
-    "//": "Music over a biome's background (names from sounds below; a biome not listed has none). A track is a looped sound that may carry notes next to its layers: { \"note\": \"D3\", \"at\": 4, \"beats\": 3 } plays D3 from beat 4 for 3 beats (beatSeconds: how long a beat is; A4 is 440 Hz). slideTo bends the note's pitch to another; wave, volume, attack and wobble as in a layer. The notes read like a score, so tune them freely: Claude cannot hear them.",
+    "//": "Music over the background: title plays on the title screen, biomes over each biome's background (names from sounds below; a biome not listed has none). The player can turn music off on its own in the menu. A track is a looped sound that carries notes next to its layers: { \"note\": \"D3\", \"at\": 4, \"beats\": 3 } plays D3 from beat 4 for 3 beats (beatSeconds: how long a beat is; beats: how long the whole loop is; A4 is 440 Hz). slideTo bends the note to another pitch; wave, volume, attack and wobble as in a layer. hold: true keeps the note up and lets it go softly (a sung note). repeat { times, every }: played again so many more times, every so many beats. echo { times, every, fall }: it answers itself, each time fall as loud. chorus: a second voice so many cents off (a choir). overtones [{ ratio, volume }]: quiet sines above it (a bell, glass). wave noise: a hiss as bright as the note (a drum, a click). Notes ringing past the end of the loop come round into its start. Every track plays the Serpent's song somewhere (A falling to D, then F, E, D) in its own way. To listen outside the game: npm run music (WAV files into music-preview/). Claude cannot hear them: tune them by ear.",
     "volume": 0.5,
-    "biomes": { "fungalDeeps": "music_fungalDeeps" }
+    "title": "music_title",
+    "biomes": {
+      "lairSwamp": "music_lairSwamp", "floodedCaves": "music_floodedCaves", "rootTangle": "music_rootTangle", "oldCrypts": "music_oldCrypts",
+      "saltMines": "music_saltMines", "fungalDeeps": "music_fungalDeeps",
+      "cultMines": "music_cultMines", "ashVeins": "music_ashVeins", "songChannels": "music_songChannels", "hushedRuins": "music_hushedRuins", "hiveCathedrals": "music_hiveCathedrals"
+    }
   },
   "sounds": {
     "click": { "file": null, "volume": 0.25, "layers": [
@@ -177,10 +182,11 @@
       { "wave": "triangle", "from": 73.5, "to": 73.5, "delay": 0, "seconds": 8, "volume": 0.2, "attack": 0.01, "sustain": true, "wobble": { "hz": 0.125, "depth": 0.6 } },
       { "wave": "noise", "from": 300, "to": 300, "delay": 0, "seconds": 8, "volume": 0.5, "attack": 0.01, "sustain": true, "wobble": { "hz": 0.5, "depth": 0.3 } }
     ] },
-    "music_fungalDeeps": { "file": null, "volume": 0.5, "loop": true, "beatSeconds": 1, "layers": [
+    "music_fungalDeeps": { "file": null, "volume": 0.62, "loop": true, "beatSeconds": 1, "layers": [
       { "wave": "sine", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 32, "volume": 0.22, "attack": 3, "sustain": true, "wobble": { "hz": 0.08, "depth": 0.3 } },
       { "wave": "sine", "from": 110, "to": 110, "delay": 0, "seconds": 32, "volume": 0.11, "attack": 5, "sustain": true, "wobble": { "hz": 0.05, "depth": 0.45 } },
-      { "wave": "noise", "from": 110, "to": 110, "delay": 0, "seconds": 32, "volume": 0.08, "attack": 4, "sustain": true, "wobble": { "hz": 0.13, "depth": 0.5 } }
+      { "wave": "noise", "from": 110, "to": 110, "delay": 0, "seconds": 32, "volume": 0.08, "attack": 4, "sustain": true, "wobble": { "hz": 0.13, "depth": 0.5 } },
+      { "wave": "triangle", "from": 146.83, "to": 146.83, "delay": 0, "seconds": 32, "volume": 0.07, "attack": 4, "sustain": true, "wobble": { "hz": 0.06, "depth": 0.4 } }
     ], "notes": [
       { "note": "D4", "at": 2, "beats": 3, "volume": 0.14 },
       { "note": "F4", "at": 6.5, "beats": 2.5, "volume": 0.11 },
@@ -191,6 +197,290 @@
       { "note": "Bb3", "at": 20.5, "beats": 3, "volume": 0.12 },
       { "note": "A3", "at": 25, "beats": 4, "volume": 0.1, "slideTo": "D3" },
       { "note": "A5", "at": 28.5, "beats": 1, "volume": 0.04, "wave": "sine", "attack": 0.03, "wobble": { "hz": 6, "depth": 0.35 } }
+    ] },
+    "music_title": { "file": null, "volume": 0.41, "loop": true, "beatSeconds": 1, "beats": 48, "layers": [
+      { "wave": "triangle", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 48, "volume": 0.2, "attack": 4, "sustain": true, "wobble": { "hz": 0.05, "depth": 0.3 } },
+      { "wave": "sine", "from": 146.83, "to": 146.83, "delay": 0, "seconds": 48, "volume": 0.12, "attack": 5, "sustain": true, "wobble": { "hz": 0.07, "depth": 0.4 } },
+      { "wave": "sine", "from": 220.0, "to": 220.0, "delay": 0, "seconds": 48, "volume": 0.04, "attack": 6, "sustain": true, "wobble": { "hz": 0.09, "depth": 0.6 } },
+      { "wave": "noise", "from": 180, "to": 180, "delay": 0, "seconds": 48, "volume": 0.05, "attack": 4, "sustain": true, "wobble": { "hz": 0.11, "depth": 0.5 } }
+    ], "notes": [
+      { "note": "A3", "at": 2, "beats": 3, "hold": true, "chorus": 8, "volume": 0.14 },
+      { "note": "A3", "at": 5, "beats": 2, "slideTo": "D3", "hold": true, "chorus": 8, "volume": 0.14 },
+      { "note": "F3", "at": 8, "beats": 3, "hold": true, "chorus": 8, "volume": 0.13 },
+      { "note": "E3", "at": 11, "beats": 2, "hold": true, "chorus": 8, "volume": 0.12 },
+      { "note": "D3", "at": 13, "beats": 6, "hold": true, "chorus": 8, "volume": 0.13 },
+      { "note": "Bb2", "at": 16, "beats": 6, "hold": true, "volume": 0.08 },
+      { "note": "D5", "at": 20, "beats": 3, "wave": "sine", "attack": 0.005, "volume": 0.05, "overtones": [{ "ratio": 2.76, "volume": 0.3 }], "echo": { "times": 2, "every": 1.5, "fall": 0.4 } },
+      { "note": "A4", "at": 24, "beats": 3, "wave": "sine", "hold": true, "chorus": 6, "volume": 0.08, "echo": { "times": 1, "every": 1.5, "fall": 0.4 } },
+      { "note": "A4", "at": 27, "beats": 2, "slideTo": "D4", "wave": "sine", "hold": true, "chorus": 6, "volume": 0.08, "echo": { "times": 1, "every": 1.5, "fall": 0.4 } },
+      { "note": "F4", "at": 30, "beats": 3, "wave": "sine", "hold": true, "chorus": 6, "volume": 0.075, "echo": { "times": 1, "every": 1.5, "fall": 0.4 } },
+      { "note": "E4", "at": 33, "beats": 2, "wave": "sine", "hold": true, "chorus": 6, "volume": 0.07, "echo": { "times": 1, "every": 1.5, "fall": 0.4 } },
+      { "note": "D4", "at": 35, "beats": 6, "wave": "sine", "hold": true, "chorus": 6, "volume": 0.075, "echo": { "times": 1, "every": 1.5, "fall": 0.4 } },
+      { "note": "C3", "at": 38, "beats": 6, "hold": true, "volume": 0.08 },
+      { "note": "A5", "at": 42, "beats": 3, "wave": "sine", "attack": 0.005, "volume": 0.04, "overtones": [{ "ratio": 2.76, "volume": 0.3 }], "echo": { "times": 2, "every": 1.5, "fall": 0.4 } }
+    ] },
+    "music_lairSwamp": { "file": null, "volume": 0.46, "loop": true, "beatSeconds": 0.75, "beats": 64, "layers": [
+      { "wave": "triangle", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 48.0, "volume": 0.12, "attack": 3, "sustain": true, "wobble": { "hz": 0.1, "depth": 0.3 } },
+      { "wave": "sine", "from": 110.0, "to": 110.0, "delay": 0, "seconds": 48.0, "volume": 0.08, "attack": 4, "sustain": true, "wobble": { "hz": 0.06, "depth": 0.4 } },
+      { "wave": "noise", "from": 250, "to": 250, "delay": 0, "seconds": 48.0, "volume": 0.04, "attack": 3, "sustain": true, "wobble": { "hz": 0.3, "depth": 0.6 } }
+    ], "notes": [
+      { "note": "D3", "at": 0, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 1.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "F4", "at": 3, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "D3", "at": 8, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 9.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "E4", "at": 11, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 13, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "C3", "at": 16, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "G3", "at": 17.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "E4", "at": 19, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "G3", "at": 21, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "G2", "at": 24, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "D3", "at": 25.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "B3", "at": 27, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "D3", "at": 29, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "D3", "at": 32, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 33.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "F4", "at": 35, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 37, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "F2", "at": 40, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "C3", "at": 41.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A3", "at": 43, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "C3", "at": 45, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "C3", "at": 48, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "G3", "at": 49.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "E4", "at": 51, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "G3", "at": 53, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A2", "at": 56, "beats": 3, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "E3", "at": 57.5, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "C4", "at": 59, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "E3", "at": 61, "beats": 2, "attack": 0.01, "volume": 0.1, "echo": { "times": 1, "every": 0.75, "fall": 0.35 } },
+      { "note": "A4", "at": 16, "beats": 3, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "G4", "at": 19, "beats": 1, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "F4", "at": 20, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "E4", "at": 22, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "D4", "at": 24, "beats": 6, "hold": true, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "F4", "at": 40, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "G4", "at": 42, "beats": 1, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "A4", "at": 43, "beats": 3, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "C5", "at": 46, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "A4", "at": 48, "beats": 4, "hold": true, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "G4", "at": 52, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "E4", "at": 54, "beats": 2, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "D4", "at": 56, "beats": 6, "hold": true, "wave": "sine", "chorus": 5, "volume": 0.09 },
+      { "note": "D5", "at": 11, "beats": 0.25, "slideTo": "A5", "wave": "sine", "attack": 0.005, "volume": 0.03 },
+      { "note": "D5", "at": 29.5, "beats": 0.25, "slideTo": "A5", "wave": "sine", "attack": 0.005, "volume": 0.03 },
+      { "note": "D5", "at": 50, "beats": 0.25, "slideTo": "A5", "wave": "sine", "attack": 0.005, "volume": 0.03 }
+    ] },
+    "music_floodedCaves": { "file": null, "volume": 0.5, "loop": true, "beatSeconds": 0.5, "beats": 64, "layers": [
+      { "wave": "triangle", "from": 82.41, "to": 82.41, "delay": 0, "seconds": 32.0, "volume": 0.1, "attack": 3, "sustain": true, "wobble": { "hz": 0.06, "depth": 0.4 } },
+      { "wave": "triangle", "from": 123.47, "to": 123.47, "delay": 0, "seconds": 32.0, "volume": 0.05, "attack": 4, "sustain": true, "wobble": { "hz": 0.04, "depth": 0.5 } },
+      { "wave": "noise", "from": 900, "to": 900, "delay": 0, "seconds": 32.0, "volume": 0.02, "attack": 3, "sustain": true, "wobble": { "hz": 0.2, "depth": 0.5 } }
+    ], "notes": [
+      { "note": "B5", "at": 2, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "E5", "at": 7, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "G5", "at": 11, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "D6", "at": 13, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "A5", "at": 19, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "E6", "at": 26, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "B5", "at": 30, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "G5", "at": 37, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "E5", "at": 41, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "D5", "at": 46, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "B5", "at": 51, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "A5", "at": 57, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "G5", "at": 60, "beats": 1.5, "wave": "sine", "attack": 0.003, "volume": 0.07, "overtones": [{ "ratio": 2.76, "volume": 0.25 }], "echo": { "times": 3, "every": 1.5, "fall": 0.45 } },
+      { "note": "E4", "at": 4, "beats": 8, "hold": true, "volume": 0.07 },
+      { "note": "D4", "at": 12, "beats": 6, "hold": true, "volume": 0.07 },
+      { "note": "B3", "at": 20, "beats": 10, "hold": true, "volume": 0.07 },
+      { "note": "G4", "at": 32, "beats": 8, "hold": true, "volume": 0.07 },
+      { "note": "A4", "at": 40, "beats": 4, "hold": true, "volume": 0.07 },
+      { "note": "G4", "at": 44, "beats": 4, "hold": true, "volume": 0.07 },
+      { "note": "E4", "at": 48, "beats": 12, "hold": true, "volume": 0.07 }
+    ] },
+    "music_rootTangle": { "file": null, "volume": 0.46, "loop": true, "beatSeconds": 0.6, "beats": 64, "layers": [
+      { "wave": "sawtooth", "from": 110.0, "to": 110.0, "delay": 0, "seconds": 38.4, "volume": 0.05, "attack": 3, "sustain": true, "wobble": { "hz": 0.2, "depth": 0.5 } },
+      { "wave": "sine", "from": 164.81, "to": 164.81, "delay": 0, "seconds": 38.4, "volume": 0.05, "attack": 4, "sustain": true, "wobble": { "hz": 0.07, "depth": 0.4 } }
+    ], "notes": [
+      { "note": "A3", "at": 0, "beats": 0.5, "attack": 0.004, "volume": 0.11, "repeat": { "times": 7, "every": 8 } },
+      { "note": "A3", "at": 0.75, "beats": 0.5, "attack": 0.004, "volume": 0.07, "repeat": { "times": 7, "every": 8 } },
+      { "note": "Bb3", "at": 2, "beats": 0.5, "attack": 0.004, "volume": 0.11, "repeat": { "times": 7, "every": 8 } },
+      { "note": "A3", "at": 3.5, "beats": 0.5, "attack": 0.004, "volume": 0.11, "repeat": { "times": 7, "every": 8 } },
+      { "note": "E3", "at": 5, "beats": 0.75, "attack": 0.004, "volume": 0.11, "repeat": { "times": 7, "every": 8 } },
+      { "note": "F3", "at": 6.5, "beats": 0.5, "attack": 0.004, "volume": 0.08, "repeat": { "times": 7, "every": 8 } },
+      { "note": "E4", "at": 8, "beats": 4, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "F4", "at": 12, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "E4", "at": 14, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "D4", "at": 16, "beats": 6, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "C4", "at": 24, "beats": 4, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "Bb3", "at": 28, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "A3", "at": 30, "beats": 6, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "E4", "at": 40, "beats": 4, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "G4", "at": 44, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "F4", "at": 46, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "E4", "at": 48, "beats": 4, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "Bb3", "at": 52, "beats": 2, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "A3", "at": 54, "beats": 8, "hold": true, "wave": "sine", "chorus": 4, "volume": 0.08 },
+      { "note": "C3", "at": 21, "beats": 3, "slideTo": "Bb2", "wave": "sawtooth", "volume": 0.03 },
+      { "note": "E3", "at": 47, "beats": 3, "slideTo": "Eb3", "wave": "sawtooth", "volume": 0.03 }
+    ] },
+    "music_oldCrypts": { "file": null, "volume": 0.53, "loop": true, "beatSeconds": 1, "beats": 48, "layers": [
+      { "wave": "sine", "from": 130.81, "to": 130.81, "delay": 0, "seconds": 48, "volume": 0.06, "attack": 4, "sustain": true, "wobble": { "hz": 0.05, "depth": 0.5 } },
+      { "wave": "triangle", "from": 98.0, "to": 98.0, "delay": 0, "seconds": 48, "volume": 0.06, "attack": 4, "sustain": true, "wobble": { "hz": 0.04, "depth": 0.4 } },
+      { "wave": "noise", "from": 140, "to": 140, "delay": 0, "seconds": 48, "volume": 0.04, "attack": 3, "sustain": true, "wobble": { "hz": 0.08, "depth": 0.5 } }
+    ], "notes": [
+      { "note": "C4", "at": 0, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "G3", "at": 7, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "Eb4", "at": 13, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "D4", "at": 22, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "C4", "at": 28, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "Ab3", "at": 35, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "G3", "at": 41, "beats": 6, "wave": "sine", "attack": 0.005, "volume": 0.1, "overtones": [{ "ratio": 2, "volume": 0.5 }, { "ratio": 3, "volume": 0.25 }, { "ratio": 4.2, "volume": 0.15 }, { "ratio": 5.4, "volume": 0.08 }], "echo": { "times": 2, "every": 3, "fall": 0.35 } },
+      { "note": "C3", "at": 4, "beats": 10, "hold": true, "chorus": 10, "volume": 0.07 },
+      { "note": "Bb2", "at": 16, "beats": 8, "hold": true, "chorus": 10, "volume": 0.07 },
+      { "note": "Ab2", "at": 26, "beats": 8, "hold": true, "chorus": 10, "volume": 0.07 },
+      { "note": "G2", "at": 36, "beats": 10, "hold": true, "chorus": 10, "volume": 0.07 }
+    ] },
+    "music_saltMines": { "file": null, "volume": 0.35, "loop": true, "beatSeconds": 0.8, "beats": 48, "layers": [
+      { "wave": "sine", "from": 196.0, "to": 196.0, "delay": 0, "seconds": 38.400000000000006, "volume": 0.07, "attack": 3, "sustain": true, "wobble": { "hz": 0.03, "depth": 0.3 } },
+      { "wave": "sine", "from": 293.66, "to": 293.66, "delay": 0, "seconds": 38.400000000000006, "volume": 0.045, "attack": 4, "sustain": true, "wobble": { "hz": 0.05, "depth": 0.5 } },
+      { "wave": "noise", "from": 3000, "to": 3000, "delay": 0, "seconds": 38.400000000000006, "volume": 0.015, "attack": 3, "sustain": true, "wobble": { "hz": 0.2, "depth": 0.8 } }
+    ], "notes": [
+      { "note": "B5", "at": 1, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "F#5", "at": 4, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "D6", "at": 6, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "C#6", "at": 11, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "A5", "at": 15, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "B5", "at": 20, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "G5", "at": 22, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "E6", "at": 27, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "F#5", "at": 31, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "C#6", "at": 36, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "A5", "at": 40, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "D6", "at": 44, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.06, "overtones": [{ "ratio": 2, "volume": 0.35 }, { "ratio": 3, "volume": 0.15 }], "echo": { "times": 2, "every": 1, "fall": 0.4 } },
+      { "note": "B3", "at": 0, "beats": 12, "hold": true, "chorus": 6, "volume": 0.07 },
+      { "note": "A3", "at": 12, "beats": 12, "hold": true, "chorus": 6, "volume": 0.07 },
+      { "note": "C#4", "at": 24, "beats": 12, "hold": true, "chorus": 6, "volume": 0.07 },
+      { "note": "B3", "at": 36, "beats": 12, "hold": true, "chorus": 6, "volume": 0.07 }
+    ] },
+    "music_cultMines": { "file": null, "volume": 0.93, "loop": true, "beatSeconds": 0.6, "beats": 64, "layers": [
+      { "wave": "triangle", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 38.4, "volume": 0.1, "attack": 3, "sustain": true, "wobble": { "hz": 0.1, "depth": 0.3 } },
+      { "wave": "sine", "from": 110.0, "to": 110.0, "delay": 0, "seconds": 38.4, "volume": 0.05, "attack": 4, "sustain": true, "wobble": { "hz": 0.06, "depth": 0.4 } }
+    ], "notes": [
+      { "note": "C4", "at": 0, "beats": 0.6, "wave": "noise", "attack": 0.004, "volume": 0.35, "repeat": { "times": 15, "every": 4 } },
+      { "note": "G3", "at": 2.5, "beats": 0.5, "wave": "noise", "attack": 0.004, "volume": 0.18, "repeat": { "times": 15, "every": 4 } },
+      { "note": "D3", "at": 0, "beats": 0.5, "slideTo": "A2", "wave": "sine", "attack": 0.003, "volume": 0.2, "repeat": { "times": 15, "every": 4 } },
+      { "note": "A5", "at": 6, "beats": 0.3, "wave": "sine", "attack": 0.002, "volume": 0.03, "overtones": [{ "ratio": 2.76, "volume": 0.4 }], "repeat": { "times": 7, "every": 8 } },
+      { "note": "A3", "at": 4, "beats": 3, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "A3", "at": 7, "beats": 2, "slideTo": "D3", "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "F3", "at": 10, "beats": 2, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "Eb3", "at": 12, "beats": 2, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "D3", "at": 14, "beats": 6, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "E3", "at": 36, "beats": 3, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "E3", "at": 39, "beats": 2, "slideTo": "A2", "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "C3", "at": 42, "beats": 2, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "Bb2", "at": 44, "beats": 2, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "A2", "at": 46, "beats": 6, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "D3", "at": 54, "beats": 8, "wave": "square", "hold": true, "chorus": 12, "volume": 0.07 },
+      { "note": "Eb3", "at": 54, "beats": 8, "wave": "square", "hold": true, "chorus": 12, "volume": 0.03 }
+    ] },
+    "music_ashVeins": { "file": null, "volume": 0.34, "loop": true, "beatSeconds": 1, "beats": 40, "layers": [
+      { "wave": "sawtooth", "from": 58.27, "to": 58.27, "delay": 0, "seconds": 40, "volume": 0.08, "attack": 3, "sustain": true, "wobble": { "hz": 0.15, "depth": 0.5 } },
+      { "wave": "sine", "from": 87.31, "to": 87.31, "delay": 0, "seconds": 40, "volume": 0.06, "attack": 4, "sustain": true, "wobble": { "hz": 0.07, "depth": 0.4 } },
+      { "wave": "noise", "from": 400, "to": 400, "delay": 0, "seconds": 40, "volume": 0.05, "attack": 3, "sustain": true, "wobble": { "hz": 0.25, "depth": 0.6 } }
+    ], "notes": [
+      { "note": "C8", "at": 5, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 5.15, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 5.3, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 17, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 17.1, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 29.4, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 29.55, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 29.7, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "C8", "at": 29.85, "beats": 0.06, "wave": "noise", "attack": 0.001, "volume": 0.12 },
+      { "note": "Bb3", "at": 2, "beats": 5, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "Db4", "at": 7, "beats": 3, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "C4", "at": 10, "beats": 4, "slideTo": "B3", "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "F4", "at": 18, "beats": 4, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "Gb4", "at": 22, "beats": 2, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "F4", "at": 24, "beats": 3, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "Db4", "at": 27, "beats": 4, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "Bb3", "at": 31, "beats": 6, "hold": true, "volume": 0.11, "chorus": 6 },
+      { "note": "F5", "at": 14, "beats": 4, "wave": "sine", "volume": 0.025, "wobble": { "hz": 5, "depth": 0.4 } },
+      { "note": "Gb5", "at": 34, "beats": 4, "wave": "sine", "volume": 0.025, "wobble": { "hz": 5, "depth": 0.4 } }
+    ] },
+    "music_songChannels": { "file": null, "volume": 0.35, "loop": true, "beatSeconds": 1, "beats": 48, "layers": [
+      { "wave": "sawtooth", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 48, "volume": 0.06, "attack": 4, "sustain": true, "wobble": { "hz": 0.05, "depth": 0.3 } },
+      { "wave": "sine", "from": 146.83, "to": 146.83, "delay": 0, "seconds": 48, "volume": 0.1, "attack": 5, "sustain": true, "wobble": { "hz": 0.04, "depth": 0.3 } },
+      { "wave": "noise", "from": 200, "to": 200, "delay": 0, "seconds": 48, "volume": 0.04, "attack": 3, "sustain": true, "wobble": { "hz": 0.1, "depth": 0.5 } }
+    ], "notes": [
+      { "note": "A3", "at": 0, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "D4", "at": 6, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "F#4", "at": 12, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "A4", "at": 18, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "C5", "at": 24, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "D5", "at": 30, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "A4", "at": 36, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "F#4", "at": 42, "beats": 8, "wave": "sine", "hold": true, "chorus": 3, "volume": 0.05, "attack": 3 },
+      { "note": "A3", "at": 4, "beats": 3, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "A3", "at": 7, "beats": 2, "slideTo": "D3", "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "F3", "at": 10, "beats": 2, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "E3", "at": 12, "beats": 2, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "D3", "at": 14, "beats": 6, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "A3", "at": 28, "beats": 3, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "A3", "at": 31, "beats": 2, "slideTo": "D3", "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "F3", "at": 34, "beats": 2, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "G3", "at": 36, "beats": 2, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } },
+      { "note": "A3", "at": 38, "beats": 6, "hold": true, "chorus": 7, "volume": 0.12, "echo": { "times": 3, "every": 2, "fall": 0.5 } }
+    ] },
+    "music_hushedRuins": { "file": null, "volume": 0.54, "loop": true, "beatSeconds": 0.75, "beats": 64, "layers": [
+      { "wave": "sine", "from": 146.83, "to": 146.83, "delay": 0, "seconds": 48.0, "volume": 0.06, "attack": 4, "sustain": true },
+      { "wave": "sine", "from": 220.0, "to": 220.0, "delay": 0, "seconds": 48.0, "volume": 0.04, "attack": 4, "sustain": true, "wobble": { "hz": 0.03, "depth": 0.4 } },
+      { "wave": "noise", "from": 600, "to": 600, "delay": 0, "seconds": 48.0, "volume": 0.015, "attack": 3, "sustain": true }
+    ], "notes": [
+      { "note": "D4", "at": 0, "beats": 0.4, "wave": "sine", "attack": 0.003, "volume": 0.05, "overtones": [{ "ratio": 3, "volume": 0.2 }], "repeat": { "times": 15, "every": 4 } },
+      { "note": "A4", "at": 0.5, "beats": 0.4, "wave": "sine", "attack": 0.003, "volume": 0.05, "overtones": [{ "ratio": 3, "volume": 0.2 }], "repeat": { "times": 15, "every": 4 } },
+      { "note": "E5", "at": 1, "beats": 0.4, "wave": "sine", "attack": 0.003, "volume": 0.05, "overtones": [{ "ratio": 3, "volume": 0.2 }], "repeat": { "times": 15, "every": 4 } },
+      { "note": "A4", "at": 1.5, "beats": 0.4, "wave": "sine", "attack": 0.003, "volume": 0.05, "overtones": [{ "ratio": 3, "volume": 0.2 }], "repeat": { "times": 15, "every": 4 } },
+      { "note": "D5", "at": 2.5, "beats": 0.4, "wave": "sine", "attack": 0.003, "volume": 0.03, "overtones": [{ "ratio": 3, "volume": 0.2 }], "repeat": { "times": 15, "every": 4 } },
+      { "note": "C3", "at": 16, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "G3", "at": 16, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "Bb2", "at": 32, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "F3", "at": 32, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "A2", "at": 48, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "E3", "at": 48, "beats": 16, "hold": true, "chorus": 4, "volume": 0.06 },
+      { "note": "A5", "at": 20, "beats": 3, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "A5", "at": 23, "beats": 2, "slideTo": "D5", "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "F5", "at": 26, "beats": 2, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "E5", "at": 28, "beats": 2, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "D5", "at": 30, "beats": 6, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "D5", "at": 20, "beats": 3, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "D5", "at": 23, "beats": 2, "slideTo": "G4", "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "Bb4", "at": 26, "beats": 2, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "A4", "at": 28, "beats": 2, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "G4", "at": 30, "beats": 6, "wave": "sine", "hold": true, "chorus": 5, "volume": 0.045 },
+      { "note": "E6", "at": 52, "beats": 3, "wave": "sine", "attack": 0.004, "volume": 0.03, "echo": { "times": 3, "every": 1.5, "fall": 0.5 } }
+    ] },
+    "music_hiveCathedrals": { "file": null, "volume": 0.97, "loop": true, "beatSeconds": 0.5, "beats": 64, "layers": [
+      { "wave": "sawtooth", "from": 65.41, "to": 65.41, "delay": 0, "seconds": 32.0, "volume": 0.06, "attack": 3, "sustain": true, "wobble": { "hz": 3, "depth": 0.5 } },
+      { "wave": "sawtooth", "from": 92.5, "to": 92.5, "delay": 0, "seconds": 32.0, "volume": 0.05, "attack": 3, "sustain": true, "wobble": { "hz": 2.5, "depth": 0.5 } },
+      { "wave": "noise", "from": 1500, "to": 1500, "delay": 0, "seconds": 32.0, "volume": 0.02, "attack": 3, "sustain": true, "wobble": { "hz": 6, "depth": 0.7 } }
+    ], "notes": [
+      { "note": "C8", "at": 0, "beats": 0.08, "wave": "noise", "attack": 0.001, "volume": 0.1, "repeat": { "times": 31, "every": 2 } },
+      { "note": "G7", "at": 0.75, "beats": 0.08, "wave": "noise", "attack": 0.001, "volume": 0.06, "repeat": { "times": 31, "every": 2 } },
+      { "note": "E7", "at": 1.25, "beats": 0.08, "wave": "noise", "attack": 0.001, "volume": 0.05, "repeat": { "times": 15, "every": 4 } },
+      { "note": "C#5", "at": 8, "beats": 6, "slideTo": "D5", "wave": "sine", "hold": true, "volume": 0.03, "wobble": { "hz": 7, "depth": 0.4 } },
+      { "note": "G5", "at": 30, "beats": 6, "slideTo": "F#5", "wave": "sine", "hold": true, "volume": 0.025, "wobble": { "hz": 7, "depth": 0.4 } },
+      { "note": "C#5", "at": 48, "beats": 6, "wave": "sine", "hold": true, "volume": 0.03, "wobble": { "hz": 7, "depth": 0.4 } },
+      { "note": "F#3", "at": 16, "beats": 4, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "F#3", "at": 20, "beats": 3, "slideTo": "C3", "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "D3", "at": 24, "beats": 2, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "C#3", "at": 26, "beats": 2, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "C3", "at": 28, "beats": 4, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "F#3", "at": 48, "beats": 4, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "C3", "at": 52, "beats": 4, "hold": true, "volume": 0.11, "chorus": 9 },
+      { "note": "C#3", "at": 56, "beats": 6, "hold": true, "volume": 0.11, "chorus": 9 }
     ] }
   }
 }

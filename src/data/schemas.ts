@@ -1002,6 +1002,8 @@ export const textSchema = z
       // {n}: percent.
       sound: z.string().min(1),
       soundOff: z.string().min(1),
+      musicOn: z.string().min(1),
+      musicOff: z.string().min(1),
       // {seed}
       seed: z.string().min(1),
       quit: z.string().min(1),
@@ -1731,6 +1733,7 @@ const soundLayerSchema = section({
   volume: share,
   attack: z.number().min(0),
   sustain: z.boolean().optional(),
+  release: z.number().min(0).optional(),
   wobble: section({ hz: z.number().positive(), depth: share }).optional(),
 });
 /** Moments that can have a sound (sounds.json cues); a new one needs code that plays it. */
@@ -1787,9 +1790,10 @@ export const soundsSchema = section({
     surface: z.string().min(1).nullable(),
     battle: z.string().min(1).nullable(),
   }),
-  // Music (the Big World trial): a looped track per biome, written as notes in its sound's `notes`.
+  // Music: a looped track per biome and on the title screen, written as notes in its sound's `notes`.
   music: section({
     volume: share,
+    title: z.string().min(1).nullable().optional(),
     biomes: z.record(z.string(), z.string().min(1).nullable()).optional(),
   }).optional(),
   sounds: entries(
@@ -1800,6 +1804,8 @@ export const soundsSchema = section({
       layers: z.array(soundLayerSchema).min(1),
       // A track's score: each note becomes a layer (src/audio/music.ts). Times are in beats.
       beatSeconds: z.number().positive().optional(),
+      // A track's length in beats (a loop of a set length; notes ringing past it come round into the start).
+      beats: z.number().positive().optional(),
       notes: z
         .array(
           section({
@@ -1807,10 +1813,15 @@ export const soundsSchema = section({
             at: z.number().min(0),
             beats: z.number().positive(),
             slideTo: z.string().regex(/^[A-G][#b]?-?\d$/).optional(),
-            wave: z.enum(['sine', 'square', 'triangle', 'sawtooth']).optional(),
+            wave: z.enum(['sine', 'square', 'triangle', 'sawtooth', 'noise']).optional(),
             volume: share.optional(),
             attack: z.number().min(0).optional(),
             wobble: section({ hz: z.number().positive(), depth: share }).optional(),
+            hold: z.boolean().optional(),
+            repeat: section({ times: z.number().int().min(1), every: z.number().positive() }).optional(),
+            echo: section({ times: z.number().int().min(1), every: z.number().positive(), fall: share }).optional(),
+            chorus: z.number().min(-100).max(100).optional(),
+            overtones: z.array(section({ ratio: z.number().positive(), volume: share })).optional(),
           }),
         )
         .optional(),

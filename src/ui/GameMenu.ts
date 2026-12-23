@@ -1,4 +1,4 @@
-// The menu (M7), on the map and in battle: Resume, the sound's volume, on the map its view (Near or Far, §5.9), the
+// The menu (M7), on the map and in battle: Resume, the sound's volume and the music on or off, on the map its view (Near or Far, §5.9), the
 // world's seed, and Quit to the title.
 // It covers the whole screen with a dim layer, so nothing under it can be pressed while it is open. The game is
 // saved after every move, so quitting loses nothing (in a battle, the battle starts over when the game goes on).
@@ -38,6 +38,7 @@ export interface GameMenuOptions {
 export class GameMenu {
   private readonly layer: Phaser.GameObjects.Container;
   private readonly soundButton: Button;
+  private readonly musicButton: Button;
   private readonly viewButton: Button | null;
   private readonly levelButtons: Button[] = [];
 
@@ -70,7 +71,14 @@ export class GameMenu {
       brass: 'primary' as const,
     };
     const resume = new Button(scene, cx, top + 38, words.resume, style, () => this.close());
-    this.soundButton = new Button(scene, cx, top + 62, '', style, () => this.nextVolume());
+    // Sound and Music share a row: the volume of everything, and the music on its own.
+    const half = { ...style, width: style.width / 2 - 2 };
+    this.soundButton = new Button(scene, cx - style.width / 4 - 1, top + 62, '', half, () => this.nextVolume());
+    this.musicButton = new Button(scene, cx + style.width / 4 + 1, top + 62, '', half, () => {
+      const board = this.board();
+      board.setMusicOn(!board.settings.musicOn);
+      this.showVolume();
+    });
     this.viewButton = options.view
       ? new Button(scene, cx, top + 86, '', style, () => {
           options.view?.toggle();
@@ -98,7 +106,7 @@ export class GameMenu {
         levelParts.push(button);
       }
     }
-    const parts = [dim, panel, title, band, resume, this.soundButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
+    const parts = [dim, panel, title, band, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     this.showVolume();
   }
@@ -155,5 +163,6 @@ export class GameMenu {
     const { menu } = getContext(this.scene).data.text;
     const { settings } = this.board();
     this.soundButton.setLabel(settings.muted || settings.volume === 0 ? menu.soundOff : menu.sound.replace('{n}', String(Math.round(settings.volume * 100))));
+    this.musicButton.setLabel(settings.musicOn ? menu.musicOn : menu.musicOff);
   }
 }
