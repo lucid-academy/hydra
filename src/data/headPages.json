@@ -15,8 +15,8 @@
     "count": "x{n}"
   },
   "cluster": {
-    "width": 100,
-    "height": 78,
+    "width": 128,
+    "height": 100,
     "heads": [
       { "class": "mistBreather", "x": 0.27, "y": 0.2, "size": 0.38, "flip": true },
       { "class": "screamer", "x": 0.64, "y": 0.16, "size": 0.38, "flip": false },

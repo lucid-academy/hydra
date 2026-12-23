@@ -28,15 +28,15 @@ const MAX_MAP_STEPS = 300;
 
 // Where things are on the 640×360 game screen. Update these if the layout changes.
 const GAME_WIDTH = 640;
-const END_TURN_BUTTON = { x: 590, y: 340 };
+const END_TURN_BUTTON = { x: 569, y: 289 };
 const RESUME_BUTTON = { x: 602, y: 328 };
 const CONTINUE_BUTTON = { x: 320, y: 148 };
 const ACCEPT_BLESSING_BUTTON = { x: 258, y: 248 };
 const ALL_HEADS_BUTTON = { x: 600, y: 8 };
 const EXHALE_BUTTON = { x: 590, y: 52 };
 /** Map hexes under the top bar, the minimap or the End Turn button can't be tapped. */
-const MAP_TAP_AREA = { left: 10, right: 530, top: 70, bottom: 298 };
-const MINIMAP = { right: 104, top: 266 };
+const MAP_TAP_AREA = { left: 140, right: 460, top: 70, bottom: 298 };
+const MINIMAP = { right: 112, top: 246 };
 /** Anywhere on the dialogue screen's dimmed part: a tap shows the whole line, or the next one. */
 const DIALOGUE_TAP = { x: 320, y: 120 };
 

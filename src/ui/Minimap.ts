@@ -1,30 +1,34 @@
 // A small map of everything the hydra knows of the map she is on, in the bottom-left corner of the map screen.
 // One dot per hex, coloured by its biome and ground; brighter where the hydra sees now; on the surface, mist paler.
-// Tapping it moves the view to that part of the map.
+// Tapping it moves the view to that part of the map. Round, in a gold fret frame (Piotr 2026-12-23; the frame is
+// Astra's art under ui_minimap_frame, drawn in code until it is there).
 
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
 import { color } from '../scenes/context';
+import { gilt, plate } from './metalwork';
 import type { RunController } from '../scenes/RunController';
 import { hexKey, hexRound } from '../sim/hex';
 import type { Hex } from '../sim/hex';
 import { hasMist, levelOf, mapOf, visibilityOf } from '../sim/turn';
 
-/** Size of one hex on the minimap, in screen pixels: across, and from row to row (for a map of FULL_SIZE_RADIUS or less). */
+/** Size of one hex on the minimap at scale 1, in screen units: across, and from row to row. */
 const DOT = { across: 2.2, down: 1.85 };
-/** A bigger map (the Big World, GAME_DESIGN.md §5.1) gets smaller dots, so the minimap keeps its size on the screen. */
-const FULL_SIZE_RADIUS = 20;
-const PADDING = 4;
+/** The frame (its side), and the round window inside it the map fits into (radius), in screen units. */
+const FRAME = { size: 108, window: 43 } as const;
+/** Dots never grow past this, however small the map. */
+const MAX_SCALE = 1.4;
 
 export class Minimap {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly center: { x: number; y: number };
   /** One hex on this minimap: across, from row to row, and the side of a dot. */
   private readonly cell: { across: number; down: number; scale: number };
-  /** Where the minimap's panel starts on the screen (things above it line up with it). */
+  /** Where the minimap's frame starts on the screen (things above it line up with it), its middle and its radius. */
   readonly top: number;
   readonly left: number;
   readonly width: number;
+  readonly radius = FRAME.size / 2;
 
   constructor(
     scene: Phaser.Scene,
@@ -34,27 +38,20 @@ export class Minimap {
     private readonly data: GameData,
     onLookAt: (h: Hex) => void,
   ) {
+    // The whole map (a hexagon of `radius` hexes) must fit into the round window.
     const radius = run.state.map.radius;
-    const scale = Math.min(1, FULL_SIZE_RADIUS / radius);
+    const extent = Math.max(radius * DOT.across, Math.hypot((radius * DOT.across) / 2, radius * DOT.down)) + 1.5;
+    const scale = Math.min(MAX_SCALE, (FRAME.window - 2) / extent);
     this.cell = { across: DOT.across * scale, down: DOT.down * scale, scale };
-    const width = Math.ceil((radius * 2 + 1) * this.cell.across) + PADDING * 2;
-    const height = Math.ceil((radius * 2 + 1) * this.cell.down) + PADDING * 2;
-    const top = bottom - height;
+    const width = FRAME.size;
+    const top = bottom - width;
     this.top = top;
     this.left = left;
     this.width = width;
-    this.center = { x: left + width / 2, y: top + height / 2 };
+    this.center = { x: left + width / 2, y: top + width / 2 };
     const panel = scene.add
-      .rectangle(left, top, width, height, color(data.palette.underground.black), 0.85)
-      .setOrigin(0, 0)
-      .setStrokeStyle(0.6, 0x856d48)
-      .setInteractive();
-    const corners = scene.add.graphics().lineStyle(1, 0xc3a066);
-    for (const sx of [1, -1]) for (const sy of [1, -1]) {
-      const x = sx === 1 ? left : left + width;
-      const y = sy === 1 ? top : bottom;
-      corners.beginPath().moveTo(x + sx * 7, y).lineTo(x, y).lineTo(x, y + sy * 7).strokePath();
-    }
+      .circle(this.center.x, this.center.y, FRAME.window + 1, color(data.palette.underground.black), 0.9)
+      .setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Circle(FRAME.window + 1, FRAME.window + 1, FRAME.window + 1), hitAreaCallback: Phaser.Geom.Circle.Contains });
     panel.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       // Pointer positions are canvas pixels; the HUD's camera turns them into screen units (they differ in HD).
       const at = scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -63,6 +60,7 @@ export class Minimap {
       onLookAt(hexRound(q, r));
     });
     this.graphics = scene.add.graphics();
+    frame(scene).setPosition(this.center.x, this.center.y);
   }
 
   redraw(): void {
@@ -110,4 +108,25 @@ export class Minimap {
     for (const echo of echoes) if (!visibility.has(hexKey(echo.source))) dot(echo.mark, 0xa8c8d8, 0.9, 1);
     dot(hydra.position, 0xffffff, 1, 3);
   }
+}
+
+/** The round frame: Astra's gold fret ring (ui_minimap_frame), or a plain gilt ring drawn in code until it is there. */
+function frame(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  const size = FRAME.size;
+  return plate(scene, 'ui_minimap_frame', size, size, (c) => {
+    const r = size / 2 - 3;
+    const inner = FRAME.window;
+    c.fillStyle = '#2a1a0c';
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.arc(0, 0, inner, 0, Math.PI * 2, true);
+    c.fill();
+    c.strokeStyle = gilt(c, -r, r);
+    c.lineWidth = 1.4;
+    for (const radius of [r, inner]) {
+      c.beginPath();
+      c.arc(0, 0, radius, 0, Math.PI * 2);
+      c.stroke();
+    }
+  });
 }

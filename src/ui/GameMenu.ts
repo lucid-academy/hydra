@@ -10,6 +10,7 @@ import { color, getContext } from '../scenes/context';
 import { SCREEN } from '../scaling';
 import { Button } from './Button';
 import { FONT } from './fonts';
+import { enamelPanel, grecaBand } from './frieze';
 
 /** The volumes the Sound button goes round (0 = off). */
 const VOLUMES = [1, 0.6, 0.3, 0] as const;
@@ -19,6 +20,8 @@ const VIEW_ROW = 24;
 /** The test-only row of depth levels (balance.json testTools) adds this much. */
 const LEVELS_ROW = 12;
 const LEVEL_BUTTON = { width: 26, height: 18, gap: 4 } as const;
+/** The band of frets under the title. */
+const TITLE_BAND = 120;
 
 export interface GameMenuOptions {
   seed: number;
@@ -54,11 +57,19 @@ export class GameMenu {
     const top = height / 2 - panelHeight / 2;
     // The dim layer takes every press, so the map and the board under it don't.
     const dim = scene.add.rectangle(0, 0, width, height, color(palette.underground.black), 0.7).setOrigin(0, 0).setInteractive();
-    const panel = scene.add
-      .rectangle(cx, height / 2, PANEL.width, panelHeight, color(palette.underground.black), 0.96)
-      .setStrokeStyle(1, color(palette.order.gold), 0.9);
-    const title = scene.add.text(cx, top + 8, words.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '12px', color: palette.order.gold }).setOrigin(0.5, 0);
-    const style = { width: 160, height: 20, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), textColor: '#e8f0e0', fontSize: '11px' };
+    // The seal style (Piotr 2026-12-23): dark teal enamel in a gilt edge, a band of gold frets under the title.
+    const panel = enamelPanel(scene, `ui_menu_panel_${panelHeight}`, PANEL.width, panelHeight).setPosition(cx, height / 2);
+    const title = scene.add.text(cx, top + 7, words.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '12px', color: '#f3d58e' }).setOrigin(0.5, 0);
+    const band = grecaBand(scene, cx - TITLE_BAND / 2, top + 23, TITLE_BAND, 3);
+    const style = {
+      width: 160,
+      height: 20,
+      fill: color(palette.underground.deepTeal),
+      border: color(palette.underground.bioluminescence),
+      textColor: '#f6e6bd',
+      fontSize: '11px',
+      brass: 'primary' as const,
+    };
     const resume = new Button(scene, cx, top + 38, words.resume, style, () => this.close());
     // Sound and Music share a row: the volume of everything, and the music on its own.
     const half = { ...style, width: style.width / 2 - 2 };
@@ -74,7 +85,7 @@ export class GameMenu {
           this.showView();
         })
       : null;
-    const quit = new Button(scene, cx, top + 86 + extra, words.quit, { ...style, fill: 0x1a1214, border: color(palette.order.orange) }, () => this.options.onQuit());
+    const quit = new Button(scene, cx, top + 86 + extra, words.quit, { ...style, brass: 'small', textColor: '#f0b080' }, () => this.options.onQuit());
     const seed = scene.add.text(cx, top + 104 + extra, words.seed.replace('{seed}', String(options.seed)), { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }).setOrigin(0.5, 0);
     const note = scene.add
       .text(cx, top + 118 + extra, options.inBattle ? words.quitBattle : '', { fontFamily: FONT.text, fontSize: '8px', color: '#9a9a8a', align: 'center', wordWrap: { width: PANEL.width - 16 } })
@@ -87,7 +98,7 @@ export class GameMenu {
       const rowWidth = count * LEVEL_BUTTON.width + (count - 1) * LEVEL_BUTTON.gap;
       for (let level = 1; level <= count; level++) {
         const x = cx - rowWidth / 2 + LEVEL_BUTTON.width / 2 + (level - 1) * (LEVEL_BUTTON.width + LEVEL_BUTTON.gap);
-        const button = new Button(scene, x, rowTop + 22, `-${level}`, { ...LEVEL_BUTTON, ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', border: 0x8a70c0 }, () => {
+        const button = new Button(scene, x, rowTop + 22, `-${level}`, { ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', brass: 'small', textColor: '#d8c4f4' }, () => {
           this.close();
           options.levels?.jump(level);
         });
@@ -95,7 +106,7 @@ export class GameMenu {
         levelParts.push(button);
       }
     }
-    const parts = [dim, panel, title, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
+    const parts = [dim, panel, title, band, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     this.showVolume();
   }

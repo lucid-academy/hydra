@@ -61,6 +61,7 @@ import { GameMenu } from './GameMenu';
 import { lineages } from '../scenes/LineageKeeper';
 import { onKeyDown } from './keys';
 import { Minimap } from './Minimap';
+import { barEnamel, grecaBand } from './frieze';
 import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
 import type { PlacePanelView } from './PlacePanel';
@@ -69,10 +70,15 @@ import { exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
 const BAR_HEIGHT = 16;
+/** The band of gold frets under the top bar (Astra's greca), and where the bar with it ends. */
+const BAND_HEIGHT = 4;
+const BAR_BOTTOM = BAR_HEIGHT + BAND_HEIGHT;
 /** The Menu seal at the left end of the top bar, and the menu over everything. */
 const MENU_SEAL = { x: 12, y: 11, radius: 10 } as const;
-/** The seal above the minimap that zooms the map out and in (Near and Far views). */
-const VIEW_SEAL = { radius: 11 } as const;
+/** The seal on the minimap's frame that zooms the map out and in (Near and Far views); angle: where on the frame. */
+const VIEW_SEAL = { radius: 11, angle: -Math.PI / 4 } as const;
+/** The heads stand above the minimap, as heroes do in Songs of Conquest: their group's middle, from the minimap's middle. */
+const HEADS_ABOVE_MINIMAP = { dx: 10, gap: 2 } as const;
 const MENU_DEPTH = 1000;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
 const WORK_THRESHOLD = '__work';
@@ -92,13 +98,13 @@ const ALERT_BAR_WIDTH = 100;
 const RESOURCE_X = { muck: 228, moisture: 296, bones: 390 } as const;
 const TOAST_MS = 2400;
 /** Messages start below the line under the top bar (the land, or day and night on the surface) and the conditions. */
-const TOAST_TOP = BAR_HEIGHT + 18;
+const TOAST_TOP = BAR_BOTTOM + 18;
 /** Longer messages stay a little longer: this much per character on top of TOAST_MS. */
 const TOAST_MS_PER_CHAR = 25;
 /** Exhale Mist on the surface: top right, under the line on day and night (the seals fill the bottom right). */
 const EXHALE_Y = 52;
 /** The hydra's name and mutations at the bottom: between the minimap and the action bar. */
-const NAME_X = 202;
+const NAME_X = 212;
 const NAME_WIDTH = 186;
 /** Keys of the action bar's buttons (End Turn is Enter). */
 const ACTION_KEYS: Readonly<Record<string, ActionId>> = { ' ': 'goOn', w: 'wait', q: 'meditate', h: 'lair', c: 'find' };
@@ -155,9 +161,9 @@ export class HudScene extends Phaser.Scene {
     const mono = { fontFamily: FONT.text, fontSize: '10px' };
 
     // Top bar. Interactive, so taps on it don't reach the map below.
-    this.add.rectangle(0, 0, width, BAR_HEIGHT, color(palette.underground.black), 0.85).setOrigin(0, 0).setInteractive();
+    barEnamel(this, width, BAR_HEIGHT).setOrigin(0, 0).setPosition(0, 0).setInteractive();
     this.info = this.add.text(MENU_SEAL.x + MENU_SEAL.radius + 8, 3, '', { ...mono, color: '#d8e4d0' });
-    this.add.rectangle(0, BAR_HEIGHT, width, 0.55, 0xa6804c, 0.62).setOrigin(0);
+    grecaBand(this, 0, BAR_HEIGHT, width, BAND_HEIGHT);
     this.resourceTexts = Object.fromEntries(
       (['muck', 'moisture', 'bones'] as const).map((r) => {
         const x = RESOURCE_X[r];
@@ -182,14 +188,14 @@ export class HudScene extends Phaser.Scene {
     const words = getContext(this).data.surface.texts;
     this.exhaleButton = new Button(
       this,
-      width - 50,
+      width - 56,
       EXHALE_Y,
       words.exhaleMist,
-      { width: 88, height: 24, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#e8f0e8', fontSize: '10px' },
+      { width: 104, height: 24, brass: 'primary', fill: 0x101b1c, border: 0xa6804c, textColor: '#f6e6bd', fontSize: '10px' },
       () => this.run.exhaleMist(),
     );
-    this.surfaceText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
-    this.landText = this.add.text(width - 6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
+    this.surfaceText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
+    this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     onKeyDown(this, (event) => {
       if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista) return;
       // A head's page takes the keys while it is open: Esc closes it.
@@ -213,13 +219,14 @@ export class HudScene extends Phaser.Scene {
       if ((event.key === 'm' || event.key === 'M') && this.run.state.hydra.layer === 'surface' && !this.placePanel.visible) this.run.exhaleMist();
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
-    this.conditionsText = this.add.text(6, BAR_HEIGHT + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
+    this.conditionsText = this.add.text(6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
 
     this.minimap = new Minimap(this, 4, height - 4, this.run, getContext(this).data, (h) => this.lookAt(h));
     this.viewButton = new SealButton(
       this,
-      this.minimap.left + VIEW_SEAL.radius + 2,
-      this.minimap.top - VIEW_SEAL.radius - 4,
+      // On the minimap's frame, at its upper right.
+      this.minimap.left + this.minimap.radius + Math.cos(VIEW_SEAL.angle) * (this.minimap.radius - 3),
+      this.minimap.top + this.minimap.radius + Math.sin(VIEW_SEAL.angle) * (this.minimap.radius - 3),
       VIEW_SEAL.radius,
       { key: 'ui_seal_zoomOut', draw: SEAL_ICONS.zoomOut },
       () => this.mapView()?.toggleView(),
@@ -269,7 +276,11 @@ export class HudScene extends Phaser.Scene {
 
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
-    this.headCluster = new HeadCluster(this, getContext(this).data, (classId) => {
+    const headsCentre = {
+      x: this.minimap.left + this.minimap.radius + HEADS_ABOVE_MINIMAP.dx,
+      y: this.minimap.top - HEADS_ABOVE_MINIMAP.gap - getContext(this).data.headPages.cluster.height / 2,
+    };
+    this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
       this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars);
     });
