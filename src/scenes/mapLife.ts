@@ -9,6 +9,8 @@ import type { Hex, HexLayout } from '../sim/hex';
 import type { Tile } from '../sim/map';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE } from './mapLight';
 import { HD_DENSITY, useDensity } from './view';
+import { artDensity } from '../assets/density';
+import { depthMotion } from './depthMotion';
 
 // Animate in the original PNG coordinates, before mirroring and zoom.
 type Ink = Phaser.GameObjects.Graphics;
@@ -222,6 +224,22 @@ const LIFE: Readonly<Record<string, readonly Mote[]>> = {
     { motion: 'rise', color: 0xe0a0f0, size: 3, alpha: 0.6, life: 3800, glows: true },
     { motion: 'drift', color: 0x9070c0, size: 1, alpha: 0.6, life: 4200, glows: false },
   ],
+  cultMines: [
+    { motion: 'drift', color: 0xe6cf85, size: 1, alpha: 0.7, life: 3800, glows: false, on: 'dry' },
+    { motion: 'fall', color: 0xffe6af, size: 1.4, alpha: 0.8, life: 1150, glows: false, on: 'water' },
+  ],
+  ashVeins: [
+    { motion: 'drift', color: 0xe7d2c2, size: 1.2, alpha: 0.72, life: 2800, glows: false },
+    { motion: 'rise', color: 0xff8c46, size: 1.2, alpha: 0.8, life: 1700, glows: false, on: 'dry' },
+  ],
+  hiveCathedrals: [
+    { motion: 'rise', color: 0xff8331, size: 1.3, alpha: 0.92, life: 1300, glows: false, on: 'dry' },
+    { motion: 'rise', color: 0xffc15e, size: 1.4, alpha: 0.94, life: 1700, glows: false },
+  ],
+  hushedRuins: [
+    { motion: 'fall', color: 0xaaf1eb, size: 1.3, alpha: 0.9, life: 1250, glows: false, on: 'water' },
+    { motion: 'drift', color: 0x86d2cc, size: 1, alpha: 0.55, life: 4700, glows: false },
+  ],
 };
 
 /** A new mote every this many ms, at most this many at once; tries this many spots for each. */
@@ -240,7 +258,10 @@ export class MapLife {
   private count = 0;
   private wait = 0;
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  private readonly details = new Map<string, { image: Phaser.GameObjects.Image; ink: Ink; draw: Detail; phase: number; reeds?: string }>();
+  // Standing objects can be replaced on a hex. Decorations are permanent, keyed by their own image.
+  private readonly details = new Map<string | Phaser.GameObjects.Image, {
+    image: Phaser.GameObjects.Image; ink: Ink; draw: Detail; phase: number; density: number; reeds?: string;
+  }>();
   private elapsed = 0;
   private frame = -1;
 
@@ -260,7 +281,7 @@ export class MapLife {
   }
 
   /** The scene passes only the objects in sight, dropping them on pickup, fog or camera cull. */
-  showDetail(key: string, image: Phaser.GameObjects.Image | undefined): void {
+  showDetail(key: string | Phaser.GameObjects.Image, image: Phaser.GameObjects.Image | undefined): void {
     const old = this.details.get(key);
     if (old?.image === image) return;
     if (old) {
@@ -269,22 +290,28 @@ export class MapLife {
       this.details.delete(key);
     }
     if (!image) return;
-    const draw = DETAILS[image.texture.key];
+    const name = image.texture.key;
+    const depth = depthMotion(name, Number(image.frame.name));
+    const draw = depth ?? DETAILS[name];
     if (!draw) return;
+    // Older drawings use a fixed 2× grid. Depths anchors are measured on the shipped PNGs.
+    const density = depth ? artDensity(name) : HD_DENSITY;
     const ink = this.scene.add.graphics().setDepth(image.depth + 0.0001).setVisible(false);
-    const phase = Math.abs(Math.round(image.x * 7 + image.y * 13)) % 113;
+    const phase = depth
+      ? Math.abs(Math.round(image.x * 0.21 + image.y * 0.39)) % 113
+      : Math.abs(Math.round(image.x * 7 + image.y * 13)) % 113;
     const reeds = REEDS[image.texture.key] ? image.texture.key : undefined;
-    this.details.set(key, { image, ink, draw, phase, reeds });
+    this.details.set(key, { image, ink, draw, phase, density, reeds });
   }
 
   /** Keep each detail at its owner's depth and scale, even while the camera zooms. */
   private animateDetails(deltaMs: number): void {
     this.elapsed += deltaMs;
     const frame = Math.floor(this.elapsed / 100);
-    for (const { image, ink, draw, phase, reeds } of this.details.values()) {
+    for (const { image, ink, draw, phase, density, reeds } of this.details.values()) {
       const sx = image.flipX ? -image.scaleX : image.scaleX;
-      ink.setPosition(image.x - sx * image.width / 2, image.y - image.displayHeight);
-      ink.setScale(sx / HD_DENSITY, image.scaleY / HD_DENSITY).setAlpha(image.alpha);
+      ink.setPosition(image.x - sx * image.displayOriginX, image.y - image.scaleY * image.displayOriginY);
+      ink.setScale(sx / density, image.scaleY / density).setAlpha(image.alpha);
       if (frame !== this.frame || !ink.visible) {
         if (reeds) image.setTexture(reedSheet(this.scene, reeds), (frame + phase) % REED_FRAMES);
         draw(ink.clear().setVisible(true), frame + phase);

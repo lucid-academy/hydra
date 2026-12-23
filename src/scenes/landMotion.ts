@@ -1,7 +1,8 @@
-// Small movements tied to details of the five discovery paintings. Work in the
-// 1280 × 720 art coordinates so drops, candle wicks and reflections stay aligned.
+// The original discovery paintings fill the 1280 × 720 screen. The deeper lands
+// have a shorter panoramic strip and draw their own effects within it.
 import type * as Phaser from 'phaser';
 import { HD_DENSITY } from './view';
+import { depthVista } from './depthVista';
 
 type Ink = Phaser.GameObjects.Graphics;
 type Motion = (ink: Ink, seconds: number) => void;
@@ -67,15 +68,22 @@ const DETAILS: Readonly<Record<string, Motion>> = {
   },
 };
 
-export function animateVista(layer: Phaser.GameObjects.Container, biomeId: string): void {
+function vistaPainter(layer: Phaser.GameObjects.Container, biomeId: string) {
   const paint = DETAILS[biomeId];
-  if (!paint) return;
+  if (!paint) return depthVista(layer, biomeId);
   const ink = layer.scene.add.graphics().setScale(1 / HD_DENSITY);
   layer.add(ink);
+  return (seconds: number) => paint(ink.clear(), seconds);
+}
+
+export function animateVista(layer: Phaser.GameObjects.Container, biomeId: string): void {
+  const render = vistaPainter(layer, biomeId);
+  if (!render) return;
   const start = layer.scene.time.now;
+  render(0);
   const timer = layer.scene.time.addEvent({
     delay: 1000 / 16, loop: true,
-    callback: () => paint(ink.clear(), (layer.scene.time.now - start) / 1000),
+    callback: () => render((layer.scene.time.now - start) / 1000),
   });
   layer.once('destroy', () => timer.remove());
 }

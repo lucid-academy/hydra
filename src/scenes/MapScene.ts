@@ -1703,8 +1703,13 @@ export class MapScene extends Phaser.Scene {
       if (off) this.culled.add(key);
       else this.culled.delete(key);
       const filter = off ? camera.id : 0;
-      this.life?.showDetail(key, !off && known.get(key) === 'visible' ? hexView.object ?? hexView.clump : undefined);
-      for (const image of hexView.props) image.cameraFilter = filter;
+      const inSight = !off && known.get(key) === 'visible';
+      this.life?.showDetail(key, inSight ? hexView.object ?? hexView.clump : undefined);
+      for (const image of hexView.props) {
+        image.cameraFilter = filter;
+        // A hex can hold several independent lights or flows, as well as a standing object.
+        if (image !== hexView.clump) this.life?.showDetail(image, inSight ? image : undefined);
+      }
       for (const image of hexView.shadows) image.cameraFilter = filter;
       for (const image of hexView.objectShadows) image.cameraFilter = filter;
       for (const image of hexView.objectExtras) image.cameraFilter = filter;
