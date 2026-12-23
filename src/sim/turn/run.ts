@@ -11,6 +11,7 @@ import { Rng } from '../rng';
 import { biomeRuleAt, sightBlockedBy } from './biomeRules';
 import { beginAssault, castlePartWon, reachCastle } from './castle';
 import { gainExperience } from './experience';
+import { bonesGained, burrowCost, chrysalisSaves, dugThrough, formShut, noteNewLands, startSong, verseTotal } from './talents';
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
 import { markEventSites, placeCurios } from './curios';
@@ -116,6 +117,9 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
     state.story.seen.push(...heritage.seen);
     state.story.enemyTypesMet.push(...heritage.enemyTypesMet);
     applyBirthMutations(state, heritage.mutations, rules);
+    // Her lineage's verses of the Song (GAME_DESIGN.md §12.1); a verse's sight is felt from birth.
+    startSong(state, heritage.verses ?? [], rules);
+    state.hydra.sightRange = Math.max(1, state.hydra.sightRange + verseTotal(state, rules, 'sight'));
   }
   // Her mother's eggs wait in the lair, each with its share of what she was born with.
   newLair(state, rules);
@@ -149,7 +153,8 @@ function placeMark(state: RunState, rules: RunRules): void {
   const rng = new Rng((state.seed ^ 0x3a2c71) >>> 0);
   if (!rng.chance(rules.marks.chance)) return;
   const shrines = [...state.map.tiles.values()].filter((t) => t.object?.kind === 'shrine' && t.region === 'ring' && rules.marks.rings.includes(t.ring));
-  const marks = Object.keys(rules.mutations).filter((id) => !state.hydra.mutations.includes(id) && !rules.bossMutations.includes(id));
+  // A form of The Flesh whose sister form she has is shut for her (GAME_DESIGN.md §12.1).
+  const marks = Object.keys(rules.mutations).filter((id) => !state.hydra.mutations.includes(id) && !rules.bossMutations.includes(id) && !formShut(state, rules, id));
   if (shrines.length === 0 || marks.length === 0) return;
   const shrine = rng.pick(shrines).object as Extract<MapObject, { kind: 'shrine' }>;
   shrine.mark = rng.pick(marks);
@@ -266,7 +271,8 @@ export function hydraStepCost(state: RunState, from: Hex, to: Hex, rules: RunRul
   const tile = tileHere(state, to);
   if (!tile) return null;
   const base = rules.terrain[tile.terrain].moveCost;
-  if (base === null) return null;
+  // Burrower (The Flesh): thin rock can be dug through.
+  if (base === null) return burrowCost(state, rules, to);
   const flow = laneFlow(tileHere(state, from));
   if (flow !== null && hexEquals(hexAdd(from, HEX_DIRECTIONS[flow]!), to)) return rules.fastLanes.currentCost;
   const change = tile.terrain === 'roots' ? mutationTotal(state.hydra, rules, 'rootsCost') : tile.terrain === 'salt' ? mutationTotal(state.hydra, rules, 'saltCost') : 0;
@@ -289,7 +295,9 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
 
   const events: RunEvent[] = [];
   // Conditions that last only while she keeps still (Lurking) end with her first step.
-  const still = state.hydra.conditions.filter((c) => rules.conditions[c.id]?.endsOnMove);
+  // Mud-Mimic (The Flesh): Lurking lasts through a short move.
+  const sneaking = route.path.length <= mutationTotal(state.hydra, rules, 'lurkingSteps');
+  const still = sneaking ? [] : state.hydra.conditions.filter((c) => rules.conditions[c.id]?.endsOnMove);
   if (still.length > 0) {
     state.hydra.conditions = state.hydra.conditions.filter((c) => !still.includes(c));
     for (const c of still) events.push({ type: 'conditionEnded', id: c.id });
@@ -310,6 +318,11 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
       state.hydra.movementLeft = 0;
     } else {
       state.hydra.movementLeft -= hydraStepCost(state, from, step, rules)!;
+      // Burrower: the rock she went into is a tunnel now, and the Order hears the digging.
+      if (tileHere(state, step)?.terrain === 'rock') {
+        dugThrough(state, step, events);
+        raiseAlert(state, rules.talents.flesh.burrowAlert, rules);
+      }
       if (surface && ahead && !hasMist(state, step)) {
         state.resources.moisture -= ahead.moisture;
         moisture += ahead.moisture;
@@ -365,6 +378,8 @@ function noticeDiscoveries(state: RunState, rules: RunRules, discovered: number,
   }
   const newBiomes = [...new Set(walked.map((h) => tileHere(state, h)!.biome))].filter((b) => !state.story.biomesEntered.includes(b));
   state.story.biomesEntered.push(...newBiomes);
+  // A land new to her: Resonance for the Song (GAME_DESIGN.md §12.1).
+  noteNewLands(state, rules, newBiomes.length, events);
   if (newBiomes.length > 0) storyMoment(state, rules, 'newBiome', { biome: newBiomes[0] }, events);
 }
 
@@ -566,6 +581,10 @@ export function pendingBattleSetup(state: RunState, rules: RunRules): BattleSetu
     // In the battle for the lair, the Broodlings guarding it fight too.
     allies: pending.defense ? state.lair.defenders : 0,
     cauterizePercent: mutationTotal(state.hydra, rules, 'cauterizePercent'),
+    // The Flesh (GAME_DESIGN.md §12.1): Quick Regrowth, Scar Tissue (up to 5 scars count), Adaptive Strain.
+    regrowPercent: mutationTotal(state.hydra, rules, 'regrowPercent'),
+    damageTakenPercent: mutationTotal(state.hydra, rules, 'scarDamagePercent') * Math.min(5, state.hydra.scars),
+    damageTakenPercentByType: Object.fromEntries(state.story.enemyTypesMet.map((t) => [t, mutationTotal(state.hydra, rules, 'adaptPercent')])),
     // On the surface the battle is fought in her mist, or out of it, Exposed (GAME_DESIGN.md §5.6).
     surface: pending.layer === 'surface' ? { inMist: !exposedNow(state), damagePercent: exposedNow(state) ? rules.surface.exposed.battleDamagePercent : 0 } : undefined,
     // In the castle's last part, the Eternal Flame burns on the board (M7).
@@ -610,7 +629,7 @@ export function finishBattle(state: RunState, result: BattleResult, rules: RunRu
   if (tile?.object?.kind === 'encounter') tile.object = null;
   // Those who got away (Tithe Collectors) leave no Bones; they take their tithe instead.
   const escaped = result.tithesTaken ?? 0;
-  const bones = Math.max(0, (rules.encounterGroupMembers[pending.groupId]?.length ?? 0) - escaped) * rules.bonesPerEnemy;
+  const bones = bonesGained(state, rules, Math.max(0, (rules.encounterGroupMembers[pending.groupId]?.length ?? 0) - escaped) * rules.bonesPerEnemy);
   state.resources.bones += bones;
   const events: RunEvent[] = [{ type: 'battleWon', at: pending.at, bones, silenced }];
   gainExperience(state, result.kills ?? {}, rules, events);
@@ -654,6 +673,8 @@ function takeTithe(state: RunState, collectors: number, rules: RunRules): RunEve
 }
 
 function lostBattle(state: RunState, pending: NonNullable<RunState['pendingBattle']>, rules: RunRules, events: RunEvent[]): RunEvent[] {
+  // Chrysalis (The Flesh): once, a cocoon instead of death.
+  if (chrysalisSaves(state, rules, events)) return events;
   state.over = true;
   state.deathCause = { at: pending.at, groupId: pending.groupId, enemyTypes: [...(rules.encounterGroupMembers[pending.groupId] ?? [])] };
   return [...events, { type: 'hydraDied' }];
@@ -675,7 +696,9 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   state.turn += 1;
   tickConditions(state, events);
   coolTunnels(state, events);
-  hydra.movementLeft = movementForTurn(state, rules);
+  // Coiled Spring (The Flesh): a few unused moves are kept for the next turn.
+  const kept = Math.max(0, Math.min(hydra.movementLeft, mutationTotal(hydra, rules, 'movementCarry')));
+  hydra.movementLeft = movementForTurn(state, rules) + kept;
   // Spore clouds drift with the turns (GAME_DESIGN.md §9.2): she sees what they let her see now.
   if (sightBlockedBy(state, hydra.layer, rules)) look(state, rules);
   // Restless: she can't sit still, and the Order hears it.

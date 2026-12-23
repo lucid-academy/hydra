@@ -62,6 +62,8 @@ export interface Lineage {
   names: string[];
   /** Mutations the living hydra was born with. */
   inherited: string[];
+  /** Verses of the Song the lineage knows (GAME_DESIGN.md §12.1): every one any of its hydras learned. Older saves have none. */
+  verses?: string[];
   /** Her mother (null for the first hydra). */
   mother: { name: string; killedBy: string | null } | null;
   /** Flags of scope 'lineage' the lineage knows; dialogues it has heard; enemy types it has met. */

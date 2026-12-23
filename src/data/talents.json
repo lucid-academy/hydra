@@ -1,0 +1,131 @@
+{
+  "//": "The two talent trees (GAME_DESIGN.md §12.1, Piotr's decisions of 2026-12-23). TODO(design): names, texts and numbers are Claude's working values from the proposal 'Hydra: dwa drzewka talentów'; change them freely.",
+  "flesh": {
+    "//": "The Flesh: three branches, each three tiers of two forms. A form is a mutation (mutations.json id, with its effects and its catch there); on each tier the hydra takes one of the two and the other is shut for her life. Bought from the bottom of a branch up, in the lair only, for tierCosts Bones (tier 1, 2, 3); evolving takes the turn (she spends it in a cocoon). A form she inherited or got from an event or a marking shrine counts as bought. burrowCost: movement for digging through one hex of thin rock (Burrower); burrowAlert: the Alert rises this much for each.",
+    "tierCosts": [8, 16, 28],
+    "burrowCost": 4,
+    "burrowAlert": 3,
+    "branches": [
+      {
+        "id": "body",
+        "name": "Body",
+        "about": "movement and ground",
+        "tiers": [
+          ["longBodied", "eelSpined"],
+          ["rootSlither", "saltCrustedBelly"],
+          ["burrower", "coiledSpring"]
+        ]
+      },
+      {
+        "id": "hide",
+        "name": "Hide",
+        "about": "staying alive",
+        "tiers": [
+          ["thickHide", "slowBlood"],
+          ["bogScented", "mudMimic"],
+          ["chrysalis", "scarTissue"]
+        ]
+      },
+      {
+        "id": "maw",
+        "name": "Maw",
+        "about": "heads and eating",
+        "tiers": [
+          ["manyMouthed", "thickNecked"],
+          ["quickRegrowth", "grafting"],
+          ["devourer", "adaptiveStrain"]
+        ]
+      }
+    ]
+  },
+  "song": {
+    "//": "The Song: three strands, four verses each, on four rings; and Dissonance, three verses off the spiral. Resonance fills from meditating (meditate; resonantPlace instead where the song is loud: in resonantBiomes, or anywhere from level -resonantFromLevel down), from entering a land for the first time in her life (newLand) and from the events in discoveryEvents (discovery). A verse costs ringCosts[ring-1] Resonance, unless it says cost. A verse of ring N needs the verse below it in its strand, and a meditation at a resonant place on level -N or deeper in this life. Verses stay with the lineage (Old Mother Toad hums them to the eggs); Resonance and Fraying start from nothing with every hydra. Fraying: each point gives frayingMissChance that a meditation hears the wrong song (no Resonance, no extra healing). Bliss sets it back to 0. serpent: what the Serpent says when the verse is learned. effects: meditateCooldown (turns, negative = sooner), meditateHealing (extra turns of healing), waitTurns (Wait hides her this many turns longer), echoRange, sight, myceliumSight (sight in myceliumBiomes), meditateResonance (more Resonance from every meditation), ignoresDepth (no ring needs a deep meditation), bliss, songLines, lullaby, serpentAnswers (1 = the verse does its thing; what in the verse's does). Verses with no effects open choices in events (events.json needsVerse).",
+    "ringCosts": [3, 5, 8, 12],
+    "resonance": { "meditate": 1, "resonantPlace": 3, "newLand": 2, "discovery": 2 },
+    "resonantBiomes": ["fungalDeeps", "hushedRuins", "songChannels"],
+    "resonantFromLevel": 3,
+    "myceliumBiomes": ["fungalDeeps"],
+    "frayingMissChance": 0.1,
+    "lullabyRange": 3,
+    "discoveryEvents": ["hushedCarving", "coldMachine", "lastNote", "paleRing", "sporeCommunion", "mycelialGarden", "stillPool", "threeNotes", "hushedFootnote", "channelEdge", "hushedBalcony", "risingDraught", "firstHushedCity", "streetOfInstruments", "choirOfOne", "groaningRock", "curioUnreadStone"],
+    "strands": [
+      {
+        "id": "stillness",
+        "name": "Stillness",
+        "about": "meditation and rest",
+        "verses": [
+          { "id": "stillWater", "name": "Still Water", "does": "Meditate every 3 turns instead of 5.", "serpent": "Water that does not move hears everything. Be water.", "effects": { "meditateCooldown": -2 } },
+          { "id": "deepBreath", "name": "Deep Breath", "does": "Meditating heals twice as much.", "serpent": "Breathe in the dark. It is older than air, and kinder.", "effects": { "meditateHealing": 1 } },
+          { "id": "coiledSleep", "name": "Coiled Sleep", "does": "Wait hides her two turns longer.", "serpent": "I have slept since before the stone. Nobody has found me yet.", "effects": { "waitTurns": 2 } },
+          { "id": "bliss", "name": "Bliss", "does": "Once in her life, meditating at a resonant place heals everything, regrows every burnt stump and quiets the Fraying.", "text": "For one meditation the song is in tune. The heads stop talking. It is very unsettling.", "serpent": "There. That is how it was meant to sound.", "effects": { "bliss": 1 } }
+        ]
+      },
+      {
+        "id": "hearing",
+        "name": "Hearing",
+        "about": "listening, finding, lore",
+        "verses": [
+          { "id": "earToTheStone", "name": "Ear to the Stone", "does": "Echoes are heard 3 hexes further.", "serpent": "The stone repeats what it hears. Mostly gossip.", "effects": { "echoRange": 3 } },
+          { "id": "songLines", "name": "Song Lines", "does": "Meditating shows the nearest hidden way through the rock.", "serpent": "My song went somewhere once. Follow where it went.", "effects": { "songLines": 1 } },
+          { "id": "seeingSound", "name": "Seeing Sound", "does": "In the mycelium she sees 2 hexes further.", "text": "In the mycelium the song has a shape. It is a coil, which surprises nobody.", "serpent": "Look with the ear. The eye is a late arrival.", "effects": { "myceliumSight": 2 } },
+          { "id": "hushedMeasure", "name": "The Hushed Measure", "does": "She can read the carvings of the Hushed: new choices at their ruins and machines.", "serpent": "They kept time for me. Then they stopped keeping anything.", "effects": {} }
+        ]
+      },
+      {
+        "id": "voice",
+        "name": "Voice",
+        "about": "swaying others",
+        "verses": [
+          { "id": "hum", "name": "Hum", "does": "The Discordant hear her humming: new answers when she meets them.", "serpent": "They hear me badly. Hum it for them properly.", "effects": {} },
+          { "id": "lullaby", "name": "Lullaby", "does": "Once in her life, meditating puts the nearest band of the Order within 3 hexes to sleep for good. No battle.", "serpent": "Even the Order sleeps. Remind it how.", "effects": { "lullaby": 1 } },
+          { "id": "counterMelody", "name": "Counter-melody", "does": "She can quiet a Discordant's madness: new choices with them.", "serpent": "Sing against the noise. Not louder. Truer.", "effects": {} },
+          { "id": "serpentAnswers", "name": "The Serpent Answers", "does": "Once in her life, meditating shows the way down on the level she is on.", "text": "It answers. The heads spend the rest of the night arguing about what it meant.", "serpent": "Down. It is always down.", "effects": { "serpentAnswers": 1 } }
+        ]
+      }
+    ],
+    "dissonance": {
+      "name": "Dissonance",
+      "about": "from the mycelium, off the spiral",
+      "verses": [
+        { "id": "otherHum", "name": "The Other Hum", "does": "Sight +1 everywhere.", "text": "There is another song under the song. It knows her name. It gets it slightly wrong.", "serpent": "That is not me. Do not answer it.", "cost": 3, "fraying": 1, "effects": { "sight": 1 } },
+        { "id": "manyChoirs", "name": "Many Choirs", "does": "Every meditation gives 1 Resonance more.", "serpent": "So many voices. Only one of them is mine.", "cost": 5, "fraying": 1, "effects": { "meditateResonance": 1 } },
+        { "id": "openEar", "name": "Open Ear", "does": "No ring needs a deep meditation any more.", "serpent": "You have opened the ear all the way. Things will come in.", "cost": 8, "fraying": 2, "effects": { "ignoresDepth": 1 } }
+      ]
+    }
+  },
+  "texts": {
+    "//": "What the talent screens say. {cost}: a price; {n}: a number; {level}: a depth level's number (3 for -3); {name}: a form's or verse's name.",
+    "fleshTitle": "The Flesh",
+    "songTitle": "The Song",
+    "fleshAbout": "Forms of the body. On each tier take one of two; the other is shut for her life. Only in the lair, for Bones. Her heiress inherits half.",
+    "songAbout": "Verses of the Serpent's song. Resonance comes from meditating and from finding things. Deeper rings need a meditation deep below. The lineage keeps every verse.",
+    "tab": "Talents",
+    "close": "Close",
+    "evolve": "Evolve ({cost} Bones)",
+    "learn": "Learn ({cost} Resonance)",
+    "owned": "Hers",
+    "known": "Known",
+    "shut": "Shut for this life",
+    "needsLower": "Take a form below it first",
+    "needsLowerVerse": "Learn the verse below it first",
+    "notInLair": "Only in the lair",
+    "cantAfford": "Not enough",
+    "deeper": "Meditate at a resonant place on level -{level} or deeper",
+    "resonance": "Resonance {n}",
+    "fraying": "Fraying {n}",
+    "bones": "Bones {n}",
+    "ring": "Ring {n}",
+    "evolved": "{name}. She spends the turn in a cocoon.",
+    "verseLearned": "A verse: {name}.",
+    "resonanceGained": "Resonance +{n}",
+    "verseReady": "The Song: a verse can be learned (T).",
+    "wrongSong": "She hears the wrong song. It hears her back.",
+    "chrysalisWoke": "She dies, briefly. A cocoon splits, and she crawls out with one head and a grudge.",
+    "blissFelt": "For one meditation the song is in tune.",
+    "lullabySung": "She hums. The Order lies down where it stands and does not get up.",
+    "serpentAnswered": "The Serpent answers. The way down is no longer a secret.",
+    "songLinesShown": "The song points the way through the rock.",
+    "dug": "She goes through the wall.",
+    "openButton": "Talents (T)"
+  }
+}

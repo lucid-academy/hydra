@@ -67,7 +67,8 @@
           "failure": { "text": "The wrong beat crawls into every skull at once. The heads spend the rest of the day arguing about rhythm.", "headsHp": -8, "setFlags": ["metDiscordant"] }
         },
         { "text": "Eat him.", "outcome": { "text": "The drum keeps going for a while on its own.", "bones": 3, "setFlags": ["metDiscordant"] } },
-        { "text": "Leave him to it.", "outcome": { "text": "Behind you the beat goes on, wrong, and certain of itself.", "setFlags": ["metDiscordant"] } }
+        { "text": "Leave him to it.", "outcome": { "text": "Behind you the beat goes on, wrong, and certain of itself.", "setFlags": ["metDiscordant"] } },
+        {"text": "Hum the beat as it should go.", "needsVerse": "hum", "outcome": {"text": "He stops. He listens. He plays it your way, once, and weeps a little. Then he points down a tunnel nobody told you about.", "reveal": 8, "setFlags": ["metDiscordant"]}}
       ]
     },
     {
@@ -227,7 +228,8 @@
       "choices": [
         { "text": "Study the marks.", "outcome": { "text": "Each head reads the marks differently. One hears a lullaby, one a warning, one a shopping list. They agree it is important.", "setFlags": ["hushedCarving"] } },
         { "text": "Copy the marks onto a scale.", "needsHead": "acidSpitter", "outcome": { "text": "A precise copy, etched into a scale. A little itchy. The marks seem to point somewhere further in.", "reveal": 4, "setFlags": ["hushedCarving"] } },
-        { "text": "Leave it.", "outcome": { "text": "Old scratches on an old wall. The underground is full of them." } }
+        { "text": "Leave it.", "outcome": { "text": "Old scratches on an old wall. The underground is full of them." } },
+        {"text": "Read the measure, as the Hushed kept it.", "needsVerse": "hushedMeasure", "outcome": {"text": "Not notes. Not teeth. A count: how long to hold each breath so the coil stays wound. The marks point down, and further in.", "reveal": 8, "setFlags": ["hushedCarving"]}}
       ]
     },
     {
@@ -246,7 +248,8 @@
           "success": { "text": "It shudders and hums a single note. Then it sulks. Far below, something stirs.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs" },
           "failure": { "text": "A pipe bursts. Scalding steam, and an echo that carries a long way.", "bodyHp": -20, "alert": 3, "setFlags": ["hushedMachine"] }
         },
-        { "text": "Strip it for brass.", "outcome": { "text": "Good metal. The machine lets out a long, thin whistle as it comes apart, like someone remembering a tune too late.", "muck": 15, "setFlags": ["hushedMachine"] } }
+        { "text": "Strip it for brass.", "outcome": { "text": "Good metal. The machine lets out a long, thin whistle as it comes apart, like someone remembering a tune too late.", "muck": 15, "setFlags": ["hushedMachine"] } },
+        {"text": "Hum the machine its measure.", "needsVerse": "hushedMeasure", "outcome": {"text": "The bellows fill on their own. The pipes find the note at once, and hold it properly, as they were built to. Far below, something settles more comfortably.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs", "bodyHp": 30}}
       ]
     },
     {
@@ -963,7 +966,8 @@
       "choices": [
         {"text": "Listen to the sermon.", "outcome": {"text": "It is mostly about you. Some of it is flattering. Most of it is anatomically wrong. The heads come away pleased anyway.", "headsHp": [3, 6]}},
         {"text": "Take the bucket.", "needsHead": "biter", "outcome": {"text": "He keeps preaching, lower down. The bucket had someone's supper under it.", "muck": [4, 7]}},
-        {"text": "Walk on.", "outcome": {"text": "He follows for a while, preaching at your tail, then finds a new bucket."}}
+        {"text": "Walk on.", "outcome": {"text": "He follows for a while, preaching at your tail, then finds a new bucket."}},
+        {"text": "Sing a counter-melody under his sermon.", "needsVerse": "counterMelody", "outcome": {"text": "The sermon slows. It finds a key. For the first time in years he says one true thing, and then sits down on the bucket, very tired. He gives you everything in his pockets.", "muck": [6, 10], "moisture": [4, 8], "bones": [2, 4]}}
       ]
     },
 

@@ -23,9 +23,10 @@ import soundsJson from './sounds.json';
 import hydraWalkJson from './hydraWalk.json';
 import curiosJson from './curios.json';
 import headPagesJson from './headPages.json';
+import talentsJson from './talents.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, talentsSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -47,6 +48,7 @@ import type {
   HydraWalkData,
   CuriosData,
   HeadPagesData,
+  TalentsData,
   EnemiesData,
   GameText,
   HeadsData,
@@ -80,6 +82,7 @@ export interface GameData {
   hydraWalk: HydraWalkData;
   curios: CuriosData;
   headPages: HeadPagesData;
+  talents: TalentsData;
 }
 
 export function loadGameData(): GameData {
@@ -108,6 +111,7 @@ export function loadGameData(): GameData {
     hydraWalk: validateData('src/data/hydraWalk.json', hydraWalkSchema, hydraWalkJson),
     curios: validateData('src/data/curios.json', curiosSchema, curiosJson),
     headPages: validateData('src/data/headPages.json', headPagesSchema, headPagesJson),
+    talents: validateData('src/data/talents.json', talentsSchema, talentsJson),
   };
   checkCrossReferences(data);
   return data;
@@ -116,7 +120,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -214,6 +218,7 @@ export function checkCrossReferences(
   if (data.dialogues && data.events && data.world && data.mutations && data.lineage && data.flags && data.enemies && data.shrines && data.balance) {
     problems.push(...generationProblems(data as GameData));
   }
+  if (data.talents && data.mutations) problems.push(...talentProblems(data.talents, data.mutations, data.biomes, data.events));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -260,6 +265,7 @@ function storyProblems(data: GameData): string[] {
     eachEventChoice(e.choices, (c, at, outcomes) => {
       if (c.needsHead && !classes.includes(c.needsHead)) where('events.json', `${path}.${at}.needsHead`, `unknown head class "${c.needsHead}"; ${known(classes)}`);
       if (c.needsCondition && !data.world.conditions[c.needsCondition]) where('events.json', `${path}.${at}.needsCondition`, `unknown condition "${c.needsCondition}"; ${known(Object.keys(data.world.conditions))}`);
+      if (c.needsVerse && data.talents && !verseIds(data.talents).includes(c.needsVerse)) where('events.json', `${path}.${at}.needsVerse`, `unknown verse "${c.needsVerse}"; ${known(verseIds(data.talents))}`);
       for (const [name, o] of outcomes) {
         const at = `${path}.${name}`;
         if (o.battle && !groups.includes(o.battle)) where('events.json', `${at}.battle`, `unknown enemy group "${o.battle}"; ${known(groups)}`);
@@ -519,5 +525,34 @@ function worldProblems(balance: Balance, biomes: BiomesData, world: WorldData, h
   for (const id of Object.keys(world.patchFinds)) checkBiome('world.json', `patchFinds.${id}`, id);
   for (const id of Object.keys(world.echoes)) checkBiome('world.json', `echoes.${id}`, id);
   checkBiome('world.json', 'runModifiers.myceliumBloom.fungalBiome', world.runModifiers.myceliumBloom.fungalBiome);
+  return problems;
+}
+
+function verseIds(talents: TalentsData): string[] {
+  return [...talents.song.strands.flatMap((s) => s.verses), ...talents.song.dissonance.verses].map((v) => v.id);
+}
+
+/** The talent trees (talents.json) name forms that are mutations, and biomes and events that exist. */
+function talentProblems(talents: TalentsData, mutations: MutationsData, biomes: BiomesData | undefined, events: EventsData | undefined): string[] {
+  const problems: string[] = [];
+  const where = (path: string, message: string) => problems.push(`  - src/data/talents.json, ${path}: ${message}`);
+  const mutationIds = mutations.mutations.map((m) => m.id);
+  talents.flesh.branches.forEach((b, i) =>
+    b.tiers.forEach((t, j) =>
+      t.forEach((id, k) => {
+        if (!mutationIds.includes(id)) where(`flesh.branches.${i}.tiers.${j}.${k}`, `unknown mutation "${id}" (mutations.json)`);
+      }),
+    ),
+  );
+  if (biomes) {
+    const ids = Object.keys(biomes.biomes);
+    for (const [key, list] of [['resonantBiomes', talents.song.resonantBiomes], ['myceliumBiomes', talents.song.myceliumBiomes]] as const) {
+      list.forEach((b, i) => !ids.includes(b) && where(`song.${key}.${i}`, `unknown biome "${b}" (biomes.json)`));
+    }
+  }
+  if (events) {
+    const ids = events.events.map((e) => e.id);
+    talents.song.discoveryEvents.forEach((e, i) => !ids.includes(e) && where(`song.discoveryEvents.${i}`, `unknown event "${e}" (events.json)`));
+  }
   return problems;
 }

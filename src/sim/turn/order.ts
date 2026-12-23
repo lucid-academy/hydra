@@ -11,6 +11,7 @@ import type { Layer, Tile } from '../map';
 import { Rng } from '../rng';
 import { biomeRuleHere, hiddenUnlessWithin, sightBlockedBy } from './biomeRules';
 import { gainMutation } from './mutations';
+import { bonesGained } from './talents';
 import { meetEnemies, storyMoment } from './story';
 import { clearMist, hasMist, relightShrine } from './surface';
 import type { OrderGroupRules, OrderState, OrderUnit, OrderUnitKind, RunEvent, RunRules, RunState } from './types';
@@ -482,7 +483,7 @@ export function meetOrderAt(state: RunState, at: Hex, rules: RunRules, events: R
   if (unit.kind === 'messenger') {
     const { messengers } = rules.order;
     removeUnit(state, unit);
-    state.resources.bones += messengers.bones;
+    state.resources.bones += bonesGained(state, rules, messengers.bones);
     raiseAlert(state, messengers.alertWhenEaten, rules);
     const rng = Rng.fromState(state.order.rngState);
     const line = rng.int(0, messengers.eatenLines - 1);

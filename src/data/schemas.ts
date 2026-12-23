@@ -477,6 +477,17 @@ export const MUTATION_EFFECTS = [
   'rootsCost',
   'saltCost',
   'alertPerTurn',
+  // The Flesh (talents.json, GAME_DESIGN.md §12.1).
+  'meditateCooldown',
+  'lurkingSteps',
+  'bonesPercent',
+  'burrow',
+  'movementCarry',
+  'chrysalis',
+  'regrowPercent',
+  'scarDamagePercent',
+  'adaptPercent',
+  'grafting',
 ] as const;
 
 export const shrinesSchema = section({
@@ -1123,6 +1134,7 @@ export interface EventChoiceData {
   always?: boolean;
   needsHead?: string;
   needsCondition?: string;
+  needsVerse?: string;
   cost?: { '//'?: string; muck?: number; moisture?: number; bones?: number };
   outcome?: EventOutcomeData;
   chance?: number;
@@ -1169,6 +1181,8 @@ const eventChoiceSchema: z.ZodType<EventChoiceData> = section({
   always: z.boolean().optional(),
   needsHead: z.string().min(1).optional(),
   needsCondition: z.string().min(1).optional(),
+  // Only for a hydra who knows this verse of the Song (talents.json); hidden from the others.
+  needsVerse: z.string().min(1).optional(),
   cost: costSchema.optional(),
   outcome: eventOutcomeSchema.optional(),
   chance: share.optional(),
@@ -1221,6 +1235,72 @@ export function eachEventChoice(choices: readonly EventChoiceData[], visit: (c: 
     for (const [at, o] of outcomes) if (o.then) eachEventChoice(o.then.choices, visit, `${at}.then.choices`);
   });
 }
+
+
+// ---------------------------------------------------------------- talents.json (GAME_DESIGN.md §12.1)
+
+/** What a verse of the Song can do (see talents.json). */
+export const VERSE_EFFECTS = ['meditateCooldown', 'meditateHealing', 'waitTurns', 'echoRange', 'sight', 'myceliumSight', 'meditateResonance', 'ignoresDepth', 'bliss', 'songLines', 'lullaby', 'serpentAnswers'] as const;
+
+const verseSchema = section({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  does: z.string().min(1),
+  text: z.string().min(1).optional(),
+  serpent: z.string().min(1),
+  cost: z.number().int().min(0).optional(),
+  fraying: z.number().int().min(0).optional(),
+  effects: z.partialRecord(z.enum(VERSE_EFFECTS), z.number().int()),
+});
+
+export const talentsSchema = section({
+  flesh: section({
+    tierCosts: z.array(z.number().int().min(0)).min(1),
+    burrowCost: z.number().int().min(1),
+    burrowAlert: z.number().min(0),
+    branches: z
+      .array(
+        section({
+          id: z.string().min(1),
+          name: z.string().min(1),
+          about: z.string().min(1),
+          tiers: z.array(z.tuple([z.string().min(1), z.string().min(1)])).min(1),
+        }),
+      )
+      .min(1),
+  }),
+  song: section({
+    ringCosts: z.array(z.number().int().min(0)).min(1),
+    resonance: section({ meditate: z.number().int().min(0), resonantPlace: z.number().int().min(0), newLand: z.number().int().min(0), discovery: z.number().int().min(0) }),
+    resonantBiomes: z.array(z.string().min(1)),
+    resonantFromLevel: z.number().int().min(1),
+    myceliumBiomes: z.array(z.string().min(1)),
+    frayingMissChance: share,
+    lullabyRange: z.number().int().min(0),
+    discoveryEvents: z.array(z.string().min(1)),
+    strands: z.array(section({ id: z.string().min(1), name: z.string().min(1), about: z.string().min(1), verses: z.array(verseSchema).min(1) })).min(1),
+    dissonance: section({ name: z.string().min(1), about: z.string().min(1), verses: z.array(verseSchema) }),
+  }),
+  texts: z.record(z.string(), z.string()),
+}).superRefine((data, ctx) => {
+  const forms = new Set<string>();
+  data.flesh.branches.forEach((b, i) =>
+    b.tiers.forEach((t, j) =>
+      t.forEach((id, k) => {
+        if (forms.has(id)) ctx.addIssue({ code: 'custom', path: ['flesh', 'branches', i, 'tiers', j, k], message: `form "${id}" is in the tree twice` });
+        forms.add(id);
+      }),
+    ),
+  );
+  if (data.flesh.branches.some((b) => b.tiers.length > data.flesh.tierCosts.length)) ctx.addIssue({ code: 'custom', path: ['flesh', 'tierCosts'], message: 'a price is needed for every tier' });
+  const verses = new Set<string>();
+  [...data.song.strands.flatMap((s) => s.verses), ...data.song.dissonance.verses].forEach((v) => {
+    if (verses.has(v.id)) ctx.addIssue({ code: 'custom', path: ['song'], message: `verse id "${v.id}" is used twice` });
+    verses.add(v.id);
+  });
+  if (data.song.strands.some((s) => s.verses.length > data.song.ringCosts.length)) ctx.addIssue({ code: 'custom', path: ['song', 'ringCosts'], message: 'a price is needed for every ring' });
+});
+export type TalentsData = z.infer<typeof talentsSchema>;
 
 // ---------------------------------------------------------------- generations: mutations.json, lineage.json, flags.json
 

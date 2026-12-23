@@ -220,7 +220,17 @@
       "movementInWater": "Moves {n} in a turn begun in water",
       "rootsCost": "Crossing roots: {n} movement",
       "saltCost": "Crossing salt: {n} movement",
-      "alertPerTurn": "Alert {n} every turn"
+      "alertPerTurn": "Alert {n} every turn",
+      "meditateCooldown": "Meditate waits {n} turns longer",
+      "lurkingSteps": "Lurking lasts through a move of {n} hex",
+      "bonesPercent": "Bones {n}%",
+      "burrow": "Digs through thin rock",
+      "movementCarry": "Keeps up to {n} unused moves",
+      "chrysalis": "Once, a cocoon instead of death",
+      "regrowPercent": "Stumps regrow {n}% sooner",
+      "scarDamagePercent": "Battle damage {n}% per scar",
+      "adaptPercent": "Damage from known enemies {n}%",
+      "grafting": "New heads in the lair: a class she lacks"
     }
   },
   "menu": {

@@ -681,6 +681,11 @@ export interface BattleState {
   beacons: Beacon[];
   /** Heads hit this many times as hard in this battle (on the surface while Exposed: less). */
   headDamageMultiplier: number;
+  /** Stumps regrow in this share of the usual time (Quick Regrowth); missing = 1. */
+  regrowMultiplier?: number;
+  /** Damage she takes: percent more (negative: less) from every enemy, and from some enemy types on top (The Flesh). */
+  damageTakenPercent?: number;
+  damageTakenPercentByType?: Record<string, number>;
   /** Heads that grew during this battle get ids from this counter. */
   nextId: number;
   /** Ultimate skills can be used (the hydra unlocked them). */
