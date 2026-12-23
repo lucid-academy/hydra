@@ -929,6 +929,21 @@ function checkOutcome(state: BattleState): void {
   state.events.push({ type: 'ended', tick: state.tick, outcome });
 }
 
+/**
+ * For testing only (balance.json testTools): plays the rest of the battle at once, with no new orders, for at most
+ * maxTicks. If it is not over by then, or the hydra lost and neverLoses is set, she wins anyway with at least 1 HP:
+ * the humans left simply go home.
+ */
+export function autoResolve(state: BattleState, rules: BattleRules, maxTicks: number, neverLoses: boolean): void {
+  for (let i = 0; i < maxTicks && !state.outcome; i++) stepBattle(state, rules);
+  if (state.outcome === 'won' || (state.outcome === 'lost' && !neverLoses)) return;
+  state.enemies = [];
+  if (state.flame) state.flame.out = true;
+  state.body.hp = Math.max(1, state.body.hp);
+  state.outcome = 'won';
+  state.events = [{ type: 'ended', tick: state.tick, outcome: 'won' }];
+}
+
 export interface BattleResult {
   outcome: BattleOutcome;
   bodyHp: number;

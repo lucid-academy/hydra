@@ -12,10 +12,10 @@ export const INTEREST_LOOK = {
   /** Colour of the glow round things that give something: pale, between mist and the swamp's light. */
   glowTint: 0xc8f4de,
   /** The glow breathes between these strengths, once every breathMs. */
-  glowAlpha: [0.3, 0.68] as const,
+  glowAlpha: [0.24, 0.55] as const,
   breathMs: 2800,
   /** How far the glow reaches past the picture's outline, in screen units. */
-  glowReach: 2,
+  glowReach: 1.4,
   /** The claw mark left on a used-up thing: its colour, strength, and where it sits against the picture's feet. */
   markTint: 0xe6dcc0,
   markAlpha: 0.85,

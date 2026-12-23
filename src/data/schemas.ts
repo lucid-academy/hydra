@@ -158,7 +158,12 @@ export const balanceSchema = section({
     headHpPerTurn: z.number().min(0),
   }),
   // Tools for testing in the game itself; turn them off for a real release.
-  testTools: section({ levelJumpInMenu: z.boolean() }),
+  testTools: section({
+    levelJumpInMenu: z.boolean(),
+    autoResolveButton: z.boolean(),
+    autoResolveMaxSeconds: z.number().positive(),
+    autoResolveNeverLoses: z.boolean(),
+  }),
   stillness: section({
     needsFullMoves: z.boolean(),
     wait: section({ condition: z.string().min(1) }),
@@ -887,6 +892,7 @@ export const textSchema = z
       body: z.string().min(1),
       hintSelectHead: z.string(),
       selectAllButton: z.string().min(1),
+      autoButton: z.string().min(1),
       severed: z.string().min(1),
       regrown: z.string().min(1),
       cauterized: z.string().min(1),
