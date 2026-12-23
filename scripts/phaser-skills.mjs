@@ -15,6 +15,7 @@ const SKIP = [
   'physics-matter',
   'tilemaps', // the hex map is drawn by our own code, not Tiled
   'data-manager', // game state lives in src/sim, not on game objects
+  'world3d', // the game is 2D
 ];
 
 const source = 'node_modules/phaser/skills';
