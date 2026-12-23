@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { paintIcon, paintSeal } from './seal';
 
 type Ink = CanvasRenderingContext2D;
 
@@ -71,27 +72,86 @@ export function bezel(scene: Phaser.Scene, width: number, height: number, primar
   });
 }
 
+/**
+ * The resource counters' icons in the seal style (Piotr 2026-12-23): a small teal seal in a gilt rim with a glowing
+ * gold sign, like the action seals. Muck: a heap of swamp mud; moisture: a drop over ripples; bones: a bone.
+ */
 export function resourceIcon(scene: Phaser.Scene, resource: 'muck' | 'moisture' | 'bones'): Phaser.GameObjects.Image {
-  return plate(scene, 'counter_' + resource, 15, 14, c => {
-    if (resource === 'muck') {
-      c.drawImage(scene.textures.get('map_muck_rich').getSourceImage() as HTMLImageElement, -7, -3.4, 14, 7.5);
-      return;
+  const r = 6.6;
+  const size = r * 2 + 4;
+  return plate(scene, 'ui_res_' + resource, size, size, (c) => {
+    paintSeal(c, r, false);
+    paintIcon(c, r, RESOURCE_SIGNS[resource]);
+  });
+}
+
+/** The signs, drawn for a 13-unit seal (paintIcon scales them). */
+const RESOURCE_SIGNS: Record<'muck' | 'moisture' | 'bones', (c: Ink) => void> = {
+  muck: (c) => {
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(-7, 4.5);
+    c.quadraticCurveTo(-5.5, -0.5, -2.5, 0.5);
+    c.quadraticCurveTo(0, -5.5, 3, -0.5);
+    c.quadraticCurveTo(6, -1, 7, 4.5);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#123937';
+    c.beginPath();
+    c.arc(-1.5, 2.2, 1.1, 0, Math.PI * 2);
+    c.arc(2.8, 2.6, 0.9, 0, Math.PI * 2);
+    c.fill();
+  },
+  moisture: (c) => {
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(0, -7);
+    c.bezierCurveTo(-1, -4, -4.2, -1.2, -4.2, 0.6);
+    c.arc(0, 0.6, 4.2, Math.PI, 0, true);
+    c.bezierCurveTo(4.2, -1.2, 1, -4, 0, -7);
+    c.closePath();
+    c.stroke();
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-6.5, 7);
+    c.quadraticCurveTo(-3.3, 5.5, 0, 7);
+    c.quadraticCurveTo(3.3, 8.5, 6.5, 7);
+    c.stroke();
+  },
+  bones: (c) => {
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(-4, 4);
+    c.lineTo(4, -4);
+    c.stroke();
+    // Two knobs at each end, either side of the shaft.
+    const k = 1.3;
+    for (const [x, y] of [
+      [-4.6, 4.6],
+      [4.6, -4.6],
+    ] as const) {
+      c.beginPath();
+      c.arc(x - k, y - k, 1.8, 0, Math.PI * 2);
+      c.arc(x + k, y + k, 1.8, 0, Math.PI * 2);
+      c.fill();
     }
-    const drop = resource === 'moisture';
-    const path = drop
-      ? new Path2D('M0 -5.8 C-0.8 -3 -4 0 -4 1.5 A4 4 0 0 0 4 1.5 C4 -0.4 1 -3 0 -5.8 Z')
-      : new Path2D('M-3.8 1.7 L1.6 -3.7 C0 -7 5 -7 4.1 -4.4 C7.2 -5 7 -0.5 3.5 -1.6 L-1.6 3.7 C-0.1 6.8 -5.2 6.9 -4.2 4.1 C-7.3 5.2 -6.9 0.4 -3.8 1.7 Z');
-    const material = c.createLinearGradient(-3, -3, 3, 4);
-    material.addColorStop(0, drop ? '#b9ffff' : '#fff8d9');
-    material.addColorStop(0.6, drop ? '#339ec2' : '#d6c295');
-    material.addColorStop(1, drop ? '#11465f' : '#835f3c');
-    c.fillStyle = material;
-    c.fill(path);
-    c.lineWidth = 0.45;
-    c.strokeStyle = drop ? '#75daff' : '#e5cda0';
-    c.stroke(path);
-    c.strokeStyle = '#ffffee';
-    c.lineWidth = 0.82;
-    c.stroke(new Path2D(drop ? 'M-1 -1 Q-3 1 -2 2.4' : 'M-3.2 2.25 L1.7 -2.7'));
+  },
+};
+
+/** The Alert bar's track: dark enamel sunk into a gilt frame (the fill and the stage marks lie on it). */
+export function alertTrack(scene: Phaser.Scene, width: number, height: number): Phaser.GameObjects.Image {
+  return plate(scene, `ui_alert_track_${width}_${height}`, width + 4, height + 4, (c) => {
+    const x = width / 2 + 1;
+    const y = height / 2 + 1;
+    c.fillStyle = '#050403';
+    c.fillRect(-x - 1, -y - 1, x * 2 + 2, y * 2 + 2);
+    const sunk = c.createLinearGradient(0, -y, 0, y);
+    sunk.addColorStop(0, '#030707');
+    sunk.addColorStop(1, '#0f2523');
+    c.fillStyle = sunk;
+    c.fillRect(-x, -y, x * 2, y * 2);
+    c.strokeStyle = gilt(c, -y, y);
+    c.lineWidth = 1;
+    c.strokeRect(-x, -y, x * 2, y * 2);
   });
 }

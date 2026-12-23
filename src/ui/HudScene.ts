@@ -56,12 +56,13 @@ import { HeadPage } from './HeadPage';
 import { SEAL_ICONS, SealButton } from './seal';
 import type { ActionId, ActionState } from './ActionBar';
 import { Button } from './Button';
-import { resourceIcon } from './metalwork';
+import { alertTrack, resourceIcon } from './metalwork';
 import { GameMenu } from './GameMenu';
 import { lineages } from '../scenes/LineageKeeper';
 import { onKeyDown } from './keys';
 import { Minimap } from './Minimap';
 import { barEnamel, grecaBand } from './frieze';
+import { toggleFullscreen } from './fullscreen';
 import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
 import type { PlacePanelView } from './PlacePanel';
@@ -77,8 +78,10 @@ const BAR_BOTTOM = BAR_HEIGHT + BAND_HEIGHT;
 const MENU_SEAL = { x: 12, y: 11, radius: 10 } as const;
 /** The seal on the minimap's frame that zooms the map out and in (Near and Far views); angle: where on the frame. */
 const VIEW_SEAL = { radius: 11, angle: -Math.PI / 4 } as const;
-/** The heads stand above the minimap, as heroes do in Songs of Conquest: their group's middle, from the minimap's middle. */
-const HEADS_ABOVE_MINIMAP = { dx: 10, gap: 2 } as const;
+/** The heads stand at the top left, just under the bar, as heroes do in Songs of Conquest (Piotr 2026-12-23): their group's middle is this far right of the minimap's middle, and its top this far under the bar. */
+const HEADS_ABOVE_MINIMAP = { dx: 10, gap: 3 } as const;
+/** The line of the hydra's conditions starts right of the heads. */
+const CONDITIONS_X = 140;
 const MENU_DEPTH = 1000;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
 const WORK_THRESHOLD = '__work';
@@ -173,8 +176,9 @@ export class HudScene extends Phaser.Scene {
     ) as Record<'muck' | 'moisture' | 'bones', Phaser.GameObjects.Text>;
 
     const alertX = width - ALERT_BAR_WIDTH - 36;
-    this.add.text(alertX - 4, 3, text.hud.alert, { ...mono, color: palette.order.gold }).setOrigin(1, 0);
-    this.add.rectangle(alertX, 4, ALERT_BAR_WIDTH, 8, 0x221717).setOrigin(0, 0).setStrokeStyle(0.6, 0xa6804c);
+    // The Alert bar in the seal style: a sunk enamel track in a gilt frame, an ember fill, gilt ticks for the stages.
+    this.add.text(alertX - 5, 2, text.hud.alert.toUpperCase(), { fontFamily: FONT.title, fontSize: '10px', color: '#f3d58e' }).setOrigin(1, 0);
+    alertTrack(this, ALERT_BAR_WIDTH, 8).setPosition(alertX + ALERT_BAR_WIDTH / 2, BAR_HEIGHT / 2);
     this.alertFill = this.add.rectangle(alertX + 1, 5, 0, 6, color(palette.order.orange)).setOrigin(0, 0);
     this.alertValue = this.add.text(alertX + ALERT_BAR_WIDTH + 4, 3, '', { ...mono, color: palette.order.gold });
     // Where the Order starts doing more (GAME_DESIGN.md §8): a notch on the bar for each stage.
@@ -182,7 +186,7 @@ export class HudScene extends Phaser.Scene {
     this.alertMarks = order.alertStages.map((stage) => {
       const share = (stage.at - balance.alert.min) / (balance.alert.max - balance.alert.min);
       const x = alertX + Math.min(ALERT_BAR_WIDTH - 1, Math.round(ALERT_BAR_WIDTH * share));
-      return { id: stage.id, mark: this.add.rectangle(x, 2, 1, 12, color(palette.order.gold)).setOrigin(0.5, 0) };
+      return { id: stage.id, mark: this.add.rectangle(x, 3, 0.8, 10, color(palette.order.gold)).setOrigin(0.5, 0) };
     });
 
     const words = getContext(this).data.surface.texts;
@@ -213,13 +217,14 @@ export class HudScene extends Phaser.Scene {
       const action = ACTION_KEYS[event.key.toLowerCase()];
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
+      if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
       if (event.key === '-' || event.key === '_') this.mapView()?.zoomStep(-1);
       if ((event.key === 'm' || event.key === 'M') && this.run.state.hydra.layer === 'surface' && !this.placePanel.visible) this.run.exhaleMist();
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
-    this.conditionsText = this.add.text(6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
+    this.conditionsText = this.add.text(CONDITIONS_X, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
 
     this.minimap = new Minimap(this, 4, height - 4, this.run, getContext(this).data, (h) => this.lookAt(h));
     this.viewButton = new SealButton(
@@ -278,7 +283,7 @@ export class HudScene extends Phaser.Scene {
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
     const headsCentre = {
       x: this.minimap.left + this.minimap.radius + HEADS_ABOVE_MINIMAP.dx,
-      y: this.minimap.top - HEADS_ABOVE_MINIMAP.gap - getContext(this).data.headPages.cluster.height / 2,
+      y: BAR_BOTTOM + HEADS_ABOVE_MINIMAP.gap + getContext(this).data.headPages.cluster.height / 2,
     };
     this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
