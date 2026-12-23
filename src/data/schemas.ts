@@ -376,6 +376,7 @@ export const biomesSchema = section({
     looseSmallChance: z.number().min(0).max(1),
     patchChance: section({ lush: z.number().min(0).max(1), bare: z.number().min(0).max(1) }),
     patchAlpha: z.number().min(0).max(1),
+    patchSoftEdge: z.number().min(0).max(0.5),
     scale: section({ tall: range01, bush: range01, small: range01, story: range01, patch: range01, clump: range01 }),
     clumps: section({ oneFrom: z.number().int().min(1), twoFrom: z.number().int().min(1), awayFromLair: z.number().int().min(0), spacing: z.number().int().min(0) }),
   }),

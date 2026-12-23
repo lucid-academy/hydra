@@ -4,6 +4,9 @@
 
 import type * as Phaser from 'phaser';
 import type { GameData } from '../data';
+import { artDensity, HD_DENSITY } from '../assets/density';
+import { featherEdges } from './featherEdges';
+import { useDensity } from './view';
 import { kitFromData } from './sceneryPlan';
 import type { SceneryKit } from './sceneryPlan';
 
@@ -77,4 +80,33 @@ export function biomeScenery(scene: Phaser.Scene, data: GameData, biome: string)
 /** Everything a biome can lay out on the map, with each picture's role (for sceneryPlan.ts). */
 export function sceneryKit(scene: Phaser.Scene, data: GameData, biome: string): SceneryKit {
   return kitFromData(data, biome, (key) => (key.startsWith('map_props_') || key.startsWith('map_patches_') ? framesOf(scene, data, key) : hasPicture(scene, data, key) ? 1 : 0));
+}
+
+/** Key of the soft-edged copy of a patch sheet (featherEdges.ts), made at boot by makeSoftPatches; the sheet itself while there is none. */
+export function softPatchesKey(scene: Phaser.Scene, key: string): string {
+  const soft = `${key}__soft`;
+  return scene.textures.exists(soft) ? soft : key;
+}
+
+/** Makes the soft-edged copy of a loaded patch sheet: the same frames, its alpha faded over `reachShare` of a frame's height in from the outline. */
+export function makeSoftPatches(scene: Phaser.Scene, key: string, reachShare: number): void {
+  const texture = scene.textures.get(key);
+  const source = texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const canvas = scene.textures.createCanvas(`${key}__soft`, source.width, source.height);
+  if (!canvas) return;
+  const ctx = canvas.getContext();
+  ctx.drawImage(source, 0, 0);
+  const pixels = ctx.getImageData(0, 0, source.width, source.height);
+  const names = texture.getFrameNames();
+  const first = texture.get(names[0]);
+  featherEdges(pixels.data, source.width, source.height, Math.max(2, first.cutHeight * reachShare), first.cutWidth, first.cutHeight);
+  ctx.putImageData(pixels, 0, 0);
+  for (const name of names) {
+    const f = texture.get(name);
+    canvas.add(name, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight);
+  }
+  canvas.refresh();
+  const density = artDensity(key);
+  useDensity(canvas, density);
+  if (density > HD_DENSITY) canvas.setSmoothPixelArt(false);
 }

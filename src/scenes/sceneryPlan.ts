@@ -144,6 +144,8 @@ export interface SceneryLayout {
   looseSmallChance: number;
   patchChance: { lush: number; bare: number };
   patchAlpha: number;
+  /** How far in from a patch's outline its edge fades, as a share of the picture's height (featherEdges.ts). */
+  patchSoftEdge: number;
   scale: { tall: Range; bush: Range; small: Range; story: Range; patch: Range; clump: Range };
   clumps: { oneFrom: number; twoFrom: number; awayFromLair: number; spacing: number };
 }
