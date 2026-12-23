@@ -625,6 +625,8 @@ const placeSchema = section({
   actions: z.array(placeActionSchema).optional(),
   // Battles this many hexes away or closer don't raise the Alert.
   silencesBattlesWithin: z.number().int().min(0).optional(),
+  // The event (events.json) that opens the first time the hydra comes here, instead of the place's panel.
+  visitEvent: z.string().min(1).optional(),
 }).superRefine((place, ctx) => {
   if (place.type !== 'rare' && place.biome === undefined) ctx.addIssue({ code: 'custom', path: ['biome'], message: `a ${place.type} needs the biome it belongs to` });
   if (place.type === 'rare' && (place.chance === undefined || place.where === undefined)) {
@@ -1579,6 +1581,29 @@ export const depthsSchema = section({
 });
 
 export type DepthsData = z.infer<typeof depthsSchema>;
+
+/** Curios (curios.json): pictures of a biome on the map that the hydra can look into, each with its event. */
+export const curiosSchema = section({
+  placement: section({
+    inLair: z.number().int().min(0),
+    perRing: z.array(z.number().int().min(0)).min(1),
+    minFromLair: z.number().int().min(0),
+    spacing: z.number().int().min(1),
+  }),
+  curios: z.record(
+    z.string(),
+    section({
+      biome: z.string().min(1),
+      // Which picture of the biome's sheet (map_props_<biome>), counted from 1 like the art prompts.
+      picture: z.number().int().min(1),
+      // Its size on the map (1 = the picture's own size).
+      scale: z.number().positive().optional(),
+      inWater: z.boolean().optional(),
+      event: z.string().min(1),
+    }),
+  ),
+});
+export type CuriosData = z.infer<typeof curiosSchema>;
 export type HeadsData = z.infer<typeof headsSchema>;
 export type EnemiesData = z.infer<typeof enemiesSchema>;
 export type CombosData = z.infer<typeof combosSchema>;

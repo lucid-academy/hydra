@@ -225,6 +225,7 @@ export function meetEnemies(state: RunState, types: readonly string[]): string[]
 export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): boolean {
   const tile = tileHere(state, at);
   const object = tile?.object;
+  if (object?.kind === 'curio') return curioArrived(state, at, rules, events);
   if (object?.kind !== 'event' || object.done) return false;
   const { story } = state;
   if (object.eventId === null) {
@@ -240,11 +241,47 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
     const picked = withRng(story, (rng) => rng.weightedPick(best(fitting)));
     object.eventId = picked.id;
   }
-  if (!story.seen.includes(object.eventId)) story.seen.push(object.eventId);
-  const event = rules.story.events.find((e) => e.id === object.eventId);
+  openEvent(state, at, object.eventId, rules, events);
+  return true;
+}
+
+/** Opens the panel of an event, by id, on the hex `at`. */
+function openEvent(state: RunState, at: Hex, eventId: string, rules: RunRules, events: RunEvent[]): void {
+  const { story } = state;
+  if (!story.seen.includes(eventId)) story.seen.push(eventId);
+  const event = rules.story.events.find((e) => e.id === eventId);
   const shown = event ? drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null }) : [];
-  state.pendingEvent = { at, eventId: object.eventId, path: [], shown, previous: null, result: null };
-  events.push({ type: 'eventReached', at, eventId: object.eventId });
+  state.pendingEvent = { at, eventId, path: [], shown, previous: null, result: null };
+  events.push({ type: 'eventReached', at, eventId });
+}
+
+/** The hydra steps on a curio she hasn't looked into: its event opens (curios.json). */
+function curioArrived(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): boolean {
+  const object = tileHere(state, at)?.object;
+  if (object?.kind !== 'curio' || object.done) return false;
+  const curio = rules.curios.curios.find((c) => c.id === object.curioId);
+  if (!curio || !rules.story.events.some((e) => e.id === curio.eventId)) {
+    object.done = true;
+    return false;
+  }
+  openEvent(state, at, curio.eventId, rules, events);
+  return true;
+}
+
+/**
+ * A place seen for the first time that has an event for it (world.json visitEvent): the event opens instead of the
+ * place's panel. Call after the hydra stops on a place.
+ */
+export function placeVisitEvent(state: RunState, rules: RunRules, events: RunEvent[]): boolean {
+  const at = state.pendingPlace;
+  if (!at || state.pendingEvent) return false;
+  const object = tileHere(state, at)?.object;
+  if (object?.kind !== 'place') return false;
+  const eventId = rules.places[object.placeId]?.visitEvent ?? null;
+  const first = events.some((e) => e.type === 'placeReached' && e.firstVisit && e.placeId === object.placeId);
+  if (!eventId || !first || !rules.story.events.some((e) => e.id === eventId)) return false;
+  state.pendingPlace = null;
+  openEvent(state, at, eventId, rules, events);
   return true;
 }
 
@@ -337,7 +374,7 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   }
   pending.result = { text: outcome.text, choice: index, success, outcome };
   const object = tileHere(state, pending.at)?.object;
-  if (object?.kind === 'event') object.done = true;
+  if (object?.kind === 'event' || object?.kind === 'curio') object.done = true;
   return events;
 }
 

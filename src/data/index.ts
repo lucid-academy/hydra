@@ -21,9 +21,10 @@ import depthsJson from './depths.json';
 import castleJson from './castle.json';
 import soundsJson from './sounds.json';
 import hydraWalkJson from './hydraWalk.json';
+import curiosJson from './curios.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -43,6 +44,7 @@ import type {
   DepthsData,
   SoundsData,
   HydraWalkData,
+  CuriosData,
   EnemiesData,
   GameText,
   HeadsData,
@@ -74,6 +76,7 @@ export interface GameData {
   castle: CastleData;
   sounds: SoundsData;
   hydraWalk: HydraWalkData;
+  curios: CuriosData;
 }
 
 export function loadGameData(): GameData {
@@ -100,6 +103,7 @@ export function loadGameData(): GameData {
     castle: validateData('src/data/castle.json', castleSchema, castleJson),
     sounds: validateData('src/data/sounds.json', soundsSchema, soundsJson),
     hydraWalk: validateData('src/data/hydraWalk.json', hydraWalkSchema, hydraWalkJson),
+    curios: validateData('src/data/curios.json', curiosSchema, curiosJson),
   };
   checkCrossReferences(data);
   return data;
@@ -108,7 +112,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -238,12 +242,15 @@ function storyProblems(data: GameData): string[] {
   const eventIds = data.events.events.map((e) => e.id);
   // Events put on a level by name (depths.json sites) happen there, like those a lead puts on the map.
   const leadTargets = new Set<string>([...(data.depths?.levelOneSites ?? []), ...(data.depths?.levels ?? []).flatMap((l) => l.sites ?? [])].map((s) => s.event));
+  // So do the events of curios (curios.json) and of places on the first visit (world.json visitEvent).
+  for (const c of Object.values(data.curios?.curios ?? {})) leadTargets.add(c.event);
+  for (const p of Object.values(data.world.places)) if (p.visitEvent) leadTargets.add(p.visitEvent);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);
     checkConditions('events.json', `${path}.conditions`, e.conditions);
-    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead") nor depths.json site points to this event, so it can never happen');
+    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead"), depths.json site, curio (curios.json) nor place (world.json visitEvent) points to this event, so it can never happen');
     if (e.mapFigure && !data.manifest.images[e.mapFigure]) where('events.json', `${path}.mapFigure`, `unknown image "${e.mapFigure}" (src/assets/manifest.json)`);
     eachEventChoice(e.choices, (c, at, outcomes) => {
       if (c.needsHead && !classes.includes(c.needsHead)) where('events.json', `${path}.${at}.needsHead`, `unknown head class "${c.needsHead}"; ${known(classes)}`);
@@ -259,6 +266,19 @@ function storyProblems(data: GameData): string[] {
       }
     });
   });
+  for (const [id, p] of Object.entries(data.world.places)) {
+    if (p.visitEvent && !eventIds.includes(p.visitEvent)) where('world.json', `places.${id}.visitEvent`, `unknown event "${p.visitEvent}" (events.json)`);
+  }
+  if (data.curios) {
+    const rings = data.balance.undergroundGenerator.rings.length;
+    if (data.curios.placement.perRing.length !== rings) where('curios.json', 'placement.perRing', `needs one number for each of the ${rings} rings (balance.json undergroundGenerator.rings)`);
+    for (const [id, c] of Object.entries(data.curios.curios)) {
+      if (!biomes.includes(c.biome)) where('curios.json', `curios.${id}.biome`, `unknown biome "${c.biome}"; ${known(biomes)}`);
+      if (!eventIds.includes(c.event)) where('curios.json', `curios.${id}.event`, `unknown event "${c.event}" (events.json)`);
+      const sheet = data.manifest.images[`map_props_${c.biome}`];
+      if (!sheet?.frames || c.picture > sheet.frames) where('curios.json', `curios.${id}.picture`, `map_props_${c.biome} has ${sheet?.frames ?? 0} pictures (src/assets/manifest.json), so there is no picture ${c.picture}`);
+    }
+  }
   for (const [id, t] of Object.entries(data.world.thresholds)) {
     const said = t.sealed?.dialogue;
     if (said && !dialogueIds.includes(said)) where('world.json', `thresholds.${id}.sealed.dialogue`, `unknown dialogue "${said}" (dialogues.json)`);

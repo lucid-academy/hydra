@@ -188,6 +188,7 @@ export function runRulesFrom(data: GameData): RunRules {
             }),
           ),
           silencesBattlesWithin: p.silencesBattlesWithin ?? null,
+          visitEvent: p.visitEvent ?? null,
         },
       ]),
     ),
@@ -226,6 +227,10 @@ export function runRulesFrom(data: GameData): RunRules {
       gate: { shrinesOut: data.castle.gate.shrinesOut, staysOpen: data.castle.gate.staysOpen },
       parts: data.castle.parts.list.map((p) => ({ id: p.id, groupId: p.group, eternalFlame: p.eternalFlame })),
       victoryFlags: data.castle.victory.setFlags,
+    },
+    curios: {
+      placement: { inLair: data.curios.placement.inLair, perRing: data.curios.placement.perRing, minFromLair: data.curios.placement.minFromLair, spacing: data.curios.placement.spacing },
+      curios: Object.entries(data.curios.curios).map(([id, c]) => ({ id, biome: c.biome, eventId: c.event, inWater: c.inWater === true })),
     },
   };
 }

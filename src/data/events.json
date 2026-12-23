@@ -1116,6 +1116,404 @@
         {"text": "Watch them work.", "outcome": {"text": "Drop, set, back down for another. Nobody is in charge. Nobody needs to be.", "reveal": 8}},
         {"text": "Warm yourself by the wall.", "outcome": {"text": "They step round you, politely, the way water goes round a stone.", "bodyHp": 15}}
       ]
+    },
+
+    {
+      "//": "Curios (curios.json) and places on the first visit (world.json visitEvent) from here down: written by Claude 2026-12-23 (Piotr's note after his v2 playtest: things and places should give something). byLeadOnly: they never come by chance, only where their curio or place stands. TODO(design): texts and numbers are working values.",
+      "id": "curioOldSpawn",
+      "title": "Somebody Else's Spawn",
+      "text": "A single egg in the mud, green and the size of a head. It is not yours. You would remember. Something inside turns over when your shadow falls on it.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Eat it.", "outcome": {"text": "It tastes of pond and ambition. Whatever it was going to be, it is now you, a little.", "muck": [6, 9], "headsHp": 4}},
+        {"text": "Keep it warm a while.", "outcome": {"text": "You coil round it until it stops moving. Then it starts again, harder. The heads decide it will be fine on its own and leave quietly, the way parents do.", "moisture": [4, 6], "alert": -3}},
+        {"text": "Leave it be.", "outcome": {"text": "It watches you go. Eggs can't watch. It does anyway."}}
+      ]
+    },
+
+    {
+      "id": "curioHollowStump",
+      "title": "The Hollow Stump",
+      "text": "A stump rotted hollow, furred with moss. Inside, something has been keeping things: a button, three teeth, a spoon, a very small crown. The something is not at home.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Take the teeth.", "outcome": {"text": "Good teeth. Not human. Not anything you know. One head is jealous of them for a whole afternoon.", "bones": [3, 5]}},
+        {"text": "Leave the crown, take a swallow of the rainwater in the bottom.", "outcome": {"text": "Old water, sweet with rot. You feel briefly royal.", "moisture": [5, 8]}},
+        {"text": "Put something of yours in.", "outcome": {"text": "A scale, prised off and left beside the spoon. Somewhere, somebody's collection is now complete."}}
+      ]
+    },
+
+    {
+      "id": "curioDrownedHelmet",
+      "title": "A Helmet of the Order",
+      "text": "A knight's helmet, half sunk, its plume long rotted to a stalk. Something in it is still pretending to be a head. Inside the visor, scratched with a knife: 'Brother Odo, Third Lance. If found, return to the Castle. If found by a hydra, do not.'",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Look inside properly.", "outcome": {"text": "Brother Odo is still in there, in a sense. So is his lunch, in a worse sense.", "bones": [4, 6]}},
+        {"text": "Wear it, briefly.", "needsHead": "biter", "outcome": {"text": "The Biter puts it on. It fits like a thimble. The other heads say nothing, which is worse than laughing. He keeps it on for the rest of the afternoon, out of principle.", "headsHp": 6, "alert": -2}},
+        {"text": "Return it to the Castle, as asked.", "outcome": {"text": "You push it further into the water. It is going in the direction of the Castle. Eventually.", "alert": -4}}
+      ]
+    },
+
+    {
+      "id": "curioLampLilies",
+      "title": "Lamp Lilies",
+      "text": "Lilies that give off light, standing in black water. Under the leaves, fish too pale to have names hang still, as if listening. The light hums, just. You are nearly sure.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Drink where the light is.", "outcome": {"text": "The water is cold and tastes of nothing at all, which down here is a luxury.", "moisture": [6, 9]}},
+        {"text": "Breathe mist over them.", "needsHead": "mistBreather", "outcome": {"text": "The mist takes the light and carries it off down the cave, a slow glowing cloud. You see, for a moment, everything it passes.", "reveal": 7}},
+        {"text": "Leave them their light.", "outcome": {"text": "They will need it. Something always does."}}
+      ]
+    },
+
+    {
+      "id": "curioMossyStone",
+      "title": "A Stone Someone Moved",
+      "text": "A stone in the shallows, furred with moss on every side but one. Somebody turns it over, now and then. Recently. On the bare side, a mark like three waves, or three snakes, or three tired lines.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Turn it over again.", "outcome": {"text": "Under it, a hollow, and in the hollow, muck packed tight as a fist, put there for later. It is later.", "muck": [7, 10]}},
+        {"text": "Read the mark.", "outcome": {"text": "Three waves, says one head. Three snakes, says another. Three lines, says the third, and wins, because it's true. Somewhere a door you haven't found yet is marked the same way.", "reveal": 5}}
+      ]
+    },
+
+    {
+      "id": "curioGiantAcorn",
+      "title": "An Acorn the Size of a Barrel",
+      "text": "An acorn, cracked open, big enough to sleep in. Something has. The shell is lined with fur, and the fur is warm.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Wait for the tenant.", "chance": 0.5,
+          "success": {"text": "A squirrel the size of a pony comes home, sees you, and leaves for good, dropping its stores. The heads feel bad for nearly a minute.", "muck": [8, 12]},
+          "failure": {"text": "Nobody comes. You wait all the same, out of courtesy, and the Order's patrols get a little closer.", "alert": 4}},
+        {"text": "Curl up in it.", "outcome": {"text": "One head fits. It sleeps like a hatchling and wakes up sure it has been somewhere else.", "headsHp": 8}},
+        {"text": "Leave it be.", "outcome": {"text": "Nature is big down here, and keeps its own house."}}
+      ]
+    },
+
+    {
+      "id": "curioRootAmber",
+      "title": "Root Amber",
+      "text": "A root has bled into a bead of amber as big as an egg. Something is caught inside: a beetle, or a bee, or a very small knight.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Crack it open.", "outcome": {"text": "It was a beetle. You eat it, because it has waited a thousand years for someone to.", "bones": [2, 4], "muck": [3, 5]}},
+        {"text": "Dissolve it.", "needsHead": "acidSpitter", "outcome": {"text": "The Acid Spitter works with surgical care, then remarks that it was a knight after all, from before there was an Order. He wore a badge with a snake on it. The heads do not discuss this.", "reveal": 4, "bones": 4}},
+        {"text": "Leave it.", "outcome": {"text": "Some things are better kept where they were put."}}
+      ]
+    },
+
+    {
+      "id": "curioBeetleHeap",
+      "title": "A Heap of Beetles",
+      "text": "Beetles, black as lamp oil, in a heap. Not dead. Asleep, all of them, the same sleep, breathing in step. Their backs shine like wet slate.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Snack.", "outcome": {"text": "Crunchy. Very crunchy. Too crunchy, says the head with the bad tooth.", "muck": [5, 8], "headsHp": -2}},
+        {"text": "Scream at them.", "needsHead": "screamer", "outcome": {"text": "They wake as one and pour off into the dark in every direction, and for a while you can hear the cave by where they go.", "reveal": 8}},
+        {"text": "Let them sleep.", "outcome": {"text": "You step round them. The breathing never changes. They dream of something larger."}}
+      ]
+    },
+
+    {
+      "id": "curioFuneralUrn",
+      "title": "A Funeral Urn",
+      "text": "A tall urn with a lid sealed in wax. Painted round the belly: people in a line, each handing the next a small bright thing. The last of them is handing it to a snake.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Open it.", "outcome": {"text": "Ash, and in the ash, finger bones, neatly sorted. Whoever did this loved order more than the Order does.", "bones": [5, 7]}},
+        {"text": "Study the painting.", "outcome": {"text": "The snake in the picture has no head. The painter ran out of urn before reaching it, or never meant to. The heads argue about which, which passes the time."}},
+        {"text": "Leave the dead to their wax.", "outcome": {"text": "You go round it with care. Nobody has thanked you, but it feels as if somebody did."}}
+      ]
+    },
+
+    {
+      "id": "curioUnreadStone",
+      "title": "A Stone No One Reads",
+      "text": "A gravestone worn smooth by wet air, leaning towards the dark. The words are gone. The last line has been cut again, recently, by someone who couldn't spell: 'HE LISENED TO MUCH'.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Listen at it.", "outcome": {"text": "Nothing. Then, under nothing, a tune you know from sleep, three notes, again and again. You stop listening before it stops being a tune.", "alert": -3, "headsHp": -3}},
+        {"text": "Dig.", "outcome": {"text": "A coffin, empty, its lid scratched from inside. Somebody brought him a shovel, afterwards, and left it there.", "bones": [3, 5], "muck": [3, 5]}},
+        {"text": "Move on.", "outcome": {"text": "He listened too much. You take the advice."}}
+      ]
+    },
+
+    {
+      "id": "curioOpenCoffin",
+      "title": "The Open Coffin",
+      "text": "A stone coffin, its lid slid half off. Inside, nobody. On the inside of the lid, a map of these crypts, drawn by a fingernail, very slowly, over a long time.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Read the map.", "outcome": {"text": "It is good. Better than good: it marks where the walls are thin. You feel that a patient man got out of here, and wonder where he went next.", "reveal": 9}},
+        {"text": "Lie down in it.", "outcome": {"text": "Cool stone. Perfect quiet. The heads, for once, do not talk. You wake up rested and nobody mentions it.", "bodyHp": 12}}
+      ]
+    },
+
+    {
+      "id": "curioSpilledCart",
+      "title": "A Spilled Cart",
+      "text": "An ore cart on its side, its load of pink salt in a fan across the floor. The rails stop a hand's width from where it lies, as if they gave up first.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Lick the salt.", "outcome": {"text": "Ah. That is the stuff. Your hide goes stiff as a boot.", "headsHp": 6, "condition": {"id": "salted", "turns": 2}}},
+        {"text": "Look under the cart.", "chance": 0.6,
+          "success": {"text": "A miner's dinner pail, still shut. Bread like a brick and a flask of something brave.", "moisture": [5, 7], "muck": [3, 5]},
+          "failure": {"text": "A miner's dog, still shut, and very much awake. It leaves, eventually, and so does a little of your tail.", "bodyHp": -6}},
+        {"text": "Leave it.", "outcome": {"text": "Somebody will come back for it. Nobody has, for forty years."}}
+      ]
+    },
+
+    {
+      "id": "curioSaltSacks",
+      "title": "Sacks of Salt",
+      "text": "Three sacks of salt, tied off and labelled for the Castle kitchens: 'FOR THE BRETHREN'S SOUP. DO NOT LICK.'",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Lick.", "outcome": {"text": "You were told. You did. It was worth it. Somewhere, a soup will be bland, and a Brother will know why.", "headsHp": 5, "alert": 3}},
+        {"text": "Tip them out.", "outcome": {"text": "The salt goes into the dust, where it will do nobody any good. The Castle's soup will be thin this winter. The heads find this hilarious for a full turn.", "alert": -5}},
+        {"text": "Leave them.", "outcome": {"text": "You are a beast of discipline. Briefly."}}
+      ]
+    },
+
+    {
+      "id": "curioStuckPick",
+      "title": "The Stuck Pick",
+      "text": "A pickaxe sunk to the eye in a vein of pink salt, so deep that no one has got it out. Many have tried: the handle is worn smooth by hands.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Pull it out.", "needsHead": "strangler", "outcome": {"text": "The Strangler wraps the handle and pulls with the patience of a slow death. It comes free. Behind it, the salt is hollow, and the hollow goes a long way.", "reveal": 8}},
+        {"text": "Pull it out anyway.", "chance": 0.35,
+          "success": {"text": "It comes, all at once. You fall over. A crack opens in the salt, and air comes out that has been in there since before the Order.", "reveal": 8},
+          "failure": {"text": "It does not come. Neither, for a while, does feeling in your neck.", "headsHp": -4}},
+        {"text": "Leave it for the next fool.", "outcome": {"text": "There is always a next fool. It is the one thing the mines never run out of."}}
+      ]
+    },
+
+    {
+      "id": "curioPuffball",
+      "title": "A Ripe Puffball",
+      "text": "A puffball as big as a sheep, taut and trembling. A thin smoke of spores leaks from a split in its top. The air round it is a different colour, and the colour is humming.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Breathe in.", "outcome": {"text": "The cave turns inside out and becomes a song, and the song is a map, and the map shows where the Order walks. The heads agree on everything for a minute, then argue about who agreed first.", "condition": {"id": "myceliumWhisper", "turns": 4}, "headsHp": -2}},
+        {"text": "Burst it.", "outcome": {"text": "Whoomph. A cloud, and inside the cloud something like laughter, and then nothing but dust. The heads sneeze for a turn.", "muck": [5, 8]}},
+        {"text": "Back away.", "outcome": {"text": "It sighs. You are fairly sure it sighs."}}
+      ]
+    },
+
+    {
+      "id": "curioCrackedPod",
+      "title": "A Cracked Pod",
+      "text": "A seed pod split open, and inside, packed like eggs in a nest, small green lights. They pulse slowly. Not together. Not quite.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Eat one.", "outcome": {"text": "It tastes of a colour. For an hour every head sees a little further than its neighbour, and none of them will say what.", "reveal": 6, "headsHp": 3}},
+        {"text": "Bring them into step.", "needsHead": "lantern", "outcome": {"text": "The Lantern pulses back at them, slow, slower, until every light in the pod beats with it. For a moment something on the other side of the beat looks back. It seems pleased. It seems very far away.", "reveal": 10, "setFlags": ["heardMycelium"]}},
+        {"text": "Close the pod.", "outcome": {"text": "The lights dim, gratefully, like a household going to bed."}}
+      ]
+    },
+
+    {
+      "id": "curioLichenStone",
+      "title": "Lichen Writing",
+      "text": "A boulder covered in yellow lichen, and the lichen grows in a pattern: spirals, lattices, a web. It is not writing. It is very much like writing.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Read it.", "outcome": {"text": "It says: here. It says: wider. It says something no head can hold, and one head keeps it anyway, and is quiet for a long time.", "reveal": 7, "headsHp": -2}},
+        {"text": "Scrape some off.", "outcome": {"text": "It grows back while you watch, in a slightly different shape, as if correcting itself. The scrapings taste of iron.", "muck": [4, 6]}}
+      ]
+    },
+
+    {
+      "id": "curioBedroll",
+      "title": "A Bedroll and a Cup",
+      "text": "A bedroll on the bare rock, a tin cup beside it, still wet. On the blanket someone has embroidered scales, badly, by lamplight, with great love.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Wait for the owner.", "outcome": {"text": "He comes back with water, sees you, and kneels. He is One of the Nine, he says, or nearly, he hasn't been counted yet. He gives you the water and asks you to remember his name, which is Wim.", "moisture": [6, 9], "setFlags": ["ninefoldFriend"]}},
+        {"text": "Drink from the cup.", "outcome": {"text": "Bitter tea, and under it, a taste like the inside of a bell.", "moisture": 3, "headsHp": 4}},
+        {"text": "Leave the camp undisturbed.", "outcome": {"text": "You go round it. Behind you somebody starts humming three notes, very quietly, so as not to wake anybody."}}
+      ]
+    },
+
+    {
+      "id": "curioMarkedStones",
+      "title": "Marked Stones",
+      "text": "A pile of stones, each scratched with a sign: a coil, a coil with a line through it, a coil with nine eyes. Someone has argued here, in stones.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Kick down the coil with the line.", "outcome": {"text": "The One Coil's stones scatter. Further down the gallery, a lamp goes out in a hurry.", "alert": -2, "setFlags": ["angeredOneCoil"]}},
+        {"text": "Add a sign of your own.", "outcome": {"text": "Nine heads? You have fewer. You scratch your actual number, honestly. Whoever counts next will have a lot to discuss.", "bones": 3}},
+        {"text": "Leave the argument to them.", "outcome": {"text": "People who argue in stones rarely notice when the stones are listening."}}
+      ]
+    },
+
+    {
+      "id": "curioHushedPipe",
+      "title": "A Pipe of the Hushed",
+      "text": "A length of pipe in the ash, green with age, too fine for any human foundry. Along it, a row of small dials, each stopped at a different hour. Breathe near it and it gives a note.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Breathe into it.", "outcome": {"text": "A low note, then the same note an octave down, then a note under hearing. Somewhere far below, something answers in kind. The dials move one tick.", "reveal": 8}},
+        {"text": "Break off a dial.", "outcome": {"text": "It comes away with a click, and the pipe goes quiet as if hurt. The dial is warm in your mouth for an hour.", "bones": 4, "condition": {"id": "warmed", "turns": 3}}},
+        {"text": "Leave it be.", "outcome": {"text": "It was built to wait. It is good at it."}}
+      ]
+    },
+
+    {
+      "id": "curioBreathingVent",
+      "title": "A Breathing Vent",
+      "text": "A crack in the floor breathes out warm air, slow, regular, like a sleeper. Around the edge the ash has set into rings, one for each breath, too many to count.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Warm yourself.", "outcome": {"text": "Heat from the heart of the world, on loan. Things that eat heat will smell it on you.", "bodyHp": 10, "condition": {"id": "warmed", "turns": 3}}},
+        {"text": "Count the breaths.", "outcome": {"text": "In: eleven heartbeats. Out: eleven. The same as the song's slowest bar. The heads fall silent and count with it, and come away rested.", "headsHp": 6}}
+      ]
+    },
+
+    {
+      "id": "curioMeltedHelmet",
+      "title": "A Melted Helmet",
+      "text": "A knight's helmet, slumped like wax into the rock, its visor fused shut. The Order came this far down once. The heat did not care that they were holy.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Look closer.", "outcome": {"text": "Inside the visor, fused into the steel, a small iron flame, the badge of a Brother who was very sure of himself. It is cold. Nothing else here is.", "bones": [3, 5]}},
+        {"text": "Leave it to the Cinderkin.", "outcome": {"text": "They have been eating its last warmth for a hundred years. It would be rude to interrupt."}}
+      ]
+    },
+
+    {
+      "id": "curioLarvaClutch",
+      "title": "A Clutch of Larvae",
+      "text": "Larvae in a cradle of glassy rock, fat and glowing orange, each the size of a loaf. They are warm. They are getting warmer. Nobody is guarding them, which means somebody does not need to.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Warm them with your body.", "outcome": {"text": "They turn towards you like flowers to a lamp, and drink your warmth until you shiver. Somewhere above, a great many small heads turn your way and approve.", "bodyHp": -8, "setFlags": ["cinderkinMet"], "reveal": 8}},
+        {"text": "Eat one.", "outcome": {"text": "Hot. Very hot. Sweet, like burnt honey. The whole hive stops humming for one beat, then goes on, louder.", "muck": [7, 10], "bodyHp": -4}},
+        {"text": "Leave quietly.", "outcome": {"text": "You go very carefully. Nothing follows. Nothing needed to."}}
+      ]
+    },
+
+    {
+      "id": "curioCoilIdol",
+      "title": "A Coiled Idol",
+      "text": "A carving of a serpent, coiled nine times about itself on a plinth worn smooth by hands. It has no head. The coils are cut so that, from one side only, they make a spiral, and from that side only you can hear the song.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Stand on that side.", "outcome": {"text": "The song, clear for once, not a cacophony but a tune, slow as tides. For a breath the heads understand it, all at once, and for the rest of the day none of them can say what they understood.", "headsHp": 8}},
+        {"text": "Look for a head.", "outcome": {"text": "There isn't one. There never was. On the plinth's back, small, a line of the Hushed's tidy marks, and under it, scratched much later by somebody human: 'WHERE IS IT?'", "reveal": 6}}
+      ]
+    },
+
+    {
+      "id": "curioStopperedBottle",
+      "title": "A Stoppered Bottle",
+      "text": "A bottle of clouded glass, stoppered and sealed, lying where it was dropped. Something inside it moves when you look at it, and stops when you look harder. It is not liquid. It might be a sound.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Unstop it.", "chance": 0.5,
+          "success": {"text": "A note comes out, one note, and hangs in the air, and all round you the dust stands up in rings. Then it's gone, and the way ahead is clearer for it.", "reveal": 10},
+          "failure": {"text": "A note comes out, the wrong one. The rock round you cracks. The heads go deaf for a turn and blame each other.", "headsHp": -5}},
+        {"text": "Keep it shut.", "outcome": {"text": "You carry it a while, then set it somewhere safer. Whatever's in it was saved on purpose."}}
+      ]
+    },
+
+    {
+      "id": "curioGauge",
+      "title": "A Gauge",
+      "text": "A brass gauge on a stub of pipe, its glass whole, its needle standing at a mark near the end of the scale. The mark is a small closed eye.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Tap the glass.", "outcome": {"text": "The needle trembles, then drops back one notch, to an open eye. Somewhere, very deep, something turns over in its sleep. The heads all dream the same dream that night.", "headsHp": 5}},
+        {"text": "Leave it as it is.", "outcome": {"text": "It has been reading the same thing for a long time. It would be a shame to make it lie."}}
+      ]
+    },
+
+    {
+      "id": "visitDrownedChapel",
+      "title": "The Drowned Chapel",
+      "text": "A chapel of the Order, drowned up to its bell tower. The bell still hangs there, waiting for a congregation that breathes water. The door is open. Pews float in rows, facing an altar that faces you.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Ring the bell.", "outcome": {"text": "One note, muffled, rolling out under the water. Up in the Castle, a cup trembles. Down here, every fish turns to look.", "alert": 6, "reveal": 10}},
+        {"text": "Search the vestry.", "outcome": {"text": "Candles, wet. Hymnals, wetter. And a poor box, untouched, because the Order does not steal from itself, only from everyone else.", "muck": [8, 12], "bones": 3}},
+        {"text": "Rest in the nave.", "outcome": {"text": "It is quiet in a way only flooded holy places are. You sleep a little, and dream that the bell rings for you.", "bodyHp": 15}}
+      ]
+    },
+
+    {
+      "id": "visitSunkenOak",
+      "title": "The Sunken Oak",
+      "text": "A whole oak fell through the ceiling and landed upside down. It has gone on growing, out of spite, its roots in the air and its crown in the mud. Acorns grow downwards. Birds that fell with it have gone white and blind and still sing.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Climb up the roots.", "outcome": {"text": "At the top the roots go through the ceiling, and a thin light comes down them from the world above. You see a long way, by it.", "reveal": 12}},
+        {"text": "Eat the acorns.", "outcome": {"text": "Bitter and enormous. The heads have opinions. The stomach has the final word.", "muck": [8, 12]}},
+        {"text": "Listen to the birds.", "outcome": {"text": "They sing the songs of the surface, from the year they fell. Nobody up there sings them any more.", "alert": -5}}
+      ]
+    },
+
+    {
+      "id": "visitOssuaryCathedral",
+      "title": "The Ossuary Cathedral",
+      "text": "A cathedral built of the dead: skulls for bricks, thighbones for ribs, a rose window of shoulder blades. Somebody spent lifetimes on it. Many somebodies. Most of them are in the walls.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Take a few bricks.", "outcome": {"text": "From round the back, where nobody will notice. The architect notices. You feel it.", "bones": [8, 12], "alert": 3}},
+        {"text": "Read the walls.", "outcome": {"text": "Each skull has a name scratched in the brow, and a date, and one word. Most say 'Faithful'. One, high up, small, says 'Listened'. A coil is drawn beside it.", "reveal": 8}},
+        {"text": "Pay your respects.", "outcome": {"text": "All the heads bow, without being asked. It is the first thing they have done together all week.", "headsHp": 6}}
+      ]
+    },
+
+    {
+      "id": "visitSaltSaint",
+      "title": "The Salt Saint",
+      "text": "A miner who wouldn't leave, salted where he stood a hundred years ago, pickaxe raised. The miners who came after made him a saint. They leave him offerings and ask him for veins. Some days, they say, his eyes move.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Take the offerings.", "outcome": {"text": "Bread, salt, a candle stub, a small tin of tobacco and a note: 'Please'. You leave the note.", "muck": [6, 9], "moisture": [3, 5]}},
+        {"text": "Ask him for a vein.", "outcome": {"text": "His eyes do not move. But the salt by his foot has cracked along a line, and the line runs a long way into the rock.", "reveal": 10}},
+        {"text": "Lick him.", "needsHead": "glutton", "outcome": {"text": "The Glutton does it before anyone can stop him. A whole saint's worth of salt. He's stiff for days and won't apologise.", "headsHp": 10, "condition": {"id": "salted", "turns": 3}}}
+      ]
+    },
+
+    {
+      "id": "visitMotherCap",
+      "title": "The Mother Cap",
+      "text": "A mushroom as tall as a tower, its cap a sky of soft purple light. Its gills breathe out spores that fall slow as snow and never land. Under it, the ground is warm and moves very slightly, like a chest.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Lie down under it.", "outcome": {"text": "The spores settle on you and you are, briefly, everything: the cave, the cap, the grubs in the dirt, the Order's boots three rings away. Then just you again, and lighter for it.", "condition": {"id": "myceliumWhisper", "turns": 5}, "setFlags": ["heardMycelium"]}},
+        {"text": "Take a bite of the stalk.", "chance": 0.5,
+          "success": {"text": "Sweet and huge. The Mother Cap does not mind. It has a lot of stalk.", "muck": [10, 14]},
+          "failure": {"text": "The Mother Cap minds. The spores turn sour and every head sees a different thing all night, and none of them good.", "headsHp": -6}},
+        {"text": "Look up into the light.", "outcome": {"text": "Purple, and in the purple, faint as frost, a spiral that turns. The heads stare until one of them says what everyone is thinking, which is nothing, beautifully.", "reveal": 8}}
+      ]
+    },
+
+    {
+      "id": "visitSilentBell",
+      "title": "The Silent Bell",
+      "text": "A resonator of the Hushed, overgrown with fungus, hanging from a frame no hand could lift. It hums too low to hear. Your teeth hear it. Anything that fights near it fights in silence, as far as the Order can tell.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Strike it.", "outcome": {"text": "No sound. The fungus on it shivers, and for a heartbeat every head hears the same thing: the song, clear, a little out of tune.", "headsHp": 5}},
+        {"text": "Scrape off the fungus.", "outcome": {"text": "Under it, metal like none the Order works, and tidy marks you can't read. The fungus regrows over them while you look, protective.", "muck": [5, 7], "reveal": 5}},
+        {"text": "Leave it humming.", "outcome": {"text": "It has been humming for longer than there have been ears. It can go on without yours."}}
+      ]
+    },
+
+    {
+      "id": "visitHushedStair",
+      "title": "The Hushed Stair",
+      "text": "Stairs going down into the dark, behind a door with no handle on this side. The stone hums when the Serpent speaks. Somebody human was here before you: a candle stub, and a chalk line on the door where they measured how tall the builders were. The line is very high, or very low. You can't tell which.",
+      "byLeadOnly": true,
+      "choices": [
+        {"text": "Press an ear to the door.", "outcome": {"text": "Breathing, slow as a tide. It is the stair's, or the dark's, or the world's. Below you, a long way below, the song goes on.", "reveal": 8}},
+        {"text": "Take the candle stub.", "outcome": {"text": "Order tallow, stamped with the Flame. They came down here, too, and turned back. It burns your tongue a little, satisfyingly.", "bones": 2, "muck": 4}}
+      ]
     }
   ]
 }

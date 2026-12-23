@@ -13,9 +13,10 @@ import { beginAssault, castlePartWon, reachCastle } from './castle';
 import { gainExperience } from './experience';
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
+import { placeCurios } from './curios';
 import { layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
-import { eventArrived, meetEnemies, newStory, serpentOnTheWay, storyMoment } from './story';
+import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
 import {
@@ -123,6 +124,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   // The stairs down to level -2 (GAME_DESIGN.md §5.1), in their own stream of numbers so the rest of the world stays the same.
   if (lowestLevel(rules) > 1) layStairsDown(map, (seed ^ 0x57a125) >>> 0, rules);
   placeSites(map, rules.depths.levelOneSites, (seed ^ 0x5173) >>> 0, rules);
+  // Curios last, in their own stream of numbers: nothing else moves for them.
+  placeCurios(map, (seed ^ 0xc0710) >>> 0, rules, new Set(), state.story.seen);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.
@@ -158,6 +161,7 @@ function stopsTheHydra(object: MapObject | null): boolean {
     (object?.kind === 'shrine' && !object.used) ||
     (object?.kind === 'place' && !object.visited) ||
     (object?.kind === 'event' && !object.done) ||
+    (object?.kind === 'curio' && !object.done) ||
     (object?.kind === 'flameShrine' && object.burning)
   );
 }
@@ -313,6 +317,8 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
     }
   }
   if (!stopped) openPanelAt(state, target, rules, events);
+  // A place with its own event the first time (world.json visitEvent).
+  placeVisitEvent(state, rules, events);
 
   events.unshift({ type: 'moved', path: walked });
   if (breathed.length > 0) events.push({ type: 'mistBreathed', hexes: breathed, moisture });
