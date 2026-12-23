@@ -172,18 +172,24 @@ export const SEAL_ICONS = {
       c.stroke();
     }
   },
-  /** A coiled spiral: the talent trees (the Song's shape). */
+  /** A branching tree: the talent trees (the Meditate seal already has the spiral). */
   talents: (c: Ink) => {
     c.lineWidth = 1.3;
     c.beginPath();
-    for (let t = 0; t <= Math.PI * 5; t += 0.15) {
-      const r = (t / (Math.PI * 5)) * 5.5;
-      const x = r * Math.cos(t);
-      const y = r * Math.sin(t);
-      if (t === 0) c.moveTo(x, y);
-      else c.lineTo(x, y);
-    }
+    c.moveTo(0, 5.5);
+    c.lineTo(0, -1);
+    c.moveTo(0, 2);
+    c.lineTo(-4, -2.5);
+    c.moveTo(0, 2);
+    c.lineTo(4, -2.5);
+    c.moveTo(0, -1);
+    c.lineTo(0, -4.5);
     c.stroke();
+    for (const [x, y] of [[-4, -3.2], [4, -3.2], [0, -5]] as const) {
+      c.beginPath();
+      c.arc(x, y, 1.3, 0, Math.PI * 2);
+      c.fill();
+    }
   },
 };
 

@@ -160,7 +160,7 @@ Po przyjściu plików: dopisać klucze do `src/assets/manifest.json` (rozmiary z
 |---|---|---|---|
 | `ui_talents_flesh.png` | 608×326 | 1536×824 | Tło strony The Flesh: żywe mięso z żyłami |
 | `ui_talents_song.png` | 608×326 | 1536×824 | Tło strony The Song: fioletowa noc ze świecącą spiralą |
-| `ui_seal_talents.png` | 20×20 | 1024×1024 | Mała pieczęć otwierająca drzewka: zwinięta spirala |
+| `ui_seal_talents.png` | 20×20 | 1024×1024 | Mała pieczęć otwierająca drzewka: rozgałęzione drzewko |
 
 Wspólny blok dla obu teł (zamiast `[blok pieczęci]`):
 
@@ -189,5 +189,5 @@ A deep violet night (#0d0a18) with a faint glowing coil of sound in it: a thin A
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc: a single coiled spiral, like a sleeping serpent seen from above, its tail at the centre.
+A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc: a small branching tree of three stems rising from one trunk, each ending in a round bud, half plant and half vein (not a spiral: the Meditate seal has the spiral).
 ```
