@@ -1,5 +1,5 @@
 {
-  "//": "The head counter and the head pages on the map (Piotr 2026-12-23). cluster: where each class's portrait sits in the group of heads, as in art/concept/heads/hydra-heads-cluster-gemini.jpeg: x and y from 0 to 1 across the group (the middle of the head), size from 0 to 1 of the group's width, flip: the head looks left. They are drawn in this order, so later ones stand in front. pages: one per head class (heads.json): epithet, quote (said by the head), strengths, weaknesses, habit; accent: the page's colour (the head's own). TODO(design): Claude's first texts, change them freely.",
+  "//": "The head counter and the head pages on the map (Piotr 2026-12-23). cluster: where each class's portrait sits in the group of heads, as in art/concept/heads/hydra-heads-cluster-gemini.jpeg: x and y from 0 to 1 across the group (the middle of the head), size from 0 to 1 of the group's width, flip: the head looks left. ownedScale and missingScale: heads the hydra has are drawn bigger, the others smaller (Piotr 2026-12-23), 1 = as in size. They are drawn in this order, so later ones stand in front. pages: one per head class (heads.json): epithet, quote (said by the head), strengths, weaknesses, habit; accent: the page's colour (the head's own). TODO(design): Claude's first texts, change them freely.",
   "labels": {
     "strengths": "Good at",
     "weaknesses": "Bad at",
@@ -17,6 +17,8 @@
   "cluster": {
     "width": 128,
     "height": 100,
+    "ownedScale": 1.15,
+    "missingScale": 0.78,
     "heads": [
       { "class": "mistBreather", "x": 0.27, "y": 0.2, "size": 0.38, "flip": true },
       { "class": "screamer", "x": 0.64, "y": 0.16, "size": 0.38, "flip": false },

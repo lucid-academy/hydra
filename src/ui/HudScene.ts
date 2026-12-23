@@ -78,8 +78,8 @@ const BAR_BOTTOM = BAR_HEIGHT + BAND_HEIGHT;
 const MENU_SEAL = { x: 12, y: 11, radius: 10 } as const;
 /** The seal on the minimap's frame that zooms the map out and in (Near and Far views); angle: where on the frame. */
 const VIEW_SEAL = { radius: 11, angle: -Math.PI / 4 } as const;
-/** The heads stand at the top left, just under the bar, as heroes do in Songs of Conquest (Piotr 2026-12-23): their group's middle is this far right of the minimap's middle, and its top this far under the bar. */
-const HEADS_ABOVE_MINIMAP = { dx: 10, gap: 3 } as const;
+/** The heads stand at the left, as heroes do in Songs of Conquest (Piotr 2026-12-23: two thirds of the way up from the bottom edge): their group's middle is this far right of the minimap's middle, and this share of the screen's height from the top. */
+const HEADS_ABOVE_MINIMAP = { dx: 10, fromTop: 1 / 3 } as const;
 /** The line of the hydra's conditions starts right of the heads. */
 const CONDITIONS_X = 140;
 const MENU_DEPTH = 1000;
@@ -283,7 +283,7 @@ export class HudScene extends Phaser.Scene {
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
     const headsCentre = {
       x: this.minimap.left + this.minimap.radius + HEADS_ABOVE_MINIMAP.dx,
-      y: BAR_BOTTOM + HEADS_ABOVE_MINIMAP.gap + getContext(this).data.headPages.cluster.height / 2,
+      y: height * HEADS_ABOVE_MINIMAP.fromTop,
     };
     this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
