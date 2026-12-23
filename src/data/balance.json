@@ -160,5 +160,15 @@
     "//": "TODO(design): working values. HP healed at End Turn, until the lair exists (M2).",
     "bodyHpPerTurn": 12,
     "headHpPerTurn": 4
+  },
+  "testTools": {
+    "//": "For testing only. levelJumpInMenu: the menu has a row that moves the hydra straight to a depth level (-1 to -6).",
+    "levelJumpInMenu": true
+  },
+  "stillness": {
+    "//": "TODO(design): Claude's first proposal (2026-12-23) for the Wait and Meditate buttons beside End Turn. needsFullMoves: both only before the hydra has moved this turn. wait.condition: the condition she gets (world.json conditions; lurking hides her until she moves). meditate: the Serpent speaks for sure (dialogues.json trigger meditation, else serpentOnTheWay); she heals extraHealingTurns turns' worth on top of the turn's own healing; then not again for cooldownTurns turns. Not in the lair.",
+    "needsFullMoves": true,
+    "wait": { "condition": "lurking" },
+    "meditate": { "cooldownTurns": 5, "extraHealingTurns": 1 }
   }
 }

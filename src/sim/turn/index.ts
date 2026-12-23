@@ -12,3 +12,4 @@ export * from './biomeRules';
 export * from './levels';
 export * from './depths';
 export * from './curios';
+export * from './stillness';

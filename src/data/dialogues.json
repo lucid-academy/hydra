@@ -398,6 +398,39 @@
     },
 
     {
+      "id": "meditationFirst",
+      "trigger": "meditation",
+      "priority": 10,
+      "setFlags": ["heardSerpent"],
+      "lines": [
+        { "speaker": "head:any", "text": "Everyone close your eyes. We are listening for the Serpent." },
+        { "speaker": "head:other", "text": "I can't close my eyes. You're sitting on my eyelid." },
+        { "speaker": "serpent", "text": "...down... the song goes down... it was always going down..." },
+        { "speaker": "head:any", "text": "That was either a prophecy or a direction." }
+      ]
+    },
+    {
+      "id": "meditationBreath",
+      "trigger": "meditation",
+      "conditions": { "flags": ["heardSerpent"] },
+      "lines": [
+        { "speaker": "serpent", "text": "Breathe out. The stone breathes in. That is how it has always been shared." },
+        { "speaker": "head:any", "text": "I breathed out. Nothing happened." },
+        { "speaker": "head:other", "text": "The stone is pacing itself. It has more time than you." }
+      ]
+    },
+    {
+      "id": "meditationCount",
+      "trigger": "meditation",
+      "conditions": { "flags": ["heardSerpent"] },
+      "lines": [
+        { "speaker": "serpent", "text": "Count your mouths. Then count them again. The second number is the true one." },
+        { "speaker": "head:any", "text": "Both numbers were the same." },
+        { "speaker": "head:other", "text": "Then you counted badly twice. Very consistent." }
+      ]
+    },
+
+    {
       "id": "serpentFirst",
       "trigger": "serpentOnTheWay",
       "priority": 10,

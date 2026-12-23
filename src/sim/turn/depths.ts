@@ -207,3 +207,27 @@ export function takeStairs(state: RunState, rules: RunRules): RunEvent[] {
   hydra.position = (down ? map.lair : stairsOn(map, true)) ?? map.lair;
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down }];
 }
+
+/**
+ * Testing only (the menu's test row and ?depth=N): the hydra is put on depth level `level` (1 = level -1 with the
+ * lair), at its landing (the lair on -1, the stairs up below), with every level above made on the way. Returns a
+ * `climbed` event so the map redraws as after real stairs, or nothing while a battle, a shrine or an event waits.
+ */
+export function jumpToLevelForTest(state: RunState, level: number, rules: RunRules): RunEvent[] {
+  if (state.over || state.pendingBattle !== null || state.pendingShrine !== null || state.pendingEvent !== null) return [];
+  const to = Math.max(1, Math.min(level, lowestLevel(rules)));
+  const from = depthNow(state);
+  state.pendingPlace = null;
+  updateVisibility(visibilityOf(state), new Set());
+  const { hydra, depths } = state;
+  if (to <= 1) {
+    hydra.layer = 'underground';
+  } else {
+    for (let l = 2; l <= to; l++) depths.levels[String(l)] ??= makeLevel(state, l, rules);
+    hydra.layer = 'deep';
+    depths.level = to;
+    depths.deepest = Math.max(depths.deepest, to);
+  }
+  hydra.position = levelOf(state).map.lair;
+  return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down: to >= from }];
+}

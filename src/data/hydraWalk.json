@@ -1,8 +1,8 @@
 {
   "//": "How the hydra walks on the map (GAME_DESIGN.md §13: animated in code from one picture). Only the look: how far she goes in a turn is in balance.json. Times in milliseconds, sizes in map pixels (the old 640x360 units).",
   "walk": {
-    "//": "stepMs: how long one hex takes on foot (it was 130 before 2026-12-22; Piotr found that too quick). rampSteps: over how many steps' time she gets going and comes to a stop. One footfall per hex: lurch (0 = even pace, below 1) is how much she slows as her feet land and surges between them; bobPixels how far the body rises while a pair of legs swings; landingSquash how much it flattens as the feet land (share of its height); rollDegrees how far she leans away from the swinging legs; legLiftPixels how high a swinging foot rises; headNodDegrees how far the heads dip after each footfall.",
-    "stepMs": 300,
+    "//": "stepMs: how long one hex takes on foot (130 before 2026-12-22, then 300; Piotr found both too quick, 500 since 2026-12-23). rampSteps: over how many steps' time she gets going and comes to a stop. One footfall per hex: lurch (0 = even pace, below 1) is how much she slows as her feet land and surges between them; bobPixels how far the body rises while a pair of legs swings; landingSquash how much it flattens as the feet land (share of its height); rollDegrees how far she leans away from the swinging legs; legLiftPixels how high a swinging foot rises; headNodDegrees how far the heads dip after each footfall.",
+    "stepMs": 500,
     "rampSteps": 1,
     "lurch": 0.45,
     "bobPixels": 0.8,
@@ -17,7 +17,7 @@
     "swayDegrees": 2
   },
   "tracks": {
-    "//": "What her feet leave behind, by the kind of ground: print (claw prints sunk in soft ground), faint (paler prints), ripple (rings on water), none. The marks stay for stayMs, then fade out over fadeMs; at most maxMarks at once (the oldest go first).",
+    "//": "What her feet leave behind, by the kind of ground: print (claw prints sunk in soft ground), faint (paler prints), ripple (rings on water), none. The marks stay for stayMs, then fade out over fadeMs; at most maxMarks at once (the oldest go first). maxMarks 0 = no tracks: Piotr turned them off for now on 2026-12-23; set it back to 160 to bring them back.",
     "byTerrain": {
       "mud": "print",
       "water": "ripple",
@@ -33,6 +33,6 @@
     "rippleAlpha": 0.6,
     "stayMs": 20000,
     "fadeMs": 10000,
-    "maxMarks": 160
+    "maxMarks": 0
   }
 }

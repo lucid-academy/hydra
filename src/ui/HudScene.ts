@@ -23,6 +23,10 @@ import {
   canStormCastle,
   castlePanelOpen,
   canExhale,
+  depthNow,
+  lowestLevel,
+  canMeditate,
+  canWait,
   canHatch,
   canHideEgg,
   canLayEgg,
@@ -46,6 +50,8 @@ import type { LairCheck } from '../sim/turn';
 import type { EventOutcome } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { playCue } from '../audio/SoundBoard';
+import { ActionBar } from './ActionBar';
+import type { ActionId, ActionState } from './ActionBar';
 import { Button } from './Button';
 import { resourceIcon } from './metalwork';
 import { GameMenu } from './GameMenu';
@@ -85,6 +91,11 @@ const TOAST_MS = 2400;
 const TOAST_TOP = BAR_HEIGHT + 18;
 /** Longer messages stay a little longer: this much per character on top of TOAST_MS. */
 const TOAST_MS_PER_CHAR = 25;
+/** The hydra's name and mutations at the bottom: between the minimap and the action bar. */
+const NAME_X = 252;
+const NAME_WIDTH = 270;
+/** Keys of the action bar's buttons (End Turn is Enter). */
+const ACTION_KEYS: Readonly<Record<string, ActionId>> = { ' ': 'goOn', w: 'wait', q: 'meditate', h: 'lair', c: 'find' };
 /** Mutations: messages and the line at the bottom. */
 const MUTATION_COLOR = '#c8b0f0';
 
@@ -96,6 +107,8 @@ export class HudScene extends Phaser.Scene {
   /** Marks of the Alert stages on the bar (order.json), by stage id. */
   private alertMarks: Array<{ id: string; mark: Phaser.GameObjects.Rectangle }> = [];
   private endTurnButton!: Button;
+  /** Go on, Wait, Meditate, Lair and Find, strung on the serpent beside End Turn. */
+  private actionBar!: ActionBar;
   /** On the surface: Exhale Mist (key M), and a line on day or night, the flames and the mist. */
   private exhaleButton!: Button;
   private surfaceText!: Phaser.GameObjects.Text;
@@ -156,17 +169,17 @@ export class HudScene extends Phaser.Scene {
 
     this.endTurnButton = new Button(
       this,
-      width - 50,
-      height - 20,
+      width - 43,
+      height - 24,
       text.hud.endTurn,
-      { width: 88, height: 28, brass: 'primary', fill: 0x123937, border: 0xa6804c, textColor: '#fff1c9', fontSize: '11px' },
+      { width: 80, height: 28, brass: 'primary', fill: 0x123937, border: 0xa6804c, textColor: '#fff1c9', fontSize: '11px' },
       () => this.run.endTurn(),
     );
     const words = getContext(this).data.surface.texts;
     this.exhaleButton = new Button(
       this,
       width - 50,
-      height - 52,
+      height - 58,
       words.exhaleMist,
       { width: 88, height: 24, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#e8f0e8', fontSize: '10px' },
       () => this.run.exhaleMist(),
@@ -182,6 +195,8 @@ export class HudScene extends Phaser.Scene {
       }
       if (this.menu.visible) return;
       if (event.key === 'Enter') this.run.endTurn();
+      const action = ACTION_KEYS[event.key.toLowerCase()];
+      if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
@@ -216,7 +231,7 @@ export class HudScene extends Phaser.Scene {
       () => (this.run.state.pendingEvent ? this.run.closeEvent() : this.run.leavePlace()),
     );
     this.nameText = this.add
-      .text(width / 2, height - 6, '', { ...mono, fontSize: '9px', color: MUTATION_COLOR, backgroundColor: '#05090acc', padding: { x: 4, y: 1 }, align: 'center', wordWrap: { width: 300 } })
+      .text(NAME_X, height - 6, '', { ...mono, fontSize: '9px', color: MUTATION_COLOR, backgroundColor: '#05090acc', padding: { x: 4, y: 1 }, align: 'center', wordWrap: { width: NAME_WIDTH } })
       .setOrigin(0.5, 1);
     this.toasts = [];
     this.placeResult = null;
@@ -226,6 +241,9 @@ export class HudScene extends Phaser.Scene {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
       inBattle: false,
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
+      levels: getContext(this).data.balance.testTools.levelJumpInMenu
+        ? { count: lowestLevel(this.run.rules), now: () => depthNow(this.run.state), jump: (level) => this.run.jumpToLevel(level) }
+        : undefined,
       onQuit: () => {
         this.scene.stop(SceneKey.Dialogue);
         this.scene.stop(SceneKey.Map);
@@ -234,11 +252,17 @@ export class HudScene extends Phaser.Scene {
     });
     new Button(this, MENU_BUTTON.width / 2 + 3, BAR_HEIGHT / 2, text.menu.button, { ...MENU_BUTTON, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#efe0c2' }, () => this.menu.open());
 
+    this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
+
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
     const mapEvents = this.scene.get(SceneKey.Map).events;
     mapEvents.on('zoomed', onZoomed);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => mapEvents.off('zoomed', onZoomed));
+    mapEvents.on('journey', onChanged);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      mapEvents.off('zoomed', onZoomed);
+      mapEvents.off('journey', onChanged);
+    });
     const onEvents = (events: RunEvent[]): void => this.announce(events);
     const onNotice = (id: 'outOfReach' | 'noWayThere' | 'journeyWaits'): void => this.toast(text.hud[id], '#c8c0b0');
     const onUnlocked = (ids: string[]): void => this.announceUnlocks(ids);
@@ -421,6 +445,12 @@ export class HudScene extends Phaser.Scene {
           if (stage) this.toast(stage.text, palette.order.orange);
           break;
         }
+        case 'waited':
+          this.toast(text.actions.waited, palette.underground.bioluminescence);
+          break;
+        case 'meditated':
+          this.toast(event.heard ? text.actions.meditated : `${text.actions.meditated} ${text.actions.silent}`, palette.mist);
+          break;
         case 'headLevelled':
           this.toast(fill(text.hud.headLevelled, { name: event.name, level: event.level }), palette.underground.bioluminescence);
           break;
@@ -631,6 +661,40 @@ export class HudScene extends Phaser.Scene {
     map.lookAt?.(h);
   }
 
+  /** What each button of the action bar can do now, and why not. */
+  private actionStates(): Record<ActionId, ActionState> {
+    const { state, rules } = this.run;
+    const why = getContext(this).data.text.actions.why;
+    const map = this.mapView();
+    const busy = this.run.animating || this.run.talking || state.over || state.pendingBattle !== null;
+    const no = (reason: string): ActionState => ({ can: false, why: reason });
+    const still = (check: ReturnType<typeof canWait>): ActionState =>
+      check.can ? { can: true } : no(check.why === 'notYet' ? fillText(why.notYet, { turn: check.turn ?? state.turn }) : why[check.why]);
+    const journey = map?.journeyNow() ?? 'none';
+    const atLair = state.hydra.layer === 'underground' && hexKey(state.hydra.position) === hexKey(state.map.lair);
+    return {
+      goOn: busy ? no(why.busy) : journey === 'today' ? { can: true, call: true } : no(journey === 'later' ? why.journeyWaits : why.noJourney),
+      wait: busy ? no(why.busy) : still(canWait(state, rules)),
+      meditate: busy ? no(why.busy) : still(canMeditate(state, rules)),
+      lair: busy ? no(why.busy) : state.hydra.layer !== 'underground' ? no(why.lairElsewhere) : atLair ? no(why.atLair) : { can: true },
+      find: { can: true },
+    };
+  }
+
+  private pressAction(id: ActionId, state: ActionState): void {
+    if (this.menu.visible || this.mapView()?.showingVista) return;
+    if (!state.can) {
+      if (state.why) this.toast(state.why, '#c8c0b0');
+      return;
+    }
+    const map = this.mapView();
+    if (id === 'goOn') map?.goOn();
+    else if (id === 'wait') this.run.waitTurn();
+    else if (id === 'meditate') this.run.meditate();
+    else if (id === 'lair') map?.markJourney(this.run.state.map.lair);
+    else this.lookAt(this.run.state.hydra.position);
+  }
+
   private refresh(): void {
     const { text, balance, world } = getContext(this).data;
     const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over, map } = this.run.state;
@@ -662,6 +726,7 @@ export class HudScene extends Phaser.Scene {
     // The panels of the lair, of a Passage and of the castle need no answer: the turn can end with them open.
     const restingPanel = panel === 'lair' || panel === 'passage' || panel === 'castle';
     this.endTurnButton.setEnabled(pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over);
+    this.actionBar.show(this.actionStates());
     this.refreshSurface();
     this.refreshLand();
     const data = getContext(this).data;

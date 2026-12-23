@@ -287,6 +287,12 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
   if (!route) return [];
 
   const events: RunEvent[] = [];
+  // Conditions that last only while she keeps still (Lurking) end with her first step.
+  const still = state.hydra.conditions.filter((c) => rules.conditions[c.id]?.endsOnMove);
+  if (still.length > 0) {
+    state.hydra.conditions = state.hydra.conditions.filter((c) => !still.includes(c));
+    for (const c of still) events.push({ type: 'conditionEnded', id: c.id });
+  }
   const surface = state.hydra.layer === 'surface';
   const walked: Hex[] = [];
   const breathed: Hex[] = [];

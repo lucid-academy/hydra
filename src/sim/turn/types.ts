@@ -138,6 +138,18 @@ export interface ConditionRules {
   movement: number;
   /** Every encounter on the map is shown. */
   revealsEncounters: boolean;
+  /** The Order notices her only this close (null: no hiding). */
+  seenWithin: number | null;
+  /** Ends on her first step. */
+  endsOnMove: boolean;
+}
+
+/** Turns spent standing still: Wait and Meditate (balance.json stillness, stillness.ts). */
+export interface StillnessRules {
+  /** Both need a hydra that has not moved this turn. */
+  needsFullMoves: boolean;
+  wait: { condition: string };
+  meditate: { cooldownTurns: number; extraHealingTurns: number };
 }
 
 // ---------------------------------------------------------------- story (GAME_DESIGN.md §10, §11)
@@ -152,6 +164,7 @@ export type StoryTrigger =
   | 'enemyAhead'
   | 'restInLair'
   | 'serpentOnTheWay'
+  | 'meditation'
   | 'serpentInBattle'
   | 'eventOnly'
   /** A new generation hatches (Old Mother Toad greets the heiress), and an ancestress may speak through her sleep. */
@@ -346,6 +359,8 @@ export interface StoryState {
   enemyTypesMet: string[];
   biomesEntered: string[];
   lastSerpentTurn: number;
+  /** The turn she last meditated (stillness.ts); missing until she does. */
+  lastMeditationTurn?: number;
   /** Dialogues waiting to be shown, first first. */
   dialogues: ShownDialogue[];
   rngState: number;
@@ -734,6 +749,7 @@ export interface RunRules {
   bore: BoreRules | null;
   places: Readonly<Record<string, PlaceRules>>;
   conditions: Readonly<Record<string, ConditionRules>>;
+  stillness: StillnessRules;
   story: StoryRules;
   order: OrderRules;
   brood: BroodRules;
@@ -909,6 +925,8 @@ export type RunEvent =
   | { type: 'conditionStarted'; id: string; turns: number }
   | { type: 'conditionEnded'; id: string }
   | { type: 'rested'; healedScars: number; newHeadIds: string[] }
+  | { type: 'waited' }
+  | { type: 'meditated'; heard: boolean }
   | { type: 'hydraDied' }
   | { type: 'eventReached'; at: Hex; eventId: string }
   | { type: 'eventResolved'; at: Hex; eventId: string; choice: number; success: boolean }
