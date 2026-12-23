@@ -1,0 +1,106 @@
+{
+  "//": "The head counter and the head pages on the map (Piotr 2026-12-23). cluster: where each class's portrait sits in the group of heads, as in art/concept/heads/hydra-heads-cluster-gemini.jpeg: x and y from 0 to 1 across the group (the middle of the head), size from 0 to 1 of the group's width, flip: the head looks left. They are drawn in this order, so later ones stand in front. pages: one per head class (heads.json): epithet, quote (said by the head), strengths, weaknesses, habit; accent: the page's colour (the head's own). TODO(design): Claude's first texts, change them freely.",
+  "labels": {
+    "strengths": "Good at",
+    "weaknesses": "Bad at",
+    "skills": "Skills",
+    "combos": "Combos",
+    "unknownCombo": "??? (not found yet)",
+    "condition": "Her heads of this kind",
+    "noneGrown": "None. Yet.",
+    "headLine": "{name}, level {level}, HP {hp}/{maxHp}",
+    "stumps": "Burnt stumps: {n}. A rest in the lair, and they grow back.",
+    "habit": "Habit",
+    "close": "Close",
+    "count": "x{n}"
+  },
+  "cluster": {
+    "width": 100,
+    "height": 78,
+    "heads": [
+      { "class": "mistBreather", "x": 0.27, "y": 0.2, "size": 0.38, "flip": true },
+      { "class": "screamer", "x": 0.64, "y": 0.16, "size": 0.38, "flip": false },
+      { "class": "acidSpitter", "x": 0.4, "y": 0.36, "size": 0.38, "flip": true },
+      { "class": "lantern", "x": 0.8, "y": 0.34, "size": 0.36, "flip": false },
+      { "class": "biter", "x": 0.18, "y": 0.52, "size": 0.38, "flip": true },
+      { "class": "spare", "x": 0.83, "y": 0.6, "size": 0.34, "flip": false },
+      { "class": "glutton", "x": 0.56, "y": 0.55, "size": 0.4, "flip": true },
+      { "class": "strangler", "x": 0.28, "y": 0.8, "size": 0.36, "flip": true },
+      { "class": "tender", "x": 0.64, "y": 0.82, "size": 0.38, "flip": false }
+    ]
+  },
+  "pages": {
+    "biter": {
+      "epithet": "The one who started it",
+      "quote": "If it moves, bite it. If it doesn't, bite it to check.",
+      "strengths": ["Hits hard and often, up close", "Holds a human in place with Lockjaw", "Breaks armour that acid has softened"],
+      "weaknesses": ["Has to get close: crossbows reach it first", "Thinks every problem is food"],
+      "habit": "Counts its teeth after every battle. Gets a different number every time.",
+      "accent": "#5f9a4a"
+    },
+    "acidSpitter": {
+      "epithet": "The chemist",
+      "quote": "It is not spit. It is a solution.",
+      "strengths": ["Hurts from a distance", "Corrodes armour so the others bite through", "Turns mist into acid fog"],
+      "weaknesses": ["Few HP for a head so loud about safety", "Its work drips on the hydra's own floor"],
+      "habit": "Keeps a list of everything it has dissolved. The list is long, and alphabetised.",
+      "accent": "#b7d13a"
+    },
+    "mistBreather": {
+      "epithet": "Keeper of the mist",
+      "quote": "...breathe... out...",
+      "strengths": ["Breathes the mist that hides the hydra", "Puts torches out, and the braziers by them", "Moves its clouds where they are needed"],
+      "weaknesses": ["Bites like a pillow", "Easily distracted by its own breath"],
+      "habit": "Has never finished a sentence. Nobody has asked it to.",
+      "accent": "#8fb3a8"
+    },
+    "screamer": {
+      "epithet": "The bone choir",
+      "quote": "AAAAAAAAAAAA. Thank you.",
+      "strengths": ["Breaks the Order's nerve: humans flee and drop their guard", "Stuns a whole wedge of humans", "Makes the other heads attack faster"],
+      "weaknesses": ["Fragile", "Cannot whisper. Has tried."],
+      "habit": "Practises scales at night. Every one of them is a scream.",
+      "accent": "#e3d6b4"
+    },
+    "glutton": {
+      "epithet": "The bottomless",
+      "quote": "I'm not full. I'm thinking.",
+      "strengths": ["Swallows humans whole, and the body heals from it", "The most HP of any head", "Feasts on the terrified"],
+      "weaknesses": ["Slow", "Still has a knight in it from last week"],
+      "habit": "Rates every human it eats. Knights get four stars, minus one for the tin.",
+      "accent": "#b5614a"
+    },
+    "spare": {
+      "epithet": "The extra one",
+      "quote": "I have an idea!",
+      "strengths": ["Now and then does something useful, by accident", "Costs the hydra almost nothing to keep", "The Order never knows what it will do. Neither does it."],
+      "weaknesses": ["The weakest head", "Once a battle it has a Bad Idea, and everyone follows it"],
+      "habit": "Introduces itself to the other heads every morning. They pretend to be new as well.",
+      "accent": "#d28fa4"
+    },
+    "strangler": {
+      "epithet": "The patient coil",
+      "quote": "Hold still. This is a hug.",
+      "strengths": ["Seizes a human and does not let go", "A seized human is easy prey for Biters and Gluttons", "Long reach"],
+      "weaknesses": ["Busy while it holds someone", "Little damage on its own"],
+      "habit": "Ties itself in knots when bored. Has been bored since it hatched.",
+      "accent": "#7d68b0"
+    },
+    "tender": {
+      "epithet": "The nurse",
+      "quote": "This will sting, then it will stop, then it will sting again.",
+      "strengths": ["Licks the other heads back to health", "Keeps stumps from being burnt shut", "Its greatest skill makes the next regrowth three heads"],
+      "weaknesses": ["Few HP", "Will not stop fussing"],
+      "habit": "Mothers everyone, including the Order. The Order does not appreciate it.",
+      "accent": "#3fb8a6"
+    },
+    "lantern": {
+      "epithet": "The light in the dark",
+      "quote": "Come closer. Closer. That's it.",
+      "strengths": ["Lures humans to a light, where they kneel", "Entrances a human, and stops a burning", "Walks the whole Order in single file, singing"],
+      "weaknesses": ["Everyone can see where it is", "The lure attracts moths. And knights."],
+      "habit": "Has argued with the Order's torches for centuries about who glows better.",
+      "accent": "#8cc8f0"
+    }
+  }
+}

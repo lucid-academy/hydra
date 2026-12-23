@@ -372,7 +372,6 @@
     "ui_seal_menu": { "file": null, "width": 26, "height": 26 },
     "ui_seal_zoomIn": { "file": null, "width": 28, "height": 28 },
     "ui_seal_zoomOut": { "file": null, "width": 28, "height": 28 },
-    "ui_ring": { "file": null, "width": 136, "height": 136 },
-    "ui_head_frame": { "file": null, "width": 22, "height": 22 }
+    "ui_ring": { "file": null, "width": 136, "height": 136 }
   }
 }
