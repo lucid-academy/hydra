@@ -1,7 +1,8 @@
-// The action bar at the bottom right of the map: round brass medallions strung on a bronze serpent, whose head bites the
-// End Turn plate, with mushrooms glowing at its tail and mist drifting round it (GAME_DESIGN.md §13: the hydra, the
-// Serpent, the mist, the swamp). Each medallion is drawn in code (`plate`), so it can be swapped for art later.
-// The bar only shows and presses; what a button may do now is worked out by the HUD (`ActionState`).
+// The action seals at the bottom right of the map (Piotr 2026-12-23: round and compact, after Heroes VII): End Turn is
+// the big seal in the corner, the other seals lie on an arc round it, on the coils of a serpent ring, with mist and
+// glowing mushrooms (GAME_DESIGN.md §13: the hydra, the Serpent, the mist, the swamp). Every piece is drawn in code
+// (`plate`) until Astra's art comes under the same key (docs/ART_PROMPTS_UI.md).
+// The seals only show and press; what each may do now is worked out by the HUD (`ActionState`).
 
 import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
@@ -13,8 +14,8 @@ type Ink = CanvasRenderingContext2D;
 
 export type ActionId = 'goOn' | 'wait' | 'meditate' | 'lair' | 'find' | 'endTurn';
 
-/** The small seals, left to right; End Turn, the big seal, comes after them. */
-export const ACTION_ORDER: readonly ActionId[] = ['find', 'lair', 'meditate', 'wait', 'goOn'];
+/** The small seals along the arc, from the lower left up to the top; End Turn is the big seal in the middle. */
+export const ACTION_ORDER: readonly ActionId[] = ['goOn', 'wait', 'meditate', 'lair', 'find'];
 
 /** What a button can do now: usable, or why not (said when it is pressed anyway); `call`: it glows to be pressed. */
 export interface ActionState {
@@ -30,15 +31,24 @@ export interface ActionWords {
 
 /** Layout in screen units (640×360). */
 export const ACTION_BAR = {
-  /** Centre of the rightmost small seal, and the step between them. */
-  rightX: 566,
-  y: 334,
-  step: 32,
-  radius: 13,
-  labelY: 350,
-  /** End Turn: the big seal at the serpent's head. */
-  endTurn: { x: 608, y: 330, radius: 24 },
+  /** End Turn: the big seal in the corner, the middle of the arc. */
+  endTurn: { x: 606, y: 326, radius: 26 },
+  /** The small seals: their radius, how far from End Turn's middle, and the arc they lie on (degrees, 180 = left, 270 = up). */
+  radius: 12,
+  arc: { distance: 56, from: 160, to: 266 },
+  /** Labels sit this far out from a seal's edge, away from End Turn. */
+  labelGap: 4,
+  /** The serpent ring behind the seals. */
+  ring: 136,
 } as const;
+
+/** Where the i-th small seal stands. */
+export function sealCentre(i: number): { x: number; y: number; angle: number } {
+  const { endTurn, arc } = ACTION_BAR;
+  const degrees = arc.from + ((arc.to - arc.from) * i) / (ACTION_ORDER.length - 1);
+  const angle = (degrees * Math.PI) / 180;
+  return { x: endTurn.x + Math.cos(angle) * arc.distance, y: endTurn.y + Math.sin(angle) * arc.distance, angle };
+}
 
 const GLOW = SEAL_COLORS.glow;
 
@@ -59,6 +69,7 @@ class Medallion extends Phaser.GameObjects.Container {
     words: ActionWords,
     onPress: (id: ActionId, state: ActionState) => void,
     onHover: (id: ActionId | null) => void,
+    labelAngle = 0,
   ) {
     super(scene, x, y);
     this.halo = halo(scene, radius).setAlpha(0);
@@ -70,11 +81,9 @@ class Medallion extends Phaser.GameObjects.Container {
     const inside = id === 'endTurn';
     this.label = inside
       ? scene.add
-          .text(0, 0.5, words.label.toUpperCase().replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
+          .text(0, 7, words.label.toUpperCase().replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
           .setOrigin(0.5, 0.5)
-      : scene.add
-          .text(0, ACTION_BAR.labelY - y, words.label, { fontFamily: FONT.text, fontSize: '8px', color: '#efe0c2', stroke: '#05090a', strokeThickness: 2 })
-          .setOrigin(0.5, 0.5);
+      : outwardLabel(scene, words.label, radius, labelAngle);
     this.add([this.halo, this.disc, this.label]);
     this.disc.on('pointerdown', () => this.disc.setScale(this.restScale * 0.92));
     const lift = (): void => {
@@ -120,18 +129,18 @@ export class ActionBar {
     onPress: (id: ActionId, state: ActionState) => void,
   ) {
     this.words = words;
-    const { rightX, y, step, radius, endTurn } = ACTION_BAR;
-    const leftX = rightX - step * (ACTION_ORDER.length - 1);
-    // Mist behind everything, then the serpent, then the seals on it.
-    mistWisps(scene, leftX - 20, endTurn.x, y);
-    serpent(scene).setPosition((leftX + endTurn.x) / 2 - 10, y + 4);
+    const { radius, endTurn } = ACTION_BAR;
+    // Mist behind everything, then the serpent ring, then the seals on its coils.
+    mistWisps(scene, endTurn.x - ACTION_BAR.arc.distance - 30, endTurn.x, endTurn.y);
+    ring(scene).setPosition(endTurn.x, endTurn.y);
     const hover = (hovered: ActionId | null): void => this.showHint(hovered);
     ACTION_ORDER.forEach((id, i) => {
-      this.buttons.set(id, new Medallion(scene, leftX + step * i, y, radius, id, words[id], onPress, hover));
+      const at = sealCentre(i);
+      this.buttons.set(id, new Medallion(scene, at.x, at.y, radius, id, words[id], onPress, hover, at.angle));
     });
     this.buttons.set('endTurn', new Medallion(scene, endTurn.x, endTurn.y, endTurn.radius, 'endTurn', words.endTurn, onPress, hover));
     this.hint = scene.add
-      .text(endTurn.x + endTurn.radius, endTurn.y - endTurn.radius - 4, '', {
+      .text(endTurn.x - ACTION_BAR.arc.distance - radius - 30, endTurn.y - ACTION_BAR.arc.distance + 4, '', {
         fontFamily: FONT.text,
         fontSize: '9px',
         color: '#efe0c2',
@@ -198,6 +207,22 @@ const ICONS: Record<ActionId, (c: Ink) => void> = {
     c.rotate(to + Math.PI / 2);
     c.fill(new Path2D('M-1.4 0.6 L0 -2.6 L1.4 0.6 Z'));
     c.restore();
+    // A small hourglass above the name: two glass bulbs, sand running down.
+    c.lineWidth = 0.55;
+    c.beginPath();
+    c.moveTo(-2.3, -6.6);
+    c.lineTo(2.3, -6.6);
+    c.moveTo(-2.3, -1.4);
+    c.lineTo(2.3, -1.4);
+    c.moveTo(-1.8, -6.6);
+    c.quadraticCurveTo(-1.8, -4.4, 0, -4);
+    c.quadraticCurveTo(1.8, -3.6, 1.8, -1.4);
+    c.moveTo(1.8, -6.6);
+    c.quadraticCurveTo(1.8, -4.4, 0, -4);
+    c.quadraticCurveTo(-1.8, -3.6, -1.8, -1.4);
+    c.stroke();
+    c.fillStyle = SEAL_COLORS.glow;
+    c.fill(new Path2D('M-1.2 -5.6 L1.2 -5.6 L0 -4.3 Z M-1.3 -1.6 L1.3 -1.6 L0 -2.6 Z'));
   },
   // Dots of a marked way, and the way's head.
   goOn: (c) => {
@@ -312,104 +337,84 @@ function halo(scene: Phaser.Scene, r: number): Phaser.GameObjects.Image {
   });
 }
 
-/** Width of the serpent's plate: from the mushrooms at its tail to its head at End Turn. */
-const SERPENT = { width: 208, height: 36 } as const;
-
 /**
- * The bronze serpent the medallions hang on: a tapering, scaled body that weaves under them, its tail curled among
- * glowing mushrooms on the left, its head on the right with its jaws round the End Turn plate.
+ * The bronze serpent coiled into a ring round End Turn: the small seals lie on its coils. Its head rests on its tail at
+ * the top right; mushrooms glow on it at the left.
  */
-function serpent(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const { width } = SERPENT;
-  return plate(scene, 'ui_serpent', SERPENT.width, SERPENT.height, (c) => {
-    const left = -width / 2 + 10;
-    const right = width / 2 - 27;
-    const point = (t: number): { x: number; y: number; w: number } => {
-      const x = left + (right - left) * t;
-      // Weaves down between the medallions and up under them; flatter towards the head.
-      const y = Math.sin(t * Math.PI * 5 + 0.4) * 2.6 * (1 - t * 0.5) - t * 3;
-      return { x, y, w: 1 + t * 5.4 };
-    };
-    // Shadow, then the body in tapering pieces, then a lit edge and the scales.
-    const steps = 120;
-    for (const pass of ['shadow', 'body', 'light'] as const) {
-      for (let i = 0; i < steps; i++) {
-        const a = point(i / steps);
-        const b = point((i + 1) / steps);
-        c.beginPath();
-        c.lineCap = 'round';
-        if (pass === 'shadow') {
-          c.strokeStyle = 'rgba(0,0,0,0.55)';
-          c.lineWidth = a.w + 1.6;
-          c.moveTo(a.x, a.y + 1.2);
-          c.lineTo(b.x, b.y + 1.2);
-        } else if (pass === 'body') {
-          const bronze = c.createLinearGradient(0, a.y - a.w / 2, 0, a.y + a.w / 2);
-          bronze.addColorStop(0, '#f0c36e');
-          bronze.addColorStop(0.45, '#9a5a24');
-          bronze.addColorStop(1, '#3a1f0e');
-          c.strokeStyle = bronze;
-          c.lineWidth = a.w;
-          c.moveTo(a.x, a.y);
-          c.lineTo(b.x, b.y);
-        } else {
-          c.strokeStyle = 'rgba(255,236,180,0.55)';
-          c.lineWidth = Math.max(0.25, a.w * 0.14);
-          c.moveTo(a.x, a.y - a.w * 0.3);
-          c.lineTo(b.x, b.y - b.w * 0.3);
-        }
-        c.stroke();
-      }
-    }
+function ring(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  const size = ACTION_BAR.ring;
+  const R = ACTION_BAR.arc.distance;
+  return plate(scene, 'ui_ring', size, size, (c) => {
+    const body = 9;
+    // Shadow, the coil, a lit edge, scales.
+    c.strokeStyle = 'rgba(0,0,0,0.55)';
+    c.lineWidth = body + 2;
+    c.beginPath();
+    c.arc(0, 1.2, R, 0, Math.PI * 2);
+    c.stroke();
+    const bronze = c.createRadialGradient(0, 0, R - body / 2, 0, 0, R + body / 2);
+    bronze.addColorStop(0, '#3a1f0e');
+    bronze.addColorStop(0.45, '#9a5a24');
+    bronze.addColorStop(0.75, '#f0c36e');
+    bronze.addColorStop(1, '#5a3214');
+    c.strokeStyle = bronze;
+    c.lineWidth = body;
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.stroke();
     c.strokeStyle = 'rgba(40,18,6,0.7)';
-    c.lineWidth = 0.3;
-    for (let i = 4; i < steps - 2; i += 3) {
-      const p = point(i / steps);
+    c.lineWidth = 0.35;
+    for (let a = 0; a < Math.PI * 2; a += 0.085) {
       c.beginPath();
-      c.arc(p.x, p.y - p.w * 0.1, p.w * 0.32, 0.15 * Math.PI, 0.85 * Math.PI);
+      c.arc(Math.cos(a) * R, Math.sin(a) * R, body * 0.3, a + 0.3, a + Math.PI - 0.3);
       c.stroke();
     }
-    // The tail curls round the mushrooms.
-    const tail = point(0);
-    c.strokeStyle = '#7a4a1e';
-    c.lineWidth = 0.8;
-    c.beginPath();
-    c.arc(tail.x - 1.5, tail.y + 1.5, 1.8, -0.2, Math.PI * 1.4);
-    c.stroke();
-    for (const [x, y, s] of [
-      [-5, 7, 1.6],
-      [1, 9, 1.15],
-      [-10, 10, 0.9],
-    ] as const) mushroom(c, left + x, y, s);
-    // The head, jaws open to the right, a green eye.
-    const neck = point(1);
-    c.save();
-    c.translate(neck.x + 1, neck.y);
-    c.scale(1.45, 1.45);
-    const head = c.createLinearGradient(0, -4, 0, 4);
-    head.addColorStop(0, '#f5cf80');
-    head.addColorStop(0.5, '#a3642a');
-    head.addColorStop(1, '#3a1f0e');
-    c.fillStyle = 'rgba(0,0,0,0.55)';
-    c.fill(new Path2D('M-2 -2.2 C2 -5.6 7 -5 11 -2.6 L13.6 -1.6 L8 -0.6 L13 1.8 L10 3.4 C6 5.4 1 4.4 -2 3.2 Z'));
-    c.fillStyle = head;
-    c.fill(new Path2D('M-2 -3.2 C2 -6.6 7 -6 11 -3.6 L13.6 -2.6 L8 -1.6 L13 0.8 L10 2.4 C6 4.4 1 3.4 -2 2.2 Z'));
-    c.strokeStyle = gilt(c, -6, 4);
+    // A carved fret along its back.
+    c.strokeStyle = gilt(c, -R, R);
     c.lineWidth = 0.4;
-    c.stroke(new Path2D('M-2 -3.2 C2 -6.6 7 -6 11 -3.6 L13.6 -2.6 L8 -1.6 L13 0.8 L10 2.4 C6 4.4 1 3.4 -2 2.2 Z'));
-    // Two horns swept back, as on the cover's heads.
+    c.beginPath();
+    c.arc(0, 0, R + body * 0.32, 0, Math.PI * 2);
+    c.stroke();
+    // Head at the top right, resting on its tail.
+    const a = -Math.PI / 4;
+    c.save();
+    c.translate(Math.cos(a) * R, Math.sin(a) * R);
+    c.rotate(a + Math.PI / 2);
+    const head = c.createLinearGradient(-5, 0, 5, 0);
+    head.addColorStop(0, '#f5cf80');
+    head.addColorStop(1, '#5a3214');
+    c.fillStyle = head;
+    c.fill(new Path2D('M-5.5 2 C-6 -4 -3 -9 0 -9.5 C3 -9 6 -4 5.5 2 Z'));
     c.fillStyle = '#6b3a16';
-    c.fill(new Path2D('M2.5 -4.6 L-3.2 -8.4 L0.6 -4 Z M5 -5.2 L1.4 -9.6 L3.6 -4.8 Z'));
-    c.fillStyle = '#fff6d8';
-    c.fill(new Path2D('M9.2 -2 L9.8 -0.9 L10.4 -2.2 Z M9.4 0.6 L10 -0.6 L10.6 0.7 Z'));
+    c.fill(new Path2D('M-4 -3 L-7.5 -8 L-2.5 -4.5 Z M4 -3 L7.5 -8 L2.5 -4.5 Z'));
     c.shadowColor = GLOW;
     c.shadowBlur = 2.5;
     c.fillStyle = GLOW;
     c.beginPath();
-    c.ellipse(5.2, -3.3, 1.1, 0.7, -0.2, 0, Math.PI * 2);
+    c.arc(-2.2, -4.5, 0.9, 0, Math.PI * 2);
+    c.arc(2.2, -4.5, 0.9, 0, Math.PI * 2);
     c.fill();
     c.restore();
+    // Mushrooms on the coil at the left.
+    for (const [deg, s] of [
+      [196, 1.5],
+      [204, 1.1],
+      [189, 0.9],
+    ] as const) {
+      const m = (deg * Math.PI) / 180;
+      mushroom(c, Math.cos(m) * (R - 3), Math.sin(m) * (R - 3), s);
+    }
   });
+}
+
+/** A seal's name, just outside it, on the side away from End Turn. */
+function outwardLabel(scene: Phaser.Scene, words: string, radius: number, angle: number): Phaser.GameObjects.Text {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const out = radius + ACTION_BAR.labelGap;
+  return scene.add
+    .text(cos * out, sin * out, words, { fontFamily: FONT.text, fontSize: '8px', color: '#efe0c2', stroke: '#05090a', strokeThickness: 2 })
+    .setOrigin(cos < -0.35 ? 1 : cos > 0.35 ? 0 : 0.5, sin < -0.35 ? 1 : sin > 0.35 ? 0 : 0.5);
 }
 
 function mushroom(c: Ink, x: number, y: number, s: number): void {

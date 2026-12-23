@@ -94,9 +94,11 @@ const TOAST_MS = 2400;
 const TOAST_TOP = BAR_HEIGHT + 18;
 /** Longer messages stay a little longer: this much per character on top of TOAST_MS. */
 const TOAST_MS_PER_CHAR = 25;
+/** Exhale Mist on the surface: top right, under the line on day and night (the seals fill the bottom right). */
+const EXHALE_Y = 52;
 /** The hydra's name and mutations at the bottom: between the minimap and the action bar. */
-const NAME_X = 232;
-const NAME_WIDTH = 236;
+const NAME_X = 202;
+const NAME_WIDTH = 186;
 /** Keys of the action bar's buttons (End Turn is Enter). */
 const ACTION_KEYS: Readonly<Record<string, ActionId>> = { ' ': 'goOn', w: 'wait', q: 'meditate', h: 'lair', c: 'find' };
 /** Mutations: messages and the line at the bottom. */
@@ -113,7 +115,7 @@ export class HudScene extends Phaser.Scene {
   private actionBar!: ActionBar;
   /** Can the turn end now (no battle, shrine or event waits for an answer)? */
   private endTurnReady = true;
-  /** All the hydra's heads round a seal: grown ones in colour, burnt stumps and empty places greyed. */
+  /** A row of small portraits, one per place for a head: her heads lit, burnt stumps charred, empty places grey. */
   private headCounter!: HeadCounter;
   /** On the surface: Exhale Mist (key M), and a line on day or night, the flames and the mist. */
   private exhaleButton!: Button;
@@ -179,7 +181,7 @@ export class HudScene extends Phaser.Scene {
     this.exhaleButton = new Button(
       this,
       width - 50,
-      height - 70,
+      EXHALE_Y,
       words.exhaleMist,
       { width: 88, height: 24, brass: 'small', fill: 0x101b1c, border: 0xa6804c, textColor: '#e8f0e8', fontSize: '10px' },
       () => this.run.exhaleMist(),
