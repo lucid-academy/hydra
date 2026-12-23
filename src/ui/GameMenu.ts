@@ -16,6 +16,9 @@ const VOLUMES = [1, 0.6, 0.3, 0] as const;
 const PANEL = { width: 220, height: 150 } as const;
 /** The map's view button adds a row. */
 const VIEW_ROW = 24;
+/** The test-only row of depth levels (balance.json testTools) adds this much. */
+const LEVELS_ROW = 40;
+const LEVEL_BUTTON = { width: 26, height: 18, gap: 4 } as const;
 
 export interface GameMenuOptions {
   seed: number;
@@ -23,6 +26,8 @@ export interface GameMenuOptions {
   inBattle: boolean;
   /** On the map: the view now and the switch between Near and Far. */
   view?: { now: () => MapView | null; toggle: () => void };
+  /** Testing only: a row of depth levels (1 = level -1) that moves the hydra there at once. */
+  levels?: { count: number; now: () => number; jump: (level: number) => void };
   onOpen?: () => void;
   onQuit: () => void;
 }
@@ -31,6 +36,7 @@ export class GameMenu {
   private readonly layer: Phaser.GameObjects.Container;
   private readonly soundButton: Button;
   private readonly viewButton: Button | null;
+  private readonly levelButtons: Button[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -42,7 +48,8 @@ export class GameMenu {
     const { width, height } = SCREEN;
     const cx = width / 2;
     const extra = options.view ? VIEW_ROW : 0;
-    const panelHeight = PANEL.height + extra;
+    const levelsRow = options.levels ? LEVELS_ROW : 0;
+    const panelHeight = PANEL.height + extra + levelsRow;
     const top = height / 2 - panelHeight / 2;
     // The dim layer takes every press, so the map and the board under it don't.
     const dim = scene.add.rectangle(0, 0, width, height, color(palette.underground.black), 0.7).setOrigin(0, 0).setInteractive();
@@ -64,7 +71,23 @@ export class GameMenu {
     const note = scene.add
       .text(cx, top + 118 + extra, options.inBattle ? words.quitBattle : '', { fontFamily: FONT.text, fontSize: '8px', color: '#9a9a8a', align: 'center', wordWrap: { width: PANEL.width - 16 } })
       .setOrigin(0.5, 0);
-    const parts = [dim, panel, title, resume, this.soundButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note];
+    const levelParts: Phaser.GameObjects.GameObject[] = [];
+    if (options.levels) {
+      const rowTop = top + 104 + extra + (options.inBattle ? 26 : 14);
+      levelParts.push(scene.add.text(cx, rowTop, words.testLevels, { fontFamily: FONT.text, fontSize: '9px', color: '#c8b0f0' }).setOrigin(0.5, 0));
+      const { count } = options.levels;
+      const rowWidth = count * LEVEL_BUTTON.width + (count - 1) * LEVEL_BUTTON.gap;
+      for (let level = 1; level <= count; level++) {
+        const x = cx - rowWidth / 2 + LEVEL_BUTTON.width / 2 + (level - 1) * (LEVEL_BUTTON.width + LEVEL_BUTTON.gap);
+        const button = new Button(scene, x, rowTop + 22, `-${level}`, { ...LEVEL_BUTTON, ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', border: 0x8a70c0 }, () => {
+          this.close();
+          options.levels?.jump(level);
+        });
+        this.levelButtons.push(button);
+        levelParts.push(button);
+      }
+    }
+    const parts = [dim, panel, title, resume, this.soundButton, ...(this.viewButton ? [this.viewButton] : []), quit, seed, note, ...levelParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     this.showVolume();
   }
@@ -77,6 +100,8 @@ export class GameMenu {
     if (this.visible) return;
     this.showVolume();
     this.showView();
+    const level = this.options.levels?.now();
+    this.levelButtons.forEach((button, i) => button.setEnabled(i + 1 !== level));
     this.layer.setVisible(true);
     this.options.onOpen?.();
   }

@@ -26,8 +26,9 @@ import {
   layEgg,
   leavePlace,
   levelOf,
-  lowestLevel,
-  makeLevel,
+  jumpToLevelForTest,
+  meditate,
+  waitTurn,
   lookAround,
   mapOf,
   moveHydra,
@@ -188,6 +189,16 @@ export class RunController extends Phaser.Events.EventEmitter {
 
   endTurn(): void {
     this.publish(endTurn(this.state, this.rules));
+  }
+
+  /** Wait: she lies still and hidden, and the turn ends (stillness.ts). */
+  waitTurn(): void {
+    this.publish(waitTurn(this.state, this.rules));
+  }
+
+  /** Meditate: the Serpent speaks, she heals a little more, and the turn ends (stillness.ts). */
+  meditate(): void {
+    this.publish(meditate(this.state, this.rules));
   }
 
   battleSetup(): BattleSetup | null {
@@ -401,15 +412,15 @@ export class RunController extends Phaser.Events.EventEmitter {
 
   /** For `?depth=2`: the hydra starts on that depth level, where its stairs up stand (every level above made too). Testing only. */
   depthForTest(level: number): void {
-    const { state } = this;
-    const to = Math.min(level, lowestLevel(this.rules));
-    if (to < 2) return;
-    for (let l = 2; l <= to; l++) state.depths.levels[String(l)] ??= makeLevel(state, l, this.rules);
-    state.depths.level = to;
-    state.depths.deepest = Math.max(state.depths.deepest, to);
-    state.hydra.layer = 'deep';
-    state.hydra.position = levelOf(state).map.lair;
-    lookAround(state, this.rules, []);
+    if (jumpToLevelForTest(this.state, level, this.rules).length > 0) lookAround(this.state, this.rules, []);
+  }
+
+  /** The menu's test row: the hydra goes straight to a depth level (1 = level -1), and the map redraws. Testing only. */
+  jumpToLevel(level: number): void {
+    const events = jumpToLevelForTest(this.state, level, this.rules);
+    if (events.length === 0) return;
+    lookAround(this.state, this.rules, events);
+    this.publish(events);
   }
 
   /** For `?exposed=1`: no mist under her where she stands on the surface. Testing only. */
