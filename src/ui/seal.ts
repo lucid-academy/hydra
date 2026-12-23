@@ -115,7 +115,7 @@ export class SealButton extends Phaser.GameObjects.Container {
     this.disc.on('pointerover', () => onHover?.(true));
     this.disc.on('pointerup', () => {
       this.disc.setScale(this.restScale);
-      playCue(scene, 'ui', 'button');
+      playCue(scene, 'ui', 'seal');
       onPress();
     });
     scene.add.existing(this);

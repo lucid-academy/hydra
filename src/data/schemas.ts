@@ -1745,7 +1745,7 @@ const soundLayerSchema = section({
 });
 /** Moments that can have a sound (sounds.json cues); a new one needs code that plays it. */
 export const SOUND_CUES = {
-  ui: ['button', 'ending'],
+  ui: ['button', 'seal', 'goOn', 'wait', 'meditate', 'lair', 'find', 'endTurn', 'refused', 'head', 'menuOpen', 'menuClose', 'ending'],
   map: ['moved', 'mistExhaled', 'shrineOut', 'castleOpened', 'castleShut', 'rested', 'mutationGained', 'thresholdOpened', 'eggLaid', 'battleWon', 'findTaken', 'headLevelled', 'alertStage', 'climbed', 'newLand', 'landEntered'],
   battle: ['headHits', 'hydraHurt', 'severed', 'regrown', 'cauterized', 'combo', 'skill', 'devoured', 'enemyKilled', 'brazierOut', 'flameDoused', 'flameOut', 'won', 'lost'],
 } as const;

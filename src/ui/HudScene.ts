@@ -213,7 +213,7 @@ export class HudScene extends Phaser.Scene {
         return;
       }
       if (this.menu.visible) return;
-      if (event.key === 'Enter') this.run.endTurn();
+      if (event.key === 'Enter') this.pressAction('endTurn', this.actionStates().endTurn);
       const action = ACTION_KEYS[event.key.toLowerCase()];
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
@@ -287,6 +287,7 @@ export class HudScene extends Phaser.Scene {
     };
     this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
+      playCue(this, 'ui', 'head');
       this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars);
     });
 
@@ -740,6 +741,8 @@ export class HudScene extends Phaser.Scene {
 
   private pressAction(id: ActionId, state: ActionState): void {
     if (this.menu.visible || this.mapView()?.showingVista) return;
+    // Each seal has its own sound, by mouse or by key; one that can't be pressed now gives a dull knock.
+    playCue(this, 'ui', state.can ? id : 'refused');
     if (!state.can) {
       if (state.why) this.toast(state.why, '#c8c0b0');
       return;
