@@ -3,6 +3,9 @@
 // buffers when the game starts. The volume and mute are the player's settings, remembered in the browser.
 // Under everything, the quiet background of the place (sounds.json ambience) plays round and round, and fades into
 // the next place's when the hydra goes somewhere else (`setAmbience(scene, 'surface')`).
+// Over the background, music: a looped track per biome and on the title screen (sounds.json music), written as notes
+// and made only when it is first needed (a track is long, so they aren't all made at the start), then thrown away
+// again when it fades out. The player can turn the music off on its own (the menu's Music button).
 // Without Web Audio (an old browser) the game is simply silent.
 
 import * as Phaser from 'phaser';
@@ -10,14 +13,18 @@ import type { SoundsData } from '../data/schemas';
 import { loadSettings, saveSettings } from '../save';
 import type { Settings } from '../save';
 import { getContext } from '../scenes/context';
-import { noteLayers } from './music';
+import { exposeMusic } from '../testHooks';
+import { trackRecipe } from './music';
+import type { TrackMade, TrackRequest } from './musicWorker';
 import { renderSound } from './synth';
 
 const REGISTRY_KEY = 'soundBoard';
 /** A place's background fades in and out over this many seconds. */
 const AMBIENCE_FADE_SECONDS = 1.2;
+/** Music is made at this many samples a second: half the usual, so it is made twice as fast and takes half the memory. */
+const MUSIC_SAMPLE_RATE = 22050;
 
-export type AmbiencePlace = 'underground' | 'surface' | 'battle';
+export type AmbiencePlace = 'underground' | 'surface' | 'battle' | 'title';
 
 /** The cache key of a sound. */
 export const soundKey = (id: string): string => `sound_${id}`;
@@ -27,6 +34,11 @@ export class SoundBoard {
   private readonly lastPlayed = new Map<string, number>();
   /** The two long-lived loops: the place's background, and the music over it (the Big World trial). */
   private readonly looped: Record<'ambience' | 'music', { id: string; sound: Phaser.Sound.BaseSound } | null> = { ambience: null, music: null };
+  /** The track the place asks for, played or not (the music may be off). */
+  private wantedTrack: string | null = null;
+  /** Makes the music tracks away from the game (made the first time one is needed); the tracks being made. */
+  private worker: Worker | null = null;
+  private readonly making = new Set<string>();
 
   constructor(
     private readonly game: Phaser.Game,
@@ -35,6 +47,11 @@ export class SoundBoard {
     this.settings = loadSettings(data.defaultVolume);
     this.apply();
     this.makeMissing();
+    exposeMusic(() => ({
+      wanted: this.wantedTrack,
+      playing: this.looped.music?.id ?? null,
+      made: Object.keys(this.data.sounds).filter((id) => this.data.sounds[id]!.notes && this.game.cache.audio.exists(soundKey(id))),
+    }));
   }
 
   /** Plays a sound by its name in sounds.json (unknown or not ready: nothing). The same sound at most every minGapSeconds. */
@@ -63,19 +80,73 @@ export class SoundBoard {
    */
   ambience(place: AmbiencePlace | null, biome?: string): void {
     const ofBiome = place === 'underground' && biome !== undefined ? this.data.ambience.biomes?.[biome] : undefined;
-    const id = ofBiome !== undefined ? ofBiome : place ? this.data.ambience[place] : null;
+    const id = ofBiome !== undefined ? ofBiome : place === 'title' ? null : place ? this.data.ambience[place] : null;
     this.loop('ambience', id, this.data.ambience.volume);
-    // The biome's music plays over its background; anywhere without a track, the music fades away.
+    // The biome's music (or the title's) plays over its background; anywhere without a track, the music fades away.
     const music = this.data.music;
-    const track = music && place === 'underground' && biome !== undefined ? (music.biomes?.[biome] ?? null) : null;
-    this.loop('music', track, music?.volume ?? 0);
+    const ofPlace = place === 'title' ? (music?.title ?? null) : place === 'underground' && biome !== undefined ? (music?.biomes?.[biome] ?? null) : null;
+    this.wantedTrack = ofPlace;
+    this.playWantedTrack();
+  }
+
+  /** Turns the music on or off on its own, remembered with the other settings. */
+  setMusicOn(on: boolean): void {
+    this.settings.musicOn = on;
+    saveSettings(this.settings);
+    this.playWantedTrack();
+  }
+
+  private playWantedTrack(): void {
+    const track = this.settings.musicOn ? this.wantedTrack : null;
+    // A track not made yet: the music before fades out meanwhile, and this one comes in once it is ready.
+    if (track !== null && !this.game.cache.audio.exists(soundKey(track))) {
+      this.loop('music', null, 0);
+      this.makeMusic(track);
+      return;
+    }
+    this.loop('music', track, this.data.music?.volume ?? 0);
+  }
+
+  /** Has a track made in the worker (or here, where there are no workers), then plays it if it is still wanted. */
+  private makeMusic(id: string): void {
+    const sound = this.data.sounds[id];
+    const manager = this.game.sound;
+    if (!sound || !(manager instanceof Phaser.Sound.WebAudioSoundManager) || this.making.has(id)) return;
+    const request: TrackRequest = { id, recipe: trackRecipe(sound), sampleRate: MUSIC_SAMPLE_RATE };
+    try {
+      this.worker ??= this.startWorker();
+      this.making.add(id);
+      this.worker.postMessage(request);
+    } catch {
+      this.making.delete(id);
+      this.musicMade({ id, samples: renderSound(request.recipe, request.sampleRate) });
+    }
+  }
+
+  private startWorker(): Worker {
+    const worker = new Worker(new URL('./musicWorker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (event: MessageEvent<TrackMade>) => this.musicMade(event.data);
+    return worker;
+  }
+
+  private musicMade({ id, samples }: TrackMade): void {
+    this.making.delete(id);
+    const manager = this.game.sound;
+    if (!(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
+    if (!this.game.cache.audio.exists(soundKey(id))) {
+      const buffer = manager.context.createBuffer(1, samples.length, MUSIC_SAMPLE_RATE);
+      buffer.copyToChannel(samples, 0);
+      this.game.cache.audio.add(soundKey(id), buffer);
+    }
+    if (this.settings.musicOn && this.wantedTrack === id) this.playWantedTrack();
   }
 
   /** Keeps one of the long-lived loops on `id`: the one before fades out, the new one fades in. null: silence. */
   private loop(channel: 'ambience' | 'music', id: string | null, volume: number): void {
     if ((this.looped[channel]?.id ?? null) === id) return;
     const before = this.looped[channel];
-    if (before) this.fade(before.sound, 0, true);
+    // A track that fades out is thrown away with its sound: it is made again if the hydra comes back.
+    if (before) this.fade(before.sound, 0, true, channel === 'music' ? before.id : undefined);
     this.looped[channel] = null;
     if (id === null || !this.game.cache.audio.exists(soundKey(id))) return;
     try {
@@ -89,7 +160,7 @@ export class SoundBoard {
   }
 
   /** Slides a sound's own volume to `to`; when `thenEnd`, it is thrown away once silent. */
-  private fade(sound: Phaser.Sound.BaseSound, to: number, thenEnd: boolean): void {
+  private fade(sound: Phaser.Sound.BaseSound, to: number, thenEnd: boolean, thenForget?: string): void {
     if (sound instanceof Phaser.Sound.WebAudioSound) {
       const gain = sound.volumeNode.gain;
       const now = (this.game.sound as Phaser.Sound.WebAudioSoundManager).context.currentTime;
@@ -100,7 +171,11 @@ export class SoundBoard {
       sound.setVolume(to);
     }
     // Real time, not the game's: the sound fades even while the game is paused or the scene is gone.
-    if (thenEnd) setTimeout(() => sound.destroy(), AMBIENCE_FADE_SECONDS * 1000 + 100);
+    if (thenEnd)
+      setTimeout(() => {
+        sound.destroy();
+        if (thenForget !== undefined && this.looped.music?.id !== thenForget && this.wantedTrack !== thenForget) this.game.cache.audio.remove(soundKey(thenForget));
+      }, AMBIENCE_FADE_SECONDS * 1000 + 100);
   }
 
   setVolume(volume: number): void {
@@ -121,16 +196,14 @@ export class SoundBoard {
     this.game.sound.mute = this.settings.muted;
   }
 
-  /** Every sound without a file is made from its recipe, as a Web Audio buffer in Phaser's audio cache. */
+  /** Every sound without a file is made from its recipe, as a Web Audio buffer in Phaser's audio cache; music waits until it is needed. */
   private makeMissing(): void {
     const manager = this.game.sound;
     if (!(manager instanceof Phaser.Sound.WebAudioSoundManager)) return;
     const context = manager.context;
     for (const [id, sound] of Object.entries(this.data.sounds)) {
-      if (this.game.cache.audio.exists(soundKey(id))) continue;
-      // A track's notes (src/audio/music.ts) become ordinary layers next to the ones it spells out.
-      const layers = sound.notes ? [...sound.layers, ...noteLayers(sound.notes, sound.beatSeconds ?? 0.5)] : sound.layers;
-      const samples = renderSound({ layers, volume: sound.volume, loop: sound.loop ?? false }, context.sampleRate);
+      if (sound.notes || this.game.cache.audio.exists(soundKey(id))) continue;
+      const samples = renderSound(trackRecipe(sound), context.sampleRate);
       const buffer = context.createBuffer(1, samples.length, context.sampleRate);
       buffer.copyToChannel(samples, 0);
       this.game.cache.audio.add(soundKey(id), buffer);

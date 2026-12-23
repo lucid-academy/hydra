@@ -27,7 +27,7 @@ export class TitleScene extends Phaser.Scene {
     const { data } = getContext(this);
     const { palette, text } = data;
     const words = text.lineages;
-    setAmbience(this, null);
+    setAmbience(this, 'title');
     const { width } = SCREEN;
     const keeper = lineages(this);
     fitScreenCamera(this);
