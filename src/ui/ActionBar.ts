@@ -32,7 +32,7 @@ export const ACTION_BAR = {
   /** Centre of the rightmost medallion, and the step between medallions. */
   rightX: 527,
   y: 334,
-  step: 31,
+  step: 34,
   radius: 13,
   labelY: 349,
   /** The plate texture for a medallion is this big (room for the rim's shadow). */
@@ -308,7 +308,7 @@ function halo(scene: Phaser.Scene): Phaser.GameObjects.Image {
 }
 
 /** Width of the serpent's plate: from the mushrooms at its tail to its head at End Turn. */
-const SERPENT = { width: 186, height: 30 } as const;
+const SERPENT = { width: 208, height: 36 } as const;
 
 /**
  * The bronze serpent the medallions hang on: a tapering, scaled body that weaves under them, its tail curled among
@@ -318,12 +318,12 @@ function serpent(scene: Phaser.Scene): Phaser.GameObjects.Image {
   const { width } = SERPENT;
   return plate(scene, 'act_serpent', SERPENT.width, SERPENT.height, (c) => {
     const left = -width / 2 + 10;
-    const right = width / 2 - 14;
+    const right = width / 2 - 20;
     const point = (t: number): { x: number; y: number; w: number } => {
       const x = left + (right - left) * t;
       // Weaves down between the medallions and up under them; flatter towards the head.
       const y = Math.sin(t * Math.PI * 5 + 0.4) * 2.6 * (1 - t * 0.5) - t * 3;
-      return { x, y, w: 0.8 + t * 4.2 };
+      return { x, y, w: 1 + t * 5.4 };
     };
     // Shadow, then the body in tapering pieces, then a lit edge and the scales.
     const steps = 120;
@@ -372,14 +372,15 @@ function serpent(scene: Phaser.Scene): Phaser.GameObjects.Image {
     c.arc(tail.x - 1.5, tail.y + 1.5, 1.8, -0.2, Math.PI * 1.4);
     c.stroke();
     for (const [x, y, s] of [
-      [-6, 5, 1],
-      [-1, 7, 0.75],
-      [-9.5, 8, 0.6],
+      [-5, 7, 1.6],
+      [1, 9, 1.15],
+      [-10, 10, 0.9],
     ] as const) mushroom(c, left + x, y, s);
     // The head, jaws open to the right, a green eye.
     const neck = point(1);
     c.save();
     c.translate(neck.x + 1, neck.y);
+    c.scale(1.45, 1.45);
     const head = c.createLinearGradient(0, -4, 0, 4);
     head.addColorStop(0, '#f5cf80');
     head.addColorStop(0.5, '#a3642a');
@@ -391,6 +392,9 @@ function serpent(scene: Phaser.Scene): Phaser.GameObjects.Image {
     c.strokeStyle = gilt(c, -6, 4);
     c.lineWidth = 0.4;
     c.stroke(new Path2D('M-2 -3.2 C2 -6.6 7 -6 11 -3.6 L13.6 -2.6 L8 -1.6 L13 0.8 L10 2.4 C6 4.4 1 3.4 -2 2.2 Z'));
+    // Two horns swept back, as on the cover's heads.
+    c.fillStyle = '#6b3a16';
+    c.fill(new Path2D('M2.5 -4.6 L-3.2 -8.4 L0.6 -4 Z M5 -5.2 L1.4 -9.6 L3.6 -4.8 Z'));
     c.fillStyle = '#fff6d8';
     c.fill(new Path2D('M9.2 -2 L9.8 -0.9 L10.4 -2.2 Z M9.4 0.6 L10 -0.6 L10.6 0.7 Z'));
     c.shadowColor = GLOW;

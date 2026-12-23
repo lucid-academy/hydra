@@ -17,7 +17,7 @@ const PANEL = { width: 220, height: 150 } as const;
 /** The map's view button adds a row. */
 const VIEW_ROW = 24;
 /** The test-only row of depth levels (balance.json testTools) adds this much. */
-const LEVELS_ROW = 40;
+const LEVELS_ROW = 12;
 const LEVEL_BUTTON = { width: 26, height: 18, gap: 4 } as const;
 
 export interface GameMenuOptions {
