@@ -141,6 +141,16 @@ async function stepOntoEvent(page) {
   await page.waitForTimeout(300);
 }
 
+/** Steps onto the curio with this id (it is next to the hydra with ?near=), and waits for its event's panel. */
+async function stepOntoCurio(page, id) {
+  const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+  const target = points.find((p) => p.object === 'curio' && p.id === id);
+  if (!target) throw new Error(`No curio ${id} next to the hydra`);
+  await goTo(page, target);
+  await waitForPanel(page);
+  await page.waitForTimeout(300);
+}
+
 const SHOTS = [
   { name: 'title', query: '?seed=123', viewport: DESKTOP, scene: 'title' },
   { name: 'title-debug', query: '?seed=123&debug=1', viewport: DESKTOP, scene: 'title' },
@@ -313,6 +323,28 @@ const SHOTS = [
     await tapGame(page, after.leave); // Continue: the camera shows the lead
     await page.waitForTimeout(1200);
   } },
+  // Curios (2026-12-23): a glowing thing to look into, its event, and the claw mark it keeps once visited.
+  { name: 'curio-glow', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.waitForTimeout(600);
+  } },
+  { name: 'curio-event', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => stepOntoCurio(page, 'drownedHelmet') },
+  { name: 'curio-visited', query: '?seed=11&scene=map&near=drownedHelmet', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await stepOntoCurio(page, 'drownedHelmet');
+    const panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[0]);
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, after.leave);
+    await page.waitForTimeout(800);
+    // Step off it, to see the mark.
+    await readThrough(page);
+    await page.waitForFunction(() => !window.__hydra.mapBusy?.(), null, { timeout: 15_000 });
+    await moveFarthest(page);
+    await readThrough(page);
+    await page.waitForTimeout(600);
+  } },
+  { name: 'place-visit-event', query: '?seed=11&scene=map&near=drownedChapel', viewport: DESKTOP, scene: 'map', act: async (page) => stepOntoPlace(page, 'drownedChapel') },
   // M5 thresholds of the story: the Sealed Door (a step of "The Silent Song") and a tunnel the Cinderkin melt.
   { name: 'sealed-door', query: '?seed=123&scene=map&near=sealedDoor', viewport: DESKTOP, scene: 'map', act: async (page) => tapThreshold(page, 'sealedDoor') },
   { name: 'sealed-door-open', query: '?seed=123&scene=map&near=sealedDoor&flags=hushedSongHeard', viewport: DESKTOP, scene: 'map', act: async (page) => {

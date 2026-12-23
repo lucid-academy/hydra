@@ -16,7 +16,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { encountersRevealed, hiddenUnlessWithin, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -42,6 +42,7 @@ import { lineages } from './LineageKeeper';
 import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
 import { SceneKey } from './sceneKeys';
+import { MapInterest } from './mapInterest';
 import { HD_DENSITY, pageScale, pinnedToScreen, useDensity, viewScale } from './view';
 import { FONT } from '../ui/fonts';
 import { playCue, setAmbience, soundBoard } from '../audio/SoundBoard';
@@ -83,6 +84,8 @@ let playerZoom: number | null = null;
 const REMEMBERED_TINT = 0x808080;
 /** A shrine that has given its blessing, remains already searched. */
 const SPENT_TINT = 0x5a5a5a;
+/** Size of a curio's picture on the map unless curios.json says (like a story prop among the scenery). */
+const CURIO_SCALE = 0.62;
 /** Encounters the mycelium tells about, out of sight: drawn faint, in its colour. */
 const WHISPERED_TINT = 0xc89ad8;
 const WHISPERED_ALPHA = 0.55;
@@ -302,6 +305,8 @@ export class MapScene extends Phaser.Scene {
   /** The hydra's pose in her walk (legs, nod), for the idle animation to draw; STANDING when still. */
   private gait: GaitPose = STANDING;
   private tracks!: TrackMarks;
+  /** Glow round what gives something, a claw mark on what the hydra has used up. */
+  private interest!: MapInterest;
   /** How much bigger the hydra and the things worth finding are drawn now (the Far view grows them). */
   private iconScale = 1;
   /** The Big World pictures each biome has, as found when the map was drawn. */
@@ -358,6 +363,7 @@ export class MapScene extends Phaser.Scene {
       this.scene.start(SceneKey.Generation);
       return;
     }
+    this.interest = new MapInterest(this);
     const { near, reveal, say, vista, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
     if (firstTime && surface) this.run.surfaceForTest();
     if (firstTime && !surface && getContext(this).params.depth !== null) this.run.depthForTest(getContext(this).params.depth!);
@@ -764,6 +770,13 @@ export class MapScene extends Phaser.Scene {
         return `map_settlement_${object.settlementId}`;
       case 'find':
         return object.looted ? null : 'map_find';
+      case 'curio': {
+        // One of its biome's pictures (curios.json), as `sheet:frame`.
+        const curio = getContext(this).data.curios.curios[object.curioId];
+        if (!curio) return null;
+        const sheet = `map_props_${curio.biome}`;
+        return hasPicture(this, getContext(this).data, sheet) ? `${sheet}:${curio.picture - 1}` : 'map_event';
+      }
       case 'passage':
         // Up here a Passage is a crack in the ground; below, a shaft of light from one.
         return this.onSurface ? 'map_passage_down' : 'map_passage';
@@ -807,7 +820,9 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
-    view.object = this.add.image(x, feet, key).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
+    const [texture, frame] = key.includes(':') ? [key.slice(0, key.indexOf(':')), Number(key.slice(key.indexOf(':') + 1))] : [key, undefined];
+    view.object = this.add.image(x, feet, texture, frame).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
+    if (object.kind === 'curio') view.object.setData('scale', getContext(this).data.curios.curios[object.curioId]?.scale ?? CURIO_SCALE);
     // A closed threshold fills its hex, so it has no shadow of its own.
     if (object.kind !== 'threshold') view.objectShadows.push(this.contactShadow(x, feet, view.object.displayWidth));
     if (object.kind === 'place') {
@@ -899,7 +914,7 @@ export class MapScene extends Phaser.Scene {
       for (const glow of view.propGlows) glow.image.setVisible(known).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
 
       const object = view.tile.object;
-      const spent = (object?.kind === 'shrine' && object.used) || (object?.kind === 'remains' && object.looted);
+      const spent = (object?.kind === 'shrine' && object.used) || (object?.kind === 'remains' && object.looted) || (object?.kind === 'curio' && object.done);
       view.whispered = false;
       if (view.object) {
         // The mycelium tells where the Order's people are, even out of sight.
@@ -912,6 +927,7 @@ export class MapScene extends Phaser.Scene {
           .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : tint)
           .setAlpha(ghost ? WHISPERED_ALPHA : 1);
       }
+      this.interest.sync(key, view.object, interestOf(object, this.run.rules), known && (view.object?.visible ?? false) && !view.whispered);
       for (const extra of view.objectExtras) extra.setVisible(known).setTint(tint);
       for (const shadow of view.objectShadows) shadow.setVisible(known);
       for (const glow of view.objectGlows) glow.image.setVisible(known && !spent).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
@@ -978,7 +994,7 @@ export class MapScene extends Phaser.Scene {
       if (!object || !view.object?.visible) continue;
       if ((object.kind === 'place' || object.kind === 'castle' || object.kind === 'settlement') && view.object.height >= SEE_THROUGH.minHeight) tall.push(view.object);
       else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' ||
-        object.kind === 'event' || object.kind === 'muck' || object.kind === 'moisture' || object.kind === 'hoard' ||
+        object.kind === 'event' || object.kind === 'curio' || object.kind === 'muck' || object.kind === 'moisture' || object.kind === 'hoard' ||
         (object.kind === 'remains' && !object.looted) || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
     }
     const protectedAreas = behind.map((image) => ({ image, bounds: image.getBounds(), depth: image.depth }));
@@ -1587,6 +1603,7 @@ export class MapScene extends Phaser.Scene {
     if (this.zoomGoal) this.glideZoom(delta);
     this.idle(delta, this.gait);
     this.tracks.update(delta);
+    this.interest.update(delta);
     this.life?.update(delta);
     this.cullOffScreen(false);
   }
@@ -1628,6 +1645,7 @@ export class MapScene extends Phaser.Scene {
       for (const glow of hexView.propGlows) glow.image.cameraFilter = filter;
       for (const glow of hexView.objectGlows) glow.image.cameraFilter = filter;
       if (hexView.object) hexView.object.cameraFilter = filter;
+      this.interest.cull(key, filter);
     }
   }
 
@@ -1743,8 +1761,9 @@ export class MapScene extends Phaser.Scene {
   private growObject(view: HexView): void {
     const image = view.object;
     if (!image) return;
-    const scale = mapObjectScale(image.texture.key, this.iconScale);
+    const scale = mapObjectScale(image.texture.key, this.iconScale) * ((image.getData('scale') as number | undefined) ?? 1);
     image.setScale(scale);
+    this.interest.follow(hexKey(view.tile.hex));
     for (const extra of view.objectExtras) extra.setScale(mapObjectScale(extra.texture.key, this.iconScale));
     for (const glow of view.objectGlows) glow.image.setPosition(image.x + glow.dx * scale, image.y - glow.height * scale);
   }
@@ -2009,7 +2028,7 @@ export class MapScene extends Phaser.Scene {
           cost,
           encounter: object?.kind === 'encounter',
           object: object?.kind ?? null,
-          id: object?.kind === 'place' ? object.placeId : object?.kind === 'threshold' ? object.thresholdId : null,
+          id: object?.kind === 'place' ? object.placeId : object?.kind === 'threshold' ? object.thresholdId : object?.kind === 'curio' ? object.curioId : null,
           unexploredNear,
         };
       });

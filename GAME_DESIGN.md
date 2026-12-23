@@ -170,6 +170,7 @@ Zasięg wzroku zmieniają klasy głów, przypadłości, mutacje, kapliczki i noc
 - **Spell Cache:** zaklęcie, czyli umiejętność aktywna.
 - **Resource:** złoża Muck, źródła Moisture. W ślepych zaułkach bywa podwójne złoże (**Rich Deposit**).
 - **Remains:** zwłoki w ślepym zaułku, trochę łupu i jedno zdanie.
+- **Curio** (prośba Piotra z 2026-12-23, wartości robocze `TODO(design)`): przedmiot z grafik biomu (hełm, urna, wózek, purchawka), z którym można coś zrobić. Wejście otwiera jego event (`curios.json`, `events.json`), raz; potem zostaje na mapie, przygaszony, ze znakiem pazurów. Landmarki i miejsca bez akcji dają event przy pierwszej wizycie (`visitEvent` w `world.json`). Wszystko, co coś daje, ma delikatną poświatę wokół konturu; zwykła sceneria jej nie ma.
 - **Guarded Hoard:** zapas zasobów w ślepym zaułku, a przed nim spotkanie.
 - **Location:** miejsce z własną zasadą: landmark, lokacja biomu albo rzadkie miejsce (§9).
 - **Nest Site:** miejsce pod komnatę leża.
