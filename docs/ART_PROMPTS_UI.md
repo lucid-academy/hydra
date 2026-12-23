@@ -149,3 +149,45 @@ A flat rectangular stone tablet seen straight on, its corners cut at 45 degrees:
 [stały blok stylu v2]
 A long horizontal strip of dark teal enamel, faintly lit from above, with a thin old-gold edge along the bottom. Seamless: the left and right ends must join without a visible seam. Nothing else on it.
 ```
+
+## Drzewka talentów: The Flesh i The Song (2026-12-23)
+
+Dwa ekrany drzewek (GAME_DESIGN.md §12.1, klawisz T albo spiralna pieczęć obok Menu). Gra rysuje je teraz w kodzie: tło, węzły i linie. Od Astry potrzebne są tylko **tła** obu stron i mała pieczęć. Węzły (bąble mięsa, gwiazdy i kółka pieśni) i napisy gra rysuje sama na wierzchu, więc tło nie może mieć napisów ani wyraźnych kształtów w miejscach węzłów.
+
+Po przyjściu plików: dopisać klucze do `src/assets/manifest.json` (rozmiary z tabeli). `plate()` w `src/ui/metalwork.ts` pokaże wtedy obrazek zamiast rysunku z kodu, bez innych zmian.
+
+| Plik | W grze (jednostki ekranu) | Płótno | Co to jest |
+|---|---|---|---|
+| `ui_talents_flesh.png` | 608×326 | 1536×824 | Tło strony The Flesh: żywe mięso z żyłami |
+| `ui_talents_song.png` | 608×326 | 1536×824 | Tło strony The Song: fioletowa noc ze świecącą spiralą |
+| `ui_seal_talents.png` | 20×20 | 1024×1024 | Mała pieczęć otwierająca drzewka: zwinięta spirala |
+
+Wspólny blok dla obu teł (zamiast `[blok pieczęci]`):
+
+```text
+Interface background, not a map object: seen straight on, flat, no perspective, no ground and no cast shadow; ignore the camera angle of the style block. A wide rounded-rectangle panel that fills the whole canvas edge to edge (no magenta margin inside the rounded corners except at the four corners themselves). No text, no letters, no symbols, no frame ornaments on the left two thirds, because the game draws its own nodes and words on top; keep the left two thirds calm and dark in the middle, and let detail gather at the edges and in the right third.
+```
+
+### `ui_talents_flesh.png`
+
+```text
+[stały blok stylu v2]
+[wspólny blok tła drzewek]
+Raw living flesh seen up close, like the inside of a great serpent-beast in a dark swamp: deep wet crimson and maroon meat (#2a0b12 to #4a1620) with darker veins (#5a1a28) branching up from the bottom edge like roots, fine pores and flecks of pale fat, a slick wet sheen from the upper left. Three thicker sinews rise from the bottom edge at about one sixth, one half and five sixths of the left two thirds of the panel, fading out before the top. A thin rim of dark scaly hide (bronze-green, #3a2a14) along the panel's edge. Grotesque and organic, like the evolution chambers of an insect-swarm, but dark and quiet, not gory: no blood splashes, no eyes, no teeth.
+```
+
+### `ui_talents_song.png`
+
+```text
+[stały blok stylu v2]
+[wspólny blok tła drzewek]
+A deep violet night (#0d0a18) with a faint glowing coil of sound in it: a thin Archimedean spiral of pale lavender light (#c9b8ff), three and a bit turns, wound around a point one third of the way in from the left edge and a little below the middle. The spiral glows softly, like breath on cold glass, brightest at its centre. Tiny motes of pale light drift in the dark like dust in a sunbeam. In the far right third, very faint carvings of the Hushed: long thin figures with open mouths standing round a coiled shape, almost invisible, like a fresco in the dark. Mystical, calm, cold; no bright colours other than the lavender glow.
+```
+
+### `ui_seal_talents.png`
+
+```text
+[stały blok stylu v2]
+[blok pieczęci]
+A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc: a single coiled spiral, like a sleeping serpent seen from above, its tail at the centre.
+```

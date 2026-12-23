@@ -27,6 +27,9 @@
 //   ?heads=strangler,lantern,tender  with ?scene=battle: the test battle's heads, by class (heads.json)
 //   ?level=3      with ?scene=battle: the test battle's heads are this level
 //   ?mutations=eelSpined,restless  with ?scene=map: the hydra has these mutations (mutations.json), as if gained
+//   ?talents=song  with ?scene=map: the talent trees open at the start on that page (flesh or song); ?verses=stillWater,hum
+//                 the hydra knows these verses, ?resonance=12 has this much Resonance and this many Bones, and has
+//                 meditated deep enough for every ring
 //   ?ults=1       ultimate skills (key E) can be used in battle
 //   ?surface=1    with ?scene=map: the hydra starts up on the surface, on the first Passage (with ?near=, next to
 //                 the nearest of that kind up there: flameShrine, castle, settlement, find...); with ?scene=battle:
@@ -91,6 +94,11 @@ export interface UrlParams {
   level: number | null;
   /** With scene=map: mutations the hydra has (empty = her own). */
   mutations: string[];
+  /** With scene=map: the talent trees open on this page at the start. */
+  talents: 'flesh' | 'song' | null;
+  /** With scene=map: verses she knows, and Resonance (and Bones) she has. */
+  verses: string[];
+  resonance: number | null;
   /** Ultimate skills can be used in battle. */
   ults: boolean;
   /** Start on the surface. */
@@ -144,6 +152,9 @@ export function parseUrlParams(search: string): UrlParams {
     heads: (params.get('heads') ?? '').split(',').map((h) => h.trim()).filter((h) => h !== ''),
     level: positive('level') === null ? null : Math.floor(positive('level')!),
     mutations: list('mutations'),
+    talents: params.get('talents') === 'flesh' || params.get('talents') === 'song' ? (params.get('talents') as 'flesh' | 'song') : null,
+    verses: list('verses'),
+    resonance: positive('resonance') === null ? null : Math.floor(positive('resonance')!),
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
     depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 6 ? Number(params.get('depth')) : null,
@@ -180,6 +191,9 @@ export function testUrl(params: UrlParams): boolean {
     params.heads.length > 0 ||
     params.level !== null ||
     params.mutations.length > 0 ||
+    params.talents !== null ||
+    params.verses.length > 0 ||
+    params.resonance !== null ||
     params.ults ||
     params.surface ||
     params.depth !== null ||

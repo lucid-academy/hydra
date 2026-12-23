@@ -28,6 +28,9 @@ import {
   levelOf,
   jumpToLevelForTest,
   meditate,
+  evolve,
+  learnVerse,
+  talentsOf,
   waitTurn,
   lookAround,
   mapOf,
@@ -197,6 +200,28 @@ export class RunController extends Phaser.Events.EventEmitter {
   }
 
   /** Meditate: the Serpent speaks, she heals a little more, and the turn ends (stillness.ts). */
+  /** The Flesh: a form, in the lair (GAME_DESIGN.md §12.1). */
+  evolve(formId: string): void {
+    this.publish(evolve(this.state, this.rules, formId));
+  }
+
+  /** Test URLs: verses she knows, and Resonance and Bones; deep enough for every ring. */
+  songForTest(verses: readonly string[], resonance: number | null): void {
+    const song = talentsOf(this.state);
+    song.verses = [...new Set([...song.verses, ...verses])];
+    song.resonantDepth = 6;
+    if (resonance !== null) {
+      song.resonance = resonance;
+      this.state.resources.bones = resonance;
+    }
+    this.emit('changed');
+  }
+
+  /** The Song: a verse. */
+  learnVerse(verseId: string): void {
+    this.publish(learnVerse(this.state, this.rules, verseId));
+  }
+
   meditate(): void {
     this.publish(meditate(this.state, this.rules));
   }

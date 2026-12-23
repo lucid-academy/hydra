@@ -172,6 +172,19 @@ export const SEAL_ICONS = {
       c.stroke();
     }
   },
+  /** A coiled spiral: the talent trees (the Song's shape). */
+  talents: (c: Ink) => {
+    c.lineWidth = 1.3;
+    c.beginPath();
+    for (let t = 0; t <= Math.PI * 5; t += 0.15) {
+      const r = (t / (Math.PI * 5)) * 5.5;
+      const x = r * Math.cos(t);
+      const y = r * Math.sin(t);
+      if (t === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.stroke();
+  },
 };
 
 function magnifier(c: Ink, plus: boolean): void {

@@ -659,3 +659,13 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | `codex_depthsMap` (awaiting redraw) | 384×512 | 768×1024 | 1 |
 | [`codex_ninefoldProphecy`](../public/images/codex_ninefoldProphecy.png) | 384×512 | 768×1024 | 1 |
 | `codex_oneCoilTract` (awaiting picture) | 384×512 | 768×1024 | 1 |
+
+## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
+
+Drawn in code until art comes (`src/ui/TalentScreen.ts`, through `plate()`); prompts in `docs/ART_PROMPTS_UI.md`. Add the keys to the manifest when the files arrive.
+
+| Key | Size (units) | File pixels | Anchor | Frames | Background |
+|---|---|---|---|---|---|
+| `ui_talents_flesh` | 608×326 | 1216×652 | centre, at (320, 185) on screen | 1 | opaque panel, rounded corners on magenta |
+| `ui_talents_song` | 608×326 | 1216×652 | centre, at (320, 185); the spiral's middle at 198, 180 from the panel's top left | 1 | opaque panel, rounded corners on magenta |
+| `ui_seal_talents` | 20×20 | 40×40 | centre | 1 | magenta |
