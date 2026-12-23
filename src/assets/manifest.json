@@ -354,6 +354,7 @@
     "map_clump_hushedRuins_houses": { "file": "images/map_clump_hushedRuins_houses.png", "width": 64, "height": 56 },
     "map_landmark_hushedRuins": { "file": "images/map_landmark_hushedRuins.png", "width": 88, "height": 96 },
     "discovery_hushedRuins": { "file": "images/discovery_hushedRuins.png", "width": 640, "height": 240 },
+    "discovery_songChannels": { "file": "images/discovery_songChannels.png", "width": 640, "height": 360 },
     "map_place_hushedMask": { "file": "images/map_place_hushedMask.png", "width": 24, "height": 28 },
     "map_place_quietRoom": { "file": "images/map_place_quietRoom.png", "width": 40, "height": 36 },
     "codex_cinderkinAnatomy": { "file": "images/codex_cinderkinAnatomy.png", "width": 384, "height": 512 },
@@ -363,15 +364,15 @@
     "codex_depthsMap": { "file": null, "width": 384, "height": 512 },
     "codex_oneCoilTract": { "file": null, "width": 384, "height": 512 },
     "codex_ninefoldProphecy": { "file": "images/codex_ninefoldProphecy.png", "width": 384, "height": 512 },
-    "ui_seal_goOn": { "file": null, "width": 30, "height": 30 },
-    "ui_seal_wait": { "file": null, "width": 30, "height": 30 },
-    "ui_seal_meditate": { "file": null, "width": 30, "height": 30 },
-    "ui_seal_lair": { "file": null, "width": 30, "height": 30 },
-    "ui_seal_find": { "file": null, "width": 30, "height": 30 },
-    "ui_seal_endTurn": { "file": null, "width": 58, "height": 58 },
-    "ui_seal_menu": { "file": null, "width": 26, "height": 26 },
-    "ui_seal_zoomIn": { "file": null, "width": 28, "height": 28 },
-    "ui_seal_zoomOut": { "file": null, "width": 28, "height": 28 },
-    "ui_ring": { "file": null, "width": 136, "height": 136 }
+    "ui_seal_goOn": { "file": "images/ui_seal_goOn.png", "width": 30, "height": 30 },
+    "ui_seal_wait": { "file": "images/ui_seal_wait.png", "width": 30, "height": 30 },
+    "ui_seal_meditate": { "file": "images/ui_seal_meditate.png", "width": 30, "height": 30 },
+    "ui_seal_lair": { "file": "images/ui_seal_lair.png", "width": 30, "height": 30 },
+    "ui_seal_find": { "file": "images/ui_seal_find.png", "width": 30, "height": 30 },
+    "ui_seal_endTurn": { "file": "images/ui_seal_endTurn.png", "width": 58, "height": 58 },
+    "ui_seal_menu": { "file": "images/ui_seal_menu.png", "width": 26, "height": 26 },
+    "ui_seal_zoomIn": { "file": "images/ui_seal_zoomIn.png", "width": 28, "height": 28 },
+    "ui_seal_zoomOut": { "file": "images/ui_seal_zoomOut.png", "width": 28, "height": 28 },
+    "ui_ring": { "file": "images/ui_ring.png", "width": 136, "height": 136 }
   }
 }
