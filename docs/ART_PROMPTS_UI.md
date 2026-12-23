@@ -1,6 +1,8 @@
 # Prompty do interfejsu: okrągłe pieczęcie (dla Astry)
 
-Interfejs na mapie jest okrągły jak stara pieczęć: przyciski akcji, End Turn, Menu, zoom i licznik głów. Na razie gra rysuje je w kodzie. Gdy przyjdzie obrazek pod tym samym kluczem, gra pokaże obrazek zamiast rysunku, bez zmian w kodzie.
+Interfejs na mapie jest okrągły jak stara pieczęć. End Turn to duża pieczęć w prawym dolnym rogu, a pozostałe przyciski leżą na łuku wokół niej, zwarcie, jak w Heroes VII. Obok rząd małych portretów głów: aktywne podświetlone, pozostałe wyszarzone.
+
+Zmiany z 2026-12-23 po uwagach Piotra: zamiast węża pod przyciskami jest pierścień `ui_ring.png` wokół End Turn; End Turn dostał małą klepsydrę; licznik głów to teraz małe portrety (z obecnych portretów głów) w ramce `ui_head_frame.png`, a szyja, tarcza i środek licznika odpadły. Na razie gra rysuje je w kodzie. Gdy przyjdzie obrazek pod tym samym kluczem, gra pokaże obrazek zamiast rysunku, bez zmian w kodzie.
 
 Klimat: starożytna pieczęć z Ameryki Południowej i Mezoameryki (rzeźbiony kamień z Chavín, złoto Moche, schodkowy meander, schodkowy krzyż Inków, pierzasty wąż), ale w barwach Hydry: zielononiebieska emalia jak jadeit, stare złoto, obsydian, bladozielona poświata.
 
@@ -18,13 +20,11 @@ Klimat: starożytna pieczęć z Ameryki Południowej i Mezoameryki (rzeźbiony k
 | `ui_seal_meditate.png` | 32×32 | Meditate: zwinięty wąż, spirala |
 | `ui_seal_lair.png` | 32×32 | Lair: jama w błocie z dwoma jajami |
 | `ui_seal_find.png` | 32×32 | Find: trzy szyje z jednego ciała |
-| `ui_seal_endTurn.png` | 54×54 | End Turn: duża pieczęć, środek pusty (gra pisze tam END TURN) |
+| `ui_seal_endTurn.png` | 54×54 | End Turn: duża pieczęć z małą klepsydrą, pod nią miejsce na napis END TURN |
 | `ui_seal_menu.png` | 26×26 | Menu: trzy poziome kreski |
 | `ui_seal_zoomIn.png` / `ui_seal_zoomOut.png` | 28×28 | Lupa z plusem / z minusem |
-| `ui_serpent.png` | 208×36 | Wąż, na którym wiszą pieczęcie |
-| `ui_headcounter.png` | 62×62 | Tarcza licznika głów |
-| `ui_headcounter_neck.png` | 8×12 | Jedna szyja z głową, w szarościach (gra ją koloruje) |
-| `ui_headcounter_boss.png` | 18×18 | Mały środek licznika (gra pisze w nim liczbę głów) |
+| `ui_ring.png` | 136×136 | Pierścień zwiniętego węża wokół End Turn, na którym leżą pieczęcie |
+| `ui_head_frame.png` | 22×22 | Mała złota ramka portretu głowy (środek pusty) |
 
 ## Blok pieczęci
 
@@ -80,7 +80,7 @@ three serpent necks rising from one body, like a trident, each ending in a small
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-The largest seal of the interface, on a 1024 by 1024 canvas: a wide gold rim with a deep band of stepped fret meander all around, and inside it a gold serpent biting its own tail (an ouroboros) forming a ring close to the rim, its head at the top. The middle of the disc, inside the serpent ring, stays plain dark teal enamel with nothing on it: the game writes the words END TURN there. Slightly more ornate and important than the other seals, like the great seal of a temple.
+The largest seal of the interface, on a 1024 by 1024 canvas: a wide gold rim with a deep band of stepped fret meander all around, and inside it a gold serpent biting its own tail (an ouroboros) forming a ring close to the rim, its head at the top. Inside the serpent ring, in the upper half of the disc, a small hourglass of gold and jade with glowing green sand running down. The lower half of the disc, below the hourglass, stays plain dark teal enamel with nothing on it: the game writes the words END TURN there. Slightly more ornate and important than the other seals, like the great seal of a temple.
 ```
 
 ## Małe pieczęcie (Menu 26×26, zoom 28×28, płótno 1024×1024)
@@ -104,33 +104,33 @@ A small round seal on a 1024 by 1024 canvas, the rim thinner and without the fre
 The same seal as the zoom-in one, identical in every way, except the lens holds a minus sign instead of a plus.
 ```
 
-## `ui_serpent.png` (208×36 w grze, płótno 1536×264)
+## `ui_ring.png` (136×136 w grze, płótno 1024×1024)
+
+Gra kładzie go środkiem na End Turn. Widać głównie jego lewą górną ćwiartkę, bo reszta wychodzi poza ekran, a na nim leżą małe pieczęcie.
 
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-A long, thin serpent body lying horizontally across a 1536 by 264 canvas, for a row of round buttons to hang on: bronze and old gold scales (#f0c36e highlights, #9a5a24 mid, #3a1f0e shadow), weaving gently up and down in a low wave, thickest at the right and tapering to a thin tail at the left. The tail curls round a small cluster of three glowing swamp mushrooms with pale yellow-green caps. At the right end a serpent head in profile facing right, jaws slightly open, a small green-glowing eye, two short horns swept back; the head may be partly hidden in the game, so keep it compact. Seen straight on, like a carved relief on a temple lintel; no ground.
+A large round frame on a 1024 by 1024 canvas, for a cluster of round buttons laid around a central seal: a thick bronze-and-gold serpent coiled into a full circle, its body a ring about one eighth of the canvas wide, centred, with the stepped fret meander carved along its back. The serpent's scales are old bronze and gold (#f0c36e highlights, #9a5a24 mid, #3a1f0e shadow); its head rests on its own tail at the top right, small, eye glowing green. Wisps of pale mist (#a9b8a8) curl over the coil, and a few small glowing swamp mushrooms with pale yellow-green caps grow from it at the left. The whole middle inside the ring is flat magenta (it is a hole: the big seal sits there), and so is everything outside the ring. Seen straight on, like a carved relief; no ground.
 ```
 
 ## Licznik głów
 
-Gra pokazuje wszystkie miejsca na głowy hydry (do 9). Szyje wychodzą z środka tarczy jak promienie. Głowy, które hydra ma, mają kolor swojej klasy, przypalone kikuty są zwęglone, a puste miejsca wyszarzone. Kolory nakłada gra, dlatego szyja musi być w szarościach.
+Gra pokazuje wszystkie miejsca na głowy hydry (do 9) jako rząd małych okrągłych portretów, ciasno obok siebie. Portrety bierze z obecnych portretów głów (`portraits/<klasa>.png`), więc nowe obrazki nie są konieczne. Głowy, które hydra ma, są w kolorze i podświetlone, kikuty przyciemnione na czerwono, puste miejsca szare. Kliknięcie głowy pokazuje jej imię, klasę, poziom i HP.
 
-### `ui_headcounter.png` (62×62 w grze, płótno 1024×1024)
+### `ui_head_frame.png` (22×22 w grze, płótno 512×512)
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-A round seal on a 1024 by 1024 canvas, the rim thinner and without the fret band: the face of a counter for the heads of a hydra. The enamel is darker than on the buttons (#061415 to #123937), with very faint carved lines radiating from the middle like nine spokes or nine necks, and in the very middle a small round recess. Nothing else on it: the game draws the heads and the number on top.
+A small round cameo frame on a 512 by 512 canvas: a ring of old gold about one tenth of the canvas wide, with tiny stepped frets and a small serpent-scale notch at the top. The whole inside of the ring is flat magenta (a hole: a portrait shows through it), and so is everything outside.
 ```
-### `ui_headcounter_neck.png` (8×12 w grze, płótno 512×768)
+
+### Opcjonalnie później: `ui_head_<klasa>.png` (18×18 w grze, płótno 512×512)
+
+Jeśli portrety okażą się za drobne w tak małym kółku, Astra może narysować osobne małe głowy, po jednej na klasę (biter, acidSpitter, mistBreather, screamer, glutton, spare, strangler, tender, lantern), na podstawie portretu tej klasy dołączonego do promptu:
+
 ```text
 [stały blok stylu v2]
 [blok pieczęci]
-A single small serpent neck with its head on top, pointing straight up, on a 512 by 768 canvas: the neck rises from the bottom middle edge of the canvas, leaning very slightly, and ends in a head seen from the front with jaws a little open and two eye dots. Drawn ONLY in shades of light grey and white (from #ffffff to #8a8a8a), with black eye dots and a thin dark outline: the game tints it to each head's colour, so no other colour at all.
-```
-### `ui_headcounter_boss.png` (18×18 w grze, płótno 512×512)
-```text
-[stały blok stylu v2]
-[blok pieczęci]
-A tiny round boss on a 512 by 512 canvas: a near-black obsidian disc (#05090a) with a thin old gold rim, smooth and empty in the middle: the game writes the number of heads on it.
+A tiny round icon on a 512 by 512 canvas: the head of the attached hydra head portrait, seen from the front and a little from the side, filling a circle, bold and readable at a very small size, its signature features exaggerated; dark teal enamel behind it inside the circle, magenta outside the circle.
 ```
