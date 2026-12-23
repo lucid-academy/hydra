@@ -9,9 +9,6 @@ import type { HeadRecord } from '../sim/battle';
 import { FONT } from './fonts';
 import { fillText } from './mutationText';
 
-/** The middle of the group on the 640×360 screen: between the hydra's name and the seals round End Turn. */
-export const HEAD_CLUSTER = { x: 446, y: 318 } as const;
-
 /** Faded: a greyer, darker copy of a portrait, made once. */
 const FADE_FILTER = 'grayscale(0.7) brightness(0.62)';
 
@@ -31,11 +28,13 @@ export class HeadCluster {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly data: GameData,
+    /** The middle of the group on the 640×360 screen (the HUD puts it above the minimap, as Songs of Conquest has its heroes). */
+    centre: { x: number; y: number },
     onOpen: (classId: string) => void,
   ) {
     const { cluster } = data.headPages;
-    const left = HEAD_CLUSTER.x - cluster.width / 2;
-    const top = HEAD_CLUSTER.y - cluster.height / 2;
+    const left = centre.x - cluster.width / 2;
+    const top = centre.y - cluster.height / 2;
     for (const place of cluster.heads) {
       const lit = `dialogue_${place.class}`;
       if (!scene.textures.exists(lit)) continue;

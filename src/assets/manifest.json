@@ -373,6 +373,8 @@
     "ui_seal_menu": { "file": "images/ui_seal_menu.png", "width": 26, "height": 26 },
     "ui_seal_zoomIn": { "file": "images/ui_seal_zoomIn.png", "width": 28, "height": 28 },
     "ui_seal_zoomOut": { "file": "images/ui_seal_zoomOut.png", "width": 28, "height": 28 },
-    "ui_ring": { "file": "images/ui_ring.png", "width": 136, "height": 136 }
+    "ui_ring": { "file": "images/ui_ring.png", "width": 136, "height": 136 },
+    "ui_minimap_frame": { "file": "images/ui_minimap_frame.png", "width": 108, "height": 108 },
+    "ui_band_greca": { "file": "images/ui_band_greca.png", "width": 66, "height": 6 }
   }
 }

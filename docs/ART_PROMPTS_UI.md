@@ -118,3 +118,34 @@ A large round frame on a 1024 by 1024 canvas, for a cluster of round buttons lai
 Piotr pokazał wzór: wszystkie 9 głów jako jedna ciasna grupa wyrastająca z jednego miejsca, bez ramek. Gra składa ją sama z portretów głów (`dialogue_<klasa>`, przezroczyste tło): miejsce, wielkość i odbicie każdej głowy są w `src/data/headPages.json` (`cluster`). Głowy, które hydra ma, są w pełnych kolorach, reszta przyćmiona (szarość + ciemniej). Kliknięcie głowy otwiera jej stronę (portret, mocne i słabe strony, umiejętności, combo, stan, nawyk) w kolorze tej głowy (`accent`).
 
 Nowe obrazki nie są do tego potrzebne. Ramka `ui_head_frame` odpadła. Jeśli kiedyś Astra narysuje lepsze portrety głów, wystarczy podmienić pliki `dialogue_<klasa>`; wzór od Piotra leży w `art/concept/heads/hydra-heads-cluster-gemini.jpeg`.
+
+## Reszta interfejsu w stylu pieczęci (2026-12-23, wieczór)
+
+Piotr chciał menu, górny pasek i minimapę w stylu pieczęci Astry. Zrobione bez nowych obrazków:
+
+- **Górny pasek**: ciemna turkusowa emalia (kod) i pod nią złoty pas z meandrem `ui_band_greca`, wycięty z arkusza stylu Astry (`art/raw/v2/ui_band_greca.png`, 10 powtórzeń wzoru, powtarza się bez szwu).
+- **Menu**: panel z emalii w złotej krawędzi (kod), pod tytułem ten sam pas z meandrem, przyciski w złotych oprawach.
+- **Minimapa**: okrągła, w złotej ramce Astry (dawne `ui_head_frame.png`, teraz klucz `ui_minimap_frame`, 108×108).
+- **Pierścień przy End Turn** stoi teraz cały na ekranie. Grzyby i mgła są po stronie rogu ekranu, z dala od pieczęci: `art/raw/v2/ui_ring_corner.png` to kopia pierścienia Astry, z której skrypt zdjął grzyby i mgłę z lewej strony i postawił grzyby po prawej. Oryginał `ui_ring.png` leży nietknięty.
+
+Gdy Astra wróci, warto dorobić te obrazki (każdy zaczyna się od stałego bloku stylu v2 i bloku pieczęci):
+
+### `ui_ring.png` na nowo (136×136 w grze, płótno 1024×1024)
+```text
+[stały blok stylu v2]
+[blok pieczęci]
+The same bronze serpent ring as before, coiled into a full circle, head resting on its tail at the upper right, carved with stepped frets. Glowing yellow-green mushrooms grow ONLY on the lower right part of the coil, and a thin wisp of pale green mist curls ONLY round the lower right. The left half and the top of the ring stay clean: small round buttons will sit there. Inside and outside the ring flat magenta.
+```
+
+### `ui_menu_panel.png` (220×190 w grze, płótno 1024×896; po przyjściu trzeba go podpiąć w `GameMenu.ts`, bo menu ma kilka wysokości)
+```text
+[stały blok stylu v2]
+[blok pieczęci]
+A flat rectangular stone tablet seen straight on, its corners cut at 45 degrees: dark teal enamel face, a thick old-gold rim carved with stepped frets, a small serpent head carved at the top middle of the rim, a tiny stepped fret in each corner. The face is empty (text goes on it). Flat magenta around it.
+```
+
+### `ui_topbar.png` (640×16 w grze, płótno 2048×64, powtarzalny w poziomie)
+```text
+[stały blok stylu v2]
+A long horizontal strip of dark teal enamel, faintly lit from above, with a thin old-gold edge along the bottom. Seamless: the left and right ends must join without a visible seam. Nothing else on it.
+```

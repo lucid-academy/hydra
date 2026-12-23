@@ -31,8 +31,8 @@ export interface ActionWords {
 
 /** Layout in screen units (640×360). */
 export const ACTION_BAR = {
-  /** End Turn: the big seal in the corner, the middle of the arc. */
-  endTurn: { x: 606, y: 326, radius: 26 },
+  /** End Turn: the big seal in the corner, the middle of the arc; far enough in that the whole ring shows (Piotr 2026-12-23). */
+  endTurn: { x: 569, y: 289, radius: 26 },
   /** The small seals: their radius, how far from End Turn's middle, and the arc they lie on (degrees, 180 = left, 270 = up). */
   radius: 12,
   arc: { distance: 56, from: 160, to: 266 },
@@ -130,8 +130,8 @@ export class ActionBar {
   ) {
     this.words = words;
     const { radius, endTurn } = ACTION_BAR;
-    // Mist behind everything, then the serpent ring, then the seals on its coils.
-    mistWisps(scene, endTurn.x - ACTION_BAR.arc.distance - 30, endTurn.x, endTurn.y);
+    // Mist behind everything, on the side away from the seals (the corner), then the serpent ring, then the seals.
+    mistWisps(scene, endTurn.x - 4, endTurn.x + ACTION_BAR.ring / 2 - 14, endTurn.y + ACTION_BAR.arc.distance - 26);
     ring(scene).setPosition(endTurn.x, endTurn.y);
     const hover = (hovered: ActionId | null): void => this.showHint(hovered);
     ACTION_ORDER.forEach((id, i) => {
@@ -339,7 +339,7 @@ function halo(scene: Phaser.Scene, r: number): Phaser.GameObjects.Image {
 
 /**
  * The bronze serpent coiled into a ring round End Turn: the small seals lie on its coils. Its head rests on its tail at
- * the top right; mushrooms glow on it at the left.
+ * the top right; mushrooms glow on it at the right, away from the seals.
  */
 function ring(scene: Phaser.Scene): Phaser.GameObjects.Image {
   const size = ACTION_BAR.ring;
@@ -395,11 +395,11 @@ function ring(scene: Phaser.Scene): Phaser.GameObjects.Image {
     c.arc(2.2, -4.5, 0.9, 0, Math.PI * 2);
     c.fill();
     c.restore();
-    // Mushrooms on the coil at the left.
+    // Mushrooms on the coil at the right, away from the seals.
     for (const [deg, s] of [
-      [196, 1.5],
-      [204, 1.1],
-      [189, 0.9],
+      [16, 1.5],
+      [24, 1.1],
+      [9, 0.9],
     ] as const) {
       const m = (deg * Math.PI) / 180;
       mushroom(c, Math.cos(m) * (R - 3), Math.sin(m) * (R - 3), s);
