@@ -1655,6 +1655,52 @@ export const curiosSchema = section({
   ),
 });
 export type CuriosData = z.infer<typeof curiosSchema>;
+
+/** The head counter's group of heads and the head pages on the map (headPages.json). */
+export const headPagesSchema = section({
+  labels: section({
+    strengths: z.string().min(1),
+    weaknesses: z.string().min(1),
+    skills: z.string().min(1),
+    combos: z.string().min(1),
+    unknownCombo: z.string().min(1),
+    condition: z.string().min(1),
+    noneGrown: z.string().min(1),
+    // {name}, {level}, {hp}, {maxHp}
+    headLine: z.string().min(1),
+    // {n}
+    stumps: z.string().min(1),
+    habit: z.string().min(1),
+    close: z.string().min(1),
+    // {n}: how many heads of the kind she has.
+    count: z.string().min(1),
+  }),
+  cluster: section({
+    width: z.number().positive(),
+    height: z.number().positive(),
+    heads: z.array(
+      section({
+        class: z.string().min(1),
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        size: z.number().positive().max(1),
+        flip: z.boolean(),
+      }),
+    ),
+  }),
+  pages: z.record(
+    z.string(),
+    section({
+      epithet: z.string().min(1),
+      quote: z.string().min(1),
+      strengths: z.array(z.string().min(1)).min(1),
+      weaknesses: z.array(z.string().min(1)).min(1),
+      habit: z.string().min(1),
+      accent: hexColor,
+    }),
+  ),
+});
+export type HeadPagesData = z.infer<typeof headPagesSchema>;
 export type HeadsData = z.infer<typeof headsSchema>;
 export type EnemiesData = z.infer<typeof enemiesSchema>;
 export type CombosData = z.infer<typeof combosSchema>;
