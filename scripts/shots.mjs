@@ -156,7 +156,8 @@ const SHOTS = [
   { name: 'title-debug', query: '?seed=123&debug=1', viewport: DESKTOP, scene: 'title' },
   { name: 'title-phone-landscape', query: '?seed=123', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'title' },
   { name: 'map-start', query: '?seed=123&scene=map&debug=1', viewport: DESKTOP, scene: 'map' },
-  ...['rootTangle', 'floodedCaves', 'oldCrypts', 'saltMines', 'fungalDeeps'].map((biome) => ({
+  // ashVeins: a wide painting of the depths; cultMines: no painting yet, its light instead.
+  ...['rootTangle', 'floodedCaves', 'oldCrypts', 'saltMines', 'fungalDeeps', 'ashVeins', 'cultMines'].map((biome) => ({
     name: `discovery-${biome}`, query: `?seed=123&scene=map&vista=${biome}`, viewport: DESKTOP, scene: 'map',
     act: (page) => page.waitForTimeout(1700),
   })),
@@ -171,6 +172,15 @@ const SHOTS = [
     const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
     const shrine = points.find((p) => p.object === 'shrine');
     if (!shrine) throw new Error('No shrine next to the hydra');
+    await goTo(page, shrine);
+    await readThroughToShrine(page);
+  } },
+  // 2026-12-23 bug: a shrine on a deeper level showed no panel and the game hung.
+  { name: 'map-shrine-deep', query: '?seed=123&scene=map&depth=2&near=shrine', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const shrine = points.find((p) => p.object === 'shrine');
+    if (!shrine) throw new Error('No shrine next to the hydra on level -2');
     await goTo(page, shrine);
     await readThroughToShrine(page);
   } },

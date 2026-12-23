@@ -158,7 +158,12 @@ export const balanceSchema = section({
     headHpPerTurn: z.number().min(0),
   }),
   // Tools for testing in the game itself; turn them off for a real release.
-  testTools: section({ levelJumpInMenu: z.boolean() }),
+  testTools: section({
+    levelJumpInMenu: z.boolean(),
+    autoResolveButton: z.boolean(),
+    autoResolveMaxSeconds: z.number().positive(),
+    autoResolveNeverLoses: z.boolean(),
+  }),
   stillness: section({
     needsFullMoves: z.boolean(),
     wait: section({ condition: z.string().min(1) }),
@@ -640,6 +645,8 @@ const placeSchema = section({
   silencesBattlesWithin: z.number().int().min(0).optional(),
   // The event (events.json) that opens the first time the hydra comes here, instead of the place's panel.
   visitEvent: z.string().min(1).optional(),
+  // A landmark is seen from afar through rock (map.landmarkSightRange) unless this is false (a low one, like the Sunken Oak).
+  seenThroughRock: z.boolean().optional(),
 }).superRefine((place, ctx) => {
   if (place.type !== 'rare' && place.biome === undefined) ctx.addIssue({ code: 'custom', path: ['biome'], message: `a ${place.type} needs the biome it belongs to` });
   if (place.type === 'rare' && (place.chance === undefined || place.where === undefined)) {
@@ -885,6 +892,7 @@ export const textSchema = z
       body: z.string().min(1),
       hintSelectHead: z.string(),
       selectAllButton: z.string().min(1),
+      autoButton: z.string().min(1),
       severed: z.string().min(1),
       regrown: z.string().min(1),
       cauterized: z.string().min(1),
@@ -975,6 +983,8 @@ export const textSchema = z
       bookLandFound: z.string().min(1),
       bookLandUnknown: z.string().min(1),
       landDiscovered: z.string().min(1),
+      /** Under the card of a land an earlier hydra found, the first time this one enters it. */
+      landKnown: z.string().min(1),
       backButton: z.string().min(1),
       hudName: z.string().min(1),
       mutationGained: z.string().min(1),

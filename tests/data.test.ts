@@ -119,3 +119,12 @@ describe('world.json', () => {
     expect(() => checkCrossReferences({ ...data, world })).toThrow(/world\.json[\s\S]*acidSpiter/);
   });
 });
+
+describe('landmarks seen through rock', () => {
+  it('skips a landmark marked seenThroughRock: false (the Sunken Oak), keeps the others', async () => {
+    const { runRulesFrom } = await import('../src/data/runRules');
+    const rules = runRulesFrom(loadGameData());
+    expect(rules.places.sunkenOak!.landmark).toBe(false);
+    expect(rules.places.drownedChapel!.landmark).toBe(true);
+  });
+});

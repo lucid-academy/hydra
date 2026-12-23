@@ -123,7 +123,7 @@ export interface PlaceAction {
 }
 
 export interface PlaceRules {
-  /** Landmarks are seen from afar. */
+  /** Landmarks are seen from afar, through rock (not those with seenThroughRock: false in world.json). */
   landmark: boolean;
   actions: readonly PlaceAction[];
   /** Battles this many hexes away or closer don't raise the Alert (null = no such effect). */
