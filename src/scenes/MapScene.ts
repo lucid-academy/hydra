@@ -112,11 +112,8 @@ const LAND_REVEAL = {
 } as const;
 /** With another new land's card waiting behind it (a step through two lands), a card stays up only this share as long. */
 const BIOME_LABEL_QUEUED_SHARE = 0.6;
-/**
- * A landmark at least this tall (pixels) turns see-through while it stands in front of the hydra, a closed threshold,
- * an encounter or a shrine. `inset` is how much of its width, on each side, is left out when checking (empty air).
- */
-const SEE_THROUGH = { minHeight: 40, alpha: 0.55, overHydra: 0.3, inset: 0.25 } as const;
+/** Rock in front of the hydra, a closed threshold, an encounter or a shrine turns this see-through. */
+const SEE_THROUGH = { alpha: 0.55 } as const;
 /** Open thresholds lie flat on their floor, except these, which stand (the timber frame of the Old Workings). */
 const STANDING_OPEN_THRESHOLDS: readonly string[] = ['oldWorkings'];
 
@@ -197,10 +194,22 @@ const BIOME_LIGHT = { strength: 0.34, radiusPerHex: 4, minRadius: 40, teaserReac
  */
 const CULL = { side: 120, above: 60, below: 200, step: 24 } as const;
 /**
- * Fast lanes: flecks on each hex of a current (how many, how bright, how long one takes to slide a hex; the current's
- * picture is drawn this much smaller), and how strong an old corridor's slabs show (drawn in code, or map_corridor).
+ * Fast lanes: a few calm flecks drifting with a current (Piotr, 2026-12-23: the old ones looked like a motorway). Each hex
+ * of a current gets a fleck with `fleckChance`, fading to `fleckAlpha` (from, to), sliding `drift` of a hex in `fleckMs`
+ * (from, to), turned up to `wander` radians off the flow, resting `restMs` between drifts; the current's picture is
+ * drawn `artScale` (from, to). How strong an old corridor's slabs show (drawn in code, or map_corridor).
  */
-const LANES = { flecks: 2, fleckAlpha: 0.75, fleckMs: 1400, artScale: 0.5, corridorAlpha: 0.5, corridorArtAlpha: 0.9 } as const;
+const LANES = {
+  fleckChance: 0.8,
+  fleckAlpha: [0.35, 0.55] as const,
+  fleckMs: [3400, 5200] as const,
+  drift: 0.6,
+  wander: 0.3,
+  restMs: [600, 2600] as const,
+  artScale: [0.3, 0.42] as const,
+  corridorAlpha: 0.5,
+  corridorArtAlpha: 0.9,
+} as const;
 /** Code-drawn pictures of the lanes, until (or besides) art for them. */
 const CURRENT_TEXTURE = 'map_lane_current';
 const CORRIDOR_TEXTURE = 'map_lane_corridor';
@@ -272,7 +281,7 @@ interface HexView {
   objectShadows: Phaser.GameObjects.Image[];
   /** People standing by the object: the guard of a burning Flame Shrine. */
   objectExtras: Phaser.GameObjects.Image[];
-  /** A big clump standing on this hex (the Big World's scenery); it turns see-through over the hydra like a landmark. */
+  /** A big clump standing on this hex (the Big World's scenery). */
   clump?: Phaser.GameObjects.Image;
   /** An encounter out of sight that the mycelium tells about. */
   whispered: boolean;
@@ -688,25 +697,28 @@ export class MapScene extends Phaser.Scene {
     const angle = Math.atan2(to.y - y, to.x - x);
     const art = hasPicture(this, getContext(this).data, 'map_current');
     const frames = art ? Math.max(1, this.textures.get('map_current').frameTotal - 1) : 1;
-    for (let i = 0; i < LANES.flecks; i++) {
-      const fleck = (art ? this.add.image(x, y, 'map_current', rng.int(0, frames - 1)) : this.add.image(x, y, CURRENT_TEXTURE)).setRotation(angle).setAlpha(0).setDepth(DEPTH.decal);
-      if (art) fleck.setScale(LANES.artScale);
-      view.props.push(fleck);
-      const side = rng.int(-4, 4);
-      const from = { x: x - (to.x - x) * 0.5 + side * Math.sin(angle), y: y - (to.y - y) * 0.5 - side * Math.cos(angle) * 0.6 };
-      this.tweens.add({
-        targets: fleck,
-        props: {
-          x: { from: from.x, to: from.x + (to.x - x) },
-          y: { from: from.y, to: from.y + (to.y - y) },
-          alpha: { from: 0, to: LANES.fleckAlpha, yoyo: true, duration: LANES.fleckMs / 2 },
-        },
-        duration: LANES.fleckMs,
-        delay: rng.int(0, LANES.fleckMs),
-        repeat: -1,
-        repeatDelay: rng.int(0, 300),
-      });
-    }
+    if (!rng.chance(LANES.fleckChance)) return;
+    const between = ([from, to]: readonly [number, number]) => from + (to - from) * rng.next();
+    const turn = angle + (rng.next() * 2 - 1) * LANES.wander;
+    const reach = { x: Math.cos(turn) * Math.hypot(to.x - x, to.y - y) * LANES.drift, y: Math.sin(turn) * Math.hypot(to.x - x, to.y - y) * LANES.drift };
+    const fleck = (art ? this.add.image(x, y, 'map_current', rng.int(0, frames - 1)) : this.add.image(x, y, CURRENT_TEXTURE)).setRotation(turn).setAlpha(0).setDepth(DEPTH.decal);
+    if (art) fleck.setScale(between(LANES.artScale));
+    view.props.push(fleck);
+    const side = rng.int(-5, 5);
+    const from = { x: x - reach.x * 0.5 + side * Math.sin(turn), y: y - reach.y * 0.5 - side * Math.cos(turn) * 0.6 };
+    const ms = Math.round(between(LANES.fleckMs));
+    this.tweens.add({
+      targets: fleck,
+      props: {
+        x: { from: from.x, to: from.x + reach.x, ease: 'Sine.easeInOut' },
+        y: { from: from.y, to: from.y + reach.y, ease: 'Sine.easeInOut' },
+        alpha: { from: 0, to: between(LANES.fleckAlpha), yoyo: true, duration: ms / 2, ease: 'Sine.easeInOut' },
+      },
+      duration: ms,
+      delay: rng.int(0, ms),
+      repeat: -1,
+      repeatDelay: Math.round(between(LANES.restMs)),
+    });
   }
 
   /** On the surface: trees in the woods, now and then something lying in a field, reeds by the river. */
@@ -968,29 +980,21 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** Tall landmarks and rock turn see-through where they would hide the hydra or something it needs to see. */
+  /**
+   * Rock turns see-through where it would hide the hydra or something she needs to see. Places, landmarks and big
+   * clumps stay solid and may stand in front of her (Piotr, 2026-12-23: see-through, they were often hard to see).
+   */
   private seeThroughTallPlaces(): void {
     const behind: Phaser.GameObjects.Image[] = [this.token];
-    const tall: Phaser.GameObjects.Image[] = [];
     for (const view of this.views.values()) {
-      if (view.clump?.visible) tall.push(view.clump);
       const object = view.tile.object;
       if (!object || !view.object?.visible) continue;
-      if ((object.kind === 'place' || object.kind === 'castle' || object.kind === 'settlement') && view.object.height >= SEE_THROUGH.minHeight) tall.push(view.object);
-      else if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' ||
+      if (object.kind === 'encounter' || object.kind === 'shrine' || object.kind === 'flameShrine' ||
         object.kind === 'event' || object.kind === 'muck' || object.kind === 'moisture' || object.kind === 'hoard' ||
         (object.kind === 'remains' && !object.looted) || (object.kind === 'threshold' && object.state === 'closed')) behind.push(view.object);
     }
     const protectedAreas = behind.map((image) => ({ image, bounds: image.getBounds(), depth: image.depth }));
     this.ground.seeThrough(protectedAreas, SEE_THROUGH.alpha);
-    for (const image of tall) {
-      const bounds = image.getBounds();
-      Phaser.Geom.Rectangle.Inflate(bounds, -bounds.width * SEE_THROUGH.inset, 0);
-      // Check the hydra first. She may already be translucent under spores or roots.
-      const hidden = protectedAreas.find(other => other.depth < image.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, other.bounds));
-      const alpha = !this.onSurface && hidden?.image === this.token ? SEE_THROUGH.overHydra : SEE_THROUGH.alpha;
-      image.setAlpha(hidden ? alpha : 1);
-    }
   }
 
   /** One line around everywhere the hydra can go (and the hex it stands on), with rounded corners; none when it can't move. */
