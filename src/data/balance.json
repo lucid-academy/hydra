@@ -162,8 +162,11 @@
     "headHpPerTurn": 4
   },
   "testTools": {
-    "//": "For testing only. levelJumpInMenu: the menu has a row that moves the hydra straight to a depth level (-1 to -6).",
-    "levelJumpInMenu": true
+    "//": "For testing only. levelJumpInMenu: the menu has a row that moves the hydra straight to a depth level (-1 to -6). autoResolveButton: the battle has an Auto button that plays the whole fight at once, with no orders, for at most autoResolveMaxSeconds of battle time. autoResolveNeverLoses: if she would lose, or the time runs out, she wins anyway with at least 1 HP (false: a lost auto battle is lost).",
+    "levelJumpInMenu": true,
+    "autoResolveButton": true,
+    "autoResolveMaxSeconds": 600,
+    "autoResolveNeverLoses": true
   },
   "stillness": {
     "//": "TODO(design): Claude's first proposal (2026-12-23) for the Wait and Meditate buttons beside End Turn. needsFullMoves: both only before the hydra has moved this turn. wait.condition: the condition she gets (world.json conditions; lurking hides her until she moves). meditate: the Serpent speaks for sure (dialogues.json trigger meditation, else serpentOnTheWay); she heals extraHealingTurns turns' worth on top of the turn's own healing; then not again for cooldownTurns turns. Not in the lair.",
