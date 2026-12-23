@@ -198,6 +198,7 @@
     "bookLandFound": "{biome}: first entered by {hydra} of the Line of {lineage}",
     "bookLandUnknown": "???  Nobody has been there. Or nobody came back to say.",
     "landDiscovered": "A new land. The Book will remember who found it.",
+    "landKnown": "The Book knows this land. This hydra does not, yet.",
     "backButton": "Back",
     "hudName": "{name}, generation {generation}",
     "mutationGained": "{name}. {text}",

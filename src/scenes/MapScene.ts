@@ -90,6 +90,8 @@ const CURIO_SCALE = 0.62;
 const WHISPERED_TINT = 0xc89ad8;
 const WHISPERED_ALPHA = 0.55;
 const BIOME_LABEL_MS = 2600;
+/** A land an earlier hydra found gets the same full-screen card, held this share of the time of a new one's. */
+const BIOME_KNOWN_SHARE = 1.25;
 /** A land with its own rule (GAME_DESIGN.md §9.2) keeps its card up this much longer, to read the rule. */
 const BIOME_RULE_EXTRA_MS = 1600;
 /**
@@ -409,7 +411,7 @@ export class MapScene extends Phaser.Scene {
     this.press = null;
     this.biomeNames = [];
     // Preview only the artwork. Never record the land in the hydra's story or her Book.
-    if (firstTime && vista && hasPicture(this, getContext(this).data, `discovery_${vista}`)) this.biomeNames.push(vista);
+    if (firstTime && vista && getContext(this).data.biomes.biomes[vista]) this.biomeNames.push(vista);
     this.card = null;
     this.endBiomeName = null;
     this.leaving = false;
@@ -1308,27 +1310,25 @@ export class MapScene extends Phaser.Scene {
     const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const card = landCard(this, biomeId, firstEver, motion);
     this.card = card;
-    if (card.full) {
-      this.press = null;
-      this.pinch = null;
-      this.zoomGoal = null;
-      this.path.clear();
-    }
+    this.press = null;
+    this.pinch = null;
+    this.zoomGoal = null;
+    this.path.clear();
     this.coverScreen();
     if (motion) {
-      if (firstEver) this.spreadTitle(card.title);
+      this.spreadTitle(card.title);
       this.revealLand(biomeId, biome.colors.glow, firstEver);
     }
     const rule = biome.mapRule?.text;
     const queued = this.biomeNames.length > 0 ? BIOME_LABEL_QUEUED_SHARE : 1;
-    const hold = ((firstEver ? BIOME_LABEL_MS * 1.6 : BIOME_LABEL_MS) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
+    const hold = (BIOME_LABEL_MS * (firstEver ? 1.6 : BIOME_KNOWN_SHARE) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
     let ended = false;
     const end = (): void => {
       if (ended) return;
       ended = true;
       chain.stop();
       card.layer.destroy();
-      if (card.full) this.press = null;
+      this.press = null;
       this.card = null;
       this.endBiomeName = null;
       this.showNextBiomeName();
@@ -1337,9 +1337,9 @@ export class MapScene extends Phaser.Scene {
     const chain = this.tweens.chain({
       targets: card.layer,
       tweens: [
-        { alpha: 1, duration: firstEver ? 700 : 400 },
+        { alpha: 1, duration: 700 },
         { alpha: 1, duration: hold - 900 },
-        { alpha: 0, duration: firstEver ? 800 : 500 },
+        { alpha: 0, duration: 800 },
       ],
       onComplete: end,
     });
