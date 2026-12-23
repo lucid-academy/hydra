@@ -662,13 +662,13 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 
 ## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
 
-Drawn in code until art comes (`src/ui/TalentScreen.ts`, through `plate()`); prompts in `docs/ART_PROMPTS_UI.md`. Add the keys to the manifest when the files arrive.
+Astra's art since 2026-12-23 (prompts v2 in `docs/ART_PROMPTS_UI.md`); without a file `src/ui/TalentScreen.ts` paints its own. The node positions in `TalentScreen.ts` (FLESH, SONG) are fitted to these two pictures: a new background needs them moved. The Flesh original had dark crimson corners instead of magenta; `art/raw/v2/ui_talents_flesh.png` is a copy with the corners keyed, the untouched file is `ui_talents_flesh_original.png`.
 
 | Key | Size (units) | File pixels | Anchor | Frames | Background |
 |---|---|---|---|---|---|
 | `ui_talents_flesh` | 608×326 | 1216×652 | centre, at (320, 185) on screen | 1 | opaque panel, rounded corners on magenta |
-| `ui_talents_song` | 608×326 | 1216×652 | centre, at (320, 185); the spiral's middle at 198, 180 from the panel's top left | 1 | opaque panel, rounded corners on magenta |
+| `ui_talents_song` | 608×326 | 1216×652 | centre, at (320, 185); the spiral's middle at 200, 181 from the panel's top left | 1 | opaque panel, rounded corners on magenta |
 | `ui_seal_talents` | 20×20 | 40×40 | centre | 1 | magenta |
-| `ui_talent_node_song` | 16×16 | 32×32 | centre | 1 | magenta (planned, prompts v2) |
-| `ui_talent_node_dissonance` | 18×18 | 36×36 | centre | 1 | magenta (planned, prompts v2) |
-| `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta (planned, prompts v2) |
+| `ui_talent_node_song` | 16×16 | 32×32 | centre | 1 | magenta |
+| `ui_talent_node_dissonance` | 18×18 | 36×36 | centre | 1 | magenta |
+| `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta |
