@@ -236,7 +236,7 @@
     "testLevels": "Test: go to level"
   },
   "actions": {
-    "//": "The action bar at the bottom right of the map (GAME_DESIGN.md §5, Claude's first proposal 2026-12-23). label: under the button. hint: shown on hover, with the key in brackets. why: said when a button that can't be used now is pressed. {turn}: the turn it can be used again.",
+    "//": "The action bar at the bottom right of the map (GAME_DESIGN.md §5, Claude's first proposal 2026-12-23). label: under the button. hint: shown on hover, with the key in brackets. why: said when a button that can't be used now is pressed. {turn}: the turn it can be used again. heads: the head counter's words on hover or tap ({name}, {class}, {level}, {hp}, {maxHp}).",
     "goOn": {
       "label": "Go on",
       "hint": "Go on along the marked way (Space)"
@@ -273,6 +273,11 @@
     },
     "waited": "The hydra sinks into the muck to the eyes, and waits.",
     "meditated": "The hydra goes still, and listens.",
-    "silent": "The Serpent says nothing. The silence is very loud."
+    "silent": "The Serpent says nothing. The silence is very loud.",
+    "heads": {
+      "head": "{name}, {class}, level {level}. HP {hp}/{maxHp}.",
+      "stump": "A burnt stump. A rest in the lair, and it grows a head again.",
+      "empty": "Room for one more head. The body insists."
+    }
   }
 }

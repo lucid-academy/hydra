@@ -426,6 +426,9 @@ const drawEmpty: PlaceholderDrawer = (scene, key, width, height) => {
   g.destroy();
 };
 
+/** The HUD's seals (ui_*) are drawn by the HUD itself until their art comes (src/ui/seal.ts): no texture here. */
+const drawnByHud: PlaceholderDrawer = () => undefined;
+
 /** A dialogue portrait: a dark bust in front of a swampy glow, eyes catching the light. */
 const drawPortrait: PlaceholderDrawer = (scene, key, width, height, palette) => {
   const g = scene.make.graphics({}, false);
@@ -519,6 +522,7 @@ export function placeholderFor(key: string): PlaceholderDrawer | undefined {
   if (/^battle_head_[a-z][A-Za-z]*(_jaw)?$/.test(key)) return placeholderDrawers[key] ?? drawEmpty;
   // The Big World's art (GAME_DESIGN.md §13): until Piotr's pictures come, the game goes on without them.
   if (optionalPicture(key)) return placeholderDrawers[key] ?? drawEmpty;
+  if (key.startsWith('ui_')) return drawnByHud;
   // Codex pages (art/concept/codex) are found as rewards; a page without its picture is simply blank.
   if (key.startsWith('codex_')) return placeholderDrawers[key] ?? drawEmpty;
   return placeholderDrawers[key] ?? mapPlaceholderFor(key);
