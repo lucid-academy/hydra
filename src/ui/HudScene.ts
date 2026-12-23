@@ -697,7 +697,7 @@ export class HudScene extends Phaser.Scene {
 
   private refresh(): void {
     const { text, balance, world } = getContext(this).data;
-    const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over, map } = this.run.state;
+    const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over } = this.run.state;
     this.info.setText(
       `${text.hud.turn} ${turn}  ${text.hud.moves} ${hydra.movementLeft}/${hydra.movementPerTurn}  ` +
         `${text.battle.body} ${Math.ceil(hydra.bodyHp)}/${hydra.bodyMaxHp}`,
@@ -708,7 +708,8 @@ export class HudScene extends Phaser.Scene {
     this.conditionsText.setText(hydra.conditions.map((c) => `${world.conditions[c.id]?.name ?? c.id} (${c.turnsLeft})`).join('  '));
     this.conditionsText.setVisible(hydra.conditions.length > 0);
     // Panels wait until the map has finished showing the walk there.
-    const shrineTile = pendingShrine && !this.run.animating && !this.run.talking ? map.tiles.get(hexKey(pendingShrine)) : null;
+    // On the level she is on (a deeper level has its own map; state.map is level -1).
+    const shrineTile = pendingShrine && !this.run.animating && !this.run.talking ? tileHere(this.run.state, pendingShrine) : null;
     const shrine = shrineTile?.object;
     this.shrinePanel.show(shrine?.kind === 'shrine' ? (shrine.mark ? { mark: shrine.mark } : { blessingId: shrine.blessingId }) : null, shrineTile?.biome);
     if (!pendingPlace || (this.placeResult && this.placeResult.at !== hexKey(pendingPlace))) this.placeResult = null;
