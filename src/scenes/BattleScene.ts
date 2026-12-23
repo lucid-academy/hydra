@@ -26,6 +26,7 @@ import { battleTileKey, readPixels, tileVariant } from '../assets/terrainTiles';
 import { GROUND_SHADING, groundTextureKey, paintBoard, rockTextureKey, variantKey } from '../assets/terrain';
 import {
   applyCommand,
+  autoResolve,
   battleResult,
   bodyDistance,
   boardHexes,
@@ -616,6 +617,10 @@ export class BattleScene extends Phaser.Scene {
     const codexButton = new Button(this, width - 120, ARENA_TOP / 2, text.battle.codexButton, { ...buttonStyle, width: 74, height: 13, fontSize: '10px' }, () => this.openCodex());
     const menuButton = new Button(this, MENU_BUTTON.width / 2 + 3, ARENA_TOP / 2, text.menu.button, { ...buttonStyle, ...MENU_BUTTON }, () => this.menu.open());
     for (const b of [this.pauseButton, this.speedButton, allHeads, codexButton, menuButton]) b.setDepth(DEPTH.ui + 2);
+    // For testing only (balance.json testTools): play the whole fight at once.
+    if (getContext(this).data.balance.testTools.autoResolveButton) {
+      new Button(this, width - 200, ARENA_TOP / 2, text.battle.autoButton, { ...buttonStyle, width: 74, height: 13, fontSize: '10px' }, () => this.autoResolve()).setDepth(DEPTH.ui + 2);
+    }
     // The menu pauses the battle; Quit leaves it (the battle starts over when the game goes on).
     this.menu = new GameMenu(this, DEPTH.ui + 50, {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
@@ -633,6 +638,14 @@ export class BattleScene extends Phaser.Scene {
       (slot) => this.swapSkill(slot),
     );
     this.updateButtons();
+  }
+
+  /** Test tool: the sim plays the rest of the battle at once; update() then shows the end panel. */
+  private autoResolve(): void {
+    if (this.finished || this.battle.outcome) return;
+    const rules = this.run.battleRules;
+    const tools = getContext(this).data.balance.testTools;
+    autoResolve(this.battle, rules, Math.round(tools.autoResolveMaxSeconds * rules.ticksPerSecond), tools.autoResolveNeverLoses);
   }
 
   /** The codex of combos; the battle pauses while it is open. */
