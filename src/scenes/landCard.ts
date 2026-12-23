@@ -55,20 +55,19 @@ function fadeDown(scene: Phaser.Scene, y: number, height: number): Phaser.GameOb
  * the night the type stands on; a 16:9 one fills the screen.
  */
 function vistaPicture(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, key: string, biomeId: string, motion: boolean): void {
-  const picture = scene.add.image(CENTRE, 0, key).setOrigin(0.5, 0);
+  const picture = scene.add.image(0, 0, key).setOrigin(0.5, 0);
   const height = (SCREEN.width * picture.height) / picture.width;
   picture.setDisplaySize(SCREEN.width, height);
-  if (height < SCREEN.height - 1) {
-    layer.add(scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, NIGHT).setOrigin(0));
-    layer.add(picture);
-    layer.add(fadeDown(scene, height - 70, 72));
-  } else {
-    picture.setY((SCREEN.height - height) / 2);
-    layer.add(picture);
+  const short = height < SCREEN.height - 1;
+  if (short) layer.add(scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, NIGHT).setOrigin(0));
+  // The effects and their painting must lean in together, before the screen-space fade.
+  const art = scene.add.container(CENTRE, short ? 0 : (SCREEN.height - height) / 2, [picture]);
+  layer.add(art);
+  if (motion) {
+    animateVista(art, biomeId, height);
+    scene.tweens.add({ targets: art, scale: 1.04, duration: 9000, ease: 'Sine.easeOut' });
   }
-  // Slowly closer, as if the hydra leaned in to look (kept small so pixels stay crisp).
-  if (motion) scene.tweens.add({ targets: picture, scaleX: picture.scaleX * 1.04, scaleY: picture.scaleY * 1.04, duration: 9000, ease: 'Sine.easeOut' });
-  if (motion) animateVista(layer, biomeId);
+  if (short) layer.add(fadeDown(scene, height - 70, 72));
 }
 
 /** A land without its painting yet: its own dark, a deep glow of its light and motes rising through it. */

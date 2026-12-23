@@ -120,13 +120,15 @@ const objects: Readonly<Record<string, Detail>> = {
     // Warm glints on the lip of the shaft below the bucket.
     g.fillStyle(0xf6ad32, 0.45 + 0.32 * Math.sin(f * 0.4)).fillEllipse(147, 195, 40, 6);
   },
-  map_clump_cultMines_hornarray(g, f) {
-    // A pressure wave travels across the row of bells.
-    for (const [x, y, r] of [[35, 129, 10], [62, 117, 13], [94, 108, 18], [132, 95, 24], [183, 80, 31]] as const) {
-      const strength = Math.max(0, Math.cos(f * 0.32 - x * 0.028)) ** 3;
-      glow(g, x, y, r, 0xffb43d, strength);
+  map_clump_cultMines_scrawlwall(g, f) {
+    // The draught bends the candle tips together, each wick burns unevenly.
+    for (const [x, y] of [[45, 87], [171, 81], [233, 117], [35, 145], [74, 163], [162, 159]] as const) {
+      const pulse = 0.54 + 0.28 * Math.sin(f * 0.89 + x) + 0.18 * Math.sin(f * 1.67 + y);
+      glow(g, x, y, 16 + pulse * 25, 0xffab29, 0.42 + pulse * 0.58);
+      const tip = y - Math.round(3 + 6 * pulse);
+      g.fillStyle(0xffdf71).fillRect(x - 2, tip + 2, 5, y - tip);
+      g.fillStyle(0xffffd6).fillRect(x - 1 + Math.round(2 * Math.sin(f * 0.63 + x / 30)), tip, 3, 5);
     }
-    steam(g, f, 183, 74, 73, -55);
   },
   map_clump_cultMines_dormitory(g, f) {
     lantern(g, f, 56, 98);
@@ -135,9 +137,18 @@ const objects: Readonly<Record<string, Detail>> = {
     sparks(g, f, 148, 193, 60);
   },
   map_landmark_cultMines(g, f) {
-    lantern(g, f, 144, 206);
-    lantern(g, f + 8, 236, 199);
-    steam(g, f, 246, 68, 105, -58);
+    lantern(g, f, 148, 91, 0.85);
+    // A gust passes down the spiral. The lamps get smaller on each level.
+    let delay = 0;
+    for (const [x, y, size] of [
+      [282, 153, 7], [146, 130, 7], [64, 164, 7], [40, 216, 8], [257, 291, 8],
+      [287, 247, 6], [147, 181, 6], [94, 210, 6], [105, 277, 5], [199, 228, 5], [140, 247, 4],
+    ] as const) {
+      const light = 0.5 + 0.36 * Math.sin(f * 0.38 - delay) + 0.14 * Math.sin(f * 1.35 + x);
+      glow(g, x, y, size * (2 + 3 * light), 0xffc329, 0.26 + light * 0.74);
+      g.fillStyle(0xfffec4, light).fillRect(x - (size >> 1), y - 3, size, 6);
+      delay += 0.72;
+    }
   },
   map_clump_ashVeins_spires(g, f) {
     seam(g, f);

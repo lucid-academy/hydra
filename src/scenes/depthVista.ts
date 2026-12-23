@@ -1,5 +1,5 @@
-// Coordinates are measured on the 1280 × 480 discovery paintings. The effects
-// sit behind the title gradient and cannot spill into the map above or below.
+// Positions are in source pixels on the 1280-wide discovery paintings.
+// Each overlay follows the painting beneath the title gradient.
 import type * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { HD_DENSITY } from './view';
@@ -78,9 +78,11 @@ function embers(c: Ink, t: number, x: number, y: number, width: number, height: 
 }
 
 const LAMPS = [
-  [125, 146, 19], [144, 241, 11], [180, 256, 9], [222, 262, 7], [252, 268, 5], [277, 270, 4], [294, 273, 4],
-  [1124, 20, 11], [1160, 159, 7], [1248, 151, 7], [1056, 213, 7], [1097, 215, 6], [1181, 242, 7], [1255, 236, 7],
-  [1152, 308, 7], [1196, 311, 7], [1235, 310, 7], [1038, 346, 8], [1098, 350, 8],
+  [251, 218, 23], [1058, 629, 20], [306, 296, 9], [329, 276, 10], [462, 283, 5], [552, 260, 7],
+  [1154, 289, 10], [1061, 308, 9], [977, 286, 6], [931, 323, 6], [872, 307, 5], [820, 299, 5],
+  [392, 437, 9], [482, 532, 9], [633, 526, 9], [773, 499, 9], [895, 461, 8], [993, 402, 10],
+  [498, 464, 6], [460, 401, 6], [509, 362, 6], [610, 317, 5], [929, 382, 6], [864, 432, 5],
+  [832, 403, 5], [553, 417, 5], [593, 477, 6],
 ] as const;
 
 function cultMines(c: Ink, t: number): void {
@@ -96,18 +98,15 @@ function cultMines(c: Ink, t: number): void {
     c.fillRect(x - size * 0.17, tip, size * 0.4, y - tip + size * 0.38);
     spark(c, x + Math.sin(t * 11) * 2, tip - 2, size > 10 ? 5 : 2, '#fffde6', 0.93);
   }
-  // The rock answers in widening rings rising out of the lit chasm.
-  for (let i = 0; i < 3; i++) {
-    const age = (t / 2.6 + i / 3) % 1;
-    const r = 18 + 144 * age ** 1.55;
-    c.beginPath();
-    c.ellipse(655 - age * 38, 413 - 206 * age, r, r / 6, 0, 0, TAU);
-    for (const width of [11, 3]) {
-      c.lineWidth = width;
-      c.strokeStyle = width === 3 ? '#f5ff99' : '#d7fa2d';
-      c.globalAlpha = Math.sin(age * Math.PI) * (width === 3 ? 0.95 : 0.2);
-      c.stroke();
-    }
+  // Dust catches the light as a draught winds up the open shaft.
+  for (let i = 0; i < 30; i++) {
+    const age = (t / (2.5 + i % 4 * 0.4) + i * 0.618) % 1;
+    const angle = i * 2.4 + age * TAU;
+    const x = 693 + (57 + 94 * age) * Math.sin(angle);
+    const y = 476 - age * 218 + 20 * Math.cos(angle);
+    const alpha = Math.sin(age * Math.PI) * (0.7 + 0.3 * Math.cos(angle));
+    if (i % 3 === 0) glow(c, x, y, 11, '#d7fa2d', alpha * 0.55);
+    spark(c, x, y, i % 3 === 0 ? 4 : 2, '#fff8ae', alpha);
   }
 }
 
@@ -171,22 +170,42 @@ function hushedRuins(c: Ink, t: number): void {
   }
 }
 
-const PAINTERS: Readonly<Record<string, Painter>> = { cultMines, ashVeins, hiveCathedrals, hushedRuins };
+function songChannels(c: Ink, t: number): void {
+  // The pulse climbs from the Throat to the three ducts. It catches the
+  // carved flutes on each inner wall, then reaches the runes on the cliff.
+  for (const [x, y, delay] of [[782, 222, 0], [624, 224, 0.53], [1012, 235, 0.87]] as const) {
+    glow(c, x, y, 86, COLD, 0.19 + 0.17 * Math.sin((t - delay) * 3.8));
+  }
+  flow(c, t, 'M773 233 Q829 174 808 109 M814 230 Q866 162 849 102', 73, 6, COLD);
+  flow(c, t + 0.6, 'M614 239 Q665 192 639 155 M1003 247 Q1049 201 1024 160', 64, 4, COLD);
+  for (const [x, y] of [[205, 61], [1008, 84], [1063, 62], [1072, 405]] as const) {
+    const pulse = Math.max(0, Math.sin(t * 3.8 - x / 43)) ** 2;
+    glow(c, x, y, 38, COLD, 0.7 * pulse);
+    spark(c, x - 2, y - 2, 5, '#d6fffc', pulse);
+  }
+  for (let i = 0; i < 39; i++) {
+    const age = (i * 0.618 + t / (2 + (i % 5) * 0.38)) % 1;
+    const x = 706 + 173 * Math.sin(17 * i) + 10 * Math.sin(i + age * 8);
+    const y = 472 - 210 * age;
+    spark(c, x, y, i % 3 + 2, '#c6fff7', Math.sin(age * Math.PI) * 0.91);
+  }
+}
 
-/** One reusable canvas for the single active card. The scenery, title and
- * parchment stay at full resolution while particles use two-pixel steps. */
-export function depthVista(layer: Phaser.GameObjects.Container, biomeId: string): ((seconds: number) => void) | undefined {
+const PAINTERS: Readonly<Record<string, Painter>> = { cultMines, ashVeins, songChannels, hiveCathedrals, hushedRuins };
+
+/** One reusable canvas per aspect ratio. The painting stays at full resolution. */
+export function depthVista(layer: Phaser.GameObjects.Container, biomeId: string, height: number): ((seconds: number) => void) | undefined {
   const paint = PAINTERS[biomeId];
   if (!paint) return;
   const { textures } = layer.scene;
-  const key = 'depth_vista_motion';
-  const surface = (textures.exists(key) ? textures.get(key) : textures.createCanvas(key, 640, 240)) as Phaser.Textures.CanvasTexture;
+  const key = 'depth_vista_motion_' + height;
+  const surface = (textures.exists(key) ? textures.get(key) : textures.createCanvas(key, SCREEN.width, height)) as Phaser.Textures.CanvasTexture;
   surface.setSmoothPixelArt(true);
-  layer.add(layer.scene.add.image(SCREEN.width / 2, SCREEN.height / 2, key));
+  layer.add(layer.scene.add.image(0, 0, key).setOrigin(0.5, 0));
   const c = surface.context;
   return seconds => {
     c.save();
-    c.clearRect(0, 0, 640, 240);
+    c.clearRect(0, 0, SCREEN.width, height);
     c.scale(1 / HD_DENSITY, 1 / HD_DENSITY);
     paint(c, seconds);
     c.restore();

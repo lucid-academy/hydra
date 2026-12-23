@@ -9,9 +9,6 @@ const { manifest, biomes } = loadGameData();
 // head is never shown. The old files are in art/archive/2026-12-22-lore/, new prompts in docs/ART_PROMPTS_DEPTHS.md. Remove a key from this list
 // when its new picture arrives; until then the game shows its placeholder.
 const AWAITING_REDRAW = new Set([
-  'map_clump_cultMines_scrawlwall',
-  'map_landmark_cultMines',
-  'discovery_cultMines',
   'codex_discordantScrawl',
   'codex_depthsMap',
   'codex_oneCoilTract',
@@ -56,8 +53,10 @@ it.each(['cultMines', 'ashVeins', 'hiveCathedrals', 'hushedRuins'])('has complet
   expect(new Set(biome.scenery?.clumps).size).toBe(3);
   for (const clump of biome.scenery!.clumps) await check(`map_clump_${id}_${clump}`, 64, 56);
   await check('map_landmark_' + id, 88, 96);
-  await check('discovery_' + id, 640, 240);
+  await check('discovery_' + id, 640, id === 'cultMines' ? 360 : 240);
 });
+
+it('has a full-screen discovery for the Song Channels', () => check('discovery_songChannels', 640, 360));
 
 it('provides both directions and both states of the shaft in matching boxes', async () => {
   for (const direction of ['down', 'up']) await check('map_stairs_' + direction, 32, 36);

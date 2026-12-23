@@ -3,7 +3,7 @@ const lands = {
   cultMines: {
     name: 'Discordant Workings', level: 2, near: 'stairs',
     line: 'Someone dug here for salt, then kept digging for a sound only they could hear.',
-    landmark: 'The great listening machine',
+    landmark: 'The Coil Pit',
     clumps: { headframe: 'Mine headframe', scrawlwall: 'Scrawled wall', dormitory: 'Sleeping quarters' },
     terrain: { mud: 'Cart tracks', salt: 'Salt and slag', water: 'Flooded workings' },
   },
@@ -15,21 +15,25 @@ const lands = {
     terrain: { mud: 'Volcanic ash', salt: 'Fractured basalt', water: 'Hot springs' },
     finds: { map_trace_cinderTunnel: 'Melted tunnel', map_trace_shedCarapace: 'Shed carapace', map_trace_cinderEggs: 'Cinderkin eggs' },
   },
-  hiveCathedrals: {
-    name: 'Hive Cathedrals', level: 4, near: 'smoulderingSeam',
-    line: 'Vaults of cooled lava, built by something that has never seen a cathedral and got it right anyway.',
-    landmark: 'Heart of the hive',
-    clumps: { spires: 'Black glass spires', nursery: 'Nursery', melted: 'Devoured engine' },
-    terrain: { mud: 'Folded lava', water: 'Black pool' },
-    finds: { map_cinderkin_drone: 'Cinderkin drone', map_cinderkin_swarm: 'Cinderkin swarm', dialogue_cinderkinQueen: 'The Cinderkin Queen' },
+  songChannels: {
+    name: 'Song Channels', level: 4, near: 'saltPlug',
+    line: 'Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.',
   },
   hushedRuins: {
-    name: 'Hushed Ruins', level: 5, near: 'sealedDoor',
+    name: 'Hushed Ruins', level: 5, seed: 9, near: 'larvaClutch',
     line: 'Streets. Doors at the wrong height. Nobody home for a very long time.',
     landmark: 'The silent engine',
     clumps: { organ: 'Organ pipes', aqueduct: 'Broken aqueduct', houses: 'Empty houses' },
     terrain: { mud: 'Bronze inlay', salt: 'Fallen masonry', water: 'Condensation' },
     finds: { map_place_hushedMask: 'Mask of the Hushed', map_place_quietRoom: 'The quiet room' },
+  },
+  hiveCathedrals: {
+    name: 'Hive Cathedrals', level: 6, seed: 2026, near: 'sealedDoor',
+    line: 'Vaults of cooled lava, built by something that has never seen a cathedral and got it right anyway.',
+    landmark: 'Heart of the hive',
+    clumps: { spires: 'Black glass spires', nursery: 'Nursery', melted: 'Devoured engine' },
+    terrain: { mud: 'Folded lava', water: 'Black pool' },
+    finds: { map_cinderkin_drone: 'Cinderkin drone', map_cinderkin_swarm: 'Cinderkin swarm', dialogue_cinderkinQueen: 'The Cinderkin Queen' },
   },
 };
 
@@ -72,12 +76,15 @@ function section(title, pictures, columns, layout = '') {
 }
 
 function showLand(id, land) {
-  main.append(plate('discovery_' + id, land.name, 'vista'));
+  const vista = plate('discovery_' + id, land.name, 'vista');
+  vista.querySelector('img').style.aspectRatio = 'auto 8/3';
+  main.append(vista);
   const intro = document.createElement('div');
   intro.className = 'intro';
   intro.innerHTML = `<div><span class="depth">Level −${land.level}</span><h2>${land.name}</h2><p>${land.line}</p></div>
-    <a class="play" href="../?scene=map&seed=123&depth=${land.level}&near=${land.near}&zoom=1.6">Explore this map ↗</a>`;
+    <a class="play" href="../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}&zoom=1.6&vista=${id}">Explore this map ↗</a>`;
   main.append(intro);
+  if (!land.clumps) return;
   const buildings = { ['map_landmark_' + id]: land.landmark };
   for (const [key, title] of Object.entries(land.clumps)) buildings['map_clump_' + id + '_' + key] = title;
   section('Landmarks & scenery', buildings, 4);
@@ -107,8 +114,8 @@ function render() {
   if (lands[id]) showLand(id, lands[id]);
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
-    section('The three sects', { map_cultists_wakers: 'Wakers', map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 3);
-    section('Rites', { map_place_wakersPit: 'The Wakers\' pit', map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 3);
+    section('Cults', { map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 2);
+    section('Rites', { map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 2);
   }
   if (id === 'passages') {
     section('Between levels', { map_stairs_down: 'Descent', map_stairs_up: 'Return' }, 2);
@@ -116,10 +123,9 @@ function render() {
   }
   if (id === 'codex') {
     section('Leaves from the codex', {
-      codex_depthsMap: 'The five depths', codex_oneCoilTract: 'The One Coil tract', codex_ninefoldProphecy: 'The Ninefold prophecy',
-      codex_discordantScrawl: 'A Discordant scrawl', codex_cinderTunnel: 'Through the rock',
+      codex_ninefoldProphecy: 'The Ninefold prophecy', codex_cinderTunnel: 'Through the rock',
       codex_cinderkinAnatomy: 'Anatomy of a Cinderkin', codex_hushedMask: 'The mask',
-    }, 3, 'page');
+    }, 2, 'page');
   }
   window.scrollTo(0, 0);
 }

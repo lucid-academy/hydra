@@ -232,6 +232,10 @@ const LIFE: Readonly<Record<string, readonly Mote[]>> = {
     { motion: 'drift', color: 0xe7d2c2, size: 1.2, alpha: 0.72, life: 2800, glows: false },
     { motion: 'rise', color: 0xff8c46, size: 1.2, alpha: 0.8, life: 1700, glows: false, on: 'dry' },
   ],
+  songChannels: [
+    { motion: 'rise', color: 0xaafaf3, size: 1.4, alpha: 0.91, life: 2200, glows: false },
+    { motion: 'rise', color: 0x57cabe, size: 4, alpha: 0.55, life: 3350, glows: true },
+  ],
   hiveCathedrals: [
     { motion: 'rise', color: 0xff8331, size: 1.3, alpha: 0.92, life: 1300, glows: false, on: 'dry' },
     { motion: 'rise', color: 0xffc15e, size: 1.4, alpha: 0.94, life: 1700, glows: false },
