@@ -10,6 +10,11 @@ const drawn = new Set<string>();
  * A small, smooth picture drawn in code, reused on returning from the Book of Lineages. When the manifest has art
  * under the same key (e.g. ui_seal_endTurn from Astra), that art is shown instead, at the same size.
  */
+/** True when the manifest's art for this key is loaded (not a picture plate() painted in its place). */
+export function hasArt(scene: Phaser.Scene, key: string): boolean {
+  return scene.textures.exists(key) && !drawn.has(key);
+}
+
 export function plate(scene: Phaser.Scene, key: string, width: number, height: number, paint: (c: Ink) => void): Phaser.GameObjects.Image {
   const scale = 4;
   if (scene.textures.exists(key) && !drawn.has(key)) return scene.add.image(0, 0, key).setDisplaySize(width, height);
