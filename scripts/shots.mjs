@@ -573,7 +573,7 @@ try {
     page.on('pageerror', (err) => errors.push(`[${shot.name}] ${err.message}`));
 
     await page.goto(new URL(shot.query, baseUrl).href);
-    await page.waitForFunction((scene) => window.__hydra?.readyScenes.includes(scene), shot.scene, { timeout: 15_000 });
+    await page.waitForFunction((scene) => window.__hydra?.readyScenes.includes(scene), shot.scene, { timeout: 60_000 });
     await page.waitForTimeout(500); // let the first frames render
     if (shot.act) await shot.act(page);
     await page.screenshot({ path: `${OUT_DIR}/${shot.name}.png` });
