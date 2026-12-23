@@ -40,39 +40,7 @@ function dryPainting(scene: Phaser.Scene): HTMLCanvasElement {
     M477 529 L488 529 L488 576 L476 576 Z`);
   mend(-12, 'M482 573 L488 573 L493 616 L492 661 L485 661 L485 611 Z', 3);
   mend(16, 'M476 570 L483 570 L485 623 L484 659 L477 659 Z');
-  paintOutSecondNeck(scene, c);
   return canvas;
-}
-
-/** The painting gives the long-tongued head a second, spiny neck behind its
- * own, which reads as one head on two necks once the heads move. Fill that
- * neck with the clean sky plate and give the remaining neck a dark painted rim. */
-const SECOND_NECK = `M500 236 L520 214 L545 196 L565 184 Q569 225 574 262 Q577 292 575 318
-  L560 335 L520 350 L500 360 L497 320 L494 280 L493 250 Z`;
-const REMAINING_NECK_EDGE = 'M563 182 Q569 225 574 262 Q577 292 575 322';
-
-function paintOutSecondNeck(scene: Phaser.Scene, c: Ink): void {
-  const patch = document.createElement('canvas');
-  patch.width = c.canvas.width;
-  patch.height = c.canvas.height;
-  const p = patch.getContext('2d')!;
-  p.filter = 'blur(1.5px)';
-  p.fill(new Path2D(SECOND_NECK));
-  p.filter = 'none';
-  p.globalCompositeOperation = 'source-in';
-  p.drawImage(scene.textures.get('title_sky').getSourceImage() as HTMLImageElement, 0, 0);
-  // The plate is a touch brighter than the storm left around the heads.
-  p.globalCompositeOperation = 'source-atop';
-  p.fillStyle = 'rgba(8,13,13,0.22)';
-  p.fillRect(0, 0, patch.width, patch.height);
-  c.drawImage(patch, 0, 0);
-  c.save();
-  c.filter = 'blur(1px)';
-  c.lineCap = 'round';
-  c.strokeStyle = 'rgba(14,12,8,0.85)';
-  c.lineWidth = 3;
-  c.stroke(new Path2D(REMAINING_NECK_EDGE));
-  c.restore();
 }
 
 // A soft cut across the scales, perpendicular to the normal (slope, -1).
