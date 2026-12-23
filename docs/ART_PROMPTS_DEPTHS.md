@@ -34,6 +34,7 @@ Co tu jest, w kolejności robienia:
 | E. Biom -6: ule-katedry i Cinderkin | -6 | 11 + 3 Cinderkin | |
 | F. Biom -5: ruiny miast The Hushed | -5 | 12 + 2 | |
 | H. Biom -4: kanały pieśni i rozpadliny wyżej | -4 (i wyloty na -1 do -3) | 12 + 5 | nowy poziom, zanim gracz dotrze do miast |
+| I. Okładki krain z głębin (jak na -1) | -2 do -6 | 5 | Piotr chce, żeby wejście w krainę było wydarzeniem |
 | G. Strony kodeksu (styl notatnika da Vinci) | wszystkie | 6 | nagroda za znaleziska; można robić w dowolnej chwili |
 
 Szkice Piotra z 2026-12-21 (kultyści przy Wężu, kula świata, maszyny dźwiękowo-parowe, miasto, postać Hushed, render robala z lawą) leżą w `art/concept/codex/` i są wzorem wyglądu dla części A, E, F i G.
@@ -297,6 +298,69 @@ Wyloty kanałów pieśni, głównie do oglądania. Uważny gracz skojarzy je dop
 - `map_clump_rift_upper.png` (64×56): *a deep narrow rift opening in a cave floor, ragged at the top, but deeper down its walls turn smooth and finely grooved as if cut, a faint cold draught rising (a few pale pixels), darkness below.*
 - `map_clump_canyon_upper.png` (64×56): *the edge of a wide underground canyon: a crumbling lip of rock, the far wall dimly visible, smooth grooved stone deep in the walls, mist at the bottom.*
 - `map_place_humStone.png` (24×28): *a smooth grooved boulder at the edge of a rift, oddly regular, as if shaped by sound, a faint turquoise line deep in one groove.*
+
+## I. Okładki krain z głębin (`discovery_<biom>`, 2026-12-23)
+
+Okładka to obraz, który gra pokazuje przy pierwszym wejściu do krainy, z jej nazwą (jak Fungal Deeps czy Salt Mines na -1). Piotr chce, żeby okładki z głębin były tak efektowne jak te z -1. Te z pierwszej serii Astry (1280×480) są płaskie i puste w porównaniu z -1 (1280×720): mało pierwszego planu, brak głębi, mało do oglądania. Dlatego wszystkie pięć jest tu od nowa, w formacie i układzie okładek z -1.
+
+| Kraina | Poziom | Plik teraz | Co zrobić |
+|---|---|---|---|
+| Discordant Workings (`cultMines`) | -2 | brak (wycofana: trąby) | narysować |
+| Ash Veins (`ashVeins`) | -3 | 1280×480 | narysować od nowa, stary plik do archiwum |
+| Song Channels (`songChannels`) | -4 | brak | narysować |
+| Hushed Ruins (`hushedRuins`) | -5 | 1280×480 | narysować od nowa, stary plik do archiwum |
+| Hive Cathedrals (`hiveCathedrals`) | -6 | 1280×480 | narysować od nowa, stary plik do archiwum |
+
+Kolejność: od góry, bo gracz wchodzi w tej kolejności. Głębiej znaczy bardziej przytłaczająco: -2 to jeszcze ludzki obłęd, -4 obcy ogrom widziany z krawędzi, -5 i -6 cywilizacje, których gracz nigdy nie zobaczy w całości.
+
+### Wspólny początek każdego promptu okładki
+
+```text
+A title-card illustration for a newly discovered land in "Hydra", in exactly the style of the attached cover pictures of Fungal Deeps and Salt Mines (use them as the style reference, not for their subjects): rich, detailed HD pixel art, crisp clustered pixels, no blur or smooth gradients, glows drawn with pixels and dithering.
+Composition, as in the references: a landscape picture, 16:9, filled edge to edge, no text, no frame. Big, dark, detailed foreground shapes framing the left and right edges; a path or ledge leading the eye from the bottom into the picture; the land's landmark in the middle distance, a little off centre; layer after layer of the land fading into haze and darkness behind it, with its own coloured light. The game shows the picture full screen and darkens the bottom third under the land's name and text: keep the landmark and everything important in the centre and the upper two thirds, and let the bottom third be quiet, darker ground (the path may start there). Deep, atmospheric, a sense of scale and of arriving somewhere nobody should be. No people in the foreground; at most a few tiny figures far away.
+```
+
+### `discovery_cultMines.png`: Discordant Workings (-2)
+
+```text
+[wspólny początek]
+
+The Discordant Workings: old mines taken over by cultists who hear the Serpent's song and dig towards it. Foreground: heavy timber mine props and a winch on the left, a heap of spoil with a dropped pick and a guttering lantern on the right, mine rails leading in. Middle: a vast gallery whose walls are covered floor to ceiling in painted white and ochre spirals and serpent scales, patched tents and hammocks on ledges, hundreds of tiny sour yellow-green lanterns. Landmark: the Coil Pit, a huge spiral ramp dug by hand winding down into darkness, lanterns marking the turns. Background: pale salt seams and patches of purple glowing fungus where the mines meet older caves. Mood: human obsession, ramshackle and sad. No horns, trumpets or machines of any kind.
+```
+
+### `discovery_ashVeins.png`: Ash Veins (-3)
+
+```text
+[wspólny początek]
+
+The Ash Veins: a hot, dark world of ash and basalt. Foreground: on the left a giant shed Cinderkin husk lying on its side, hollow basalt plates with a dim red glow inside; on the right black basalt spires with glowing seams at their feet; a trail of many-legged scorch marks leading in across grey ash. Middle: ash dunes cut by thin rivers of dim orange ember light, perfectly round tunnels melted into the cliffs, their rims of rippled black glass. Background: smoke-red haze, far basalt cliffs, and, very small and half-buried, the green bronze pipe of something built long ago (just a hint). Mood: something enormous passed through here and is still somewhere below.
+```
+
+### `discovery_songChannels.png`: Song Channels (-4)
+
+```text
+[wspólny początek]
+
+The Song Channels: standing at the edge of an immense chasm cut to carry a sound upwards. Foreground: a pale grey stone ledge smoothed into long grooves, a broken carved railing on the left, a fallen carved block with a spiral on the right; the ledge ends in nothing. Middle: sheer cliffs falling away on both sides, fragments of carved stone buildings clinging to the slopes, arched bridges broken off in mid-air, giant round channel mouths ringed with serpent knots in the far wall, a few dead turquoise runes. Landmark: the Throat, a vast vertical shaft lined with tiers of galleries and stairways spiralling down into mist. Background: mist filling the depths, and very far below a faint turquoise glow and the tops of domed towers that cannot be reached. Mood: awe and vertigo; somebody built this, and they were not human.
+```
+
+### `discovery_hushedRuins.png`: Hushed Ruins (-5)
+
+```text
+[wspólny początek]
+
+The Hushed Ruins: arriving at last in a lost city of the Hushed. Foreground: a huge fallen stone mask on the left, long narrow face with closed eyes and no mouth; on the right the base of a giant bronze horn green with verdigris; worn flagstones with inlaid bronze spirals leading in through a broken gate. Middle: terraces of tall narrow domed towers, arcades, aqueducts and bridges over a chasm, bronze pipes running everywhere, all cold and silent, condensed steam lying in still pools. Landmark: the Great Resonator, a colossal spherical pressure drum with a spiral face, towers of pipes and a fan of enormous horn mouths around it, one turquoise rune still glowing on it. Background: the city going on and on into darkness, more domes and bridges than can be counted, cold turquoise light. Mood: overwhelming, empty, dignified; the player sees only a fragment of something too big to know.
+```
+
+### `discovery_hiveCathedrals.png`: Hive Cathedrals (-6)
+
+```text
+[wspólny początek]
+
+The Hive Cathedrals, nearest the core of the world: the main cities of the Cinderkin, seen from the last place where it is cool enough to stand. Foreground: a ledge of cooled black glass on the left with a half-melted bronze machine of the Hushed sticking out of it; on the right dripping lava spires like gothic pinnacles; heat haze drawn as wavering pixels. Middle: a lake of black glass and molten orange channels, and rising from it cathedral after cathedral of poured black lava, ribbed arches, buttresses like insect legs, great round windows of glowing orange cells, thousands of Cinderkin crawling on them as tiny ember dots. Landmark: the Queen's Nave, the tallest of them, its doorway pouring molten light. Background: far below and beyond, coils of something unimaginably vast glowing faintly in the heat, so large they read as landscape; no head anywhere. Mood: alien, hot, unapproachable; you can look but you cannot go in.
+```
+
+Pliki jak zawsze przez import (`npm run art`), stare okładki do `art/archive/<data>-covers/` (zasada z `AGENTS.md`). Format uzgodniony z ekranem wejścia (2026-12-23): 16:9, plik 1280×720, obraz na cały ekran, dolna trzecia przyciemniona pod nazwę i tekst krainy. Kraina bez okładki ma zastępczy obraz z jej kolorów.
 
 ## G. Strony kodeksu (styl notatnika da Vinci)
 
