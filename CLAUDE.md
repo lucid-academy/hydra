@@ -41,7 +41,7 @@ Decyzje:
 - **Phaser 4** (najnowsze 4.x), **TypeScript** w trybie strict, **Vite**, **Vitest** do testów, **Playwright** do zrzutów ekranu i testu dymnego.
 - Bez frameworków UI (React itp.). Interfejs gry rysuje Phaser.
 - Pliki danych walidowane przy ładowaniu (np. zod), żeby literówka Piotra w JSON-ie dawała czytelny błąd, a nie cichą awarię.
-- Phaser 4 różni się od Phasera 3 (m.in. nowy system renderowania, filtry zamiast FX i masek). Modele często mieszają oba API: używaj API v4. Repozytorium Phasera ma folder `skills/` z wiedzą dla agentów AI. Sprawdź, czy jest w paczce npm; jeśli nie, pobierz go z GitHuba i korzystaj. W razie wątpliwości zajrzyj do przewodnika migracji v3→v4.
+- Phaser 4 różni się od Phasera 3 (m.in. nowy system renderowania, filtry zamiast FX i masek). Modele często mieszają oba API: używaj API v4. Oficjalne skille Phasera (wiedza dla agentów AI o API v4) leżą w `.claude/skills/` (Codex widzi je przez link `.agents/skills/`), w wersji zgodnej z Phaserem z `package.json`. Przed pracą nad sceną, filtrami, kamerą itp. wczytaj pasujący skill. Po każdej zmianie wersji Phasera uruchom `npm run skills`. W razie wątpliwości zajrzyj do przewodnika migracji v3→v4.
 
 ## Architektura (obowiązkowa)
 

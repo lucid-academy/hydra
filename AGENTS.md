@@ -21,6 +21,10 @@ These are Piotr's decisions. Check every picture and every line of text against 
 - **The song had to get out**, so canyons, rifts, cliffs and empty caverns cut through every level, mostly as scenery; on the upper levels they are the mouths of the song channels.
 - **The Order of the Eternal Flame** grows weaker with depth (`GAME_DESIGN.md` §5.1).
 
+## Phaser 4 skills
+
+The official Phaser agent skills for the Phaser version in `package.json` are in `.agents/skills/` (a link to `.claude/skills/`). Load the matching skill before you write scene, camera, filter, texture or tween code: models often mix Phaser 3 and 4 APIs. After a Phaser upgrade, run `npm run skills`.
+
 ## Art workflow
 
 - Never delete or overwrite a picture that is already in the repository. Before you replace one, move the old file (raw source, concept and `public/` copy) to `art/archive/<date>-<reason>/` and keep it there.
