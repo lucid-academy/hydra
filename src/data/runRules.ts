@@ -212,6 +212,17 @@ export function runRulesFrom(data: GameData): RunRules {
       stairsDownRing: data.depths.stairsDownRing,
       stairsMovement: data.depths.stairsMovement,
       levelOneSites: (data.depths.levelOneSites ?? []).map(site),
+      cinderkin: {
+        movement: data.depths.cinderkin.movement,
+        wanderRadius: data.depths.cinderkin.wanderRadius,
+        shyWithin: data.depths.cinderkin.shyWithin,
+        trailLength: data.depths.cinderkin.trailLength,
+        returnAfterTurns: [Math.min(...data.depths.cinderkin.returnAfterTurns), Math.max(...data.depths.cinderkin.returnAfterTurns)] as const,
+        returnAwayFrom: data.depths.cinderkin.returnAwayFrom,
+        meetEvents: data.depths.cinderkin.meetEvents,
+        letsYouBy: data.depths.cinderkin.letsYouBy,
+        levels: data.depths.cinderkin.levels.map((l) => ({ level: l.level, count: l.count, shy: l.shy })),
+      },
       chasms: data.depths.chasms.levels.map((c) => ({
         level: c.level,
         count: c.count,

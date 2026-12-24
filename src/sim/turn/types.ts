@@ -691,8 +691,31 @@ export interface DepthRules {
   stairsDownRing: number;
   /** Movement points it takes to go down or up the stairs. */
   stairsMovement: number;
+  /** The Cinderkin wandering the deep levels (sim/turn/worms.ts). */
+  cinderkin: CinderkinRules;
   /** The chasms of each level (1 = level -1), as many as the data names. */
   chasms: readonly LevelChasmRules[];
+}
+
+/** The Cinderkin wandering the deep levels (depths.json cinderkin). */
+export interface CinderkinRules {
+  /** Hexes a Cinderkin crawls in a world turn. */
+  movement: number;
+  /** How far from where it is it picks somewhere new to crawl to. */
+  wanderRadius: number;
+  /** A shy one goes into the floor when the hydra comes this near. */
+  shyWithin: number;
+  /** How many hexes behind it stay warm-lit (its trail). */
+  trailLength: number;
+  /** One that went down comes up again after this many turns: [fewest, most]. */
+  returnAfterTurns: readonly [number, number];
+  /** ...at least this many hexes from the hydra. */
+  returnAwayFrom: number;
+  /** Events (events.json) that walking onto one opens: the first that fits. */
+  meetEvents: readonly string[];
+  /** What is said when none fits. */
+  letsYouBy: string;
+  levels: ReadonlyArray<{ level: number; count: number; shy: boolean }>;
 }
 
 /** How a level's chasms are carved, what glows down in them, and what the heads say on first seeing one. */
@@ -846,6 +869,8 @@ export interface UndergroundLevel {
   chasmSeen?: true;
   /** The Cinderkin wandering this level (sim/turn/worms.ts); made the first time the level has a world turn. */
   worms?: Worm[];
+  /** Turns on which a Cinderkin that went down comes up again somewhere on this level. */
+  wormReturns?: number[];
 }
 
 /**

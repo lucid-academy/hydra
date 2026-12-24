@@ -12,6 +12,7 @@ import { curiosMade, markEventSites, placeCurios } from './curios';
 import { depthNow, levelOf } from './levels';
 import type { LevelChasmRules, DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
 import { tileHere, visibilityOf } from './world';
+import { wormsArrive } from './worms';
 
 /** The deepest level (-6). */
 export const DEEPEST_LEVEL = 6;
@@ -249,6 +250,7 @@ export function takeStairs(state: RunState, rules: RunRules): RunEvent[] {
   }
   const map = levelOf(state).map;
   hydra.position = stairsOn(map, !down) ?? map.lair;
+  wormsArrive(state, rules);
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down }];
 }
 
@@ -274,5 +276,6 @@ export function jumpToLevelForTest(state: RunState, level: number, rules: RunRul
   }
   const landing = levelOf(state).map;
   hydra.position = to <= 1 ? landing.lair : (stairsOn(landing, false) ?? landing.lair);
+  wormsArrive(state, rules);
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down: to >= from }];
 }

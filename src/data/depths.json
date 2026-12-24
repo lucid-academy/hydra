@@ -111,6 +111,23 @@
       { "level": 6, "count": 6, "length": [5, 10], "widen": 0.5, "glow": "#ff3a1a", "firstLook": "At the bottom the heat is the colour of a heart. Something vast turns over down there, slowly, and the floor turns a little with it." }
     ]
   },
+  "cinderkin": {
+    "//": "Cinderkin wandering the deep levels (GAME_DESIGN.md §1 and §5.1: the 'robale'; traces without contact on -3, contact from -4, the hives on -6; no battles for now). Each world turn a Cinderkin crawls up to `movement` hexes towards somewhere within wanderRadius, grazing, and the hexes it crawled through stay warm-lit for a while (trailLength: how many). shy: it goes down into the floor when the hydra comes within shyWithin hexes (no contact). Otherwise walking onto it opens the first of meetEvents that fits (events.json; once and conditions apply), and then it goes down into the floor; when none fits, it only lets her by (letsYouBy). One that went down comes up again after returnAfterTurns [fewest, most] turns somewhere at least returnAwayFrom hexes from the hydra. count: how many crawl the level at once. All numbers and lines are working values by Claude (2026-12-24), TODO(design).",
+    "movement": 2,
+    "wanderRadius": 10,
+    "shyWithin": 2,
+    "trailLength": 4,
+    "returnAfterTurns": [4, 8],
+    "returnAwayFrom": 10,
+    "meetEvents": ["cinderkinCurious", "cinderkinGrazing", "lonelyCinderkin"],
+    "letsYouBy": "The Cinderkin lets you by, the way a hill lets you by.",
+    "levels": [
+      { "level": 3, "count": 3, "shy": true },
+      { "level": 4, "count": 3, "shy": false },
+      { "level": 5, "count": 2, "shy": false },
+      { "level": 6, "count": 6, "shy": false }
+    ]
+  },
   "texts": {
     "//": "What the stairs' panel and the messages say. {level} is the level's number (2 for -2), {name} its name.",
     "stairsDownName": "Stairs Down",

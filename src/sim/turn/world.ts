@@ -351,7 +351,7 @@ export function boreTunnel(state: RunState, rules: RunRules, from: Hex, rng: Rng
   // From a ring, or from a tunnel through a band (which counts to the ring inside it); never from the lair.
   if (!bore || !here || (here.region !== 'ring' && here.region !== 'band')) return null;
   // Plain rock of the rings and bands melts; thresholds and the rock outside the world don't.
-  const meltable = (t: Tile | undefined) => t !== undefined && t.terrain === 'rock' && t.object === null && (t.region === 'band' || t.region === 'ring');
+  const meltable = (t: Tile | undefined) => t !== undefined && t.terrain === 'rock' && !t.chasm && t.object === null && (t.region === 'band' || t.region === 'ring');
   const otherRing = (t: Tile | undefined) => t !== undefined && t.terrain !== 'rock' && t.region === 'ring' && t.ring !== here.ring;
 
   // Rock hexes by how many rock hexes it takes to get there from open ground of this ring near the hydra.

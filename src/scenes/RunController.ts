@@ -51,6 +51,7 @@ import {
   stormCastle,
   visibilityOf,
   workThreshold,
+  wormsHere,
 } from '../sim/turn';
 import type { BroodlingRole, Journey, OrderUnitKind, Reachable, RunEvent, RunRules, RunState, ShownDialogue, ShownLine, StoryFacts } from '../sim/turn';
 import { lineages } from './LineageKeeper';
@@ -318,7 +319,7 @@ export class RunController extends Phaser.Events.EventEmitter {
 
   /**
    * For `?near=shrine` and the like: moves the hydra next to the nearest object of that kind, or the nearest place or
-   * threshold or curio of that id (`?near=brineLake`, `?near=saltPlug`, `?near=drownedHelmet`), or a marking shrine (`?near=mark`), or a chasm (`?near=chasm`), and shows the
+   * threshold or curio of that id (`?near=brineLake`, `?near=saltPlug`, `?near=drownedHelmet`), or a marking shrine (`?near=mark`), or a chasm (`?near=chasm`) or a Cinderkin (`?near=cinderkin`), and shows the
    * area around it. Testing only; it skips the walk (and the Alert it would cost).
    */
   placeNear(kind: string): void {
@@ -334,7 +335,9 @@ export class RunController extends Phaser.Events.EventEmitter {
       (object?.kind === 'curio' && object.curioId === kind) ||
       (kind === 'mark' && object?.kind === 'shrine' && object.mark !== undefined);
     // `?near=chasm`: next to the nearest chasm (GAME_DESIGN.md §5.1).
-    const objects = [...map.tiles.values()].filter((t) => (kind === 'chasm' ? t.chasm === true : matches(t.object))).sort((a, b) => hexDistance(a.hex, from) - hexDistance(b.hex, from));
+    // `?near=cinderkin`: a little way from the nearest Cinderkin on a deep level (sim/turn/worms.ts).
+    const worms = new Set(wormsHere(this.state).map((w) => hexKey(w.at)));
+    const objects = [...map.tiles.values()].filter((t) => (kind === 'chasm' ? t.chasm === true : kind === 'cinderkin' ? worms.has(hexKey(t.hex)) : matches(t.object))).sort((a, b) => hexDistance(a.hex, from) - hexDistance(b.hex, from));
     for (const target of objects) {
       const spot = hexNeighbors(target.hex)
         .map((h) => map.tiles.get(hexKey(h)))

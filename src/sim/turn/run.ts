@@ -17,6 +17,7 @@ import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
 import { markEventSites, placeCurios } from './curios';
 import { carveLevelChasms, layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
+import { wormsNoticeHydra, wormsTurn } from './worms';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
@@ -273,6 +274,8 @@ export function hydraStepCost(state: RunState, from: Hex, to: Hex, rules: RunRul
   const tile = tileHere(state, to);
   if (!tile) return null;
   const base = rules.terrain[tile.terrain].moveCost;
+  // A chasm is not rock to dig: there is nothing there (TODO(design): a talent to cross one, like the old Wall-Crawler).
+  if (tile.chasm) return null;
   // Burrower (The Flesh): thin rock can be dug through.
   if (base === null) return burrowCost(state, rules, to);
   const flow = laneFlow(tileHere(state, from));
@@ -333,7 +336,7 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
     }
     const arrived = surface ? arriveOnSurface(state, step, rules, events) : arriveAt(state, step, rules, events);
     discovered += arrived.discovered;
-    if (arrived.stop || meetOrderAt(state, step, rules, events) || eventArrived(state, step, rules, events)) {
+    if (arrived.stop || meetOrderAt(state, step, rules, events) || wormsNoticeHydra(state, rules, events) || eventArrived(state, step, rules, events)) {
       stopped = true;
       break;
     }
@@ -727,6 +730,7 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   lairTurn(state, rules, events);
   surfaceTurn(state, rules, events);
   orderTurn(state, rules, events);
+  wormsTurn(state, rules, events);
   scoutsCaught(state, events);
   events.push({ type: 'turnEnded', turn: state.turn });
   return events;

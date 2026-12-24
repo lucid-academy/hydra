@@ -160,3 +160,14 @@ W `src/scenes/landMotion.ts` efekty są rysowane 16 razy na sekundę we współr
 | Grand Master Vell | kod: jak ludzie Zakonu (przestępowanie, krok, wypad, mignięcie, śmierć); światło pastorału jak pochodnia | – | 30×44 | – | stopy (dół środka) | w prawo, odbicie w lewo | jest |
 | Brama zamku się otwiera (map_castle_open) | kod: podmiana obrazka na mapie, gdy brama się otwiera | – | 56×52 | – | stopy (dół środka) | – | jest |
 | Ekran końcowy „The Mist Settles” | kod: linijki pojawiają się po kolei, ławice mgły powoli płyną przez ekran | – | | | | | jest |
+
+## Głębiny: Cinderkin na mapie i rozpadliny (2026-12-24)
+
+| Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
+|---|---|---|---|---|---|---|---|
+| Cinderkin pełznie (map_cinderkin_wanderer, na razie ten sam obrazek co map_cinderkin_drone) | kod: z heksu na heks w turze świata, 420 ms na heks, szybkie przysiadanie (nóżki), odwraca się w stronę ruchu (`src/scenes/mapWorms.ts`) | – | 28×20 | – | stopy (dół środka) | w prawo, odbicie w lewo | jest |
+| Cinderkin odpoczywa | kod: powolny oddech (skala w pionie) i własne pomarańczowe światło | – | 28×20 | – | stopy | – | jest |
+| Ciepły ślad za Cinderkin | kod: miękki pomarańczowy blask na kilku ostatnich heksach, słabnie z wiekiem | – | | | | | jest |
+| Cinderkin zapada się / wychodzi z ziemi | kod: zjazd w dół z zanikaniem i błysk ciepła (odwrotnie przy wyjściu) | – | | | | | jest |
+| Cinderkin z klatek | klatki: chód nóżek z boku | 4–6 | 28×20 | 8 | stopy | w prawo | później |
+| Światło z rozpadliny | kod: malowana w podłożu przepaść (tylna ściana, ciemność, kolor poziomu niżej, drobne światełka) plus wolno oddychający blask nad każdym znanym heksem rozpadliny (`CHASM` w `src/assets/groundPainter.ts`, `CHASM_GLOW` w `src/scenes/MapScene.ts`) | – | | | | | jest |

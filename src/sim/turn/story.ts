@@ -250,7 +250,7 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
 }
 
 /** Opens the panel of an event, by id, on the hex `at`. */
-function openEvent(state: RunState, at: Hex, eventId: string, rules: RunRules, events: RunEvent[]): void {
+export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunRules, events: RunEvent[]): void {
   const { story } = state;
   if (!story.seen.includes(eventId)) story.seen.push(eventId);
   const event = rules.story.events.find((e) => e.id === eventId);

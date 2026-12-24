@@ -27,6 +27,7 @@ import { landCard } from './landCard';
 import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
+import { WormTokens } from './mapWorms';
 import { MapLife } from './mapLife';
 import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
@@ -365,6 +366,7 @@ export class MapScene extends Phaser.Scene {
   private chasmGlows = new Map<string, Glow>();
   /** The Order's people walking the map. */
   private order!: OrderTokens;
+  private worms!: WormTokens;
   /** Animated scenery, fireflies, drips and spores (underground only). */
   private life: MapLife | null = null;
   private chamberGlows: ChamberGlow[] = [];
@@ -443,6 +445,13 @@ export class MapScene extends Phaser.Scene {
       hintDepth: DEPTH.hint,
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
+    this.worms = new WormTokens(this, {
+      feet: (h) => this.tokenPosition(h),
+      depth: (feetY) => this.standingDepth(feetY),
+      shadow: (x, feetY, width) => this.contactShadow(x, feetY, width),
+      glow: (x, y, tint, size, alpha) =>
+        this.add.image(x, y, LIGHT_TEXTURE).setTint(tint).setScale(size / LIGHT_TEXTURE_SIZE).setBlendMode(Phaser.BlendModes.ADD).setAlpha(alpha).setDepth(DEPTH.decal + 0.6),
+    });
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
     const walkFeel = getContext(this).data.hydraWalk.walk;
     this.idle = idleHydra(this.token, walkFeel);
@@ -991,6 +1000,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshSpores();
     this.showHidden();
     this.order.sync(this.run.state);
+    this.worms.sync(this.run.state);
     this.drawLights();
     this.seeThroughTallPlaces();
     this.announceNewBiomes();
@@ -1144,6 +1154,7 @@ export class MapScene extends Phaser.Scene {
       lights.push({ x: glow.image.x, y: glow.groundY, radius: glow.radius * LIGHTS.glowReach, color: glow.color, strength: glow.alpha * LIGHTS.glowStrength });
     }
     lights.push(...this.order.lights());
+    lights.push(...this.worms.lights());
     if (this.chamberGlows.length > 0) {
       const known = this.known;
       for (const chamber of this.chamberGlows) {
@@ -1810,6 +1821,7 @@ export class MapScene extends Phaser.Scene {
     for (const view of this.views.values()) this.growObject(view);
     if (!this.animating) this.token.setScale(scale);
     this.order?.setIconScale(scale);
+    this.worms?.setIconScale(scale);
   }
 
   /** The object on a hex at the size the view wants (flat ones lie on the ground and keep theirs). */

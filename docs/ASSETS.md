@@ -626,6 +626,7 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_landmark_hiveCathedrals`](../public/images/map_landmark_hiveCathedrals.png) | 88×96 | 352×384 | 1 |
 | [`discovery_hiveCathedrals`](../public/images/discovery_hiveCathedrals.png) | 640×240 | 1280×480 | 1 |
 | [`map_cinderkin_drone`](../public/images/map_cinderkin_drone.png) | 28×20 | 224×160 | 1 |
+| [`map_cinderkin_wanderer`](../public/images/map_cinderkin_drone.png) | 28×20 | 224×160 | 1 |
 | [`map_cinderkin_swarm`](../public/images/map_cinderkin_swarm.png) | 40×28 | 320×224 | 1 |
 | [`dialogue_cinderkinQueen`](../public/portraits/cinderkinQueen.png) | 192×220 | 384×440 | 1 |
 

@@ -1710,6 +1710,17 @@ export const depthsSchema = section({
       }),
     ),
   }),
+  cinderkin: section({
+    movement: z.number().int().min(0),
+    wanderRadius: z.number().int().min(1),
+    shyWithin: z.number().int().min(0),
+    trailLength: z.number().int().min(0),
+    returnAfterTurns: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+    returnAwayFrom: z.number().int().min(0),
+    meetEvents: z.array(z.string().min(1)),
+    letsYouBy: z.string().min(1),
+    levels: z.array(section({ level: z.number().int().min(2).max(6), count: z.number().int().min(0), shy: z.boolean() })),
+  }),
   texts: section({
     stairsDownName: z.string().min(1),
     stairsDownText: z.string().min(1),
