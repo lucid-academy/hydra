@@ -6,7 +6,7 @@ import { runRulesFrom } from '../src/data/runRules';
 import { hexDistance, hexKey, hexNeighbors } from '../src/sim/hex';
 import { hexesSeenFrom } from '../src/sim/map';
 import type { HexMap, Tile } from '../src/sim/map';
-import { createRun, makeLevel } from '../src/sim/turn';
+import { createRun, makeLevel, sightNow } from '../src/sim/turn';
 
 const data = loadGameData();
 const rules = runRulesFrom(data);
@@ -55,5 +55,16 @@ describe('chasms', () => {
     for (const t of chasmTiles(map)) delete t.chasm;
     const seenWithout = hexesSeenFrom(map, rim.hex, 4, rules.terrain);
     expect(seen.size).toBeGreaterThan(seenWithout.size);
+  });
+});
+
+describe('the edge of a chasm', () => {
+  it('lets her see further (depths.json chasms rimSight)', () => {
+    const state = createRun(3, rules);
+    const map = state.map;
+    const rim = [...map.tiles.values()].find((t) => t.terrain !== 'rock' && hexNeighbors(t.hex).some((n) => map.tiles.get(hexKey(n))?.chasm))!;
+    state.hydra.position = rim.hex;
+    const plain = sightNow(state, { ...rules, depths: { ...rules.depths, chasmRimSight: 0 } });
+    expect(sightNow(state, rules)).toBe(plain + data.depths.chasms.rimSight);
   });
 });

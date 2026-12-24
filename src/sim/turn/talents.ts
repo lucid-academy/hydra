@@ -8,6 +8,7 @@
 
 import { hexDistance, hexEquals, hexKey, hexNeighbors } from '../hex';
 import { Rng } from '../rng';
+import { onChasmRim } from '../map';
 import { biomeRuleHere } from './biomeRules';
 import { levelOf, depthNow } from './levels';
 import { gainMutation, mutationTotal } from './mutations';
@@ -316,7 +317,8 @@ function serpentAnswers(state: RunState, events: RunEvent[]): void {
   events.push({ type: 'serpentAnswered', at: stairs.hex });
 }
 
-/** Biome rule sight plus the Song's: what is added to her sight range where she stands. */
+/** Biome rule sight plus the Song's, plus the open view from a chasm's edge: what is added to her sight range where she stands. */
 export function sightBonusHere(state: RunState, rules: RunRules): number {
-  return (biomeRuleHere(state, rules)?.sight ?? 0) + songSightHere(state, rules);
+  const rim = state.hydra.layer !== 'surface' && onChasmRim(levelOf(state).map, state.hydra.position) ? rules.depths.chasmRimSight : 0;
+  return (biomeRuleHere(state, rules)?.sight ?? 0) + songSightHere(state, rules) + rim;
 }

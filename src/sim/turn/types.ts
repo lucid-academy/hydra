@@ -693,6 +693,8 @@ export interface DepthRules {
   stairsMovement: number;
   /** The Cinderkin wandering the deep levels (sim/turn/worms.ts). */
   cinderkin: CinderkinRules;
+  /** Hexes added to her sight while she stands at the edge of a chasm (GAME_DESIGN.md §5.1). */
+  chasmRimSight: number;
   /** The chasms of each level (1 = level -1), as many as the data names. */
   chasms: readonly LevelChasmRules[];
 }
