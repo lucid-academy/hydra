@@ -4,7 +4,7 @@ Zamówienie Piotra z 2026-12-24 (wieczór): lista grafik z głębin jest zamkni�
 
 | Paczka | Co | Ile obrazków | Po co |
 |---|---|---|---|
-| 1. Ruch na mapie | chód hydry; Cinderkin, który wynurza się ze skały, przetapia ją i znika, zostawiając otwór; kultyści przy swoich obozach | 2 chody + 3 sceny Cinderkin + 2 otwory + 4 kultyści (11 pasków) | hydrę widać przez całą grę, a robal ma dziś jeden obrazek |
+| 1. Ruch na mapie | chód hydry; Cinderkin, który wynurza się ze skały, przetapia ją i znika, zostawiając otwór; kultyści przy swoich obozach | 2 chody + 3 sceny Cinderkin + 3 sceny dużego Cinderkin + 2 otwory + 4 kultyści (14 pasków) | hydrę widać przez całą grę, a robal ma dziś jeden obrazek |
 | 2. Ilustracje wydarzeń i strony kodeksu | 14 malowanych scen do najważniejszych spotkań w głębinach, 6 nowych stron kodeksu | 20 | najmocniej niesie lore, które jest główną osią gry |
 | 3. Poziom 0: powierzchnia i zamek | skała, ściana i dekoracje powierzchni, okładka powierzchni, nowy zamek, plansze szturmu, Wielki Mistrz i Wieczny Płomień | 18 | powierzchni prawie nie ruszaliśmy: dziś to trawa, drzewa i kamyki |
 
@@ -26,7 +26,7 @@ You are adding life to the game that already exists, on the v2 branch `claude/pr
 2. **Strips.** An animation is one horizontal strip with a `"frames"` count in the manifest (`docs/ASSETS.md`, "Animations"). All frames share one box and one anchor (the feet, bottom centre, unless a prompt says otherwise), so nothing jumps between frames. A strip may also be drawn as separate `_frame1.png`, `_frame2.png`... files; the importer joins them.
 3. **Fallbacks stay.** Each new key adds to an existing picture, it does not replace it in code: when its file is missing the game must look exactly as it does today (the single picture moved in code). `tests/data.test.ts` checks that every key with `"file": null` has a placeholder.
 4. **Never delete or overwrite art.** Before you redraw an existing key (`map_castle`, `map_castle_open` in pack 3), move the old raw file, any concept copy and the `public/images/` copy to `art/archive/<date>-<reason>/`.
-5. **Game rules stay in `sim/`, numbers stay in `src/data/`.** Pack 1 adds one small rule (the Cinderkin's hole). It goes into `src/sim/` with the seeded RNG only (no `Math.random()`, no clock), its numbers into `src/data/depths.json` with a `TODO(design)` note, and a test into `tests/`. Do not change anything else about movement, sight, battles or events.
+5. **Game rules stay in `sim/`, numbers stay in `src/data/`.** Pack 1 adds one small rule (the great Cinderkin's tunnel, 1.4). It goes into `src/sim/` with the seeded RNG only (no `Math.random()`, no clock), its numbers into `src/data/depths.json` with a `TODO(design)` note, and a test into `tests/`. Do not change anything else about movement, sight, battles or events.
 6. **Texts in English**, deadpan and short (`GAME_DESIGN.md` §14). Mark every new line `TODO(design)` in its data note so Piotr can rewrite it.
 7. **Before each pull request:** `npm run typecheck`, `npm test`, `npm run build`, then screenshots (`npm run shots` or `node scripts/shots.mjs <names>`) of every new thing in the game. Look at them yourself and check them against `AGENTS.md`. List new keys with sizes in `docs/ASSETS.md`, credit the art in `CREDITS.md`.
 
@@ -35,6 +35,8 @@ You are adding life to the game that already exists, on the v2 branch `claude/pr
 ## Paczka 1: ruch na mapie
 
 Piotr's picture of it: *the hydra walks along, and suddenly, somewhere in a corner, a Cinderkin surfaces for a moment, melts through the rock and goes back down, leaving a hole: not always big enough to move through.*
+
+**Piotr's decision (2026-12-24, written to `GAME_DESIGN.md` §5.1):** an ordinary Cinderkin is smaller than the hydra, so its hole is **never** big enough for her. A way through comes only from a rare random event: a **great Cinderkin** surfaces and melts a passage large enough for the hydra (1.4).
 
 ### 1.1 `map_hydra_walk`: the hydra's heavy walk (8 frames, 32×32 each)
 
@@ -58,7 +60,7 @@ Subject: a low, wide beetle of cracked basalt plates with molten light in every 
 Size: each frame 28 by 20 layout units, the same box as map_cinderkin_wanderer.
 ```
 
-### 1.3 The Cinderkin breaks through: `map_cinderkin_surface`, `map_cinderkin_melt`, `map_cinderkin_dive`, `map_cinder_hole_small`, `map_cinder_hole_large`
+### 1.3 A Cinderkin breaks through: `map_cinderkin_surface`, `map_cinderkin_melt`, `map_cinderkin_dive`, `map_cinder_hole_small`
 
 The scene, on the map: a Cinderkin comes out of a rock hex at the edge of what the hydra sees, melts a hole into the rock, and goes back. It never comes towards her and it never fights. All three strips share one box, **36×36 layout units**, drawn on a piece of rock seen from the front at the game's angle, with the anchor at the bottom centre where the rock meets the floor. The rock itself is not drawn (the game paints the cave wall); only the creature, the glow, the cracks and the molten rock are on the magenta.
 
@@ -86,19 +88,49 @@ Subject: map_cinder_hole_small: a round hole about the size of a barrel, far too
 Size: each frame 20 by 18 layout units, the bottom of the rim at the bottom centre.
 ```
 
+
+Wiring (pack 1 code):
+
+- **Where and when** (`src/sim/`, seeded): at the end of the world turn, on levels -3 to -6 (where Cinderkin roam, `depths.json cinderkin`), with a small chance a turn, pick a rock hex that is in sight, touches known open ground and is at least 4 hexes from the hydra. Numbers in `depths.json` as a new `cinderkinBreakthrough` entry per level: `chancePerTurn`, `minDistance`, both `TODO(design)`; start with about 0.08 and 4.
+- **What it leaves:** the small hole only, as scenery: the rock hex stays rock, nobody walks or sees through it. The hole stays on the map, cooled, saved with the level.
+- **On screen** (`src/scenes/mapWorms.ts` or a new file next to it): surface, melt, dive at about 8 fps (about 2.5 s in all), the orange light of the glow lit by the existing map light. The hydra's heads all turn towards it for the length of the scene (code: the same neck sway as the head life, aimed). The camera does not move. The first time on each level, one short line in the toast, e.g. *"Something came out of the wall, ate a hole in it, and left. The heads agree it was rude."* (`TODO(design)`). No battle, no event panel.
+- **Test URL** like the existing ones: `?near=cinderBreakthrough` starts the scene in view on the next turn; a shot for each strip's middle frame and for the hole.
+
+### 1.4 The great Cinderkin opens a way: `map_cinderkin_great_surface`, `map_cinderkin_great_melt`, `map_cinderkin_great_dive`, `map_cinder_hole_large`
+
+The rare random event. A Cinderkin far bigger than the ones that roam (bigger than the hydra: an old one, a queen's consort, nobody knows) comes out of the rock, melts a tunnel the hydra could walk through, and goes back. Same three-step scene as 1.3, but larger, slower and heavier: the ground shakes. All three strips share one box, **64×56 layout units**, the same rules as in 1.3 (the wall is not drawn, the anchor at the bottom centre).
+
+```text
+Request: a 6-frame strip on flat magenta, all frames the same box: a GREAT Cinderkin breaking out of a cave wall. Same kind of creature as the attached map_cinderkin_drone.png (dark cracked basalt plates, molten light in every crack, many legs), but far bigger and older: plates thick as paving stones, overgrown with cooled lava like barnacles, spikes worn blunt, the molten light deep orange-red and slow. The wall itself is not drawn. Three-quarter view, facing the viewer and a little right.
+Subject: frame 1, a wide patch of the wall glows dull red; 2, the whole patch cracks, chunks of rock fall; 3, a head as wide as a gate shoulders out, lava pouring from the edges; 4, the head and two pairs of legs are out, braced on the floor; 5 and 6, it hangs out of the wall, steaming, its many eyes turning slowly, unbothered.
+Size: each frame 64 by 56 layout units, the bottom of the opening at the bottom centre.
+```
+
+```text
+Request: a 6-frame strip on flat magenta, the same box and creature as map_cinderkin_great_surface, continuing from its last frame.
+Subject: the great Cinderkin turns sideways and pushes INTO the rock beside it, melting it as it goes: the rock glows orange, then yellow-white, and runs like wax round its body; by frame 6 it has bored a round tunnel big enough for a hydra and only its back plates and tail show in the mouth.
+Size: each frame 64 by 56 layout units.
+```
+
+```text
+Request: a 6-frame strip on flat magenta, the same box and creature, continuing from the previous strip.
+Subject: the great Cinderkin slides away down its new tunnel: the tail plates disappear into the dark, a long breath of steam rolls out, and on the last frame only the tunnel mouth remains, its rim glowing, lava drips running down.
+Size: each frame 64 by 56 layout units.
+```
+
 ```text
 Same request as map_cinder_hole_small, for map_cinder_hole_large: a perfectly round tunnel mouth melted through the wall, big enough for the hydra to squeeze through, its inside walls run to black glass and going back into darkness; the floor of the tunnel continues the cave floor. Frame 1 fresh and glowing, frame 2 cooled.
 Size: each frame 36 by 32 layout units, the tunnel floor at the bottom centre.
 ```
 
-Wiring (pack 1 code):
+Wiring:
 
-- **Where and when** (`src/sim/`, seeded): at the end of the world turn, on levels -3 to -6 (where Cinderkin roam, `depths.json cinderkin`), with a small chance a turn, pick a rock hex that is in sight, touches known open ground and is at least 4 hexes from the hydra. Numbers in `depths.json` as a new `cinderkinBreakthrough` entry per level: `chancePerTurn`, `minDistance`, `largeHoleShare` (the share of holes big enough to pass), all `TODO(design)`; start with about 0.08, 4 and 0.35.
-- **What it leaves:** a small hole is scenery only. A large hole turns that rock hex into open ground the hydra can walk through (a tunnel), saved with the level; check how chasms (`src/sim/map/chasms.ts`) mark hexes and follow the same pattern. Sight does not pass through rock any more than before. Both holes stay on the map, cooled.
-- **On screen** (`src/scenes/mapWorms.ts` or a new file next to it): surface, melt, dive at about 8 fps (about 2.5 s in all), the orange light of the glow lit by the existing map light. The hydra's heads all turn towards it for the length of the scene (code: the same neck sway as the head life, aimed). The camera does not move. The first time on each level, one short line in the toast, e.g. *"Something came out of the wall, ate a hole in it, and left. The heads agree it was rude."* (`TODO(design)`). No battle, no event panel.
-- **Test URL** like the existing ones: `?near=cinderBreakthrough` starts the scene in view on the next turn; a shot for each strip's middle frame and for both holes.
+- **Event** (`src/sim/`, seeded, the same place as 1.3): on levels -3 to -6, a much rarer chance a turn, on a rock hex in sight that has known open ground on two sides (so the tunnel joins two places) and is at least 4 hexes from the hydra. Numbers in `depths.json` as `greatCinderkin` per level: `chancePerTurn`, `minDistance`, `oncePerLevel` (true = at most one per level per run), all `TODO(design)`; start with about 0.01, 4 and true.
+- **What it leaves:** `map_cinder_hole_large`, and that rock hex becomes open ground the hydra can walk through (a tunnel), saved with the level; check how chasms (`src/sim/map/chasms.ts`) mark hexes and follow the same pattern. Sight passes the tunnel like open ground.
+- **On screen:** the three strips at about 6 fps, a small camera shake while it breaks out, heads turned towards it as in 1.3. Each time, a toast line, e.g. *"A Cinderkin the size of a chapel came through the wall, left a corridor, and did not apologise. The heads would like to use the corridor."* (`TODO(design)`). No battle.
+- **Test URL:** `?near=greatCinderkin`; shots of the middle frames and the tunnel.
 
-### 1.4 The Discordant at their camps: `map_cultists_wakers_idle`, `map_cultists_ninefold_idle`, `map_cultists_oneCoil_idle`, `map_cultists_idle`
+### 1.5 The Discordant at their camps: `map_cultists_wakers_idle`, `map_cultists_ninefold_idle`, `map_cultists_oneCoil_idle`, `map_cultists_idle`
 
 The cultists do not walk the map: they stand at their event sites (`events.json mapFigure`). So they get short idle loops in place, not walk cycles. Each strip is 4 frames in the box of the picture it brings to life, the same figures, colours and outline as your current picture under the key without `_idle`, which stays as the still and the fallback.
 
