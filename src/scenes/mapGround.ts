@@ -453,7 +453,7 @@ function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: Hex
         : `texture_wall_${biome}`;
       textures.push({
         kind,
-        pixels: hasPicture(pictureKey) ? readPixels(scene, pictureKey) : speckled(colour, key),
+        pixels: hasPicture(pictureKey) ? toned(readPixels(scene, pictureKey), def.textureTone?.[terrain as keyof typeof def.textureTone]) : speckled(colour, key),
         ...(biome !== data.biomes.surfaceBiome && (terrain === 'water' || terrain === 'mud') ? { shoreTint: color(def.colors.glow) } : {}),
         ...(kind === 'rock' && hasPicture(wallKey) ? { wall: readPixels(scene, wallKey) } : {}),
         ...(kind === 'rock' ? {} : { terraceFace: rockIndex }),
@@ -550,6 +550,22 @@ function blur(values: Float32Array, width: number, height: number, radius: numbe
 }
 
 /** A texture of one colour, a little lighter and darker here and there, for a ground whose texture has no picture yet. */
+/** A texture darker or greyer than drawn (biomes.json textureTone): saturation pulls each pixel towards its own grey. */
+function toned(pixels: GroundTexture['pixels'], tone: { brightness: number; saturation?: number } | undefined): GroundTexture['pixels'] {
+  if (!tone) return pixels;
+  const { brightness, saturation = 1 } = tone;
+  const data = new Uint8ClampedArray(pixels.data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = [pixels.data[i]!, pixels.data[i + 1]!, pixels.data[i + 2]!];
+    const grey = 0.299 * r + 0.587 * g + 0.114 * b;
+    data[i] = (grey + (r - grey) * saturation) * brightness;
+    data[i + 1] = (grey + (g - grey) * saturation) * brightness;
+    data[i + 2] = (grey + (b - grey) * saturation) * brightness;
+    data[i + 3] = pixels.data[i + 3]!;
+  }
+  return { ...pixels, data };
+}
+
 function speckled(hex: string, key: string): GroundTexture['pixels'] {
   const value = Number.parseInt(hex.slice(1), 16);
   const size = 32;

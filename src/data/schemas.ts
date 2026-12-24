@@ -419,6 +419,9 @@ export const biomesSchema = section({
         // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
         chamberLight: z.number().min(0).max(2).optional(),
       }).optional(),
+      // Its ground textures made darker or greyer on the map, by kind (mud, salt, water, roots, rock): brightness 1 and
+      // saturation 1 = as drawn. For art brighter or more colourful than the rest of the underground.
+      textureTone: z.partialRecord(z.enum([...GROUND_TYPES, 'rock']), section({ brightness: z.number().positive().max(2), saturation: z.number().min(0).max(2).optional() })).optional(),
       // grounds: a colour for each kind of ground, for its placeholder until its texture exists (else ground or water).
       colors: section({ ground: hexColor, detail: hexColor, water: hexColor, rock: hexColor, glow: hexColor, grounds: z.partialRecord(z.enum(GROUND_TYPES), hexColor).optional() }),
       // Its own rule on the map (GAME_DESIGN.md §9.2): what the player is told, and the numbers (all optional).
