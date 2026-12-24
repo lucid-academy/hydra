@@ -452,6 +452,8 @@ const SHOTS = [
   { name: 'depth-world', query: '?seed=123&scene=map&depth=2&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-5-world', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-4-world', query: '?seed=123&scene=map&depth=4&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-4-close', query: '?seed=123&scene=map&depth=4&reveal=1&zoom=1.3', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'depth-5-close', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=1.3', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-6-world', query: '?seed=123&scene=map&depth=6&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   // The Discordant and the Cinderkin (2026-12-22): a camp on -2 and its panel, a fight with the One Coil, a Cinderkin shaft.
   { name: 'depth-camp-map', query: '?seed=123&scene=map&depth=2&event=overzealousCamp&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },

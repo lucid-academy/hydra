@@ -125,7 +125,9 @@
       "discoveryLine": "Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.",
       "decorations": ["pebbles", "pebbles"],
       "ground": { "mud": 0.55, "salt": 0.35, "water": 0.1 },
-      "scenery": { "clumps": ["ledgeHouse", "brokenBridge", "mouth"], "clumpsInWater": ["brokenBridge"], "propsInWater": [], "glowingProps": [7], "rareProps": [1, 6, 7], "chamberLight": 0.5 },
+      "scenery": { "clumps": ["ledgeHouse", "brokenBridge", "mouth"], "clumpsInWater": ["brokenBridge"], "propsInWater": [], "glowingProps": [7], "rareProps": [1, 6, 7], "tallProps": [1], "smallProps": [8], "propScales": { "1": 1.25, "2": 1.7, "3": 1.6, "4": 1.4, "5": 1.4, "6": 1.7, "7": 1.2, "8": 1.3 }, "chamberLight": 0.5 },
+      "//": "2026-12-24, Piotr's ok: Astra's mud here is much lighter and bluer than the rest of the underground, and the water too blue; darkened and greyed on the map, the pictures stay as drawn. propScales: her props came out smaller than other biomes' (TODO(design): working values).",
+      "textureTone": { "mud": { "brightness": 0.5, "saturation": 0.5 }, "water": { "brightness": 0.85, "saturation": 0.55 } },
       "colors": { "ground": "#2a2d33", "detail": "#454a55", "water": "#14202c", "rock": "#1c1f26", "glow": "#9ab8d8" }
     }
   }
