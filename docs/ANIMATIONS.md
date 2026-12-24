@@ -82,7 +82,7 @@ Te same animacje w kodzie co u ludzi wyżej (przestępowanie, podskok w kroku, w
 
 ## Okładka
 
-Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów wraz z szyjami. Dodatkowe tło widać tylko w miejscach odsłoniętych przez ruch hydry. Po wyjściu z menu animacja się zatrzymuje. Przy włączonym w systemie ograniczeniu ruchu gra pokazuje nieruchomy oryginał i pomija ruchome detale podziemi.
+Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów wraz z szyjami. Każda głowa i jej szyja tworzą jedną siatkę. Przy tułowiu łuski pozostają na miejscu, wyżej szyja stopniowo się wygina, a szczęki zachowują kształt. Podstawiona warstwa nieba wypełnia przerwy między szyjami. Po wyjściu z menu animacja się zatrzymuje. Przy włączonym w systemie ograniczeniu ruchu gra pokazuje ten sam układ w pozycji spoczynkowej i pomija ruchome detale podziemi.
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +97,7 @@ Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów
 
 Pierwsze wejście rodu do nowego biomu otwiera panoramę. Opis zostaje na ekranie do końca animacji lub do kliknięcia. Spacja, Enter i Escape też zamykają panoramę. Przyciski mapy i minimapa znikają na czas panoramy i rozmowy. Kolejne pokolenia widzą na mapie krótszy podpis.
 
-W `src/scenes/landMotion.ts` efekty są rysowane 16 razy na sekundę we współrzędnych oryginalnej grafiki 1280×720. Przy zmianie ilustracji sprawdź pozycje kropli, świec i odbić. Ustawienie ograniczenia ruchu wyłącza efekty panoramy, rozsuwanie liter i falę światła na mapie.
+W `src/scenes/landMotion.ts` i `src/scenes/depthVista.ts` efekty są rysowane 16 razy na sekundę we współrzędnych ilustracji 1280×720. Obraz i efekty przybliżają się razem. Przy zmianie ilustracji sprawdź pozycje kropli, świec i odbić. Ustawienie ograniczenia ruchu wyłącza efekty panoramy, rozsuwanie liter i falę światła na mapie.
 
 | Podgląd bez zapisu | Ruch |
 |---|---|
@@ -106,6 +106,13 @@ W `src/scenes/landMotion.ts` efekty są rysowane 16 razy na sekundę we współr
 | `?scene=map&vista=oldCrypts` | Płomienie świec i ich blask zmieniają się w różnym rytmie. |
 | `?scene=map&vista=saltMines` | Krótkie błyski na krawędziach kryształów. |
 | `?scene=map&vista=fungalDeeps` | Zarodniki opadają spod kapeluszy i dryfują w powietrzu. |
+| `?scene=map&depth=2&vista=cultMines` | Migotanie latarni w szybie i pył w ich świetle. |
+| `?scene=map&depth=3&vista=ashVeins` | Lawa płynie szczelinami, unoszą się iskry. |
+| `?scene=map&depth=4&vista=songChannels` | Światło biegnie w górę kanałów, rozjaśniając znaki na skale. |
+| `?scene=map&depth=5&vista=hushedRuins` | Para wydobywa się z rur, pulsuje światło maszyn. |
+| `?scene=map&depth=6&vista=hiveCathedrals` | Lawa spływa po ścianach, drżą odbicia żaru. |
+
+Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmianie ich grafik trzeba sprawdzić, czy para, światło i żar trafiają we właściwe miejsca, także na odbitych obiektach i przy większym zoomie.
 
 ## Mapa
 

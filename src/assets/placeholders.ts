@@ -511,7 +511,8 @@ function darker(hex: string): string {
 
 /** These pictures have alternatives on the map. A blank sheet must not count as real scenery. */
 export function optionalPicture(key: string): boolean {
-  return /^(map_props_|map_patches_|map_clump_|map_landmark_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
+  // MapScene uses each event marker's fallback from events.json if its PNG is unavailable.
+  return /^(map_props_|map_patches_|map_clump_|map_landmark_|map_event_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
 }
 
 /** The placeholder for a manifest key: a fixed one, or one made from a biome's colours (map_ground_*, map_rock_*, battle_tile_*). */

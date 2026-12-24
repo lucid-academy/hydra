@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BREATHS, HEADS, onHead, pose, saliva, type Point } from '../src/scenes/titleHeads';
+import { BREATHS, HEADS, bind, flex, onHead, pose, saliva, type Point } from '../src/scenes/titleHeads';
 
 function distance([x, y]: Point, [a, b]: Point): number {
   return Math.hypot(x - a, y - b);
@@ -28,6 +28,25 @@ describe('painted title hydra', () => {
         const jaw = onHead(head, head.drip, t);
         expect(distance(eye, jaw)).toBeCloseTo(distance(head.eye, head.drip));
       }
+    }
+  });
+
+  it('pins the skin to the torso and matches the eye and saliva even at full extension', () => {
+    for (const head of HEADS) {
+      const points = [head.root, head.joint, head.eye, head.drip];
+      const skin = points.map(p => bind(head, ...p));
+      const vertices = points.flatMap(([x, y]) => [x, y, 0.1, 0.2]);
+      const point = (i: number): Point => [vertices[i * 4]!, vertices[i * 4 + 1]!];
+      for (let frame = 0; frame < 80; frame++) {
+        const t = frame / 10;
+        flex(head, t, skin, vertices);
+        expect(point(0)).toEqual(head.root);
+        expect(distance(point(1), pose(head, t).bend)).toBeCloseTo(0);
+        expect(distance(point(2), onHead(head, head.eye, t))).toBeCloseTo(0);
+        expect(distance(point(3), saliva(head, t).jaw)).toBeCloseTo(0);
+      }
+      flex(head, null, skin, vertices);
+      expect(vertices).toEqual(points.flatMap(([x, y]) => [x, y, 0.1, 0.2]));
     }
   });
 

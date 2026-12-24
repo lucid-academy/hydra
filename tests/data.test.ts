@@ -30,6 +30,17 @@ describe('map graphics', () => {
     expect(optionalPicture('map_passage')).toBe(false);
   });
 
+  it('keeps a drawable fallback for each optional event marker', () => {
+    const { events, manifest } = loadGameData();
+    for (const marker of Object.values(events.markers ?? {})) {
+      if (typeof marker === 'string') continue;
+      expect(optionalPicture(marker.image), marker.image).toBe(true);
+      expect(manifest.images[marker.fallback], marker.fallback).toBeDefined();
+      expect(optionalPicture(marker.fallback), marker.fallback).toBe(false);
+      expect(placeholderFor(marker.fallback), marker.fallback).toBeDefined();
+    }
+  });
+
   it('every biome has its ground, rock and decoration images in the manifest', () => {
     const { manifest, biomes } = loadGameData();
     const missing: string[] = [];

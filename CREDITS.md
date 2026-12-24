@@ -2,7 +2,7 @@
 
 ## Graphics
 
-- [The Depths](art/raw/v2/depths/README.md) includes the four underground regions, passages, cultists, Cinderkin, Hushed relics, four portraits and six illustrated codex leaves. Created with OpenAI image generation in Codex from Piotr's sketches and the [Depths brief](https://github.com/lucid-academy/hydra/blob/4daceca92bba3efcee24c1682b5610c8f541801f/docs/ART_PROMPTS_DEPTHS.md).
+- [The Depths](art/raw/v2/depths/README.md) includes scenery for five underground regions, four discovery paintings, passages, event markers, cultists, Cinderkin, Hushed relics, four portraits and seven illustrated codex leaves. Created with OpenAI image generation in Codex from Piotr's sketches and the [Depths brief](docs/ART_PROMPTS_DEPTHS.md).
 - The round seal interface (`ui_seal_*`, `ui_ring`, the talent trees `ui_talents_*` and `ui_talent_node_*`; style sheet and an unused head frame in `art/raw/v2/`) and the Song Channels cover (`discovery_songChannels`): made by Piotr with GPT image generation (OpenAI) from `docs/ART_PROMPTS_UI.md` and `docs/ART_PROMPTS_DEPTHS.md`, December 2026.
 
 - Piotr supplied the v2 title painting as `okladka.png`. The game keeps a [copy](public/images/title_illustration.png) with one retouch (the second neck behind the long-tongued head painted out; [original](art/archive/2026-12-23-title/public/title_illustration.png)) and animates all eight heads and necks from it using hand-traced masks. The gilded lettering, eye ornament and buttons are drawn in code.

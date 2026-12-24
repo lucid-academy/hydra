@@ -112,8 +112,9 @@ function water(g: Phaser.GameObjects.Graphics, t: number): void {
 
 export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Image): void {
   const scale = cover.displayWidth / 1672;
-  const layer = scene.add.container(cover.x - cover.displayWidth / 2, cover.y - cover.displayHeight / 2).setScale(scale);
-  const moveHydra = animateHydra(scene, layer);
+  const body = scene.add.container(cover.x - cover.displayWidth / 2, cover.y - cover.displayHeight / 2).setScale(scale);
+  const moveHydra = animateHydra(scene, body);
+  const layer = scene.add.container(body.x, body.y).setScale(scale);
   makeMist(scene);
   const veils = MIST.map(({ x, y, width, height }, i) => {
     const mist = scene.add.image(x, y, 'title_mist').setDisplaySize(width, height).setFlipX(i % 2 === 0);
@@ -131,8 +132,14 @@ export function animateCover(scene: Phaser.Scene, cover: Phaser.GameObjects.Imag
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let t = 0;
   const update = (): void => {
-    layer.setVisible(!reduced.matches);
-    if (reduced.matches) return;
+    if (reduced.matches) {
+      if (layer.visible) {
+        moveHydra(null);
+        layer.setVisible(false);
+      }
+      return;
+    }
+    layer.setVisible(true);
     // Phaser smooths the first few seconds towards 60 fps. Use elapsed time so
     // the heads still move at full speed on a slower phone, capping long pauses.
     t += Math.min(scene.game.loop.rawDelta, 100) / 1000;

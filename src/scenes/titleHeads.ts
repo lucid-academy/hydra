@@ -1,5 +1,5 @@
 // Traced in the original 1672 × 941 illustration. Paint from the far bank towards
-// the viewer. The diagonal through each joint keeps the whole jaw on one bone.
+// the viewer. The diagonal through each joint follows the base of the skull.
 export type Point = readonly [number, number];
 
 export interface Head {
@@ -22,7 +22,7 @@ export const HEADS: Head[] = [
   { // Highest, behind the left pair
     bounds: [330, 40, 254, 367], root: [442, 365], joint: [411, 127], slope: 0.62,
     eye: [516, 81], drip: [514, 165], strand: 22, motion: [6.8, 0.4, 4.6, 5.3, -0.5],
-    behind: { edge: 'M342 135 Q391 143 425 209 L417 241 L380 272 Z', sample: [53, 87] },
+    behind: { edge: 'M335 133 Q374 143 396 177 Q435 196 411 231 L379 255 Z', sample: [42, 91] },
     outline: `M382 377 Q395 347 402 307 L378 326 Q376 316 394 295 L381 305
       Q385 286 399 276 L381 293 Q399 255 376 221 Q354 182 354 145 L362 128 L336 144
       Q337 125 365 111 L348 113 Q354 102 377 93 Q387 76 355 84 Q370 69 407 72
@@ -36,11 +36,11 @@ export const HEADS: Head[] = [
       Q435 189 458 205 Q486 226 497 294 L500 350 L476 403 Z`,
   },
   { // The long forked tongue
-    bounds: [457, 96, 402, 275], root: [562, 316], joint: [634, 195], slope: 0.91,
+    bounds: [532, 96, 327, 275], root: [609, 325], joint: [634, 195], slope: 0.91,
     eye: [773, 158], drip: [763, 262], strand: 31, motion: [5.4, 3.6, 5.7, 5.7, -3],
-    behind: { edge: 'M508 337 L562 291 L601 291 L626 277 L656 284 L650 360 L500 360 Z', sample: [2, -54] },
-    outline: `M461 329 Q483 284 498 255 L489 258 L512 229 L503 230 L537 215
-      L519 220 Q528 203 561 203 L547 199 Q553 189 574 188 L596 171 L584 172
+    behind: { edge: 'M551 303 Q598 294 618 278 Q636 267 650 280 L650 359 L545 362 Z', sample: [0, -49] },
+    outline: `M549 345 Q569 319 569 277 L559 298 L566 249 L558 277 Q551 235 568 222 L545 240
+      Q549 213 582 193 L551 207 Q558 190 590 180 L575 183 L605 163 L584 172
       Q593 141 642 142 Q661 123 629 127 Q641 115 666 118 L662 114 L698 122
       Q705 112 689 106 Q701 103 727 115 L725 110 L739 121 Q758 124 745 108
       Q765 111 777 131 L781 127 L790 149 L802 154 L806 164 L818 171 L820 182
@@ -48,7 +48,7 @@ export const HEADS: Head[] = [
       C812 224 814 257 816 265 Q825 300 849 272 L851 279 L846 280
       Q819 302 810 265 C808 238 796 239 777 247 L776 258 L767 264 L755 262
       L751 251 L743 276 L742 250 L727 213 L723 229 L721 286
-      L715 261 L713 275 L707 201 L692 203 Q644 226 647 282 L639 336 L556 367 Z`,
+      L715 261 L713 275 L707 201 L692 203 Q644 226 646 276 Q638 301 649 346 Z`,
   },
   { // Left middle
     bounds: [213, 132, 215, 308], root: [352, 394], joint: [276, 227], slope: 0.75,
@@ -80,7 +80,7 @@ export const HEADS: Head[] = [
     bounds: [651, 274, 326, 239], root: [718, 456], joint: [809, 350], slope: 0.64,
     eye: [934, 341], drip: [926, 406], strand: 25, motion: [6.2, 1.65, 4.4, 5.6, -0.4],
     breath: { lips: [950, 384], reach: 201, drop: 52, delay: 0 },
-    behind: { edge: 'M688 394 L735 338 L759 342 L783 362 L766 433 L716 456 Z', sample: [66, -33] },
+    behind: { edge: 'M673 388 L737 326 L766 341 L777 378 L753 425 L693 446 Z', sample: [88, -51] },
     outline: `M654 422 L687 409 L722 385 L753 347 L790 316 L759 322
       Q770 307 810 305 Q823 299 795 296 Q805 287 837 293 L862 297 L851 278
       Q868 277 892 295 L884 284 L907 301 L921 312 L912 296 L928 307 L937 324
@@ -108,9 +108,10 @@ export const HEADS: Head[] = [
   { // Principal head and breast
     bounds: [449, 268, 333, 349], root: [646, 550], joint: [606, 373], slope: 0.75,
     eye: [729, 351], drip: [725, 428], strand: 45, motion: [6.5, 5.8, 5.3, 6, -0.4],
-    outline: `M578 588 L573 512 Q566 456 555 415 Q534 445 555 460 L526 458 L514 446 L507 465 L500 435 L493 459 L493 407
-      L487 424 L482 396 L453 430 Q464 388 493 368 L465 389 Q480 360 526 351
-      Q534 336 508 346 Q525 329 553 329 L568 313 L582 310 Q595 291 565 302
+    behind: { edge: 'M477 365 Q537 359 580 312 L573 291 L482 311 Z', sample: [23, 31] },
+    outline: `M578 588 L573 512 Q566 456 555 415 Q548 431 554 454 Q530 427 549 380
+      Q503 407 504 450 Q489 422 511 386 L487 413 Q491 379 526 351
+      Q536 336 508 346 Q526 329 554 327 Q570 314 542 322 Q552 313 582 310 Q595 291 565 302
       Q568 290 618 294 L628 296 Q637 288 616 281 Q638 278 676 294 Q674 282 650 276
       Q676 273 695 291 L696 284 L713 304 L716 296 L724 320 L738 332 L734 315
       L748 337 L757 341 L761 352 L773 361 L774 379 L770 387 L755 402 L762 382
@@ -166,6 +167,36 @@ export function pose(head: Head, t: number) {
   const dip = head.breath ? reach(breathAge(head.breath.delay, t - 0.18)) : 0;
   const skull = neck * 0.48 + (rest + pitch * nod + 2.4 * dip) * Math.PI / 180;
   return { neck, skull, bend: turn(joint, root, neck, root) };
+}
+
+function smooth(t: number): number {
+  const u = Math.max(0, Math.min(1, t));
+  return u * u * (3 - 2 * u);
+}
+
+/** One skin across the whole bend. The snout, jaw and tongue stay rigid.
+ * The first scales at the shoulder stay fixed against the painted torso. */
+export function bind(head: Head, x: number, y: number) {
+  const [rx, ry] = head.root, [jx, jy] = head.joint;
+  const dx = x - jx, dy = y - jy;
+  const length = Math.hypot(jx - rx, jy - ry);
+  const along = ((x - rx) * (jx - rx) + (y - ry) * (jy - ry)) / length;
+  const skull = smooth((Math.max(dx * head.slope, dx * 1.15 - 33) - dy + 40) / 70);
+  const mobile = smooth((along - 10) / (65 - 32 * skull));
+  return { x, y, dx, dy, skull, mobile };
+}
+
+/** Compute both rotations once per head. The vertex buffer is reused each frame. */
+export function flex(head: Head, t: number | null, skin: ReturnType<typeof bind>[], vertices: number[]): void {
+  const { neck, skull, bend } = t === null ? { neck: 0, skull: 0, bend: head.joint } : pose(head, t);
+  const c = Math.cos(neck), s = Math.sin(neck);
+  const dc = Math.cos(skull) - c, ds = Math.sin(skull) - s;
+  for (let i = 0; i < skin.length; i++) {
+    const p = skin[i]!;
+    const cos = c + p.skull * dc, sin = s + p.skull * ds;
+    vertices[4 * i] = p.x + (bend[0] + cos * p.dx - sin * p.dy - p.x) * p.mobile;
+    vertices[4 * i + 1] = p.y + (bend[1] + sin * p.dx + cos * p.dy - p.y) * p.mobile;
+  }
 }
 
 /** A particle in flight uses the pose when it left the mouth. */

@@ -51,24 +51,23 @@ function fadeDown(scene: Phaser.Scene, y: number, height: number): Phaser.GameOb
 }
 
 /**
- * The land's painting across the whole width. A wide one (the depths are drawn 8:3) sits at the top and fades into
+ * The land's painting across the whole width. A wide one sits at the top and fades into
  * the night the type stands on; a 16:9 one fills the screen.
  */
 function vistaPicture(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, key: string, biomeId: string, motion: boolean): void {
-  const picture = scene.add.image(CENTRE, 0, key).setOrigin(0.5, 0);
+  const picture = scene.add.image(0, 0, key).setOrigin(0.5, 0);
   const height = (SCREEN.width * picture.height) / picture.width;
   picture.setDisplaySize(SCREEN.width, height);
-  if (height < SCREEN.height - 1) {
-    layer.add(scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, NIGHT).setOrigin(0));
-    layer.add(picture);
-    layer.add(fadeDown(scene, height - 70, 72));
-  } else {
-    picture.setY((SCREEN.height - height) / 2);
-    layer.add(picture);
+  const short = height < SCREEN.height - 1;
+  if (short) layer.add(scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, NIGHT).setOrigin(0));
+  // The effects and their painting must lean in together, before the screen-space fade.
+  const art = scene.add.container(CENTRE, short ? 0 : (SCREEN.height - height) / 2, [picture]);
+  layer.add(art);
+  if (motion) {
+    animateVista(art, biomeId, height);
+    scene.tweens.add({ targets: art, scale: 1.04, duration: 9000, ease: 'Sine.easeOut' });
   }
-  // Slowly closer, as if the hydra leaned in to look (kept small so pixels stay crisp).
-  if (motion) scene.tweens.add({ targets: picture, scaleX: picture.scaleX * 1.04, scaleY: picture.scaleY * 1.04, duration: 9000, ease: 'Sine.easeOut' });
-  if (motion) animateVista(layer, biomeId);
+  if (short) layer.add(fadeDown(scene, height - 70, 72));
 }
 
 /** A land without its painting yet: its own dark, a deep glow of its light and motes rising through it. */
@@ -125,9 +124,13 @@ export function landCard(scene: Phaser.Scene, biomeId: string, firstEver: boolea
   const title = label(biome.displayName, 220, {
     fontFamily: FONT.title, fontSize: '30px', color: '#ffe3a2', stroke: '#21150a', strokeThickness: 2, shadow,
   });
-  if (biome.discoveryLine) label(biome.discoveryLine, 263, {
-    fontFamily: FONT.story, fontStyle: 'italic', fontSize: '13px', color: '#fff3da', shadow, wordWrap: { width: 540 },
-  });
+  if (biome.discoveryLine) {
+    const line = label(biome.discoveryLine, 263, {
+      fontFamily: FONT.story, fontStyle: 'italic', fontSize: '13px', color: '#fff3da', shadow,
+    });
+    // Keep a long discovery (Song Channels) from leaving one word on the second line.
+    if (line.width > 540) line.setWordWrapWidth(Math.min(540, Math.ceil(line.width * 0.54)));
+  }
   if (rule) {
     const caption = label(rule, 291, { fontFamily: FONT.text, fontSize: '11px', color: '#dbebdf', shadow });
     // Balance long rules over two lines, keeping short ones intact.
