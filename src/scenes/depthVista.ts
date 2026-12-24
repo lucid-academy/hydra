@@ -111,62 +111,52 @@ function cultMines(c: Ink, t: number): void {
 }
 
 function ashVeins(c: Ink, t: number): void {
-  // The distant thread broadens as it winds closer. The near outcrop hides one bend.
-  flow(c, t, 'M752 266 L695 282 L761 310 L671 325 L708 335 L648 345', 62, 3);
-  flow(c, t, 'M623 348 L548 360 L472 378 L515 395 L303 455', 94, 7);
-  flow(c, t, 'M427 46 L427 93 M464 166 L464 203', 48, 3);
-  for (const [x, y, r] of [[249, 184, 110], [651, 207, 42], [910, 211, 24]] as const) {
-    const breathing = (1 + Math.sin(t * 3.2 + x)) / 2;
-    glow(c, x, y + r * 0.62, r * 1.1, HOT, 0.06 + breathing * 0.27);
-    embers(c, t + x, x, y + r, r * 0.68, r * 1.65, Math.round(r / 4));
+  // Follow the exposed bends between the dunes. The near outcrop hides the river in two places.
+  flow(c, t, 'M877 316 L804 319 L834 329 L766 337 L719 348 L686 359 L701 365 L743 370', 76, 3);
+  flow(c, t, 'M820 386 L815 393 L870 399 L906 411 L884 417 L814 422 L749 434 L701 444', 84, 5);
+  flow(c, t + 0.5, 'M1179 276 L1178 323 L1174 366 M1099 376 L1096 462 L1054 484 L988 499', 56, 4);
+  for (const [x, y, radius] of [[944, 282, 98], [590, 303, 48], [1072, 205, 28], [722, 190, 21], [334, 477, 61]] as const) {
+    glow(c, x, y, radius, HOT, 0.22 + 0.18 * Math.sin(t * 3.2 + x));
+    embers(c, t + x, x, y, radius * 0.62, radius * 1.55, Math.round(radius / 4));
   }
-  flow(c, t, 'M177 133 L194 113 L203 110 Q238 58 303 81 L324 92 L328 98 L347 104', 53, 3.5);
-  flow(c, t + 0.65, 'M160 199 L164 216 L174 236 L186 249 L201 273 L227 286', 39, 2.6);
-  flow(c, t + 1.4, 'M319 296 L342 282 L345 275 L362 259 L373 223', 46, 3);
-  steam(c, t, 122, 310, 18, 106, '#aa9588');
-  steam(c, t + 0.8, 550, 358, -22, 98, '#deb7a3');
-  steam(c, t + 0.3, 1106, 259, -102, 159, '#d4b8aa');
+  steam(c, t, 289, 466, 40, 101, '#a27969');
+  steam(c, t + 0.8, 1093, 464, -36, 124, '#deb7a3');
 }
 
 function hiveCathedrals(c: Ink, t: number): void {
-  for (const [x, y] of [[129, 98], [298, 135], [1064, 139], [1221, 98]] as const) {
-    // Surface tension, then a drop accelerates from the pointed end.
+  for (const [x, y] of [[230, 107], [46, 424], [77, 427], [109, 478]] as const) {
     const age = (t * 0.86 + x * 0.163) % 1;
-    const bottom = y + Math.max(0, age - 0.28) ** 2 * 306;
+    const bottom = y + Math.max(0, age - 0.28) ** 2 * 142;
     const size = 4 + 3 * Math.sin(Math.PI * age);
     glow(c, x, bottom, size * 2, HOT, 0.76);
     spark(c, x - size / 2, bottom, size, GOLD, 1 - age ** 4);
   }
-  flow(c, t, 'M230 175 V216 L248 230 V297 L269 305 V313', 102, 5);
-  flow(c, t + 0.38, 'M1015 198 L1045 207 V247 L1066 256 V303 L1081 307', 98, 5);
-  flow(c, t, 'M357 255 L379 258 V305 M90 266 V301', 80, 3);
-  for (const x of [248, 1063]) {
-    const light = 0.5 + 0.22 * Math.sin(t * 10 + x);
-    glow(c, x, 300, 58, HOT, light);
-    embers(c, t + x, x, 302, 26, 90, 14);
-    for (let i = 0; i < 7; i++) {
-      const wave = Math.sin(t * 5 + i * 7 + x);
-      c.fillStyle = GOLD;
-      c.globalAlpha = 0.55 + 0.4 * wave;
-      c.fillRect(x + 13 * wave - 9, 315 + 7 * i, 23 + 9 * wave, 3);
-    }
+  flow(c, t, 'M851 308 L839 319 L821 350 L777 358 L759 387 L815 400 L860 416', 98, 6);
+  flow(c, t + 0.35, 'M861 420 L942 435 L854 447 M796 483 Q530 503 725 526 L892 554', 129, 5);
+  flow(c, t, 'M1254 233 V343 L1237 376 L1176 405 L1163 443 V617 M1123 453 V548', 113, 6);
+  flow(c, t + 0.48, 'M1167 42 V173 M1049 493 V619 M1205 389 L1168 412 L1160 432 L1104 458', 78, 4);
+  embers(c, t, 811, 335, 235, 271, 57);
+  embers(c, t, 1184, 388, 78, 224, 29);
+  for (const [x, y] of [[871, 148], [353, 241], [849, 290], [1154, 447]] as const) {
+    glow(c, x, y, 65, GOLD, 0.28 * (1 + Math.sin(t * 4 + x + y)));
   }
-  embers(c, t, 685, 228, 490, 260, 68);
-  for (const [x, y] of [[667, 94], [703, 108], [706, 141], [662, 139]] as const) {
-    glow(c, x, y, 57, GOLD, 0.27 * (1 + Math.sin(t * 5 + x + y)));
+  for (let i = 0; i < 9; i++) {
+    const wave = Math.sin(t * 5 + i * 7);
+    spark(c, 842 + 14 * wave, 454 + 5 * i, 3, GOLD, 0.72 + 0.27 * wave);
+    c.fillRect(840 + 7 * wave, 454 + 5 * i, 17 + 10 * wave, 2);
   }
 }
 
 function hushedRuins(c: Ink, t: number): void {
-  steam(c, t, 451, 94, 91, 94, '#c2fff5');
-  steam(c, t + 0.8, 508, 165, 84, 107, '#c2fff5');
-  steam(c, t + 0.3, 566, 215, 56, 71, '#c2fff5');
-  // Follow the inlaid serpent from its tail to the head, underneath the horns.
-  flow(c, t, 'M184 209 C170 210 184 187 196 203 C209 231 157 226 159 205 C159 173 216 172 217 206 C220 250 161 258 140 226 C112 182 148 147 195 146', 155, 6, COLD);
-  glow(c, 177, 191, 118, COLD, 0.17 + 0.14 * Math.cos(t * 3.6));
-  for (const [x, y] of [[607, 174], [775, 149], [910, 205], [1019, 197], [1118, 243], [1167, 153], [1266, 101]] as const) {
-    const phase = Math.max(0, Math.cos(t * 4.1 - x / 79));
-    glow(c, x, y, 56, COLD, 0.56 * phase);
+  // Small leaks of residual pressure. The glow travels through the inlay on the drum.
+  steam(c, t, 510, 478, -54, 100, '#c2fff5');
+  steam(c, t + 0.8, 1060, 569, -55, 119, '#c2fff5');
+  steam(c, t + 0.4, 727, 195, -26, 72, '#c2fff5');
+  flow(c, t, 'M863 230 V208 C844 208 843 185 860 185 C879 182 875 203 864 201 C857 200 857 192 863 193', 61, 3, COLD);
+  flow(c, t, 'M916 336 V388 M929 336 V371 M478 451 V487 M1032 448 V488', 47, 2, COLD);
+  glow(c, 862, 197, 86, COLD, 0.3 + 0.24 * Math.cos(t * 3.6));
+  for (const [x, y] of [[826, 272], [849, 272], [259, 149], [355, 224], [1255, 177], [944, 252], [633, 146], [805, 60]] as const) {
+    glow(c, x, y, 38, COLD, 0.53 * Math.max(0, Math.cos(t * 3.1 - x / 79)));
   }
 }
 

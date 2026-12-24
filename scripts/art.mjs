@@ -93,6 +93,20 @@ for (const [key, files] of groups) {
   }
 }
 
+// Ink drawings keep their fine strokes and full page edges. These originals live
+// with the concept sketches. Only import a published page again by explicit key.
+for (const [key, entry] of Object.entries(manifest.images)) {
+  if (!key.startsWith('codex_') || (wanted.length ? !wanted.includes(key) : entry.file)) continue;
+  const source = join('art/concept/codex', key + '.png');
+  if (!existsSync(source)) continue;
+  const { width, height } = hdEntries[key];
+  await sharp(source).resize(width, height, { fit: 'fill' })
+    .png({ palette: true, colours: 256, dither: 0.65, effort: 7, compressionLevel: 9 })
+    .toFile(join(OUT, key + '.png'));
+  entry.file = 'images/' + key + '.png';
+  done.push(`✓ ${key}: ${source} → public/${entry.file} (${width}×${height})`);
+}
+
 writeFileSync(MANIFEST, art.formatManifest(manifest));
 for (const line of done) console.log(line);
 if (groups.size === 0) console.log(`Nothing in ${RAW}/ yet.`);

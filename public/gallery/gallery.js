@@ -16,8 +16,12 @@ const lands = {
     finds: { map_trace_cinderTunnel: 'Melted tunnel', map_trace_shedCarapace: 'Shed carapace', map_trace_cinderEggs: 'Cinderkin eggs' },
   },
   songChannels: {
-    name: 'Song Channels', level: 4, near: 'saltPlug',
+    name: 'Song Channels', level: 4, seed: 312, near: 'saltPlug',
     line: 'Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.',
+    landmark: 'The Throat',
+    clumps: { ledgeHouse: 'Cliff dwelling', brokenBridge: 'Broken bridge', mouth: 'Channel mouth' },
+    terrain: { mud: 'Grooved stone', salt: 'Scree', water: 'Shallow current' },
+    finds: { map_place_overlook: 'The overlook', map_place_songMouth: 'Song mouth' },
   },
   hushedRuins: {
     name: 'Hushed Ruins', level: 5, seed: 9, near: 'larvaClutch',
@@ -37,7 +41,10 @@ const lands = {
   },
 };
 
-const chapters = { ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' }, codex: { name: 'Codex' }, talents: { name: 'Talents' } };
+const chapters = {
+  ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
+  encounters: { name: 'Encounters' }, codex: { name: 'Codex' }, talents: { name: 'Talents' },
+};
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
 const nav = document.querySelector('nav');
@@ -77,14 +84,16 @@ function section(title, pictures, columns, layout = '') {
 
 function showLand(id, land) {
   const vista = plate('discovery_' + id, land.name, 'vista');
-  vista.querySelector('img').style.aspectRatio = 'auto 8/3';
   main.append(vista);
   const intro = document.createElement('div');
   intro.className = 'intro';
+  const map = `../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}`;
   intro.innerHTML = `<div><span class="depth">Level −${land.level}</span><h2>${land.name}</h2><p>${land.line}</p></div>
-    <a class="play" href="../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}&zoom=1.6&vista=${id}">Explore this map ↗</a>`;
+    <div class="map-links">
+      <a class="play" href="${map}&zoom=1.6&vista=${id}">Explore this map ↗</a>
+      <a href="${map}&zoom=1&reveal=1">View the whole map ↗</a>
+    </div>`;
   main.append(intro);
-  if (!land.clumps) return;
   const buildings = { ['map_landmark_' + id]: land.landmark };
   for (const [key, title] of Object.entries(land.clumps)) buildings['map_clump_' + id + '_' + key] = title;
   section('Landmarks & scenery', buildings, 4);
@@ -128,15 +137,28 @@ function render() {
   }
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
-    section('Cults', { map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 2);
-    section('Rites', { map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 2);
+    section('Cults', { map_cultists_wakers: 'The Wakers', map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 3);
+    section('Rites', { map_place_wakersPit: 'The Wakers’ pit', map_place_oneCoilShrine: 'The One Coil shrine', map_place_discordantChoir: 'The Discordant choir' }, 3);
   }
   if (id === 'passages') {
     section('Between levels', { map_stairs_down: 'Descent', map_stairs_up: 'Return' }, 2);
-    section('The Cinder Scar', { map_passage_cinderShaft: 'Molten shaft', map_passage_cinderShaft_cold: 'Cooled shaft' }, 2);
+    section('The Cinder Scar', { map_passage_cinderShaft: 'Molten shaft', map_passage_cinderShaft_cold: 'Cooled shaft', map_cinder_shaft: 'Cinder shaft' }, 3);
+    section('Above the channels', { map_clump_rift_upper: 'The rift', map_clump_canyon_upper: 'The canyon', map_place_humStone: 'Humming stone' }, 3);
+  }
+  if (id === 'encounters') {
+    section('Signs of an event', {
+      map_event_people: 'Travellers', map_event_find: 'A find', map_event_omen: 'An omen',
+      map_event_wild: 'Wild growth', map_event_old: 'Old machinery', map_event_heat: 'Heat from below',
+    }, 3);
+    section('On the map', { map_cultists: 'The Discordant', map_cinderkin: 'A lone Cinderkin' }, 2);
+    section('In battle', {
+      battle_enemy_discordantBrother: 'Discordant brother', battle_enemy_oneCoilZealot: 'One Coil zealot',
+      battle_enemy_cinderMite: 'Cinder mite', battle_enemy_cinderDrone: 'Cinder drone',
+    }, 4);
   }
   if (id === 'codex') {
     section('Leaves from the codex', {
+      codex_depthsMap: 'The six depths', codex_discordantScrawl: 'A miner’s scrawl', codex_oneCoilTract: 'One Coil tract',
       codex_ninefoldProphecy: 'The Ninefold prophecy', codex_cinderTunnel: 'Through the rock',
       codex_cinderkinAnatomy: 'Anatomy of a Cinderkin', codex_hushedMask: 'The mask',
     }, 2, 'page');

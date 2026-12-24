@@ -433,11 +433,11 @@ A leaning stone with the Serpent's teal spiral carved into its face, moss on the
 
 | | |
 |---|---|
-| Size | map_cultists 26×24 units (52×48 px); map_cinderkin 28×16 (56×32 px); map_cinder_shaft 30×22 (60×44 px) |
+| Size | map_cultists 26×24 units (208×192 px), map_cinderkin 28×16 (224×128 px), map_cinder_shaft 30×22 (240×176 px) |
 | Frames | 1 |
 | Anchor | bottom middle, on the hex's ground |
 | Background | transparent (magenta `#FF00FF` in the GPT image) |
-| Used in | the map. map_cultists: a camp or group of the Discordant (three or four hooded figures in robes with scales sewn on, a small fire); map_cinderkin: one big Cinderkin grazing, a long grub of black glassy rock with glowing orange seams, side view; map_cinder_shaft: a round hole melted straight down, its lip glowing orange, heat rising. Placeholders drawn in code until then. |
+| Used in | On the map, a group of the Discordant, a lone grazing Cinderkin and a round shaft melted straight down into the rock. |
 
 ## battle_enemy_discordantBrother, battle_enemy_oneCoilZealot, battle_enemy_cinderMite, battle_enemy_cinderDrone
 
@@ -546,18 +546,18 @@ Sizes are screen units (the file has twice the pixels in each direction, §13).
 
 ## The Depths
 
-[Art direction and sources](../art/raw/v2/depths/README.md) · [Browse all 74 pictures](https://lucid-academy.github.io/hydra-astra-preview/depths/gallery/)
+[Art direction and sources](../art/raw/v2/depths/README.md) · [Browse the gallery](https://lucid-academy.github.io/hydra-astra-preview/depths-hd/gallery/)
 
-The first size is the layout box of one frame. The second is the whole PNG on disk, including all frames in a horizontal strip. Each key links to the file the game loads. Only the scenery, stairs and discoveries have map placement or display logic in the current levels. The gallery also includes the pieces reserved for future encounters, landmarks and the codex.
+The first size is the layout box of one frame. The second is the whole PNG on disk, including all frames in a horizontal strip. Each key links to the file the game loads. Map groups and event markers stand on the bottom centre of the hex. Scenery groups and landmarks use 4× density, strips use 6×, other map sprites use 8× and the rest use 2×. The terrain renderer cuts map and battle hexes from the same ground textures. The gallery also includes art reserved for future encounters.
 
 ### A · The Discordant
 
 | Key | Layout | PNG pixels | Frames |
 | --- | ---: | ---: | ---: |
-| `map_cultists_wakers` (awaiting redraw) | 24×32 | 192×256 | 1 |
+| [`map_cultists_wakers`](../public/images/map_cultists_wakers.png) | 24×32 | 192×256 | 1 |
 | [`map_cultists_ninefold`](../public/images/map_cultists_ninefold.png) | 24×32 | 192×256 | 1 |
 | [`map_cultists_oneCoil`](../public/images/map_cultists_oneCoil.png) | 24×32 | 192×256 | 1 |
-| `map_place_wakersPit` (awaiting redraw) | 40×40 | 320×320 | 1 |
+| [`map_place_wakersPit`](../public/images/map_place_wakersPit.png) | 40×40 | 320×320 | 1 |
 | [`map_place_oneCoilShrine`](../public/images/map_place_oneCoilShrine.png) | 36×36 | 288×288 | 1 |
 | [`map_place_discordantChoir`](../public/images/map_place_discordantChoir.png) | 48×36 | 384×288 | 1 |
 | [`dialogue_waker`](../public/portraits/waker.png) | 192×220 | 384×440 | 1 |
@@ -585,10 +585,10 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_props_cultMines`](../public/images/map_props_cultMines.png) | 24×28 | 1152×168 | 8 |
 | [`map_patches_cultMines`](../public/images/map_patches_cultMines.png) | 40×20 | 1440×120 | 6 |
 | [`map_clump_cultMines_headframe`](../public/images/map_clump_cultMines_headframe.png) | 64×56 | 256×224 | 1 |
-| `map_clump_cultMines_scrawlwall` (awaiting redraw) | 64×56 | 256×224 | 1 |
+| [`map_clump_cultMines_scrawlwall`](../public/images/map_clump_cultMines_scrawlwall.png) | 64×56 | 256×224 | 1 |
 | [`map_clump_cultMines_dormitory`](../public/images/map_clump_cultMines_dormitory.png) | 64×56 | 256×224 | 1 |
-| `map_landmark_cultMines` (awaiting redraw) | 88×96 | 352×384 | 1 |
-| `discovery_cultMines` (awaiting redraw) | 640×240 | 1280×480 | 1 |
+| [`map_landmark_cultMines`](../public/images/map_landmark_cultMines.png) | 88×96 | 352×384 | 1 |
+| [`discovery_cultMines`](../public/images/discovery_cultMines.png) | 640×360 | 1280×720 | 1 |
 
 ### D · Ash Veins
 
@@ -605,7 +605,7 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_clump_ashVeins_vents`](../public/images/map_clump_ashVeins_vents.png) | 64×56 | 256×224 | 1 |
 | [`map_clump_ashVeins_buriedPipes`](../public/images/map_clump_ashVeins_buriedPipes.png) | 64×56 | 256×224 | 1 |
 | [`map_landmark_ashVeins`](../public/images/map_landmark_ashVeins.png) | 88×96 | 352×384 | 1 |
-| [`discovery_ashVeins`](../public/images/discovery_ashVeins.png) | 640×240 | 1280×480 | 1 |
+| [`discovery_ashVeins`](../public/images/discovery_ashVeins.png) | 640×360 | 1280×720 | 1 |
 | [`map_trace_cinderTunnel`](../public/images/map_trace_cinderTunnel.png) | 40×32 | 320×256 | 1 |
 | [`map_trace_shedCarapace`](../public/images/map_trace_shedCarapace.png) | 24×20 | 192×160 | 1 |
 | [`map_trace_cinderEggs`](../public/images/map_trace_cinderEggs.png) | 24×20 | 192×160 | 1 |
@@ -624,7 +624,7 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_clump_hiveCathedrals_nursery`](../public/images/map_clump_hiveCathedrals_nursery.png) | 64×56 | 256×224 | 1 |
 | [`map_clump_hiveCathedrals_melted`](../public/images/map_clump_hiveCathedrals_melted.png) | 64×56 | 256×224 | 1 |
 | [`map_landmark_hiveCathedrals`](../public/images/map_landmark_hiveCathedrals.png) | 88×96 | 352×384 | 1 |
-| [`discovery_hiveCathedrals`](../public/images/discovery_hiveCathedrals.png) | 640×240 | 1280×480 | 1 |
+| [`discovery_hiveCathedrals`](../public/images/discovery_hiveCathedrals.png) | 640×360 | 1280×720 | 1 |
 | [`map_cinderkin_drone`](../public/images/map_cinderkin_drone.png) | 28×20 | 224×160 | 1 |
 | [`map_cinderkin_wanderer`](../public/images/map_cinderkin_drone.png) | 28×20 | 224×160 | 1 |
 | [`map_cinderkin_swarm`](../public/images/map_cinderkin_swarm.png) | 40×28 | 320×224 | 1 |
@@ -645,7 +645,7 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_clump_hushedRuins_aqueduct`](../public/images/map_clump_hushedRuins_aqueduct.png) | 64×56 | 256×224 | 1 |
 | [`map_clump_hushedRuins_houses`](../public/images/map_clump_hushedRuins_houses.png) | 64×56 | 256×224 | 1 |
 | [`map_landmark_hushedRuins`](../public/images/map_landmark_hushedRuins.png) | 88×96 | 352×384 | 1 |
-| [`discovery_hushedRuins`](../public/images/discovery_hushedRuins.png) | 640×240 | 1280×480 | 1 |
+| [`discovery_hushedRuins`](../public/images/discovery_hushedRuins.png) | 640×360 | 1280×720 | 1 |
 | [`map_place_hushedMask`](../public/images/map_place_hushedMask.png) | 24×28 | 192×224 | 1 |
 | [`map_place_quietRoom`](../public/images/map_place_quietRoom.png) | 40×36 | 320×288 | 1 |
 
@@ -656,10 +656,55 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`codex_cinderkinAnatomy`](../public/images/codex_cinderkinAnatomy.png) | 384×512 | 768×1024 | 1 |
 | [`codex_cinderTunnel`](../public/images/codex_cinderTunnel.png) | 384×512 | 768×1024 | 1 |
 | [`codex_hushedMask`](../public/images/codex_hushedMask.png) | 384×512 | 768×1024 | 1 |
-| `codex_discordantScrawl` (awaiting redraw) | 384×512 | 768×1024 | 1 |
-| `codex_depthsMap` (awaiting redraw) | 384×512 | 768×1024 | 1 |
+| [`codex_discordantScrawl`](../public/images/codex_discordantScrawl.png) | 384×512 | 768×1024 | 1 |
+| [`codex_depthsMap`](../public/images/codex_depthsMap.png) | 384×512 | 768×1024 | 1 |
 | [`codex_ninefoldProphecy`](../public/images/codex_ninefoldProphecy.png) | 384×512 | 768×1024 | 1 |
-| `codex_oneCoilTract` (awaiting picture) | 384×512 | 768×1024 | 1 |
+| [`codex_oneCoilTract`](../public/images/codex_oneCoilTract.png) | 384×512 | 768×1024 | 1 |
+
+### H · Song Channels and upper chasms
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`discovery_songChannels`](../public/images/discovery_songChannels.png) | 640×360 | 1280×720 | 1 |
+| [`map_clump_canyon_upper`](../public/images/map_clump_canyon_upper.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_rift_upper`](../public/images/map_clump_rift_upper.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_songChannels_brokenBridge`](../public/images/map_clump_songChannels_brokenBridge.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_songChannels_ledgeHouse`](../public/images/map_clump_songChannels_ledgeHouse.png) | 64×56 | 256×224 | 1 |
+| [`map_clump_songChannels_mouth`](../public/images/map_clump_songChannels_mouth.png) | 64×56 | 256×224 | 1 |
+| [`map_landmark_songChannels`](../public/images/map_landmark_songChannels.png) | 88×96 | 352×384 | 1 |
+| [`map_patches_songChannels`](../public/images/map_patches_songChannels.png) | 40×20 | 1440×120 | 6 |
+| [`map_place_humStone`](../public/images/map_place_humStone.png) | 24×28 | 192×224 | 1 |
+| [`map_place_overlook`](../public/images/map_place_overlook.png) | 40×32 | 320×256 | 1 |
+| [`map_place_songMouth`](../public/images/map_place_songMouth.png) | 36×36 | 288×288 | 1 |
+| [`map_props_songChannels`](../public/images/map_props_songChannels.png) | 24×28 | 1152×168 | 8 |
+| [`texture_ground_songChannels_mud`](../public/images/texture_ground_songChannels_mud.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_songChannels_salt`](../public/images/texture_ground_songChannels_salt.png) | 96×67 | 192×134 | 1 |
+| [`texture_ground_songChannels_water`](../public/images/texture_ground_songChannels_water.png) | 96×67 | 192×134 | 1 |
+| [`texture_rock_songChannels`](../public/images/texture_rock_songChannels.png) | 96×67 | 192×134 | 1 |
+| [`texture_wall_songChannels`](../public/images/texture_wall_songChannels.png) | 96×32 | 192×64 | 1 |
+
+### I · Map groups and battle sprites
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`map_cultists`](../public/images/map_cultists.png) | 26×24 | 208×192 | 1 |
+| [`battle_enemy_discordantBrother`](../public/images/battle_enemy_discordantBrother.png) | 26×38 | 52×76 | 1 |
+| [`battle_enemy_oneCoilZealot`](../public/images/battle_enemy_oneCoilZealot.png) | 26×38 | 52×76 | 1 |
+| [`battle_enemy_cinderMite`](../public/images/battle_enemy_cinderMite.png) | 20×16 | 40×32 | 1 |
+| [`battle_enemy_cinderDrone`](../public/images/battle_enemy_cinderDrone.png) | 48×26 | 96×52 | 1 |
+| [`map_cinderkin`](../public/images/map_cinderkin.png) | 28×16 | 224×128 | 1 |
+| [`map_cinder_shaft`](../public/images/map_cinder_shaft.png) | 30×22 | 240×176 | 1 |
+
+### J · Event markers
+
+| Key | Layout | PNG pixels | Frames |
+| --- | ---: | ---: | ---: |
+| [`map_event_people`](../public/images/map_event_people.png) | 16×24 | 128×192 | 1 |
+| [`map_event_find`](../public/images/map_event_find.png) | 16×24 | 128×192 | 1 |
+| [`map_event_omen`](../public/images/map_event_omen.png) | 16×24 | 128×192 | 1 |
+| [`map_event_wild`](../public/images/map_event_wild.png) | 16×24 | 128×192 | 1 |
+| [`map_event_old`](../public/images/map_event_old.png) | 16×24 | 128×192 | 1 |
+| [`map_event_heat`](../public/images/map_event_heat.png) | 16×24 | 128×192 | 1 |
 
 ## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
 

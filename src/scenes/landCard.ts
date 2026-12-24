@@ -51,7 +51,7 @@ function fadeDown(scene: Phaser.Scene, y: number, height: number): Phaser.GameOb
 }
 
 /**
- * The land's painting across the whole width. A wide one (the depths are drawn 8:3) sits at the top and fades into
+ * The land's painting across the whole width. A wide one sits at the top and fades into
  * the night the type stands on; a 16:9 one fills the screen.
  */
 function vistaPicture(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, key: string, biomeId: string, motion: boolean): void {

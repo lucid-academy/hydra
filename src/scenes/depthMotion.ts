@@ -94,6 +94,17 @@ function drip(g: Ink, f: number, x: number, y: number, drop: number): void {
   }
 }
 
+// Cold motes stretch as the updraft accelerates out of the shaft.
+function draught(g: Ink, f: number, x: number, y: number, r: number): void {
+  glow(g, x, y, r, 0x54f0ec, 0.6 + 0.35 * Math.sin(f * 0.31));
+  for (let i = 0; i < 10; i++) {
+    const age = (f / (19 + i) + i * 0.37) % 1;
+    const dx = (Math.cos(i * 5) * 0.65 + 0.16 * Math.sin(f * 0.32 + i)) * r;
+    g.fillStyle(0xc0fff8, Math.sin(Math.PI * age) * 0.9)
+      .fillRect(Math.round(x + dx), Math.round(y - r * age * (1 + age)), 3, 3 + Math.round(9 * age));
+  }
+}
+
 function signal(g: Ink, f: number, x: number, y: number, r: number): void {
   const pulse = 0.5 + 0.5 * Math.sin(f * 0.34);
   glow(g, x, y, r * (1 + pulse * 1.7), 0x2ceedf, 0.3 + pulse * 0.7);
@@ -115,6 +126,20 @@ const pool = stream(11, 5, [190, 33], [209, 49], [172, 60], [138, 72], [160, 88]
 const trickle = stream(5, 3, [76, 35], [73, 85], [78, 111], [56, 136], [51, 160]);
 
 const objects: Readonly<Record<string, Detail>> = {
+  map_clump_songChannels_ledgeHouse(g, f) {
+    steam(g, f, 162, 43, 75, 45);
+    glow(g, 113, 113, 26, 0x68efe2, 0.5 + 0.3 * Math.sin(f * 0.4));
+  },
+  map_clump_songChannels_brokenBridge(g, f) {
+    steam(g, f, 169, 61, 72, 48);
+  },
+  map_clump_songChannels_mouth(g, f) {
+    draught(g, f, 126, 148, 48);
+  },
+  map_landmark_songChannels(g, f) {
+    draught(g, f, 183, 312, 66);
+    glow(g, 174, 118, 36, 0xb6fff7, 0.45 + 0.4 * Math.sin(f * 0.32));
+  },
   map_clump_cultMines_headframe(g, f) {
     lantern(g, f, 40, 100);
     // Warm glints on the lip of the shaft below the bucket.
@@ -225,6 +250,12 @@ const objects: Readonly<Record<string, Detail>> = {
 // Phaser numbers strip frames from zero. Keep heat, steam and reflected light
 // attached to the individual pieces, including several sharing the same hex.
 const sheets: Readonly<Record<string, Record<number, Detail>>> = {
+  map_props_songChannels: {
+    6: (g, f) => sparks(g, f, 83, 140, 56),
+  },
+  map_patches_songChannels: {
+    5: (g, f) => steam(g, f, 127, 58, 66, 8),
+  },
   map_props_cultMines: {
     3: (g, f) => lantern(g, f, 89, 117, 1.55),
   },

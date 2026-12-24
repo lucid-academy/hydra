@@ -68,7 +68,7 @@ export function ruleFor(key: string): ImportRule {
     return { fit: 'sprite', grey: false, parts: [{ key, align: 'bottom' }, { key: `${key}_jaw`, align: 'top-right' }] };
   }
   const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
-    || /^map_(cultists_|stairs_|passage_cinderShaft|trace_|cinderkin_)/.test(key);
+    || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };
 }
 
@@ -110,7 +110,23 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
     return { images: [{ key, picture: finish(shrink(source, crop, entry.width, entry.height)) }], notes };
   }
 
-  const cleaned = sources.map((s) => dropSpecks(removeMagenta(s)));
+  const cleaned = sources.map((s) => {
+    const cutout = removeMagenta(s);
+    // The thin trails of mist above the event markers have the backing
+    // colour mixed into them. Despill before shrinking, retaining the
+    // red of the hot vent and the violet caps of the fairy ring.
+    if (key.startsWith('map_event_')) {
+      const { data } = cutout;
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i + 3]) continue;
+        const excess = Math.min(data[i]!, data[i + 2]!) - data[i + 1]!;
+        if (excess < 12) continue;
+        data[i + 2] = data[i + 2]! - excess;
+        if (key !== 'map_event_heat') data[i] = data[i]! - excess;
+      }
+    }
+    return dropSpecks(cutout);
+  });
   cleaned.forEach((c, i) => {
     if (c.opaque === 0) throw new ImportError(`${key}${sources.length > 1 ? `, frame ${i + 1}` : ''}: nothing left after removing the magenta background`);
     if (c.magentaLeft > 0.01 * c.opaque) notes.push(`${key}: some purple or magenta is left: fine if the figure has purple, but check for holes or a pink edge`);
@@ -135,7 +151,9 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
   const entry = entries[key]!;
   if (entry.frames !== undefined || rule.set) {
     // A sprite sheet: the frames are separate figures on one picture, read left to right (a set: top row first).
-    const count = rule.set ? Math.min(MAX_SET_PIECES, countPieces(only)) : entry.frames!;
+    // In the Channels the two pebbles share one frame, as do the
+    // carved block and its chips. Let splitPieces group loose fragments.
+    const count = rule.set && key !== 'map_props_songChannels' ? Math.min(MAX_SET_PIECES, countPieces(only)) : entry.frames!;
     if (rule.set && count !== entry.frames) notes.push(`${key}: ${count} pieces found (the prompt asked for ${entry.frames ?? '?'}); the game uses all of them`);
     const pieces = splitPieces(only, count, key, rule.set);
     const scale = Math.min(...pieces.map((p) => Math.min(entry.width / p.box.width, entry.height / p.box.height)));

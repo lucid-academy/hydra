@@ -5,7 +5,7 @@ import { loadGameData } from '../src/data';
 
 const { biomes } = loadGameData();
 
-it.each(['cultMines', 'ashVeins', 'hiveCathedrals', 'hushedRuins'])('animates the scenery and individual frames of %s', id => {
+it.each(['cultMines', 'ashVeins', 'songChannels', 'hushedRuins', 'hiveCathedrals'])('animates the scenery and individual frames of %s', id => {
   const keys = biomes.biomes[id]!.scenery!.clumps.map(name => 'map_clump_' + id + '_' + name);
   keys.push('map_landmark_' + id);
   const frames = keys.map(key => depthMotion(key, 0));

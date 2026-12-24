@@ -5,22 +5,8 @@ import { loadGameData } from '../src/data';
 
 const { manifest, biomes } = loadGameData();
 
-// Pictures withdrawn on 2026-12-22 because they broke the lore (GAME_DESIGN.md §1): the Discordant do not use horns, and the Serpent's
-// head is never shown. The old files are in art/archive/2026-12-22-lore/, new prompts in docs/ART_PROMPTS_DEPTHS.md. Remove a key from this list
-// when its new picture arrives; until then the game shows its placeholder.
-const AWAITING_REDRAW = new Set([
-  'codex_discordantScrawl',
-  'codex_depthsMap',
-  'codex_oneCoilTract',
-]);
-
 async function check(key: string, width: number, height: number, frames = 1) {
   const entry = manifest.images[key];
-  if (AWAITING_REDRAW.has(key)) {
-    expect(entry, key).toBeTruthy();
-    expect([entry!.width, entry!.height, entry!.frames ?? 1], key).toEqual([width, height, frames]);
-    return;
-  }
   expect(entry?.file, key).toBeTruthy();
   expect([entry!.width, entry!.height, entry!.frames ?? 1], key).toEqual([width, height, frames]);
   const image = sharp('public/' + entry!.file);
@@ -43,7 +29,7 @@ async function check(key: string, width: number, height: number, frames = 1) {
   }
 }
 
-it.each(['cultMines', 'ashVeins', 'hiveCathedrals', 'hushedRuins'])('has complete scenery and a discovery vista for %s', async id => {
+it.each(['cultMines', 'ashVeins', 'songChannels', 'hushedRuins', 'hiveCathedrals'])('has complete scenery and a discovery vista for %s', async id => {
   const biome = biomes.biomes[id]!;
   for (const kind of Object.keys(biome.ground)) await check(`texture_ground_${id}_${kind}`, 96, 67);
   await check('texture_rock_' + id, 96, 67);
@@ -53,10 +39,28 @@ it.each(['cultMines', 'ashVeins', 'hiveCathedrals', 'hushedRuins'])('has complet
   expect(new Set(biome.scenery?.clumps).size).toBe(3);
   for (const clump of biome.scenery!.clumps) await check(`map_clump_${id}_${clump}`, 64, 56);
   await check('map_landmark_' + id, 88, 96);
-  await check('discovery_' + id, 640, id === 'cultMines' ? 360 : 240);
+  await check('discovery_' + id, 640, 360);
 });
 
-it('has a full-screen discovery for the Song Channels', () => check('discovery_songChannels', 640, 360));
+it('provides six event markers and the mouths of the channels', async () => {
+  for (const id of ['people', 'find', 'omen', 'wild', 'old', 'heat']) await check('map_event_' + id, 16, 24);
+  for (const id of ['rift', 'canyon']) await check('map_clump_' + id + '_upper', 64, 56);
+  await check('map_place_songMouth', 36, 36);
+  await check('map_place_overlook', 40, 32);
+  await check('map_place_humStone', 24, 28);
+});
+
+it('provides the Discordant and Cinderkin on the map and in battle', async () => {
+  await check('map_cultists_wakers', 24, 32);
+  await check('map_place_wakersPit', 40, 40);
+  await check('map_cultists', 26, 24);
+  await check('map_cinderkin', 28, 16);
+  await check('map_cinder_shaft', 30, 22);
+  await check('battle_enemy_discordantBrother', 26, 38);
+  await check('battle_enemy_oneCoilZealot', 26, 38);
+  await check('battle_enemy_cinderMite', 20, 16);
+  await check('battle_enemy_cinderDrone', 48, 26);
+});
 
 it('provides both directions and both states of the shaft in matching boxes', async () => {
   for (const direction of ['down', 'up']) await check('map_stairs_' + direction, 32, 36);

@@ -21,12 +21,13 @@ header span { text-align: right; }
 h1, h2 { margin: 0; font: 400 clamp(32px, 4vw, 48px)/1.14 Fell, Georgia, serif; }
 h1, .brand, .depth, .play, footer a { color: var(--gold); }
 nav, footer { border-top: 1px solid var(--line); }
-nav { border-bottom: 1px solid var(--line); margin-bottom: 20px; font: 18px Sans, sans-serif; color: #c5c6b7; }
+nav { border-bottom: 1px solid var(--line); margin-bottom: 20px; font: 18px Sans, sans-serif; color: #c5c6b7; flex-wrap: wrap; row-gap: 0; }
 nav a { padding: 13px 0; text-align: center; }
 [aria-current] { color: var(--gold); box-shadow: inset 0 -2px var(--gold); }
 .intro { padding: 18px 0 6px; flex-wrap: wrap; }
 .play { padding: 12px 20px; border: 1px solid #cfa56587; }
 .play:hover { background: #d6ad641a; border-color: var(--gold); }
+.map-links { display: grid; justify-items: center; gap: 10px; font: 16px Sans, sans-serif; }
 p { margin: 5px 0 8px; max-width: 52ch; color: #c2cec5; }
 h3 { display: flex; align-items: center; gap: 16px; margin: 28px 0 18px; font: 400 24px Fell, Georgia, serif; color: var(--gold); }
 h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
@@ -35,7 +36,7 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .plate img { max-width: 100%; max-height: 245px; object-fit: contain; }
 .plate:hover img { filter: brightness(1.13); }
 .vista { width: 100%; border: 1px solid var(--line); }
-.vista img { width: 100%; aspect-ratio: 8/3; max-height: none; }
+.vista img { width: 100%; aspect-ratio: 16/9; max-height: none; }
 .wide img, .page img, .portrait img { max-height: none; }
 .wide { grid-column: 1 / -1; }
 .wide img { width: 100%; }

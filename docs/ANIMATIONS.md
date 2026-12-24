@@ -97,7 +97,7 @@ Ręcznie narysowane maski wydzielają z ilustracji Piotra wszystkie osiem głów
 
 Pierwsze wejście rodu do nowego biomu otwiera panoramę. Opis zostaje na ekranie do końca animacji lub do kliknięcia. Spacja, Enter i Escape też zamykają panoramę. Przyciski mapy i minimapa znikają na czas panoramy i rozmowy. Kolejne pokolenia widzą na mapie krótszy podpis.
 
-W `src/scenes/landMotion.ts` i `src/scenes/depthVista.ts` efekty są rysowane 16 razy na sekundę we współrzędnych ilustracji 1280×720 lub 1280×480. Obraz i efekty przybliżają się razem. Przy zmianie ilustracji sprawdź pozycje kropli, świec i odbić. Ustawienie ograniczenia ruchu wyłącza efekty panoramy, rozsuwanie liter i falę światła na mapie.
+W `src/scenes/landMotion.ts` i `src/scenes/depthVista.ts` efekty są rysowane 16 razy na sekundę we współrzędnych ilustracji 1280×720. Obraz i efekty przybliżają się razem. Przy zmianie ilustracji sprawdź pozycje kropli, świec i odbić. Ustawienie ograniczenia ruchu wyłącza efekty panoramy, rozsuwanie liter i falę światła na mapie.
 
 | Podgląd bez zapisu | Ruch |
 |---|---|

@@ -125,6 +125,7 @@
       "discoveryLine": "Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.",
       "decorations": ["pebbles", "pebbles"],
       "ground": { "mud": 0.55, "salt": 0.35, "water": 0.1 },
+      "scenery": { "clumps": ["ledgeHouse", "brokenBridge", "mouth"], "clumpsInWater": ["brokenBridge"], "propsInWater": [], "glowingProps": [7], "rareProps": [1, 6, 7], "chamberLight": 0.5 },
       "colors": { "ground": "#2a2d33", "detail": "#454a55", "water": "#14202c", "rock": "#1c1f26", "glow": "#9ab8d8" }
     }
   }
