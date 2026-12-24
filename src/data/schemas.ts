@@ -1702,6 +1702,7 @@ export const depthsSchema = section({
   chasms: section({
     spacing: z.number().int().min(1),
     clearOfMiddle: z.number().int().min(0),
+    rimSight: z.number().int().min(0),
     levels: z.array(
       section({
         level: z.number().int().min(1).max(6),
