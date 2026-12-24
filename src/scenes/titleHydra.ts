@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { HEADS, pose, saliva, type Point } from './titleHeads';
+import { HEADS, bind, flex, saliva, type Head } from './titleHeads';
 
 type Ink = CanvasRenderingContext2D;
 
@@ -8,7 +8,7 @@ const BACKGROUND = 'title_under_necks';
 
 /** Some painted threads continue far below the jaws, across the stationary
  * coils and even other heads. Sample adjacent brushwork along those fine
- * lines once, before cutting out the parts. The still cover stays untouched. */
+ * lines once, before cutting out the parts. */
 function dryPainting(scene: Phaser.Scene): HTMLCanvasElement {
   const original = scene.textures.get('title_illustration').getSourceImage() as HTMLImageElement;
   const canvas = document.createElement('canvas');
@@ -40,12 +40,26 @@ function dryPainting(scene: Phaser.Scene): HTMLCanvasElement {
     M477 529 L488 529 L488 576 L476 576 Z`);
   mend(-12, 'M482 573 L488 573 L493 616 L492 661 L485 661 L485 611 Z', 3);
   mend(16, 'M476 570 L483 570 L485 623 L484 659 L477 659 Z');
+  // Continue the dark ridge of the long-tongued neck into the gap left by
+  // the extra neck removed from the painting. The silhouette cuts its spines.
+  shadowScales(c, original, 'M534 174 L586 180 Q567 214 581 294 L552 303 Z', 30, -18);
   return canvas;
 }
 
-// A soft cut across the scales, perpendicular to the normal (slope, -1).
-function fade(c: Ink, [x, y]: Point, slope: number, from: number, to: number): CanvasGradient {
-  const gradient = c.createLinearGradient(x + slope * from, y - from, x + slope * to, y - to);
+function shadowScales(c: Ink, source: CanvasImageSource, outline: string, dx: number, dy: number): void {
+  c.save();
+  c.clip(new Path2D(outline));
+  c.drawImage(source, -dx, -dy);
+  c.fillStyle = 'rgba(9,12,12,0.42)';
+  c.fillRect(0, 0, 1000, 666);
+  c.restore();
+}
+
+// Feather across the root of each neck, including the two that grow sideways.
+function fade(c: Ink, { root: [x, y], joint: [jx, jy] }: Head, from: number, to: number): CanvasGradient {
+  const length = Math.hypot(jx - x, jy - y);
+  const u = (jx - x) / length, v = (jy - y) / length;
+  const gradient = c.createLinearGradient(x + u * from, y + v * from, x + u * to, y + v * to);
   gradient.addColorStop(0, 'transparent');
   gradient.addColorStop(1, 'black');
   return gradient;
@@ -62,19 +76,24 @@ function background(scene: Phaser.Scene): Phaser.GameObjects.Image {
     c.lineJoin = 'round';
     c.lineWidth = 9;
     c.filter = 'blur(3px)';
-    for (const { outline, root } of HEADS) {
-      const path = new Path2D(outline);
-      c.fillStyle = c.strokeStyle = fade(c, root, 0, -5, 23);
+    for (const head of HEADS) {
+      const path = new Path2D(head.outline);
+      c.fillStyle = c.strokeStyle = fade(c, head, -2, 20);
       c.fill(path);
       c.stroke(path);
     }
+    // The title painting has a straight-edged patch behind the long tongue
+    // and a loose fragment under its chin. Continue the sky behind both.
+    c.fillStyle = 'black';
+    c.filter = 'blur(6px)';
+    c.fill(new Path2D(`M473 177 L552 154 L624 174 L701 192 L721 307 L531 340 L472 300 Z`));
     // These coils are part of the torso behind the heads. Keep the bronze
     // scales between the roots instead of allowing daylight through the body.
     c.globalCompositeOperation = 'destination-out';
     c.filter = 'blur(6px)';
     c.fillStyle = 'black';
     c.fill(new Path2D(`M187 481 Q242 429 301 438 L264 533 L180 550 Z
-      M516 419 L604 399 L615 565 L490 557 L509 502 L524 463 Z
+      M481 393 L530 349 L581 377 L615 565 L490 557 L495 444 Z
       M653 427 L703 407 L718 455 L790 440 L708 525 L669 549 Z
       M388 493 L452 515 L475 540 L435 597 L372 580 Z`));
     c.filter = 'none';
@@ -82,55 +101,70 @@ function background(scene: Phaser.Scene): Phaser.GameObjects.Image {
     c.drawImage(scene.textures.get('title_sky').getSourceImage() as HTMLImageElement, 0, 0);
     c.globalCompositeOperation = 'destination-over';
     c.drawImage(source, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    // The foreground jaw passes across a coil. Restore the scales beneath
+    // the muzzle even when the head moves far to the left.
+    shadowScales(c, source, 'M447 419 Q492 402 523 434 L530 486 L496 534 L441 520 Z', 83, -16);
     c.restore();
     texture.refresh();
     texture.setSmoothPixelArt(false);
+    texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
   return scene.add.image(0, 0, BACKGROUND).setOrigin(0);
 }
 
-/** Two rows of four necks with their heads directly below them. All sixteen
- * parts share one texture. Only the sprite transforms change per frame. */
+/** Eight unbroken silhouettes, each sampled once from the original painting. */
 function makeAtlas(scene: Phaser.Scene, source: HTMLCanvasElement): void {
   const columns = 4;
   const cellW = Math.max(...HEADS.map(h => h.bounds[2])) + 2;
   const cellH = Math.max(...HEADS.map(h => h.bounds[3])) + 2;
-  const atlas = scene.textures.createCanvas(ATLAS, columns * cellW, Math.ceil(HEADS.length / columns) * 2 * cellH)!;
+  const atlas = scene.textures.createCanvas(ATLAS, columns * cellW, Math.ceil(HEADS.length / columns) * cellH)!;
   const c = atlas.context;
-  HEADS.forEach(({ bounds, root, joint, outline, slope, behind }, i) => {
+  HEADS.forEach((head, i) => {
+    const { bounds, outline, behind } = head;
     const [left, top, w, h] = bounds;
     const x = (i % columns) * cellW + 1;
-    const path = new Path2D(outline);
-    for (const upper of [false, true]) {
-      const y = (2 * Math.floor(i / columns) + Number(upper)) * cellH + 1;
-      c.save();
-      c.translate(x - left, y - top);
-      c.clip(path);
-      c.drawImage(source, left, top, w, h, left, top, w, h);
-      if (behind) {
-        // Where a jaw crosses this neck, reveal neighbouring scales in shadow
-        // as the two move apart. Otherwise the jaw would appear on both layers.
-        const [dx, dy] = behind.sample;
-        c.save();
-        c.clip(new Path2D(behind.edge));
-        c.drawImage(source, left + dx, top + dy, w, h, left, top, w, h);
-        c.fillStyle = 'rgba(9,12,12,0.42)';
-        c.fillRect(...bounds);
-        c.restore();
-      }
-      c.globalCompositeOperation = 'destination-in';
-      c.fillStyle = fade(c, root, 0, -19, 9);
-      c.fillRect(...bounds);
-      // Overlap the two pieces at the bend to avoid a gap when the head turns.
-      c.fillStyle = upper ? fade(c, joint, slope, -8, 3) : fade(c, joint, slope, 13, 5);
-      c.fillRect(...bounds);
-      c.restore();
-      atlas.add((upper ? 'skull' : 'neck') + i, 0, x, y, w, h);
+    const y = Math.floor(i / columns) * cellH + 1;
+    c.save();
+    c.translate(x - left, y - top);
+    c.clip(new Path2D(outline));
+    c.drawImage(source, left, top, w, h, left, top, w, h);
+    if (behind) {
+      // Fill the portion hidden behind a nearer jaw with shadowed scales.
+      const [dx, dy] = behind.sample;
+      shadowScales(c, source, behind.edge, dx, dy);
     }
+    c.globalCompositeOperation = 'destination-in';
+    c.fillStyle = fade(c, head, -19, 0);
+    c.fillRect(...bounds);
+    c.restore();
+    atlas.add('head' + i, 0, x, y, w, h);
   });
   atlas.refresh();
   atlas.setSmoothPixelArt(false);
   atlas.setFilter(Phaser.Textures.FilterMode.LINEAR);
+}
+
+function rig(scene: Phaser.Scene, head: Head, index: number) {
+  const [left, top, width, height] = head.bounds;
+  const frame = scene.textures.getFrame(ATLAS, 'head' + index)!;
+  const cols = Math.ceil(width / 18), rows = Math.ceil(height / 18);
+  const vertices: number[] = [], indices: number[] = [], skin: ReturnType<typeof bind>[] = [];
+  for (let row = 0; row <= rows; row++) {
+    for (let col = 0; col <= cols; col++) {
+      const x = left + width * col / cols, y = top + height * row / rows;
+      const u = frame.u0 + (frame.u1 - frame.u0) * col / cols;
+      const v = frame.v0 + (frame.v1 - frame.v0) * row / rows;
+      const a = skin.length;
+      skin.push(bind(head, x, y));
+      vertices.push(x, y, u, v);
+      if (row === rows || col === cols) continue;
+      const b = a + cols + 1;
+      indices.push(a, b, a + 1, 0, b, a + 1, b + 1, 0);
+    }
+  }
+  const mesh = scene.add.mesh2d(0, 0, ATLAS, vertices, indices).buildOrderedIndices(0, true);
+  return { mesh, move: (t: number | null) => flex(head, t, skin, vertices) };
 }
 
 function drawSaliva(g: Phaser.GameObjects.Graphics, { jaw: [x, y], tip: [tx, ty], age, drop }: ReturnType<typeof saliva>): void {
@@ -151,25 +185,20 @@ function drawSaliva(g: Phaser.GameObjects.Graphics, { jaw: [x, y], tip: [tx, ty]
   }
 }
 
-export function animateHydra(scene: Phaser.Scene, layer: Phaser.GameObjects.Container): (t: number) => void {
+export function animateHydra(scene: Phaser.Scene, layer: Phaser.GameObjects.Container): (t: number | null) => void {
   layer.add(background(scene));
   const parts = HEADS.map((head, i) => {
-    const [left, top, w, h] = head.bounds;
-    const bone = (name: string, [x, y]: Point) =>
-      scene.add.image(x, y, ATLAS, name + i).setOrigin((x - left) / w, (y - top) / h);
-    const neck = bone('neck', head.root);
-    const skull = bone('skull', head.joint);
+    const { mesh, move } = rig(scene, head, i);
     const drips = scene.add.graphics();
     // Let the nearer heads occlude droplets falling from the rear ones.
-    layer.add([neck, skull, drips]);
-    return { head, neck, skull, drips };
+    layer.add([mesh, drips]);
+    return { head, move, drips };
   });
   return t => {
     for (const part of parts) {
-      const { neck, skull, bend } = pose(part.head, t);
-      part.neck.setRotation(neck);
-      part.skull.setPosition(...bend).setRotation(skull);
-      drawSaliva(part.drips, saliva(part.head, t));
+      part.move(t);
+      if (t === null) part.drips.clear();
+      else drawSaliva(part.drips, saliva(part.head, t));
     }
   };
 }

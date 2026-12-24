@@ -185,6 +185,8 @@ interface Mote {
   color: number;
   /** Across, in screen units. */
   size: number;
+  /** Streaks of light in the Song Channels stretch upwards in the draught. */
+  height?: number;
   /** How bright at most (0–1). */
   alpha: number;
   /** How long one lives, in ms. */
@@ -233,8 +235,8 @@ const LIFE: Readonly<Record<string, readonly Mote[]>> = {
     { motion: 'rise', color: 0xff8c46, size: 1.2, alpha: 0.8, life: 1700, glows: false, on: 'dry' },
   ],
   songChannels: [
-    { motion: 'rise', color: 0xaafaf3, size: 1.4, alpha: 0.91, life: 2200, glows: false },
-    { motion: 'rise', color: 0x57cabe, size: 4, alpha: 0.55, life: 3350, glows: true },
+    { motion: 'rise', color: 0xaafaf3, size: 1, alpha: 0.91, life: 2200, glows: false },
+    { motion: 'rise', color: 0x57cabe, size: 4, height: 21, alpha: 0.55, life: 3350, glows: true },
   ],
   hiveCathedrals: [
     { motion: 'rise', color: 0xff8331, size: 1.3, alpha: 0.92, life: 1300, glows: false, on: 'dry' },
@@ -355,6 +357,7 @@ export class MapLife {
     const image = mote.glows
       ? this.scene.add.image(x, y, LIGHT_TEXTURE).setScale(mote.size / LIGHT_TEXTURE_SIZE).setBlendMode(Phaser.BlendModes.ADD).setDepth(this.depths.glow)
       : this.scene.add.image(x, y, DOT_TEXTURE).setScale(mote.size / 2).setDepth(this.depths.dust);
+    if (mote.height) image.setDisplaySize(mote.size, mote.height);
     image.setTint(mote.color).setAlpha(0);
     this.count++;
     const done = () => {

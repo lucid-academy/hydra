@@ -1,6 +1,8 @@
 # Title illustration and background
 
-[Piotr's original illustration](../../../public/images/title_illustration.png) supplies all eight moving heads and necks. Since 2026-12-23 that copy has the second neck behind the long-tongued head painted out with the sky plate ([untouched original](../../archive/2026-12-23-title/public/title_illustration.png)). The still cover also uses that image. The built-in OpenAI ImageGen tool filled in the scenery behind the Hydra in [key_art_title_sky.png](key_art_title_sky.png). The game uses a [WebP copy](../../../public/images/title_sky.webp) only in the spaces exposed by the animation.
+[Piotr's illustration](../../../public/images/title_illustration.png) supplies all eight moving heads and necks. Since 2026-12-23 that copy has the second neck behind the long-tongued head painted out with the sky plate ([untouched original](../../archive/2026-12-23-title/public/title_illustration.png)). The built-in OpenAI ImageGen tool filled in the scenery behind the Hydra in [key_art_title_sky.png](key_art_title_sky.png). The game uses a [WebP copy](../../../public/images/title_sky.webp) for the sky between the necks and the spaces exposed by motion.
+
+The still and animated covers use the same eight silhouettes. Each one follows a single continuous mesh from the fixed shoulder up to the moving skull. The bend spreads over several rows of scales, while the jaw, eye and tongue move together. The game samples nearby brushwork once to restore the missing spines and the scales behind overlapping heads. Reduced motion keeps the meshes in their resting pose.
 
 Regenerate the WebP from the repository root with
 

@@ -1,7 +1,7 @@
 // The art catalogue is independent of the run. Only the map links load Phaser.
 const lands = {
   cultMines: {
-    name: 'Discordant Workings', level: 2, near: 'stairs',
+    name: 'Discordant Workings', level: 2, seed: 9, near: 'markedStones',
     line: 'Someone dug here for salt, then kept digging for a sound only they could hear.',
     landmark: 'The Coil Pit',
     clumps: { headframe: 'Mine headframe', scrawlwall: 'Scrawled wall', dormitory: 'Sleeping quarters' },
@@ -37,7 +37,7 @@ const lands = {
   },
 };
 
-const chapters = { ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' }, codex: { name: 'Codex' } };
+const chapters = { ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' }, codex: { name: 'Codex' }, talents: { name: 'Talents' } };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
 const nav = document.querySelector('nav');
@@ -112,6 +112,20 @@ function render() {
   link.href = '#' + next;
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
+  if (id === 'talents') {
+    for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {
+      const intro = document.createElement('div');
+      intro.className = 'intro';
+      intro.innerHTML = `<h2>${name}</h2><a class="play" href="../?scene=map&seed=123&talents=${page}">Open in game ↗</a>`;
+      const relief = plate('ui_talents_' + page, name, 'vista');
+      relief.querySelector('img').style.aspectRatio = '608/326';
+      main.append(intro, relief);
+    }
+    section('Seals & growths', {
+      ui_talent_node_song: 'Verse', ui_talent_node_dissonance: 'Dissonance',
+      ui_talent_node_flesh: 'Form', ui_seal_talents: 'Talents',
+    }, 4);
+  }
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
     section('Cults', { map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 2);

@@ -124,9 +124,13 @@ export function landCard(scene: Phaser.Scene, biomeId: string, firstEver: boolea
   const title = label(biome.displayName, 220, {
     fontFamily: FONT.title, fontSize: '30px', color: '#ffe3a2', stroke: '#21150a', strokeThickness: 2, shadow,
   });
-  if (biome.discoveryLine) label(biome.discoveryLine, 263, {
-    fontFamily: FONT.story, fontStyle: 'italic', fontSize: '13px', color: '#fff3da', shadow, wordWrap: { width: 540 },
-  });
+  if (biome.discoveryLine) {
+    const line = label(biome.discoveryLine, 263, {
+      fontFamily: FONT.story, fontStyle: 'italic', fontSize: '13px', color: '#fff3da', shadow,
+    });
+    // Keep a long discovery (Song Channels) from leaving one word on the second line.
+    if (line.width > 540) line.setWordWrapWidth(Math.min(540, Math.ceil(line.width * 0.54)));
+  }
   if (rule) {
     const caption = label(rule, 291, { fontFamily: FONT.text, fontSize: '11px', color: '#dbebdf', shadow });
     // Balance long rules over two lines, keeping short ones intact.
