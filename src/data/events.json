@@ -1044,12 +1044,40 @@
       "once": false,
       "byLeadOnly": true,
       "mapFigure": "map_cinderkin",
-      "conditions": {"levels": [3]},
+      "conditions": {"levels": [3, 4, 5, 6]},
       "choices": [
         {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
         {"text": "Heap up Muck for it.", "cost": {"muck": 20}, "outcome": {"text": "It eats the Muck, which is not heat. It looks at you with something like pity, and melts you a way down anyway.", "shaft": true, "setFlags": ["cinderkinMet"]}},
         {"text": "Bite it.", "outcome": {"text": "It was not looking for a fight. It is now.", "battle": "cinderDroneAlone", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
         {"text": "Watch it eat.", "outcome": {"text": "It eats, rests, eats. Somewhere below, others like it are doing the same, in numbers you would rather not count.", "reveal": 6, "setFlags": ["cinderkinMet"]}}
+      ]
+    },
+
+    {
+      "id": "cinderkinCurious",
+      "title": "A Cinderkin, Curious",
+      "text": "This one stops eating when it sees you. It lowers its head until its eyes, all of them, are level with yours, and hums a question. None of the heads speak Cinderkin. Several of them answer anyway.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [4, 5, 6]},
+      "choices": [
+        {"text": "Hum back.", "outcome": {"text": "You hum the only thing you know, which is the swamp. It listens to the end, very politely, then hums the same thing back, warmer. Far below, a great many others take it up.", "reveal": 8, "setFlags": ["cinderkinMet"]}},
+        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide and, by way of thanks, melts you a way down. The heads agree it is the nicest thing anyone has done for them, and that it was also slightly alarming.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Back away slowly.", "outcome": {"text": "It watches you go with all of its eyes, and makes a note, somewhere, of the shape of you."}}
+      ]
+    },
+
+    {
+      "id": "cinderkinGrazing",
+      "title": "A Cinderkin Grazing",
+      "text": "You walk into the side of a Cinderkin. It is warm, the way a stove is warm, and about as interested in you. It goes on eating the floor.",
+      "once": true,
+      "byLeadOnly": true,
+      "conditions": {"levels": [4, 5, 6]},
+      "choices": [
+        {"text": "Lie against it and get warm.", "outcome": {"text": "For a while you are the warmest swamp in the world. When it moves on, you keep some of the heat.", "condition": {"id": "warmed", "turns": 6}, "setFlags": ["cinderkinMet"]}},
+        {"text": "Follow where it has eaten.", "outcome": {"text": "Its track runs on through the rock, glassy and warm. You learn the shape of the level a mouthful at a time.", "reveal": 10, "setFlags": ["cinderkinTraced"]}},
+        {"text": "Leave it be.", "outcome": {"text": "It does not notice you leave either."}}
       ]
     },
 

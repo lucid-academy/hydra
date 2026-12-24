@@ -250,7 +250,11 @@ function storyProblems(data: GameData): string[] {
   });
   const eventIds = data.events.events.map((e) => e.id);
   // Events put on a level by name (depths.json sites) happen there, like those a lead puts on the map.
-  const leadTargets = new Set<string>([...(data.depths?.levelOneSites ?? []), ...(data.depths?.levels ?? []).flatMap((l) => l.sites ?? [])].map((s) => s.event));
+  const leadTargets = new Set<string>([
+    ...[...(data.depths?.levelOneSites ?? []), ...(data.depths?.levels ?? []).flatMap((l) => l.sites ?? [])].map((s) => s.event),
+    // Events the wandering Cinderkin open when met (depths.json cinderkin).
+    ...(data.depths?.cinderkin.meetEvents ?? []),
+  ]);
   // So do the events of curios (curios.json) and of places on the first visit (world.json visitEvent).
   for (const c of Object.values(data.curios?.curios ?? {})) leadTargets.add(c.event);
   for (const p of Object.values(data.world.places)) if (p.visitEvent) leadTargets.add(p.visitEvent);
@@ -259,7 +263,7 @@ function storyProblems(data: GameData): string[] {
     const path = `events.${i} (${e.id})`;
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);
     checkConditions('events.json', `${path}.conditions`, e.conditions);
-    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead"), depths.json site, curio (curios.json) nor place (world.json visitEvent) points to this event, so it can never happen');
+    if (e.byLeadOnly && !leadTargets.has(e.id)) where('events.json', `${path}.byLeadOnly`, 'no lead (an outcome\'s "lead"), depths.json site or Cinderkin meeting, curio (curios.json) nor place (world.json visitEvent) points to this event, so it can never happen');
     if (e.marker && (e.marker === '//' || !data.events.markers?.[e.marker])) where('events.json', `${path}.marker`, `unknown marker "${e.marker}"; ${known(Object.keys(data.events.markers ?? {}).filter((k) => k !== '//'))}`);
     if (e.mapFigure && !data.manifest.images[e.mapFigure]) where('events.json', `${path}.mapFigure`, `unknown image "${e.mapFigure}" (src/assets/manifest.json)`);
     eachEventChoice(e.choices, (c, at, outcomes) => {
@@ -467,6 +471,9 @@ function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData,
       for (const ring of site.rings) if (ring > ringCount) where(`${path}.${j}.rings`, `there is no ring ${ring} (rings: ${ringCount})`);
     });
   checkSites('levelOneSites', depths.levelOneSites);
+  depths.cinderkin.meetEvents.forEach((id, j) => {
+    if (eventIds && !eventIds.includes(id)) where(`cinderkin.meetEvents.${j}`, `unknown event "${id}" (events.json)`);
+  });
   depths.levels.forEach((level, i) => {
     checkSites(`levels.${i}.sites`, level.sites);
     check(`levels.${i}.landingBiome`, level.landingBiome);

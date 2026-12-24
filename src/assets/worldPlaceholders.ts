@@ -624,6 +624,7 @@ export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>
   map_trace_shedCarapace: remains,
   map_trace_cinderEggs: hoard,
   map_cinderkin_drone: smoulderingSeam,
+  map_cinderkin_wanderer: smoulderingSeam,
   map_cinderkin_swarm: smoulderingSeam,
   map_place_hushedMask: sealedDoor,
   map_place_quietRoom: hushedStair,

@@ -94,10 +94,12 @@ export class MapGround {
     seed: number,
     private readonly depths: { ground: number; darkness: number; standing: (feetY: number) => number },
     terraces = false,
+    /** The light down in this map's chasms, "#rrggbb" (what lies below shows through). */
+    abyss: string | null = null,
   ) {
     if (painted?.map !== map || painted.terraces !== terraces) {
       if (painted) forget(scene, painted);
-      painted = prepare(scene, map, data, layout, seed, terraces);
+      painted = prepare(scene, map, data, layout, seed, terraces, abyss);
     }
     this.painted = painted;
     for (const [index, texture] of this.painted.chunks) this.showChunk(index, texture);
@@ -427,7 +429,7 @@ export class MapGround {
 
 // ------------------------------------------------------------ setting up and clearing away
 
-function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: HexLayout, seed: number, terraces: boolean): Painted {
+function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: HexLayout, seed: number, terraces: boolean, abyss: string | null): Painted {
   // Textures: each biome's grounds and its rock, read at the density they were loaded with.
   const textures: GroundTexture[] = [];
   const textureIndex = new Map<string, number>();
@@ -475,7 +477,11 @@ function prepare(scene: Phaser.Scene, map: LayerMap, data: GameData, layout: Hex
     radius = Math.max(radius, Math.abs(q) + 3, Math.abs(r) + 3);
   }
   const grid = new HexGrid(radius);
-  const painter = new GroundPainter({ layout, density: HD_DENSITY, lift: MAP_ROCK_LIFT, originX, originY, width, height, seed }, grid, textures);
+  const painter = new GroundPainter(
+    { layout, density: HD_DENSITY, lift: MAP_ROCK_LIFT, originX, originY, width, height, seed, ...(abyss ? { abyss: color(abyss) } : {}) },
+    grid,
+    textures,
+  );
   const sample = painter.hexRect(0, 0);
   // Room for the biggest rect any hex gets (rounding can make one a pixel wider).
   const slot = { width: sample.x1 - sample.x0 + 1, height: sample.y1 - sample.y0 + 1 };
@@ -515,7 +521,9 @@ function lookOf(tile: Tile, textureIndex: Map<string, number>, terraceSeed: numb
   const object = tile.object;
   const terrain = object?.kind === 'threshold' && object.state !== 'hidden' ? object.floor : tile.terrain;
   const key = terrain === 'rock' ? rockTextureKey(tile.biome) : groundTextureKey(tile.biome, terrain);
-  const look: HexLook = { texture: textureIndex.get(key) ?? 0, rock: terrain === 'rock' };
+  // A chasm is rock that is not there: flat, painted as a drop (its texture is its walls' rock).
+  const chasm = terrain === 'rock' && tile.chasm === true;
+  const look: HexLook = { texture: textureIndex.get(key) ?? 0, rock: terrain === 'rock' && !chasm, ...(chasm ? { chasm } : {}) };
   // Terraces (a look to try): not in the lair's swamp or on the surface (ring 0), not on water or rock.
   if (terraceSeed !== null && tile.ring > 0 && terrain !== 'rock' && terrain !== 'water') {
     const { q, r } = tile.hex;

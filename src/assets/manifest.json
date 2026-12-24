@@ -340,6 +340,7 @@
     "map_landmark_hiveCathedrals": { "file": "images/map_landmark_hiveCathedrals.png", "width": 88, "height": 96 },
     "discovery_hiveCathedrals": { "file": "images/discovery_hiveCathedrals.png", "width": 640, "height": 240 },
     "map_cinderkin_drone": { "file": "images/map_cinderkin_drone.png", "width": 28, "height": 20 },
+    "map_cinderkin_wanderer": { "file": "images/map_cinderkin_drone.png", "width": 28, "height": 20 },
     "map_cinderkin_swarm": { "file": "images/map_cinderkin_swarm.png", "width": 40, "height": 28 },
     "dialogue_cinderkinQueen": { "file": "portraits/cinderkinQueen.png", "width": 192, "height": 220 },
     "texture_ground_hushedRuins_mud": { "file": "images/texture_ground_hushedRuins_mud.png", "width": 96, "height": 67 },

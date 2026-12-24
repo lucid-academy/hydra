@@ -16,7 +16,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { depthNow, encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -27,6 +27,7 @@ import { landCard } from './landCard';
 import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
+import { WormTokens } from './mapWorms';
 import { MapLife } from './mapLife';
 import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
@@ -180,6 +181,8 @@ const LIGHTS = {
 const EVENT_GLOW = '#5fd8c8';
 /** A fresh Cinder Bore glows on every hex that still burns, flickering (one flicker lasts `flickerMs`, give or take). */
 const HEAT = { tint: '#ff7a2a', scale: 0.55, alpha: 0.75, flickerMs: 520 };
+/** The light rising out of a known chasm (its colour: depths.json chasms glow), breathing slowly. */
+const CHASM_GLOW = { scale: 0.5, alpha: 0.16, breatheMs: 2600 };
 const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha: number; height: number }>> = {
   // A pale green-gold light in its crown, so the brown oak stands out from the brown roots (Piotr, 2026-12-23).
   sunkenOak: { tint: '#cfe07a', scale: 0.85, alpha: 0.65, height: 24 },
@@ -360,8 +363,10 @@ export class MapScene extends Phaser.Scene {
   private echoes = new Map<string, Phaser.GameObjects.Image>();
   /** Glows over hexes of a Cinder Bore that still burn, by hex key. */
   private heat = new Map<string, Glow>();
+  private chasmGlows = new Map<string, Glow>();
   /** The Order's people walking the map. */
   private order!: OrderTokens;
+  private worms!: WormTokens;
   /** Animated scenery, fireflies, drips and spores (underground only). */
   private life: MapLife | null = null;
   private chamberGlows: ChamberGlow[] = [];
@@ -412,6 +417,7 @@ export class MapScene extends Phaser.Scene {
     this.draughts = new Map();
     this.echoes = new Map();
     this.heat = new Map();
+    this.chasmGlows = new Map();
     this.animating = false;
     this.run.animating = false;
     this.iconScale = 1;
@@ -439,6 +445,13 @@ export class MapScene extends Phaser.Scene {
       hintDepth: DEPTH.hint,
       words: { lastSeen: words.lastSeen, lastSeenOne: words.lastSeenOne, lastSeenNow: words.lastSeenNow },
     }, this.layer);
+    this.worms = new WormTokens(this, {
+      feet: (h) => this.tokenPosition(h),
+      depth: (feetY) => this.standingDepth(feetY),
+      shadow: (x, feetY, width) => this.contactShadow(x, feetY, width),
+      glow: (x, y, tint, size, alpha) =>
+        this.add.image(x, y, LIGHT_TEXTURE).setTint(tint).setScale(size / LIGHT_TEXTURE_SIZE).setBlendMode(Phaser.BlendModes.ADD).setAlpha(alpha).setDepth(DEPTH.decal + 0.6),
+    });
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
     const walkFeel = getContext(this).data.hydraWalk.walk;
     this.idle = idleHydra(this.token, walkFeel);
@@ -524,6 +537,7 @@ export class MapScene extends Phaser.Scene {
       this.run.state.seed,
       { ground: DEPTH.ground, darkness: DEPTH.darkness, standing: (y) => this.standingDepth(y) },
       getContext(this).params.terraces,
+      this.onSurface ? null : (data.depths.chasms.levels.find((c) => c.level === depthNow(this.run.state))?.glow ?? null),
     );
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
     this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
@@ -986,6 +1000,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshSpores();
     this.showHidden();
     this.order.sync(this.run.state);
+    this.worms.sync(this.run.state);
     this.drawLights();
     this.seeThroughTallPlaces();
     this.announceNewBiomes();
@@ -1139,6 +1154,7 @@ export class MapScene extends Phaser.Scene {
       lights.push({ x: glow.image.x, y: glow.groundY, radius: glow.radius * LIGHTS.glowReach, color: glow.color, strength: glow.alpha * LIGHTS.glowStrength });
     }
     lights.push(...this.order.lights());
+    lights.push(...this.worms.lights());
     if (this.chamberGlows.length > 0) {
       const known = this.known;
       for (const chamber of this.chamberGlows) {
@@ -1300,6 +1316,21 @@ export class MapScene extends Phaser.Scene {
       this.tweens.killTweensOf(glow.image);
       glow.image.destroy();
       this.heat.delete(key);
+    }
+
+    // Chasms, once known, glow with the light of what lies below (they never become unknown again).
+    const abyss = this.onSurface ? undefined : getContext(this).data.depths.chasms.levels.find((c) => c.level === depthNow(state))?.glow;
+    if (abyss) {
+      for (const tile of level.map.tiles.values()) {
+        const key = hexKey(tile.hex);
+        if (tile.chasm !== true || this.chasmGlows.has(key) || !level.visibility.has(key)) continue;
+        const { x, y } = hexToPixel(LAYOUT, tile.hex);
+        const glow = this.glow(x, y + 2, abyss, CHASM_GLOW.scale, CHASM_GLOW.alpha, y - 12);
+        glow.image.setAlpha(glow.alpha);
+        const breathe = CHASM_GLOW.breatheMs + (Math.abs(tile.hex.q * 5 + tile.hex.r * 11) % 7) * 180;
+        this.tweens.add({ targets: glow.image, alpha: { from: glow.alpha * 0.6, to: glow.alpha }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.chasmGlows.set(key, glow);
+      }
     }
   }
 
@@ -1790,6 +1821,7 @@ export class MapScene extends Phaser.Scene {
     for (const view of this.views.values()) this.growObject(view);
     if (!this.animating) this.token.setScale(scale);
     this.order?.setIconScale(scale);
+    this.worms?.setIconScale(scale);
   }
 
   /** The object on a hex at the size the view wants (flat ones lie on the ground and keep theirs). */

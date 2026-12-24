@@ -7,7 +7,7 @@ import { hexesSeenFrom, updateVisibility } from '../map';
 import type { HexMap, Layer, LayerMap, Loot, MapObject, Tile, Visibility } from '../map';
 import { Rng } from '../rng';
 import { biomeRuleHere, sightBlockedBy } from './biomeRules';
-import { levelOf } from './levels';
+import { depthNow, levelOf } from './levels';
 import { headMaxHp, mutationTotal } from './mutations';
 import { bonesGained, graftedClass, sightBonusHere, verseTotal } from './talents';
 import type { HeardEcho, PlaceAction, RunEvent, RunRules, RunState } from './types';
@@ -175,6 +175,7 @@ export function lookAround(state: RunState, rules: RunRules, events: RunEvent[])
     return discovered;
   }
   sightLandmarks(state, rules, events);
+  lookIntoChasms(state, rules, events);
   feelDraughts(state, events);
   hearEchoes(state, rules, events);
   noteSightings(state);
@@ -198,6 +199,21 @@ export function noteSightings(state: RunState): void {
     else order.sightings.push(sighting);
   }
   order.sightings = order.sightings.filter((s) => s.layer !== layer || !inSight(s.at) || order.units.some((u) => u.id === s.unitId && u.layer === layer && hexEquals(u.at, s.at)));
+}
+
+/** The first chasm in sight on a level: the heads have something to say about what is down there. */
+function lookIntoChasms(state: RunState, rules: RunRules, events: RunEvent[]): void {
+  const level = levelOf(state);
+  if (level.chasmSeen) return;
+  const depth = depthNow(state);
+  const line = rules.depths.chasms.find((c) => c.level === depth)?.firstLook;
+  if (!line) return;
+  for (const [key, seen] of level.visibility) {
+    if (seen !== 'visible' || level.map.tiles.get(key)?.chasm !== true) continue;
+    level.chasmSeen = true;
+    events.push({ type: 'chasmSeen', level: depth, line });
+    return;
+  }
 }
 
 /** Landmarks close enough are seen even through rock: their hex becomes known. */
@@ -335,7 +351,7 @@ export function boreTunnel(state: RunState, rules: RunRules, from: Hex, rng: Rng
   // From a ring, or from a tunnel through a band (which counts to the ring inside it); never from the lair.
   if (!bore || !here || (here.region !== 'ring' && here.region !== 'band')) return null;
   // Plain rock of the rings and bands melts; thresholds and the rock outside the world don't.
-  const meltable = (t: Tile | undefined) => t !== undefined && t.terrain === 'rock' && t.object === null && (t.region === 'band' || t.region === 'ring');
+  const meltable = (t: Tile | undefined) => t !== undefined && t.terrain === 'rock' && !t.chasm && t.object === null && (t.region === 'band' || t.region === 'ring');
   const otherRing = (t: Tile | undefined) => t !== undefined && t.terrain !== 'rock' && t.region === 'ring' && t.ring !== here.ring;
 
   // Rock hexes by how many rock hexes it takes to get there from open ground of this ring near the hydra.

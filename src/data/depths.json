@@ -98,6 +98,36 @@
       "randomEventSites": 4
     }
   ],
+  "chasms": {
+    "//": "Chasms (GAME_DESIGN.md §5.1, song channels): on the upper levels their mouths are canyons and rifts, on -4 they are the land. A chasm is carved from rock between chambers: nothing walks over it, but sight goes across it, and down in it glows the light of what lies below (glow). level: 1 = level -1 with the lair. count: how many chasms; length: [shortest, longest] in hexes; widen: chance (0-1) that a hex of it takes a neighbour along, so it comes out wider. spacing: no chasm starts nearer than this to another. clearOfMiddle: none nearer than this to the lair or to the stairs one came down by. firstLook: what the heads say the first time this hydra sees a chasm on the level. All numbers, colours and lines are working values by Claude (2026-12-24), TODO(design).",
+    "spacing": 8,
+    "clearOfMiddle": 6,
+    "levels": [
+      { "level": 1, "count": 2, "length": [3, 5], "widen": 0.15, "glow": "#b8642a", "firstLook": "The Biter drops a pebble into the crack. Nobody hears it land. The heads agree not to mention it." },
+      { "level": 2, "count": 3, "length": [4, 7], "widen": 0.25, "glow": "#d0702a", "firstLook": "Something glows far down in the rift. The cultists have not dug this deep. Nobody dug this. It was left open." },
+      { "level": 3, "count": 5, "length": [5, 9], "widen": 0.35, "glow": "#9ab8d8", "firstLook": "Cold air rises out of the rift, and with it a sound, very low, like a note held for a few thousand years. Two heads hum along. They are asked to stop." },
+      { "level": 4, "count": 12, "length": [7, 14], "widen": 0.7, "glow": "#4bc8bb", "firstLook": "The channel falls away further than the eye can follow. Its walls were cut smooth, by somebody, on purpose. Far below, very far, there are lights in rows." },
+      { "level": 5, "count": 6, "length": [5, 10], "widen": 0.5, "glow": "#ff8a3a", "firstLook": "Below the broken city, a glow the colour of embers, and a hum that is not the song. The heads would like it on record that they did not ask to know this." },
+      { "level": 6, "count": 6, "length": [5, 10], "widen": 0.5, "glow": "#ff3a1a", "firstLook": "At the bottom the heat is the colour of a heart. Something vast turns over down there, slowly, and the floor turns a little with it." }
+    ]
+  },
+  "cinderkin": {
+    "//": "Cinderkin wandering the deep levels (GAME_DESIGN.md §1 and §5.1: the 'robale'; traces without contact on -3, contact from -4, the hives on -6; no battles for now). Each world turn a Cinderkin crawls up to `movement` hexes towards somewhere within wanderRadius, grazing, and the hexes it crawled through stay warm-lit for a while (trailLength: how many). shy: it goes down into the floor when the hydra comes within shyWithin hexes (no contact). Otherwise walking onto it opens the first of meetEvents that fits (events.json; once and conditions apply), and then it goes down into the floor; when none fits, it only lets her by (letsYouBy). One that went down comes up again after returnAfterTurns [fewest, most] turns somewhere at least returnAwayFrom hexes from the hydra. count: how many crawl the level at once. All numbers and lines are working values by Claude (2026-12-24), TODO(design).",
+    "movement": 2,
+    "wanderRadius": 10,
+    "shyWithin": 2,
+    "trailLength": 4,
+    "returnAfterTurns": [4, 8],
+    "returnAwayFrom": 10,
+    "meetEvents": ["cinderkinCurious", "cinderkinGrazing", "lonelyCinderkin"],
+    "letsYouBy": "The Cinderkin lets you by, the way a hill lets you by.",
+    "levels": [
+      { "level": 3, "count": 3, "shy": true },
+      { "level": 4, "count": 3, "shy": false },
+      { "level": 5, "count": 2, "shy": false },
+      { "level": 6, "count": 6, "shy": false }
+    ]
+  },
   "texts": {
     "//": "What the stairs' panel and the messages say. {level} is the level's number (2 for -2), {name} its name.",
     "stairsDownName": "Stairs Down",

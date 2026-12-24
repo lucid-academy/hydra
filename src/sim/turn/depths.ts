@@ -5,13 +5,14 @@
 
 import { hex, hexDistance, hexKey, hexNeighbors } from '../hex';
 import type { Hex } from '../hex';
-import { generateUnderground, updateVisibility } from '../map';
+import { carveChasms, generateUnderground, updateVisibility } from '../map';
 import type { HexMap, MapObject, Tile } from '../map';
 import { Rng } from '../rng';
 import { curiosMade, markEventSites, placeCurios } from './curios';
 import { depthNow, levelOf } from './levels';
-import type { DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
+import type { LevelChasmRules, DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
 import { tileHere, visibilityOf } from './world';
+import { wormsArrive } from './worms';
 
 /** The deepest level (-6). */
 export const DEEPEST_LEVEL = 6;
@@ -80,7 +81,19 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
   if (depth.randomEventSites !== null) thinEventSites(map, depth.randomEventSites, levelSeed(state.seed, level) ^ 0x7e1);
   placeCurios(map, levelSeed(state.seed, level) ^ 0xc0710, rules, curiosMade(state), state.story.seen);
   markEventSites(map, level, levelSeed(state.seed, level) ^ 0x3a7c, rules);
+  carveLevelChasms(map, level, levelSeed(state.seed, level) ^ 0xc4a5, rules);
   return { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
+}
+
+/** The chasm rules of a level (1 = level -1), or null when it has none. */
+export function chasmRules(level: number, rules: RunRules): LevelChasmRules | null {
+  return rules.depths.chasms.find((c) => c.level === level) ?? null;
+}
+
+/** Carves a level's chasms (depths.json chasms) into its map, last of all: rock that something leans on stays rock. */
+export function carveLevelChasms(map: HexMap, level: number, seed: number, rules: RunRules): void {
+  const settings = chasmRules(level, rules);
+  if (settings) carveChasms(map, seed >>> 0, settings, rules.terrain);
 }
 
 /** Rock right behind a hex (up the screen), for things that should lean on a wall. */
@@ -237,6 +250,7 @@ export function takeStairs(state: RunState, rules: RunRules): RunEvent[] {
   }
   const map = levelOf(state).map;
   hydra.position = stairsOn(map, !down) ?? map.lair;
+  wormsArrive(state, rules);
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down }];
 }
 
@@ -262,5 +276,6 @@ export function jumpToLevelForTest(state: RunState, level: number, rules: RunRul
   }
   const landing = levelOf(state).map;
   hydra.position = to <= 1 ? landing.lair : (stairsOn(landing, false) ?? landing.lair);
+  wormsArrive(state, rules);
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down: to >= from }];
 }

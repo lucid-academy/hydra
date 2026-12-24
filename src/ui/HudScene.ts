@@ -392,6 +392,12 @@ export class HudScene extends Phaser.Scene {
         case 'landmarkSighted':
           this.toast(fill(text.hud.landmarkSighted, { name: world.places[event.placeId]?.name ?? event.placeId }), hint);
           break;
+        case 'chasmSeen':
+          this.toast(event.line, hint);
+          break;
+        case 'wormMet':
+          if (event.eventId === null) this.toast(getContext(this).data.depths.cinderkin.letsYouBy, hint);
+          break;
         case 'echoHeard': {
           const line = event.echo.placeId ? world.places[event.echo.placeId]?.echo : world.echoes[event.echo.biome];
           if (line) this.toast(line, hint);

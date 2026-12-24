@@ -15,8 +15,9 @@ import { bonesGained, burrowCost, chrysalisSaves, dugThrough, formShut, noteNewL
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
 import { markEventSites, placeCurios } from './curios';
-import { layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
+import { carveLevelChasms, layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
+import { wormsNoticeHydra, wormsTurn } from './worms';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
@@ -131,6 +132,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   // Curios last, in their own stream of numbers: nothing else moves for them.
   placeCurios(map, (seed ^ 0xc0710) >>> 0, rules, new Set(), state.story.seen);
   markEventSites(map, 1, (seed ^ 0x3a7c) >>> 0, rules);
+  // Chasms after everything else, in rock that nothing leans on (GAME_DESIGN.md §5.1).
+  carveLevelChasms(map, 1, (seed ^ 0xc4a5) >>> 0, rules);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.
@@ -271,6 +274,8 @@ export function hydraStepCost(state: RunState, from: Hex, to: Hex, rules: RunRul
   const tile = tileHere(state, to);
   if (!tile) return null;
   const base = rules.terrain[tile.terrain].moveCost;
+  // A chasm is not rock to dig: there is nothing there (TODO(design): a talent to cross one, like the old Wall-Crawler).
+  if (tile.chasm) return null;
   // Burrower (The Flesh): thin rock can be dug through.
   if (base === null) return burrowCost(state, rules, to);
   const flow = laneFlow(tileHere(state, from));
@@ -331,7 +336,7 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
     }
     const arrived = surface ? arriveOnSurface(state, step, rules, events) : arriveAt(state, step, rules, events);
     discovered += arrived.discovered;
-    if (arrived.stop || meetOrderAt(state, step, rules, events) || eventArrived(state, step, rules, events)) {
+    if (arrived.stop || meetOrderAt(state, step, rules, events) || wormsNoticeHydra(state, rules, events) || eventArrived(state, step, rules, events)) {
       stopped = true;
       break;
     }
@@ -725,6 +730,7 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   lairTurn(state, rules, events);
   surfaceTurn(state, rules, events);
   orderTurn(state, rules, events);
+  wormsTurn(state, rules, events);
   scoutsCaught(state, events);
   events.push({ type: 'turnEnded', turn: state.turn });
   return events;
