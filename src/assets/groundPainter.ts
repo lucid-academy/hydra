@@ -22,6 +22,11 @@ export interface HexLook {
    * a low face where higher ground meets lower, and nothing on the hex moves. Rock ignores it.
    */
   level?: number;
+  /**
+   * A chasm (a rock hex that is not there): painted as a drop into the dark, the far wall falling away under its back
+   * rim and the light of what lies below (GroundSpec.abyss) down in it. Not raised; `texture` is the rock of its walls.
+   */
+  chasm?: boolean;
 }
 
 /** The hexes as the painter sees them: looks and what the hydra knows, in arrays indexed by axial (q, r). */
@@ -34,6 +39,8 @@ export class HexGrid {
   readonly known: Uint8Array;
   /** Terrace steps of each hex's ground (HexLook.level). */
   readonly level: Uint8Array;
+  /** 1 for each hex that is a chasm (HexLook.chasm). */
+  readonly chasm: Uint8Array;
   /** How many hexes stand above level 0, so painting can skip terraces when there are none. */
   raised = 0;
   private readonly offset: number;
@@ -46,6 +53,7 @@ export class HexGrid {
     this.rock = new Uint8Array(this.size * this.size);
     this.known = new Uint8Array(this.size * this.size);
     this.level = new Uint8Array(this.size * this.size);
+    this.chasm = new Uint8Array(this.size * this.size);
   }
 
   /** Index of hex (q, r) in the arrays, or -1 when it is off the grid. */
@@ -66,9 +74,11 @@ export class HexGrid {
     if (i < 0) return false;
     const rock = look.rock ? 1 : 0;
     const level = look.rock ? 0 : (look.level ?? 0);
-    if (this.texture[i] === look.texture && this.rock[i] === rock && this.level[i] === level) return false;
+    const chasm = !look.rock && look.chasm ? 1 : 0;
+    if (this.texture[i] === look.texture && this.rock[i] === rock && this.level[i] === level && this.chasm[i] === chasm) return false;
     this.texture[i] = look.texture;
     this.rock[i] = rock;
+    this.chasm[i] = chasm;
     this.raised += (level > 0 ? 1 : 0) - (this.level[i]! > 0 ? 1 : 0);
     this.level[i] = level;
     return true;
@@ -123,6 +133,8 @@ export interface GroundSpec {
   height: number;
   /** The same seed always paints the same borders. */
   seed: number;
+  /** The light down in chasms, as 0xRRGGBB (the level below shows through); without it, a dim ember. */
+  abyss?: number;
 }
 
 /** A rectangle of pixels: x0 and y0 included, x1 and y1 not. */
@@ -165,6 +177,14 @@ const TERRACE = { step: 6, left: 0.66, middle: 0.52, right: 0.4, foot: 0.75, top
 const SHORE = { reach: 1.5, wetGround: 0.82, waterLine: 1.18, shallows: 5, bank: 3 };
 /** Slow patches of lighter and darker ground, so a big area of one texture doesn't look repeated. */
 const PATCHES = { size: 40, strength: 0.09 };
+/**
+ * Chasms (HexLook.chasm): under the far rim the wall falls `wall` screen units into the dark, lit at the top and
+ * fading down; below that the void, with the light from below (GroundSpec.abyss) rising in slow patches and a few far
+ * specks of it. The near rim, where ground stops at a chasm, catches the light.
+ */
+const CHASM = { wall: 11, wallTop: 1.05, wallLine: 1.4, void: 0x040507, glowLow: 0.08, glowHigh: 0.62, glowSize: 16, specks: 0.994, rimLip: 1.35, rimDark: 0.7 };
+const DEFAULT_ABYSS = 0x8a4a2a;
+
 /** Painting looks this far (screen units) around a pixel, for shadows, shores and the inside of rock. */
 const LOOK_AROUND = 10;
 
@@ -258,9 +278,16 @@ export class GroundPainter {
     const x1 = Math.min(rect.x1, outX + out.width, this.spec.width);
     const y1 = Math.min(rect.y1, outY + out.height, this.spec.height);
     if (x1 <= x0 || y1 <= y0) return;
-    const { texture: lookTexture, rock, known, level } = this.grid;
+    const { texture: lookTexture, rock, known, level, chasm } = this.grid;
     const lift = this.liftPx;
     const d = this.spec.density;
+    const abyss = this.spec.abyss ?? DEFAULT_ABYSS;
+    const chasmWall = Math.min(Math.round(CHASM.wall * d), Math.ceil(LOOK_AROUND * d));
+    /** A known chasm at a pixel. */
+    const chasmAt = (x: number, y: number): boolean => {
+      const id = idAt(x, y);
+      return id >= 0 && chasm[id] === 1 && known[id] === 1;
+    };
 
     // The hexes of every pixel this paint can look at, copied once: painting looks at each many times.
     const margin = Math.ceil(LOOK_AROUND * d);
@@ -396,7 +423,31 @@ export class GroundPainter {
           continue;
         }
         const texture = lookTexture[id]!;
+        if (chasm[id] === 1) {
+          // How far below the far rim: the first pixel up that is not chasm.
+          let below = 1;
+          while (below <= chasmWall && chasmAt(x, y - below)) below++;
+          const glow = CHASM.glowLow + (CHASM.glowHigh - CHASM.glowLow) * (0.5 + 0.5 * noise(x / (CHASM.glowSize * d), y / (CHASM.glowSize * 0.6 * d), this.seed + 41));
+          if (below <= chasmWall) {
+            // The far wall, falling away into the dark and warming towards the light at its foot.
+            const t = (below - 1) / chasmWall;
+            let shade = CHASM.wallTop * (1 - t) ** 1.4;
+            if (below === 1) shade *= CHASM.wallLine;
+            // The rock's own wall picture where it has one (strata, cracks), stretched down the drop.
+            const strip = this.textures[texture]?.wall;
+            const face = strip ? strip.colours[Math.min(strip.colours.length / strip.width - 1, Math.floor(t * lift)) * strip.width + (x % strip.width)]! : this.sample(texture, x, y);
+            const wallColour = mix(face, CHASM.void, t * 0.8);
+            put(out.data, o, mix(wallColour, abyss, glow * t * t), Math.max(shade, 0.25));
+            continue;
+          }
+          const speck = hash(x, y, this.seed + 43) > CHASM.specks && glow > CHASM.glowHigh * 0.7;
+          put(out.data, o, speck ? abyss : mix(CHASM.void, abyss, glow * glow), 1);
+          continue;
+        }
         let shade = 1;
+        // Ground ending at a chasm: its lip catches the light, and just behind the lip it darkens.
+        if (chasmAt(x, y + d)) shade *= CHASM.rimLip;
+        else if (chasmAt(x, y + 3 * d) || chasmAt(x - 2 * d, y) || chasmAt(x + 2 * d, y)) shade *= CHASM.rimDark;
         const height = terraced ? level[id]! : 0;
         if (height > 0) {
           // A terrace's face: lower known ground less than a step below this pixel.
@@ -511,6 +562,20 @@ export class GroundPainter {
         const id = foot >= 0 ? cliff[col]! : this.idAt(x, y);
         const material = this.textures[texture[id]!]!;
         const wall = foot >= 0 && foot < lift && material.wall;
+        if (foot < 0 && this.grid.chasm[id] === 1) {
+          // A chasm keeps its painting: there is nothing down there to see more closely.
+          const start = (row * out.width + col) * scale * 4;
+          for (let dy = 0; dy < scale; dy++) {
+            for (let dx = 0; dx < scale; dx++) {
+              const i = start + (dy * out.width + dx) * 4;
+              pixels[i] = base[o]!;
+              pixels[i + 1] = base[o + 1]!;
+              pixels[i + 2] = base[o + 2]!;
+              pixels[i + 3] = 255;
+            }
+          }
+          continue;
+        }
         const red = base[o]!, green = base[o + 1]!, blue = base[o + 2]!;
         const start = (row * out.width + col) * scale * 4;
         if (wall && material.closeWall) {

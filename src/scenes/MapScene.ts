@@ -16,7 +16,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { depthNow, encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -180,6 +180,8 @@ const LIGHTS = {
 const EVENT_GLOW = '#5fd8c8';
 /** A fresh Cinder Bore glows on every hex that still burns, flickering (one flicker lasts `flickerMs`, give or take). */
 const HEAT = { tint: '#ff7a2a', scale: 0.55, alpha: 0.75, flickerMs: 520 };
+/** The light rising out of a known chasm (its colour: depths.json chasms glow), breathing slowly. */
+const CHASM_GLOW = { scale: 0.5, alpha: 0.16, breatheMs: 2600 };
 const PLACE_GLOWS: Readonly<Record<string, { tint: string; scale: number; alpha: number; height: number }>> = {
   // A pale green-gold light in its crown, so the brown oak stands out from the brown roots (Piotr, 2026-12-23).
   sunkenOak: { tint: '#cfe07a', scale: 0.85, alpha: 0.65, height: 24 },
@@ -360,6 +362,7 @@ export class MapScene extends Phaser.Scene {
   private echoes = new Map<string, Phaser.GameObjects.Image>();
   /** Glows over hexes of a Cinder Bore that still burn, by hex key. */
   private heat = new Map<string, Glow>();
+  private chasmGlows = new Map<string, Glow>();
   /** The Order's people walking the map. */
   private order!: OrderTokens;
   /** Animated scenery, fireflies, drips and spores (underground only). */
@@ -412,6 +415,7 @@ export class MapScene extends Phaser.Scene {
     this.draughts = new Map();
     this.echoes = new Map();
     this.heat = new Map();
+    this.chasmGlows = new Map();
     this.animating = false;
     this.run.animating = false;
     this.iconScale = 1;
@@ -524,6 +528,7 @@ export class MapScene extends Phaser.Scene {
       this.run.state.seed,
       { ground: DEPTH.ground, darkness: DEPTH.darkness, standing: (y) => this.standingDepth(y) },
       getContext(this).params.terraces,
+      this.onSurface ? null : (data.depths.chasms.levels.find((c) => c.level === depthNow(this.run.state))?.glow ?? null),
     );
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
     this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
@@ -1300,6 +1305,21 @@ export class MapScene extends Phaser.Scene {
       this.tweens.killTweensOf(glow.image);
       glow.image.destroy();
       this.heat.delete(key);
+    }
+
+    // Chasms, once known, glow with the light of what lies below (they never become unknown again).
+    const abyss = this.onSurface ? undefined : getContext(this).data.depths.chasms.levels.find((c) => c.level === depthNow(state))?.glow;
+    if (abyss) {
+      for (const tile of level.map.tiles.values()) {
+        const key = hexKey(tile.hex);
+        if (tile.chasm !== true || this.chasmGlows.has(key) || !level.visibility.has(key)) continue;
+        const { x, y } = hexToPixel(LAYOUT, tile.hex);
+        const glow = this.glow(x, y + 2, abyss, CHASM_GLOW.scale, CHASM_GLOW.alpha, y - 12);
+        glow.image.setAlpha(glow.alpha);
+        const breathe = CHASM_GLOW.breatheMs + (Math.abs(tile.hex.q * 5 + tile.hex.r * 11) % 7) * 180;
+        this.tweens.add({ targets: glow.image, alpha: { from: glow.alpha * 0.6, to: glow.alpha }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.chasmGlows.set(key, glow);
+      }
     }
   }
 

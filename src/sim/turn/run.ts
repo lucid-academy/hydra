@@ -15,7 +15,7 @@ import { bonesGained, burrowCost, chrysalisSaves, dugThrough, formShut, noteNewL
 import { applyBirthMutations, gainMutation, headMaxHp, mutationTotal, startingHeadCount } from './mutations';
 import { breakEggs, lairTurn, newLair, scoutsCaught } from './lair';
 import { markEventSites, placeCurios } from './curios';
-import { layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
+import { carveLevelChasms, layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
@@ -131,6 +131,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   // Curios last, in their own stream of numbers: nothing else moves for them.
   placeCurios(map, (seed ^ 0xc0710) >>> 0, rules, new Set(), state.story.seen);
   markEventSites(map, 1, (seed ^ 0x3a7c) >>> 0, rules);
+  // Chasms after everything else, in rock that nothing leans on (GAME_DESIGN.md §5.1).
+  carveLevelChasms(map, 1, (seed ^ 0xc4a5) >>> 0, rules);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.

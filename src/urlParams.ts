@@ -6,7 +6,7 @@
 //   ?hp=5         with ?scene=battle: start the test battle with this much body HP (to see a defeat quickly)
 //   ?allies=3     with ?scene=battle: the test battle is the battle for the lair, with this many Broodlings
 //   ?speed=4      battles run this many times faster (for tests)
-//   ?near=shrine  with ?scene=map: start next to the nearest object of that kind (shrine, passage, encounter, moisture, curio...),
+//   ?near=shrine  with ?scene=map: start next to the nearest object of that kind (shrine, passage, encounter, moisture, curio, chasm...),
 //                 place or threshold (brineLake, saltPlug...), or marking shrine (mark)
 //   ?vista=rootTangle  with ?scene=map: preview the first discovery of a land without changing exploration
 //   ?reveal=1     show the whole underground map at the start (to look at what the generator made)

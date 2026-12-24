@@ -212,6 +212,16 @@ export function runRulesFrom(data: GameData): RunRules {
       stairsDownRing: data.depths.stairsDownRing,
       stairsMovement: data.depths.stairsMovement,
       levelOneSites: (data.depths.levelOneSites ?? []).map(site),
+      chasms: data.depths.chasms.levels.map((c) => ({
+        level: c.level,
+        count: c.count,
+        length: [Math.min(...c.length), Math.max(...c.length)] as const,
+        widen: c.widen,
+        spacing: data.depths.chasms.spacing,
+        clearOfMiddle: data.depths.chasms.clearOfMiddle,
+        glow: c.glow,
+        firstLook: c.firstLook,
+      })),
       levels: data.depths.levels.map((l) => ({
         level: l.level,
         name: l.name,

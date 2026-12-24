@@ -8,6 +8,7 @@
 import { hasLineOfSight, hexDistance, hexEquals, hexKey, hexNeighbors, hexesInRange } from '../hex';
 import type { Hex } from '../hex';
 import type { Layer, Tile } from '../map';
+import { tileBlocksSight } from '../map';
 import { Rng } from '../rng';
 import { biomeRuleHere, hiddenUnlessWithin, sightBlockedBy } from './biomeRules';
 import { gainMutation } from './mutations';
@@ -236,8 +237,7 @@ function seesHydra(state: RunState, unit: OrderUnit, rules: RunRules): boolean {
   if (hexDistance(unit.at, to) > range) return false;
   const clouds = sightBlockedBy(state, unit.layer, rules);
   return hasLineOfSight(unit.at, to, (h) => {
-    const tile = tileOn(state, unit.layer, h);
-    return !tile || rules.terrain[tile.terrain].blocksSight || (clouds?.(h) ?? false);
+    return tileBlocksSight(tileOn(state, unit.layer, h), rules.terrain) || (clouds?.(h) ?? false);
   });
 }
 

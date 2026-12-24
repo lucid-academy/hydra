@@ -1696,6 +1696,20 @@ export const depthsSchema = section({
     )
     .min(1),
   levelOneSites: z.array(depthSiteSchema).optional(),
+  chasms: section({
+    spacing: z.number().int().min(1),
+    clearOfMiddle: z.number().int().min(0),
+    levels: z.array(
+      section({
+        level: z.number().int().min(1).max(6),
+        count: z.number().int().min(0),
+        length: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+        widen: z.number().min(0).max(1),
+        glow: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a colour like "#d0702a"'),
+        firstLook: z.string().min(1),
+      }),
+    ),
+  }),
   texts: section({
     stairsDownName: z.string().min(1),
     stairsDownText: z.string().min(1),

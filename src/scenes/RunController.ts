@@ -318,7 +318,7 @@ export class RunController extends Phaser.Events.EventEmitter {
 
   /**
    * For `?near=shrine` and the like: moves the hydra next to the nearest object of that kind, or the nearest place or
-   * threshold or curio of that id (`?near=brineLake`, `?near=saltPlug`, `?near=drownedHelmet`), or a marking shrine (`?near=mark`), and shows the
+   * threshold or curio of that id (`?near=brineLake`, `?near=saltPlug`, `?near=drownedHelmet`), or a marking shrine (`?near=mark`), or a chasm (`?near=chasm`), and shows the
    * area around it. Testing only; it skips the walk (and the Alert it would cost).
    */
   placeNear(kind: string): void {
@@ -333,7 +333,8 @@ export class RunController extends Phaser.Events.EventEmitter {
       (object?.kind === 'threshold' && object.thresholdId === kind) ||
       (object?.kind === 'curio' && object.curioId === kind) ||
       (kind === 'mark' && object?.kind === 'shrine' && object.mark !== undefined);
-    const objects = [...map.tiles.values()].filter((t) => matches(t.object)).sort((a, b) => hexDistance(a.hex, from) - hexDistance(b.hex, from));
+    // `?near=chasm`: next to the nearest chasm (GAME_DESIGN.md §5.1).
+    const objects = [...map.tiles.values()].filter((t) => (kind === 'chasm' ? t.chasm === true : matches(t.object))).sort((a, b) => hexDistance(a.hex, from) - hexDistance(b.hex, from));
     for (const target of objects) {
       const spot = hexNeighbors(target.hex)
         .map((h) => map.tiles.get(hexKey(h)))

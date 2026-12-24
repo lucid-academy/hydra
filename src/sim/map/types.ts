@@ -109,6 +109,16 @@ export interface Tile {
    * HEX_DIRECTIONS), or an old corridor. Most hexes have none.
    */
   lane?: Lane;
+  /**
+   * A chasm (GAME_DESIGN.md §5.1, the song channels' mouths): rock that is not there. Nothing walks over it, but sight
+   * goes across it, and from its rim one sees something of the level below. Only rock hexes are chasms.
+   */
+  chasm?: true;
+}
+
+/** Can sight pass this tile? Rock blocks it, but not a chasm, which is rock that is not there. */
+export function tileBlocksSight(tile: Tile | undefined, terrain: TerrainTable): boolean {
+  return !tile || (terrain[tile.terrain].blocksSight && tile.chasm !== true);
 }
 
 export type Lane = 'corridor' | `flow${0 | 1 | 2 | 3 | 4 | 5}`;

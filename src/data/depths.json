@@ -98,6 +98,19 @@
       "randomEventSites": 4
     }
   ],
+  "chasms": {
+    "//": "Chasms (GAME_DESIGN.md §5.1, song channels): on the upper levels their mouths are canyons and rifts, on -4 they are the land. A chasm is carved from rock between chambers: nothing walks over it, but sight goes across it, and down in it glows the light of what lies below (glow). level: 1 = level -1 with the lair. count: how many chasms; length: [shortest, longest] in hexes; widen: chance (0-1) that a hex of it takes a neighbour along, so it comes out wider. spacing: no chasm starts nearer than this to another. clearOfMiddle: none nearer than this to the lair or to the stairs one came down by. firstLook: what the heads say the first time this hydra sees a chasm on the level. All numbers, colours and lines are working values by Claude (2026-12-24), TODO(design).",
+    "spacing": 8,
+    "clearOfMiddle": 6,
+    "levels": [
+      { "level": 1, "count": 2, "length": [3, 5], "widen": 0.15, "glow": "#b8642a", "firstLook": "The Biter drops a pebble into the crack. Nobody hears it land. The heads agree not to mention it." },
+      { "level": 2, "count": 3, "length": [4, 7], "widen": 0.25, "glow": "#d0702a", "firstLook": "Something glows far down in the rift. The cultists have not dug this deep. Nobody dug this. It was left open." },
+      { "level": 3, "count": 5, "length": [5, 9], "widen": 0.35, "glow": "#9ab8d8", "firstLook": "Cold air rises out of the rift, and with it a sound, very low, like a note held for a few thousand years. Two heads hum along. They are asked to stop." },
+      { "level": 4, "count": 12, "length": [7, 14], "widen": 0.7, "glow": "#4bc8bb", "firstLook": "The channel falls away further than the eye can follow. Its walls were cut smooth, by somebody, on purpose. Far below, very far, there are lights in rows." },
+      { "level": 5, "count": 6, "length": [5, 10], "widen": 0.5, "glow": "#ff8a3a", "firstLook": "Below the broken city, a glow the colour of embers, and a hum that is not the song. The heads would like it on record that they did not ask to know this." },
+      { "level": 6, "count": 6, "length": [5, 10], "widen": 0.5, "glow": "#ff3a1a", "firstLook": "At the bottom the heat is the colour of a heart. Something vast turns over down there, slowly, and the floor turns a little with it." }
+    ]
+  },
   "texts": {
     "//": "What the stairs' panel and the messages say. {level} is the level's number (2 for -2), {name} its name.",
     "stairsDownName": "Stairs Down",

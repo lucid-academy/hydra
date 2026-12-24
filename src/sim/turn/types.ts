@@ -2,7 +2,7 @@
 
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
-import type { HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, UndergroundGeneratorSettings, Visibility } from '../map';
+import type { ChasmSettings, HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, UndergroundGeneratorSettings, Visibility } from '../map';
 
 
 /** What a blessing of the Great Serpent changes (shrines.json). Missing = no change. */
@@ -691,6 +691,16 @@ export interface DepthRules {
   stairsDownRing: number;
   /** Movement points it takes to go down or up the stairs. */
   stairsMovement: number;
+  /** The chasms of each level (1 = level -1), as many as the data names. */
+  chasms: readonly LevelChasmRules[];
+}
+
+/** How a level's chasms are carved, what glows down in them, and what the heads say on first seeing one. */
+export interface LevelChasmRules extends ChasmSettings {
+  level: number;
+  /** The light from below, as "#rrggbb". */
+  glow: string;
+  firstLook: string;
 }
 
 /** One curio (curios.json): where it can stand and the event it opens. */
@@ -832,6 +842,23 @@ export interface UndergroundLevel {
   echoes: HeardEcho[];
   draughtsFelt: string[];
   hotUntil: Record<string, number>;
+  /** The heads have had their say about this level's chasms (depths.json chasms firstLook). */
+  chasmSeen?: true;
+  /** The Cinderkin wandering this level (sim/turn/worms.ts); made the first time the level has a world turn. */
+  worms?: Worm[];
+}
+
+/**
+ * A Cinderkin wandering a level of the deep (GAME_DESIGN.md §1, §5.1): grazing on the heat in the rock, from place to
+ * place. Shy ones (-3) go into the floor when the hydra comes near; the others can be met by walking onto them.
+ */
+export interface Worm {
+  id: string;
+  at: Hex;
+  /** Where it is crawling to, or null to pick somewhere new. */
+  goal: Hex | null;
+  /** The hexes it came through, newest first: its body lies along them, and they stay warm a little while. */
+  trail: Hex[];
 }
 
 /** The deeper levels (GAME_DESIGN.md §5.1): made when the hydra first goes down to them. */
@@ -927,6 +954,14 @@ export type RunEvent =
   | { type: 'placeReached'; at: Hex; placeId: string; firstVisit: boolean }
   | { type: 'placeAction'; at: Hex; placeId: string; actionId: string; gain: Loot }
   | { type: 'landmarkSighted'; at: Hex; placeId: string }
+  /** The first chasm seen on a level: what the heads say about it (depths.json chasms firstLook). */
+  | { type: 'chasmSeen'; level: number; line: string }
+  /** A Cinderkin went down into the floor (shy of the hydra, or after meeting her), from `at`. */
+  | { type: 'wormBurrowed'; wormId: string; at: Hex }
+  /** A Cinderkin came up out of the floor at `at`. */
+  | { type: 'wormSurfaced'; wormId: string; at: Hex }
+  /** The hydra walked onto a Cinderkin: its event opens (eventId), or it only lets her by (null). */
+  | { type: 'wormMet'; wormId: string; at: Hex; eventId: string | null }
   | { type: 'echoHeard'; echo: HeardEcho }
   | { type: 'draughtFelt'; at: Hex; thresholdId: string }
   | { type: 'thresholdFound'; at: Hex; thresholdId: string }
