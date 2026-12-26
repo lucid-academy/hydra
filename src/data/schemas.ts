@@ -1681,6 +1681,12 @@ const depthSiteSchema = section({ event: z.string().min(1), rings: z.array(z.num
 
 /** The depth levels below -1 (depths.json, GAME_DESIGN.md §5.1). */
 export const depthsSchema = section({
+  cinderkinBreakthrough: section({
+    chancePerTurn: z.number().min(0).max(1),
+    minDistance: z.number().int().positive(),
+    small: z.string().min(1),
+    great: z.string().min(1),
+  }),
   stairsDownRing: z.number().int().min(1),
   stairsMovement: z.number().int().min(0),
   levels: z
@@ -1868,6 +1874,7 @@ const trackKind = z.enum(['print', 'faint', 'ripple', 'none']);
 /** How the hydra walks on the map, and the tracks she leaves (src/data/hydraWalk.json). Only the look. */
 export const hydraWalkSchema = section({
   walk: section({
+    framesPerHex: z.number().int().positive(),
     stepMs: z.number().int().min(30),
     rampSteps: z.number().min(0),
     lurch: z.number().min(0).max(0.95),

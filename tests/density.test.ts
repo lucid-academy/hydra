@@ -17,7 +17,9 @@ describe('map artwork', () => {
       const density = artDensity(key);
       expect(image.width, key).toBe(entry.width * density * (entry.frames ?? 1));
       expect(image.height, key).toBe(entry.height * density);
-      expect(image.width, key).toBeLessThanOrEqual(2048);
+      // The 12× hydra and 8× great Cinderkin each need a single 3072px strip.
+      const wide = key === 'map_hydra_walk' || /^map_cinderkin_great_(surface|melt|dive)$/.test(key);
+      expect(image.width, key).toBeLessThanOrEqual(wide ? 3072 : 2048);
     }
   });
 });

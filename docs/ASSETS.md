@@ -10,7 +10,7 @@ A finished PNG at the exact size can also go straight into `public/images/`, wit
 
 The v2 sources live in `art/raw/v2/`. The [map art notes](../art/raw/v2/MAP.md) describe the source sheets. The aliases in `art/aliases.json` select `map_hydra_beast` and the four `_ground` deposits, retaining earlier versions as spares. Use the regular manifest key when running `npm run art -- map_hydra`.
 
-The idle hydra and reed beds each use one PNG. The game builds their poses once and reuses them. When replacing `map_hydra`, check the neck joints in `src/scenes/mapHydra.ts` against the 64×64 HD sprite. For the two 128×112 reed beds, check the gaps between crowns in `REEDS` in `src/scenes/mapLife.ts`. After changing either, check the outline and foot position at normal zoom with `?scene=map&seed=123`.
+The idle hydra and reed beds each use one PNG. The game redraws the hydra on one canvas and reuses the reed poses. When replacing `map_hydra`, check the neck joints in `src/scenes/mapHydra.ts` against the 384×384 sprite and the matching frames in `map_hydra_walk`. For the two 128×112 reed beds, check the gaps between crowns in `REEDS` in `src/scenes/mapLife.ts`. After changing either, check the outline and foot position at normal zoom with `?scene=map&seed=123`.
 
 How `npm run art` treats each kind of image (`scripts/artImport.ts`):
 
@@ -145,7 +145,7 @@ Small things that make each biome feel different. They do nothing in the game. E
 | map_muck | 18×7 | Low clods of copper-brown clay, a tuft of green and a slow bubble. |
 | map_moisture | 18×8 | Groundwater in a low turquoise pool edged with mossy pebbles. |
 | map_encounter_1, _2, _3 | 22×36, 36×38, 44×40 | The Order under a red banner with a gold flame. One standard bearer at tier 1, two soldiers with a shield at tier 2, three with a plumed captain and a torch on the right at tier 3. |
-| map_hydra | 32×32 | A single dark bronze beast with a plate-armoured chest, planted talons and three crested heads. The 64×64 HD sprite has space around the jaws to keep them distinct. |
+| map_hydra | 32×32 | A single dark bronze beast with a plate-armoured chest, planted talons and three crested heads. The 384×384 sprite has space around the jaws to keep them distinct. |
 | map_patrol | 26×30 | Two soldiers of the Order in red tabards marching right without a banner. The front soldier carries a lantern at the top right. The map adds warm light around it. |
 | map_messenger | 14×22 | A running courier with a red hood, a satchel at his hip and a sealed white letter in his hand. |
 | map_expedition | 40×38 | Four soldiers in red tabards marching under a banner with a gold flame, with lit torches at both ends. |
@@ -705,6 +705,29 @@ The first size is the layout box of one frame. The second is the whole PNG on di
 | [`map_event_wild`](../public/images/map_event_wild.png) | 16×24 | 128×192 | 1 |
 | [`map_event_old`](../public/images/map_event_old.png) | 16×24 | 128×192 | 1 |
 | [`map_event_heat`](../public/images/map_event_heat.png) | 16×24 | 128×192 | 1 |
+
+## Life on the map (pack 1)
+
+The [source strips](../art/raw/v2/life/) are transparent PNGs with equal frames in a single row. The importer keeps their margins at the exact sizes below (`npm run art -- map_hydra_walk` for one strip). All frames share a bottom-centre anchor at the feet or the base of the wall. The hydra uses 12 pixels per layout unit and the other strips use 8. See [animation timings and fallbacks](ANIMATIONS.md#mapa).
+
+| Key | One frame (layout units) | Whole PNG (px) | Frames |
+|---|---|---|---|
+| [`map_hydra_walk`](../public/images/map_hydra_walk.png) | 32×32 | 3072×384 | 8 |
+| [`map_cinderkin_walk`](../public/images/map_cinderkin_walk.png) | 28×20 | 1344×160 | 6 |
+| [`map_cinderkin_surface`](../public/images/map_cinderkin_surface.png) | 36×36 | 1728×288 | 6 |
+| [`map_cinderkin_melt`](../public/images/map_cinderkin_melt.png) | 36×36 | 1728×288 | 6 |
+| [`map_cinderkin_dive`](../public/images/map_cinderkin_dive.png) | 36×36 | 1728×288 | 6 |
+| [`map_cinder_hole_small`](../public/images/map_cinder_hole_small.png) | 20×18 | 320×144 | 2 |
+| [`map_cinderkin_great_surface`](../public/images/map_cinderkin_great_surface.png) | 64×56 | 3072×448 | 6 |
+| [`map_cinderkin_great_melt`](../public/images/map_cinderkin_great_melt.png) | 64×56 | 3072×448 | 6 |
+| [`map_cinderkin_great_dive`](../public/images/map_cinderkin_great_dive.png) | 64×56 | 3072×448 | 6 |
+| [`map_cinder_hole_large`](../public/images/map_cinder_hole_large.png) | 36×32 | 576×256 | 2 |
+| [`map_cultists_wakers_idle`](../public/images/map_cultists_wakers_idle.png) | 24×32 | 768×256 | 4 |
+| [`map_cultists_ninefold_idle`](../public/images/map_cultists_ninefold_idle.png) | 24×32 | 768×256 | 4 |
+| [`map_cultists_oneCoil_idle`](../public/images/map_cultists_oneCoil_idle.png) | 24×32 | 768×256 | 4 |
+| [`map_cultists_idle`](../public/images/map_cultists_idle.png) | 26×24 | 832×192 | 4 |
+
+Keep the standing `map_hydra`, `map_cinderkin_wanderer` and `map_cultists*` images available for rest poses and fallbacks. Each wall sequence needs all three strips and its two-state hole. Decorative holes last for the session. Only the existing `tunnelBored` event creates a passage, which then uses the open threshold art.
 
 ## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
 

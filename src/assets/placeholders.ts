@@ -4,6 +4,7 @@
 import { color } from '../scenes/context';
 import { Rng } from '../sim/rng';
 import { BODY_FOOT, TILE } from './battleArt';
+import { isLifeStrip } from './density';
 import { fillHex, hexRowSpans } from './drawing';
 import type { PlaceholderDrawer } from './drawing';
 import { mapPlaceholderDrawers, mapPlaceholderFor } from './mapPlaceholders';
@@ -511,6 +512,8 @@ function darker(hex: string): string {
 
 /** These pictures have alternatives on the map. A blank sheet must not count as real scenery. */
 export function optionalPicture(key: string): boolean {
+  // Keep the original stills and procedural movement if a life strip is missing.
+  if (isLifeStrip(key)) return true;
   // MapScene uses each event marker's fallback from events.json if its PNG is unavailable.
   return /^(map_props_|map_patches_|map_clump_|map_landmark_|map_event_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
 }

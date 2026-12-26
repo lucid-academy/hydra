@@ -314,9 +314,12 @@ export class HudScene extends Phaser.Scene {
     const mapEvents = this.scene.get(SceneKey.Map).events;
     mapEvents.on('zoomed', onZoomed);
     mapEvents.on('journey', onChanged);
+    const reportBreach = (message: string): void => this.toast(message, palette.order.orange);
+    mapEvents.on('cinderBreakthrough', reportBreach);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       mapEvents.off('zoomed', onZoomed);
       mapEvents.off('journey', onChanged);
+      mapEvents.off('cinderBreakthrough', reportBreach);
     });
     const onEvents = (events: RunEvent[]): void => this.announce(events);
     const onNotice = (id: 'outOfReach' | 'noWayThere' | 'journeyWaits'): void => this.toast(text.hud[id], '#c8c0b0');

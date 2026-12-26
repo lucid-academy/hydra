@@ -1,8 +1,9 @@
 {
-  "//": "How the hydra walks on the map (GAME_DESIGN.md §13: animated in code from one picture). Only the look: how far she goes in a turn is in balance.json. Times in milliseconds, sizes in map pixels (the old 640x360 units).",
+  "//": "How the hydra walks on the map (GAME_DESIGN.md §13). Only the look: how far she goes in a turn is in balance.json. Times in milliseconds, sizes in map pixels (the old 640x360 units).",
   "walk": {
-    "//": "stepMs: how long one hex takes on foot (130 before 2026-12-22, then 300; Piotr found both too quick, 500 since 2026-12-23). rampSteps: over how many steps' time she gets going and comes to a stop. One footfall per hex: lurch (0 = even pace, below 1) is how much she slows as her feet land and surges between them; bobPixels how far the body rises while a pair of legs swings; landingSquash how much it flattens as the feet land (share of its height); rollDegrees how far she leans away from the swinging legs; legLiftPixels how high a swinging foot rises; headNodDegrees how far the heads dip after each footfall.",
+    "//": "The two diagonal pairs take one hex each, using framesPerHex poses per step. stepMs sets time per hex (500 ms since 2026-12-23). rampSteps sets how many steps it takes to accelerate and brake. lurch slows her at footfalls (0 for an even pace). bobPixels sets how far the body rises. landingSquash sets the share of height lost on landing. rollDegrees sets body lean. legLiftPixels controls the fallback when the walk strip is missing. headNodDegrees sets how far the heads dip after each footfall.",
     "stepMs": 500,
+    "framesPerHex": 4,
     "rampSteps": 1,
     "lurch": 0.45,
     "bobPixels": 0.8,

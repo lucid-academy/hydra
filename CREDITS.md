@@ -2,6 +2,7 @@
 
 ## Graphics
 
+- [Life on the map](art/raw/v2/life/) includes 14 animation strips made in Codex from [Piotr’s brief](docs/ART_PROMPTS_LIFE.md), December 2026. OpenAI image generation supplied the original Cinderkin wall poses and the glowing and cooled rims of the holes, with Piotr’s Cinderkin sketches as reference. The walk cycles and camp loops use articulated parts of the existing three-headed hydra, Cinderkin drone and four Discordant camp pictures.
 - [The Depths](art/raw/v2/depths/README.md) includes scenery for five underground regions, four discovery paintings, passages, event markers, cultists, Cinderkin, Hushed relics, four portraits and seven illustrated codex leaves. Created with OpenAI image generation in Codex from Piotr's sketches and the [Depths brief](docs/ART_PROMPTS_DEPTHS.md).
 - The round seal interface (`ui_seal_*`, `ui_ring`, the talent trees `ui_talents_*` and `ui_talent_node_*`; style sheet and an unused head frame in `art/raw/v2/`) and the Song Channels cover (`discovery_songChannels`): made by Piotr with GPT image generation (OpenAI) from `docs/ART_PROMPTS_UI.md` and `docs/ART_PROMPTS_DEPTHS.md`, December 2026.
 
