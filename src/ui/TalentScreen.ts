@@ -25,7 +25,7 @@ const PANEL = { left: 16, top: 22, width: 608, height: 326 } as const;
 const TREE_WIDTH = 392;
 const SIDE = { left: PANEL.left + TREE_WIDTH + 12, width: PANEL.width - TREE_WIDTH - 24 } as const;
 /** The Flesh: one column per neck of the hydra in the picture (x from the panel's left), tiers from the bottom up. */
-const FLESH = { columns: [72, 172, 280], tiers: [258, 194, 130], blobGap: 25, blob: 15, nameY: 28 } as const;
+const FLESH = { columns: [72, 172, 280], tiers: [258, 194, 130], blobGap: 25, blob: 15, nameY: 28, tierLabelX: 350 } as const;
 /**
  * The Song: the spiral's middle, and for each strand the distance from it to the coil each verse sits on (the coils
  * of the painted serpent widen as they turn, so each strand has its own). Dissonance sits on the three green signs.
@@ -37,21 +37,29 @@ const SONG = {
   rings: [30, 58, 86, 114],
   strands: {
     stillness: { angle: -90, radii: [26, 55, 85, 114], label: { x: 200, y: 45 } },
-    hearing: { angle: 30, radii: [36, 65, 95, 124], label: { x: 345, y: 290 } },
+    hearing: { angle: 30, radii: [36, 65, 95, 124], label: { x: 354, y: 258 } },
     voice: { angle: 150, radii: [47, 77, 107, 136], label: { x: 40, y: 188 } },
   } as Readonly<Record<string, { angle: number; radii: readonly number[]; label: { x: number; y: number } }>>,
   dissonance: [{ x: 307, y: 98 }, { x: 192, y: 292 }, { x: 73, y: 100 }],
 } as const;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 /** Words over painted art get a dark edge so they stay readable. */
 const EDGE = { flesh: { stroke: '#12050a', strokeThickness: 3 }, song: { stroke: '#07050e', strokeThickness: 3 } } as const;
 const COLORS = {
-  flesh: { owned: 0xd0566b, open: 0x9a3346, closed: 0x3a1a20, line: 0x6b2633, text: '#f6d2d8', dim: '#a07880', accent: '#ff8a9c' },
-  song: { known: 0xd9ccff, open: 0x8a76c8, closed: 0x2c2442, text: '#e3dbff', dim: '#8f86b0', accent: '#c9b8ff' },
+  flesh: { owned: 0xd0566b, open: 0x9a3346, accentHex: 0xff8a9c, closed: 0x3a1a20, line: 0x6b2633, text: '#f6d2d8', dim: '#a07880', accent: '#ff8a9c' },
+  song: { accentHex: 0xc9b8ff, known: 0xd9ccff, open: 0x8a76c8, closed: 0x2c2442, text: '#e3dbff', dim: '#8f86b0', accent: '#c9b8ff' },
   strands: { stillness: 0xb9a6e8, hearing: 0x9cc6ef, voice: 0xe2a6d8 } as Readonly<Record<string, number>>,
   dissonance: 0x7fd6a8,
 } as const;
 
-type NodeState = 'owned' | 'open' | 'closed';
+/**
+ * owned: hers. ready: she can take it right now (pulses). later: open to her, but she needs more Bones or Resonance,
+ * the lair, or a meditation deeper down. closed: shut for this life, or the one below it comes first.
+ */
+type NodeState = 'owned' | 'ready' | 'later' | 'closed';
+/** The tree area of the art, dimmed a little so nodes and words stand out of the painting. */
+/** right: where each picture's reading slab begins. */
+const TREE_SHADE = { left: 10, top: 22, right: { flesh: 398, song: 378 }, bottom: 316, alpha: 0.38 } as const;
 
 export class TalentScreen {
   private readonly layer: Phaser.GameObjects.Container;
@@ -111,6 +119,10 @@ export class TalentScreen {
     this.add(scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, 0x020405, 0.78).setOrigin(0).setInteractive()).on('pointerup', () => this.close());
     const bg = this.page === 'flesh' ? fleshBackground(scene) : songBackground(scene);
     this.add(bg.setPosition(PANEL.left + PANEL.width / 2, PANEL.top + PANEL.height / 2).setInteractive());
+    if (hasArt(scene, this.page === 'flesh' ? 'ui_talents_flesh' : 'ui_talents_song')) {
+      const shade = TREE_SHADE;
+      this.add(scene.add.rectangle(PANEL.left + shade.left, PANEL.top + shade.top, shade.right[this.page] - shade.left, shade.bottom - shade.top, 0x000000, shade.alpha).setOrigin(0));
+    }
 
     // The two pages as tabs at the top, and Close.
     const tab = (x: number, page: TalentPage, label: string) => {
@@ -141,7 +153,7 @@ export class TalentScreen {
     const check = canEvolve(this.run.state, this.run.rules, formId);
     if (!check.can && check.why === 'owned') return 'owned';
     if (!check.can && (check.why === 'shut' || check.why === 'needsLower')) return 'closed';
-    return 'open';
+    return check.can ? 'ready' : 'later';
   }
 
   private drawFlesh(): void {
@@ -151,6 +163,13 @@ export class TalentScreen {
     const g = this.add(scene.add.graphics());
     this.add(scene.add.text(PANEL.left + TREE_WIDTH, PANEL.top + FLESH.nameY, fillText(words['bones']!, { n: run.state.resources.bones }), { fontFamily: FONT.text, fontSize: '10px', color: COLORS.flesh.text, ...EDGE.flesh }).setOrigin(1, 0));
 
+    // Each tier's price at the right of the tree, level with its forms.
+    data.talents.flesh.tierCosts.forEach((cost, t) => {
+      const y = PANEL.top + (FLESH.tiers[t] ?? 0);
+      if (FLESH.tiers[t] === undefined) return;
+      this.tag(PANEL.left + FLESH.tierLabelX, y - 6, fillText(words['tierLabel']!, { n: ROMAN[t] ?? t + 1 }), { fontFamily: FONT.title, fontSize: '10px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0.5, false);
+      this.tag(PANEL.left + FLESH.tierLabelX, y + 6, fillText(words['tierCost']!, { cost }), { fontFamily: FONT.text, fontSize: '8px', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0.5, false);
+    });
     data.talents.flesh.branches.forEach((branch, b) => {
       const cx = PANEL.left + (FLESH.columns[b] ?? FLESH.columns[0] + b * 104);
       this.add(scene.add.text(cx, PANEL.top + FLESH.nameY, branch.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '13px', color: COLORS.flesh.accent, ...EDGE.flesh }).setOrigin(0.5, 0));
@@ -177,34 +196,34 @@ export class TalentScreen {
   private fleshBlob(formId: string, x: number, y: number, state: NodeState): void {
     const { scene } = this;
     const r = FLESH.blob;
-    if (state !== 'closed') {
-      const glow = this.add(scene.add.ellipse(x, y, r * 3, r * 2.6, state === 'owned' ? 0xffc070 : COLORS.flesh.owned, state === 'owned' ? 0.3 : 0.14));
-      if (state === 'open') scene.tweens.add({ targets: glow, alpha: 0.34, scale: 1.12, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (state === 'owned' || state === 'ready') {
+      const glow = this.add(scene.add.ellipse(x, y, r * 3, r * 2.6, state === 'owned' ? 0xffc070 : COLORS.flesh.accentHex, state === 'owned' ? 0.3 : 0.2));
+      if (state === 'ready') scene.tweens.add({ targets: glow, alpha: 0.5, scale: 1.18, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     let blob: Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse;
     if (hasArt(scene, 'ui_talent_node_flesh')) {
       // Astra's cocoon: full colour once grown, a shade darker while it can be taken, grey and dark when shut.
       blob = this.add(scene.add.image(x, y, 'ui_talent_node_flesh').setDisplaySize(30, 26));
-      if (state === 'open') blob.setTint(0xb8a0a0);
-      if (state === 'closed') blob.setTint(0x5e4a4e).setAlpha(0.85);
+      if (state === 'later') blob.setTint(0x9a8484);
+      if (state === 'closed') blob.setTint(0x403236).setAlpha(0.75);
     } else {
-      const fill = state === 'owned' ? COLORS.flesh.owned : state === 'open' ? 0x3a121c : COLORS.flesh.closed;
-      blob = this.add(scene.add.ellipse(x, y, r * 2, r * 1.75, fill).setStrokeStyle(state === 'open' ? 1.6 : 1.2, state === 'owned' ? 0xffe0a0 : state === 'open' ? 0xff8a9c : 0x5a2430));
+      const fill = state === 'owned' ? COLORS.flesh.owned : state === 'closed' ? COLORS.flesh.closed : 0x3a121c;
+      blob = this.add(scene.add.ellipse(x, y, r * 2, r * 1.75, fill).setStrokeStyle(state === 'ready' ? 1.6 : 1.2, state === 'owned' ? 0xffe0a0 : state === 'closed' ? 0x5a2430 : 0xff8a9c));
       if (state === 'owned') this.add(scene.add.ellipse(x - r * 0.35, y - r * 0.35, r * 0.7, r * 0.42, 0xffffff, 0.35));
     }
     // A scar across a shut form; a gold ring round a grown one.
     if (state === 'closed') this.add(scene.add.rectangle(x, y, r * 1.8, 1.4, 0x1a0a0e).setAngle(-28));
     if (state === 'owned') this.add(scene.add.ellipse(x, y, r * 2.3, r * 2.05).setStrokeStyle(1, 0xffe0a0, 0.9));
     if (this.selected === formId) this.add(scene.add.ellipse(x, y, r * 2.6, r * 2.3).setStrokeStyle(1.4, 0xfff0c0));
-    this.add(scene.add.text(x, y + r + 2, mutationName(this.data, formId), { fontFamily: FONT.text, fontSize: '8px', color: state === 'closed' ? COLORS.flesh.dim : COLORS.flesh.text, align: 'center', wordWrap: { width: 48 }, ...EDGE.flesh }).setOrigin(0.5, 0));
+    this.tag(x, y + r + 2, mutationName(this.data, formId), { fontFamily: FONT.text, fontSize: '8px', color: nameColor(state, COLORS.flesh), align: 'center', wordWrap: { width: 48 }, ...EDGE.flesh }, 0.5, 0, state === 'owned' || state === 'ready');
     blob.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(formId));
   }
 
   private verseState(verseId: string): NodeState {
     const check = canLearnVerse(this.run.state, this.run.rules, verseId);
     if (!check.can && check.why === 'known') return 'owned';
-    if (!check.can && check.why !== 'cost') return 'closed';
-    return 'open';
+    if (!check.can && check.why === 'needsLower') return 'closed';
+    return check.can ? 'ready' : 'later';
   }
 
   private drawSong(): void {
@@ -230,7 +249,8 @@ export class TalentScreen {
     first.radii.forEach((r, i) => {
       const reached = song.resonantDepth > i;
       const at = point(first.angle, r);
-      this.add(scene.add.text(at.x + SONG.node + 4, at.y, `-${i + 1}`, { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#6d6390', ...EDGE.song }).setOrigin(0, 0.5));
+      const cost = data.talents.song.ringCosts[i] ?? 0;
+      this.tag(at.x + SONG.node + 4, at.y, fillText(words['ringLabel']!, { n: i + 1, cost }), { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#8f86b0', ...EDGE.song }, 0, 0.5, false);
     });
 
     data.talents.song.strands.forEach((strand, s) => {
@@ -263,9 +283,9 @@ export class TalentScreen {
   private songNode(id: string, name: string, at: { x: number; y: number }, tint: number, state: NodeState, angle: number, dissonant = false): void {
     const { scene } = this;
     const r = SONG.node;
-    if (state !== 'closed') {
-      const glow = this.add(scene.add.ellipse(at.x, at.y, r * 3.4, r * 3.4, tint, state === 'owned' ? 0.35 : 0.14));
-      scene.tweens.add({ targets: glow, alpha: state === 'owned' ? 0.12 : 0.3, duration: state === 'owned' ? 2200 : 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (state === 'owned' || state === 'ready') {
+      const glow = this.add(scene.add.ellipse(at.x, at.y, r * 3.4, r * 3.4, tint, state === 'owned' ? 0.35 : 0.25));
+      scene.tweens.add({ targets: glow, alpha: state === 'owned' ? 0.15 : 0.55, scale: state === 'owned' ? 1 : 1.2, duration: state === 'owned' ? 2200 : 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const key = dissonant ? 'ui_talent_node_dissonance' : 'ui_talent_node_song';
     let node: Phaser.GameObjects.GameObject;
@@ -273,8 +293,8 @@ export class TalentScreen {
       // Astra's disc or cracked star: bright once known, dimmer while it can be learned, dark when out of reach.
       const size = dissonant ? 18 : 16;
       const image = this.add(scene.add.image(at.x, at.y, key).setDisplaySize(size, size));
-      if (state === 'open') image.setTint(0xb0a8c8);
-      if (state === 'closed') image.setTint(0x3e3850).setAlpha(0.85);
+      if (state === 'later') image.setTint(0x8c86a0);
+      if (state === 'closed') image.setTint(0x34304a).setAlpha(0.75);
       if (state === 'owned') this.add(scene.add.ellipse(at.x, at.y, size + 3, size + 3).setStrokeStyle(1, 0xffe0a0, 0.9));
       node = image;
     } else {
@@ -292,8 +312,35 @@ export class TalentScreen {
     const x = at.x + dx * (r + 3);
     const y = at.y + dy * (r + 3);
     const origin = { x: dx > 0.3 ? 0 : dx < -0.3 ? 1 : 0.5, y: dy < -0.3 ? 1 : dy > 0.3 ? 0 : 0.5 };
-    this.add(scene.add.text(x, y, name, { fontFamily: FONT.text, fontSize: '8px', color: state === 'closed' ? COLORS.song.dim : dissonant ? '#c9f5dd' : COLORS.song.text, ...EDGE.song }).setOrigin(origin.x, origin.y));
+    this.tag(x, y, name, { fontFamily: FONT.text, fontSize: '8px', color: dissonant && state !== 'closed' ? '#c9f5dd' : nameColor(state, COLORS.song), ...EDGE.song }, origin.x, origin.y, state === 'owned' || state === 'ready');
     (node as Phaser.GameObjects.Image).setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(id));
+  }
+
+  /** A small mark for the legend, coloured as the nodes are in that state. */
+  private legendMark(x: number, y: number, state: NodeState): void {
+    const { scene } = this;
+    const flesh = this.page === 'flesh';
+    const key = flesh ? 'ui_talent_node_flesh' : 'ui_talent_node_song';
+    const accent = flesh ? COLORS.flesh.accentHex : COLORS.song.accentHex;
+    if (state === 'ready') this.add(scene.add.ellipse(x, y, 16, 16, accent, 0.35));
+    if (hasArt(scene, key)) {
+      const mark = this.add(scene.add.image(x, y, key).setDisplaySize(flesh ? 12 : 10, flesh ? 10 : 10));
+      if (state === 'later') mark.setTint(flesh ? 0x9a8484 : 0x8c86a0);
+      if (state === 'closed') mark.setTint(flesh ? 0x403236 : 0x34304a).setAlpha(0.75);
+    } else {
+      this.add(scene.add.ellipse(x, y, 10, 10, state === 'owned' ? accent : state === 'closed' ? 0x222222 : 0x444444));
+    }
+    if (state === 'owned') this.add(scene.add.ellipse(x, y, 13, 13).setStrokeStyle(1, 0xffe0a0, 0.9));
+  }
+
+  /** A word on the painting; a name she has or can take now sits on a dark plaque so it reads at a glance. */
+  private tag(x: number, y: number, words: string, style: Phaser.Types.GameObjects.Text.TextStyle, originX: number, originY: number, plaque: boolean): Phaser.GameObjects.Text {
+    const text = this.scene.add.text(x, y, words, style).setOrigin(originX, originY);
+    if (plaque) {
+      const box = text.getBounds();
+      this.add(this.scene.add.rectangle(box.centerX, box.centerY, box.width + 4, box.height, 0x000000, 0.62));
+    }
+    return this.add(text);
   }
 
   private select(id: string): void {
@@ -318,7 +365,30 @@ export class TalentScreen {
     // A thin divider, only on the painted-in-code pages: the art has its own reading slab.
     if (!hasArt(scene, flesh ? 'ui_talents_flesh' : 'ui_talents_song')) this.add(scene.add.rectangle(x - 6, PANEL.top + 30, 0.8, PANEL.height - 40, flesh ? 0x6b2633 : 0x3a3156).setOrigin(0.5, 0));
     if (this.selected === null) {
-      line(flesh ? words['fleshAbout']! : words['songAbout']!, { fontFamily: FONT.story, fontSize: '10px', color: palette.text });
+      line(flesh ? words['fleshAbout']! : words['songAbout']!, { fontFamily: FONT.story, fontSize: '10px', color: palette.text }, 10);
+      // What the marks mean, each with its own mark.
+      const legend: Array<[NodeState, string]> = [
+        ['owned', words['legendOwned']!],
+        ['ready', words['legendReady']!],
+        ['later', flesh ? words['legendLaterFlesh']! : words['legendLaterSong']!],
+        ['closed', words['legendClosed']!],
+      ];
+      for (const [state, text] of legend) {
+        this.legendMark(x + 6, y + 6, state);
+        const t = this.add(scene.add.text(x + 18, y, text, { fontFamily: FONT.text, fontSize: '9px', color: nameColor(state, palette), wordWrap: { width: SIDE.width - 18 } }));
+        y += Math.max(13, t.height + 3);
+      }
+      // Everything she can take this moment, to press straight from the list.
+      y += 8;
+      line(words['readyNow']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: palette.accent }, 3);
+      const ready = flesh
+        ? data.talents.flesh.branches.flatMap((b) => b.tiers.flat()).filter((id) => this.formState(id) === 'ready').map((id) => ({ id, name: mutationName(data, id) }))
+        : [...data.talents.song.strands.flatMap((s) => s.verses), ...data.talents.song.dissonance.verses].filter((v) => this.verseState(v.id) === 'ready').map((v) => ({ id: v.id, name: v.name }));
+      if (ready.length === 0) line(words['readyNone']!, { fontFamily: FONT.text, fontSize: '9px', color: palette.dim });
+      for (const item of ready) {
+        const t = line(`\u203a ${item.name}`, { fontFamily: FONT.text, fontSize: '10px', color: palette.accent }, 2);
+        t.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(item.id));
+      }
       return;
     }
     if (flesh) {
@@ -380,6 +450,13 @@ export class TalentScreen {
 }
 
 // ---------------------------------------------------------------- drawn pieces
+
+/** Names: bright when hers or ready, plain when for later, faint when shut. */
+function nameColor(state: NodeState, palette: { text: string; dim: string; accent: string }): string {
+  if (state === 'ready') return palette.accent;
+  if (state === 'closed') return palette.dim;
+  return state === 'owned' ? '#fff4d8' : palette.text;
+}
 
 function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
