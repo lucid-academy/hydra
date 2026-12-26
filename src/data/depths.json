@@ -113,9 +113,13 @@
     ]
   },
   "cinderkinBreakthrough": {
-    "//": "TODO(design): chance per world turn and distance in hexes for the wall animation, on levels with roaming Cinderkin. These two lines are for the map toast.",
+    "//": "TODO(design): Cinderkin coming through the walls on levels with roaming Cinderkin (GAME_DESIGN.md §5.1 'Otwory po Cinderkin', Piotr 2026-12-24). Each world turn: chancePerTurn that an ordinary one melts a hole in a rock wall the hydra sees, at least minDistance hexes from her; it is smaller than she is, so the hole is only scenery. greatChancePerTurn that a great Cinderkin comes instead (at most once a level when greatOncePerLevel) and melts a tunnel she can walk through, on rock with open ground on two sides, at least greatMinDistance hexes away; the tunnel's floor is greatTunnelGround. Holes stay on the level and are saved. Working values (Claude, 2026-12-26), to settle after Piotr sees them in the game. small and great: the lines on the map toast.",
     "chancePerTurn": 0.08,
     "minDistance": 4,
+    "greatChancePerTurn": 0.02,
+    "greatMinDistance": 3,
+    "greatOncePerLevel": true,
+    "greatTunnelGround": "mud",
     "small": "Something ate a hole in the wall and left. The heads agree it was rude.",
     "great": "Something the size of a chapel came through the wall. It did not apologise."
   },

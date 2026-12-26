@@ -1,5 +1,6 @@
-// Cinderkin at the edge of sight. A separate seed keeps the scenery independent
-// of simulation rolls. Only the existing tunnelBored event opens a real passage.
+// Cinderkin coming through the walls at the edge of sight. The simulation decides when and where
+// (sim/turn/breakthroughs.ts) and keeps the holes on the level; this only plays the scene and shows the holes.
+// The test URLs ?near=cinderBreakthrough / greatCinderkin play a scene on the next turn that changes nothing.
 import type * as Phaser from 'phaser';
 import { MAP_FEET_BELOW_HEX_CENTER, MAP_TILE } from '../assets/mapArt';
 import { hexKey } from '../sim/hex';
@@ -12,7 +13,6 @@ import type { Light } from './mapLight';
 import { aperture, parts, stem, wallFrame, wallSpot, type Size } from './wallSequence';
 
 type Point = { x: number; y: number };
-const marks = new WeakMap<LayerMap, Map<string, Size>>();
 
 interface Breach {
   size: Size;
@@ -24,9 +24,12 @@ interface Breach {
 }
 
 export class WallMotion {
-  private readonly holes: Map<string, Size>;
+  /** Holes shown: the simulation's, and a test preview's. */
+  private readonly holes = new Map<string, Size>();
   private readonly pictures = new Map<string, Phaser.GameObjects.Image>();
   private readonly reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  /** Sizes whose line the map toast has said in this scene. */
+  private readonly told = new Set<Size>();
   private active?: Breach;
   private preview?: Size;
   private turn: number;
@@ -40,13 +43,19 @@ export class WallMotion {
     turn: number,
   ) {
     this.turn = turn;
-    this.holes = marks.get(map) ?? new Map();
-    marks.set(map, this.holes);
     const near = getContext(scene).params.near;
     if (near === 'greatCinderkin' || near === 'cinderBreakthrough') this.preview = near === 'greatCinderkin' ? 'great' : 'small';
-    for (const [key, size] of this.holes) {
-      const tile = map.tiles.get(key);
-      if (tile && this.ready(size)) this.put(tile.hex, size);
+  }
+
+  /** Shows the holes the simulation keeps on this level (those made before, or while the scene was away). */
+  showHoles(holes: Readonly<Record<string, Size>>): void {
+    for (const [key, size] of Object.entries(holes)) {
+      if (this.holes.has(key) || this.active?.key === key) continue;
+      const tile = this.map.tiles.get(key);
+      // A great Cinderkin's tunnel is open floor now: the floor itself shows the way through.
+      if (!tile || tile.terrain !== 'rock' || !this.ready(size)) continue;
+      this.holes.set(key, size);
+      this.put(tile.hex, size);
     }
   }
 
@@ -66,21 +75,19 @@ export class WallMotion {
     return image;
   }
 
-  sync(turn: number, seed: number, depth: number, hydra: Hex): void {
+  sync(turn: number, seed: number, hydra: Hex): void {
     for (const [key, image] of this.pictures) {
       const seen = this.sight.get(key);
       image.setVisible(!!seen).setAlpha(seen === 'visible' ? 1 : 0.53);
     }
     if (turn === this.turn) return;
     this.turn = turn;
-    const { cinderkin, cinderkinBreakthrough: rule } = getContext(this.scene).data.depths;
-    if (!cinderkin.levels.some(l => l.level === depth) || this.active) return;
-    const rng = new Rng((seed ^ Math.imul(turn, 0x7d47259b) ^ Math.imul(depth, 0x112dc79b)) >>> 0);
-    if (!this.preview && !rng.chance(rule.chancePerTurn)) return;
-    const at = wallSpot(this.map, this.sight, hydra, this.holes, rule.minDistance, rng)
-      ?? (this.preview && wallSpot(this.map, this.sight, hydra, this.holes, 1, rng));
+    // A test preview only: the scene on a visible wall, the rock stays as it is.
+    if (!this.preview || this.active) return;
+    const rng = new Rng((seed ^ Math.imul(turn, 0x7d47259b)) >>> 0);
+    const at = wallSpot(this.map, this.sight, hydra, this.holes, 1, rng);
     if (at) {
-      this.play(at, this.preview ?? 'small');
+      this.play(at, this.preview);
       this.preview = undefined;
     }
   }
@@ -89,7 +96,8 @@ export class WallMotion {
     const key = hexKey(at);
     if (!this.sight.has(key) || !this.ready(size)) return;
     this.finish();
-    const first = !Array.from(this.holes.values()).includes(size);
+    const first = !this.told.has(size);
+    this.told.add(size);
     const image = this.pictures.get(key) ?? this.put(at, size);
     this.holes.set(key, size);
     // An actual tunnel already has its own message and map threshold.
@@ -104,7 +112,7 @@ export class WallMotion {
   private finish(): void {
     const b = this.active;
     if (!b) return;
-    if (b.existingTunnel) {
+    if (b.existingTunnel || this.map.tiles.get(b.key)?.terrain !== 'rock') {
       // The threshold has its own persistent open-state art once the visit ends.
       b.picture.destroy();
       this.pictures.delete(b.key);

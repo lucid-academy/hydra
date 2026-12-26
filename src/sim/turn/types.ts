@@ -697,6 +697,15 @@ export interface DepthRules {
   chasmRimSight: number;
   /** The chasms of each level (1 = level -1), as many as the data names. */
   chasms: readonly LevelChasmRules[];
+  /** Cinderkin coming through the walls (sim/turn/breakthroughs.ts, depths.json cinderkinBreakthrough). */
+  cinderkinBreakthrough: {
+    chancePerTurn: number;
+    minDistance: number;
+    greatChancePerTurn: number;
+    greatMinDistance: number;
+    greatOncePerLevel: boolean;
+    greatTunnelGround: 'mud' | 'salt' | 'roots';
+  };
 }
 
 /** The Cinderkin wandering the deep levels (depths.json cinderkin). */
@@ -873,6 +882,10 @@ export interface UndergroundLevel {
   worms?: Worm[];
   /** Turns on which a Cinderkin that went down comes up again somewhere on this level. */
   wormReturns?: number[];
+  /** Holes Cinderkin melted into its walls, by hex (sim/turn/breakthroughs.ts): small ones only show, a great one is a tunnel. */
+  holes?: Record<string, 'small' | 'great'>;
+  /** The great Cinderkin has come through a wall here (depths.json cinderkinBreakthrough greatOncePerLevel). */
+  greatCinderkinCame?: true;
 }
 
 /**
@@ -987,6 +1000,7 @@ export type RunEvent =
   | { type: 'wormBurrowed'; wormId: string; at: Hex }
   /** A Cinderkin came up out of the floor at `at`. */
   | { type: 'wormSurfaced'; wormId: string; at: Hex }
+  | { type: 'cinderBreakthrough'; at: Hex; size: 'small' | 'great' }
   /** The hydra walked onto a Cinderkin: its event opens (eventId), or it only lets her by (null). */
   | { type: 'wormMet'; wormId: string; at: Hex; eventId: string | null }
   | { type: 'echoHeard'; echo: HeardEcho }

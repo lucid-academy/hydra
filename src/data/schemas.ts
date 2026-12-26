@@ -1684,6 +1684,10 @@ export const depthsSchema = section({
   cinderkinBreakthrough: section({
     chancePerTurn: z.number().min(0).max(1),
     minDistance: z.number().int().positive(),
+    greatChancePerTurn: z.number().min(0).max(1),
+    greatMinDistance: z.number().int().positive(),
+    greatOncePerLevel: z.boolean(),
+    greatTunnelGround: z.enum(['mud', 'salt', 'roots']),
     small: z.string().min(1),
     great: z.string().min(1),
   }),

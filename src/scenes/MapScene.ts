@@ -29,6 +29,7 @@ import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { WormTokens } from './mapWorms';
 import { WallMotion } from './wallMotion';
+import { holesHere } from '../sim/turn/breakthroughs';
 import { setCampMotion } from './campMotion';
 import { MapLife } from './mapLife';
 import { idleHydra, printOffsets } from './mapHydra';
@@ -1011,7 +1012,8 @@ export class MapScene extends Phaser.Scene {
     this.order.sync(this.run.state);
     this.worms.sync(this.run.state);
     const { turn, seed, hydra } = this.run.state;
-    this.walls?.sync(turn, seed, depthNow(this.run.state), hydra.position);
+    this.walls?.sync(turn, seed, hydra.position);
+    this.walls?.showHoles(holesHere(this.run.state));
     this.drawLights();
     this.seeThroughTallPlaces();
     this.announceNewBiomes();
@@ -1496,6 +1498,7 @@ export class MapScene extends Phaser.Scene {
     }
     const tunnel = events.find(e => e.type === 'tunnelBored');
     if (tunnel) this.walls?.play(tunnel.at, 'great', true);
+    for (const e of events) if (e.type === 'cinderBreakthrough') this.walls?.play(e.at, e.size);
     const legs: WalkLeg[] = [];
     const { walk: onFoot, carried } = getContext(this).data.hydraWalk;
     for (const event of events) {
