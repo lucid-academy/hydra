@@ -21,7 +21,7 @@ it.each(['cultMines', 'ashVeins', 'songChannels', 'hushedRuins', 'hiveCathedrals
     for (const f of [0, 3, 7, 11]) {
       const marks: number[][] = [];
       const record = (...args: number[]) => { marks.push(args); return ink; };
-      const ink = { fillStyle: record, fillRect: record, fillCircle: record, fillEllipse: record } as unknown as Phaser.GameObjects.Graphics;
+      const ink = { fillStyle: record, fillRect: record, fillCircle: record, fillEllipse: record, lineStyle: record, beginPath: record, arc: record, strokePath: record } as unknown as Phaser.GameObjects.Graphics;
       draw!(ink, f);
       expect(marks.flat().every(Number.isFinite)).toBe(true);
       poses.add(JSON.stringify(marks));

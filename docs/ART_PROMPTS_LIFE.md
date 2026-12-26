@@ -10,6 +10,8 @@ Zamówienie Piotra z 2026-12-24 (wieczór): lista grafik z głębin jest zamkni�
 
 Poza zakresem (decyzja z tej samej rozmowy): siedem głów hydry do bitwy i ludzie Zakonu do bitwy. Model walki ma się zmienić, więc ta praca mogłaby pójść do kosza. Wyjątek: Wielki Mistrz i Wieczny Płomień z paczki 3, bo bez nich nie ma finału.
 
+**Stan na 2026-12-26:** paczka 1 jest zrobiona i jest w v2 (PR 90), z poprawkami niżej („Poprawki do paczki 1”). Paczki 2 i 3 czekają.
+
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Wszystko, czego potrzebuje, jest tutaj albo w plikach, do których ten plik odsyła.
 
 ---
@@ -155,6 +157,18 @@ Same request for map_cultists_idle, from map_cultists.png (the generic Discordan
 Wiring: wherever the map shows `map_cultists…`, play its `_idle` strip at about 4 fps when it exists, each site starting on a different frame. Keep the code sway they have today only when there is no strip.
 
 ---
+
+## Poprawki do paczki 1 (Piotr, 2026-12-26)
+
+Piotr after playing pack 1: too much steam; painted (static) steam sits next to animated steam and clashes; pipes may steam, but **the Hushed horns and tubes carried the song, never steam**. Claude already changed the code (`src/scenes/depthMotion.ts`): steam is lighter and rarer (`STEAM`), Hushed horns give off faint turquoise rings of sound (`song()`), and the animated steam is off where the picture has steam painted in. Please redraw these three pictures **without any painted steam or smoke** (archive the old ones first, rule 4), same keys, size and composition, so the code can animate them:
+
+| Key | What to remove |
+|---|---|
+| `map_clump_ashVeins_vents` | the four grey plumes rising from the vents; keep the glowing crater and the sulphur rims |
+| `map_props_ashVeins` | the pink-grey wisp over prop 2 (the glowing fissure); the other seven props stay as they are |
+| `map_landmark_hushedRuins` | the turquoise wisp over the small chimney at top left |
+
+When a redrawn picture is in, give it animated steam again in `depthMotion.ts` (vents and the fissure only; the Hushed landmark gets none: its horns already sing). Do not add steam to any horn, bell-mouth or trumpet shape, in any biome.
 
 ## Paczka 2: ilustracje wydarzeń i strony kodeksu
 
