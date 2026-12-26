@@ -44,6 +44,7 @@ const lands = {
 const chapters = {
   ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, codex: { name: 'Codex' }, talents: { name: 'Talents' },
+  life: { name: 'Life' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -52,6 +53,7 @@ const dialog = document.querySelector('dialog');
 const large = document.querySelector('#large');
 const caption = document.querySelector('#caption');
 let selected;
+let stopMotion;
 
 function plate(key, name, layout = '') {
   const button = document.createElement('button');
@@ -106,11 +108,118 @@ function showLand(id, land) {
   section('Small details', { ['map_props_' + id]: 'Objects', ['map_patches_' + id]: 'Ground details' }, 1, 'wide');
 }
 
+// Each stage has a fixed ground line. A tunnel and its maker share the same scale,
+// even though their strips have very different frame sizes.
+function showLife() {
+  const intro = document.createElement('div');
+  intro.className = 'intro life-intro';
+  intro.innerHTML = `<div><h2>Life below</h2><p>Open a map preview and end the turn to see a Cinderkin move.</p></div>
+    <button type="button" class="play"></button>`;
+  main.append(intro);
+
+  const players = [];
+  function group(name, columns) {
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    const row = document.createElement('div');
+    row.className = 'grid life-row';
+    row.style.setProperty('--columns', columns);
+    main.append(heading, row);
+    return row;
+  }
+  function stage(row, name, size, strips, offset = 0, preview) {
+    const figure = document.createElement('figure');
+    const label = document.createElement('figcaption');
+    label.textContent = name;
+    if (preview) {
+      const link = document.createElement('a');
+      link.href = '../?scene=map&depth=4&near=' + preview;
+      link.textContent = 'Map preview ↗';
+      link.setAttribute('aria-label', name + ' map preview');
+      label.append(link);
+    }
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = size;
+    canvas.setAttribute('aria-hidden', 'true');
+    figure.append(canvas, label);
+    row.append(figure);
+    const context = canvas.getContext('2d');
+    const frames = [];
+    let duration = 0;
+    for (const [key, count, ms] of strips) {
+      const image = new Image();
+      for (let frame = 0; frame < count; frame++) {
+        duration += ms;
+        frames.push({ image, count, frame, end: duration });
+      }
+      image.onload = draw;
+      image.onerror = () => { label.textContent = name + ' · Picture unavailable'; };
+      image.src = '../images/map_' + key + '.png';
+    }
+    let previous;
+    function draw() {
+      const time = (elapsed + offset) % duration;
+      const next = frames.find(f => time < f.end);
+      if (next === previous || !next.image.complete || !next.image.naturalWidth) return;
+      previous = next;
+      const { image, frame, count } = next;
+      const w = image.naturalWidth / count, h = image.naturalHeight;
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, w * frame, 0, w, h, (canvas.width - w) / 2, canvas.height - h, w, h);
+    }
+    players.push(draw);
+  }
+
+  const walking = group('On the move', 2);
+  stage(walking, 'The hydra', [384, 384], [['hydra_walk', 8, 125]]);
+  stage(walking, 'Cinderkin drone', [256, 256], [['cinderkin_walk', 6, 70]], 0, 'cinderkin&seed=4&zoom=3');
+  const rock = group('Through the rock', 2);
+  for (const great of [false, true]) {
+    const ms = 1000 / (great ? 6 : 8);
+    const prefix = great ? 'cinderkin_great_' : 'cinderkin_';
+    const strips = ['surface', 'melt', 'dive'].map(phase => [prefix + phase, 6, ms]);
+    strips.push([great ? 'cinder_hole_large' : 'cinder_hole_small', 2, 1300]);
+    const preview = great ? 'greatCinderkin&seed=123&zoom=1.3' : 'cinderBreakthrough&seed=123&zoom=1.5';
+    stage(rock, great ? 'Great Cinderkin' : 'Cinderkin', [512, 448], strips, 5 * ms, preview);
+  }
+  const camps = group('The Discordant', 4);
+  const groups = [['The Wakers', '_wakers'], ['The Ninefold', '_ninefold'], ['The One Coil', '_oneCoil'], ['At the fire', '']];
+  groups.forEach(([name, suffix], i) => stage(camps, name, [208, 256], [['cultists' + suffix + '_idle', 4, 250]], i * 250));
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = intro.querySelector('button');
+  let playing, timer, start, elapsed = 0;
+  function update(now) {
+    elapsed = now - start;
+    for (const draw of players) draw();
+    timer = requestAnimationFrame(update);
+  }
+  function play(active) {
+    playing = active;
+    toggle.textContent = playing ? 'Pause motion' : 'Play motion';
+    cancelAnimationFrame(timer);
+    if (playing) {
+      start = performance.now() - elapsed;
+      timer = requestAnimationFrame(update);
+    }
+  }
+  const preference = () => play(!reduced.matches);
+  toggle.onclick = () => play(!playing);
+  reduced.addEventListener('change', preference);
+  preference();
+  stopMotion = () => {
+    cancelAnimationFrame(timer);
+    reduced.removeEventListener('change', preference);
+  };
+}
+
 function render() {
   const hash = location.hash.slice(1);
   const id = ids.includes(hash) ? hash : ids[0];
   const next = ids[(ids.indexOf(id) + 1) % ids.length];
   if (dialog.open) dialog.close();
+  stopMotion?.();
+  stopMotion = undefined;
   main.replaceChildren();
   document.title = chapters[id].name + ' · The Depths · Hydra';
   for (const link of nav.children) {
@@ -121,6 +230,7 @@ function render() {
   link.href = '#' + next;
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
+  if (id === 'life') showLife();
   if (id === 'talents') {
     for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {
       const intro = document.createElement('div');

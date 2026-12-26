@@ -151,7 +151,39 @@ async function stepOntoCurio(page, id) {
   await page.waitForTimeout(300);
 }
 
+/** Run by game time. Software WebGL can take longer to draw than the duration of a pose. */
+async function wallShots(page, name, fps) {
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(new Date(now + 1500));
+  await page.keyboard.press('Enter');
+  let elapsed = 0;
+  for (const [phase, ms] of [
+    ['surface', 3000 / fps], ['melt', 9000 / fps], ['dive', 15000 / fps], ['hot', 18000 / fps + 500],
+  ]) {
+    await page.clock.runFor(ms - elapsed);
+    await page.screenshot({ path: `${OUT_DIR}/${name}-${phase}.png` });
+    elapsed = ms;
+  }
+  await page.clock.runFor(1200); // the regular shot shows the cooled rim
+}
+
 const SHOTS = [
+  { name: 'life-small', query: '?scene=map&seed=123&near=cinderBreakthrough&zoom=1.5', viewport: DESKTOP, scene: 'map', clock: true,
+    act: page => wallShots(page, 'life-small', 8) },
+  { name: 'life-great', query: '?scene=map&seed=123&near=greatCinderkin&zoom=1.3', viewport: DESKTOP, scene: 'map', clock: true,
+    act: page => wallShots(page, 'life-great', 6) },
+  { name: 'life-drone', query: '?scene=map&seed=4&depth=4&near=cinderkin&zoom=3', viewport: DESKTOP, scene: 'map',
+    act: async page => { await page.keyboard.press('Enter'); await page.waitForTimeout(320); } },
+  { name: 'life-walk', query: '?scene=map&seed=123&zoom=2', viewport: DESKTOP, scene: 'map',
+    act: async page => {
+      const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+      await goTo(page, points.find(p => p.cost >= 3 && !p.object));
+      await page.waitForTimeout(420);
+    } },
+  ...['deafBrother', 'overzealousCamp', 'oneCoilCheckpoint', 'discordantOutskirts'].map(event => ({
+    name: 'life-' + event, viewport: DESKTOP, scene: 'map',
+    query: '?scene=map&seed=123&zoom=3&event=' + event + (event === 'discordantOutskirts' ? '&near=event' : '&depth=2'),
+  })),
   { name: 'title', query: '?seed=123', viewport: DESKTOP, scene: 'title' },
   { name: 'title-debug', query: '?seed=123&debug=1', viewport: DESKTOP, scene: 'title' },
   { name: 'title-phone-landscape', query: '?seed=123', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'title' },
@@ -565,7 +597,7 @@ await mkdir(OUT_DIR, { recursive: true });
 const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
 const baseUrl = server.resolvedUrls?.local[0] ?? 'http://localhost:4173/';
 // Software WebGL, because the server has no graphics card.
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ channel: process.env.HYDRA_CHROME_CHANNEL, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 const errors = [];
 try {
@@ -578,6 +610,7 @@ try {
     });
     page.on('pageerror', (err) => errors.push(`[${shot.name}] ${err.message}`));
 
+    if (shot.clock) await page.clock.install();
     await page.goto(new URL(shot.query, baseUrl).href);
     await page.waitForFunction((scene) => window.__hydra?.readyScenes.includes(scene), shot.scene, { timeout: 60_000 });
     await page.waitForTimeout(500); // let the first frames render

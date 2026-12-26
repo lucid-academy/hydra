@@ -28,6 +28,8 @@ import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { WormTokens } from './mapWorms';
+import { WallMotion } from './wallMotion';
+import { setCampMotion } from './campMotion';
 import { MapLife } from './mapLife';
 import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
@@ -323,7 +325,8 @@ export class MapScene extends Phaser.Scene {
   private culled = new Set<string>();
   private culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
   private token!: Phaser.GameObjects.Image;
-  private idle!: (delta: number, gait?: GaitPose) => void;
+  private idle!: ReturnType<typeof idleHydra>;
+  private walls?: WallMotion;
   /** The hydra's pose in her walk (legs, nod), for the idle animation to draw; STANDING when still. */
   private gait: GaitPose = STANDING;
   private tracks!: TrackMarks;
@@ -391,7 +394,9 @@ export class MapScene extends Phaser.Scene {
     this.interest = new MapInterest(this);
     const { near, reveal, say, vista, event, flags, conditions, alert, units, surface, night } = getContext(this).params;
     if (firstTime && surface) this.run.surfaceForTest();
-    if (firstTime && !surface && getContext(this).params.depth !== null) this.run.depthForTest(getContext(this).params.depth!);
+    const previewBreach = near === 'cinderBreakthrough' || near === 'greatCinderkin';
+    const startDepth = getContext(this).params.depth ?? (previewBreach ? 4 : null);
+    if (firstTime && !surface && startDepth !== null) this.run.depthForTest(startDepth);
     if (firstTime && getContext(this).params.castle !== null) this.run.castleForTest(getContext(this).params.castle!);
     if (firstTime && night) this.run.nightForTest();
     if (firstTime && getContext(this).params.mutations.length > 0) this.run.mutationsForTest(getContext(this).params.mutations);
@@ -453,6 +458,9 @@ export class MapScene extends Phaser.Scene {
         this.add.image(x, y, LIGHT_TEXTURE).setTint(tint).setScale(size / LIGHT_TEXTURE_SIZE).setBlendMode(Phaser.BlendModes.ADD).setAlpha(alpha).setDepth(DEPTH.decal + 0.6),
     });
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
+    this.walls = this.onSurface ? undefined : new WallMotion(
+      this, this.shown, this.known, h => this.tokenPosition(h), y => this.standingDepth(y), this.run.state.turn,
+    );
     const walkFeel = getContext(this).data.hydraWalk.walk;
     this.idle = idleHydra(this.token, walkFeel);
     this.gait = STANDING;
@@ -875,6 +883,7 @@ export class MapScene extends Phaser.Scene {
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
     const [texture, frame] = key.includes(':') ? [key.slice(0, key.indexOf(':')), Number(key.slice(key.indexOf(':') + 1))] : [key, undefined];
     view.object = this.add.image(x, feet, texture, frame).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
+    if (texture.startsWith('map_cultists')) setCampMotion(view.object, this.hexSeed(view.tile.hex) >>> 0);
     if (object.kind === 'curio') {
       // As big as the same picture among the scenery: the biome's propScales shrink a helmet next to a bush.
       const { curios, biomes } = getContext(this).data;
@@ -1001,6 +1010,8 @@ export class MapScene extends Phaser.Scene {
     this.showHidden();
     this.order.sync(this.run.state);
     this.worms.sync(this.run.state);
+    const { turn, seed, hydra } = this.run.state;
+    this.walls?.sync(turn, seed, depthNow(this.run.state), hydra.position);
     this.drawLights();
     this.seeThroughTallPlaces();
     this.announceNewBiomes();
@@ -1155,6 +1166,8 @@ export class MapScene extends Phaser.Scene {
     }
     lights.push(...this.order.lights());
     lights.push(...this.worms.lights());
+    const breach = this.walls?.light();
+    if (breach) lights.push(breach);
     if (this.chamberGlows.length > 0) {
       const known = this.known;
       for (const chamber of this.chamberGlows) {
@@ -1481,6 +1494,8 @@ export class MapScene extends Phaser.Scene {
       this.changeLayer();
       return;
     }
+    const tunnel = events.find(e => e.type === 'tunnelBored');
+    if (tunnel) this.walls?.play(tunnel.at, 'great', true);
     const legs: WalkLeg[] = [];
     const { walk: onFoot, carried } = getContext(this).data.hydraWalk;
     for (const event of events) {
@@ -1667,7 +1682,8 @@ export class MapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.zoomGoal) this.glideZoom(delta);
-    this.idle(delta, this.gait);
+    const look = this.walls?.update(delta, this.token, () => this.drawLights());
+    this.idle(delta, this.gait, look);
     this.tracks.update(delta);
     this.interest.update(delta);
     this.life?.update(delta);

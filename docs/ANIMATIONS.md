@@ -118,7 +118,7 @@ Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmian
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
-| Hydra idzie po mapie (map_hydra) | kod, ciężki chód (od 2026-12-22): heks co 500 ms, jedno stąpnięcie na heks. Na każdym kroku jedna para nóg po skosie unosi się (cięcia dolnych łap ściśnięte ku górze, stopa odrywa się od ziemi), tułów lekko się wznosi i przechyla od nogi w powietrzu, zwalnia przy stąpnięciu i przyspiesza między nimi, przy lądowaniu lekko się spłaszcza, a głowy kiwają się w dół chwilę po stąpnięciu. Głowy przez cały czas żyją jak na postoju. Wszystkie liczby w `src/data/hydraWalk.json`, obliczenia w `src/scenes/hydraGait.ts`. Kamera jedzie za nią; niesiona prądem tylko się kołysze | – | 32×32 | 20 (nogi i głowy), ruch płynny | stopy (dół środka) | bez odbicia (środkowa głowa patrzy w prawo) | jest |
+| Hydra idzie po mapie (`map_hydra_walk`) | Klatki nóg i tułowia, po 4 na heks (500 ms w pełnym tempie). Po dwóch heksach obie pary łap po przekątnej wykonały krok. Kod dodaje przechył, przysiad przy lądowaniu, ruch szyi i głów oraz barwę ciała. Bez paska `mapHydra.ts` porusza łapami wyciętymi z `map_hydra`. Rytm wyznaczają `hydraGait.ts` i `hydraWalk.json`. | 8 | 32×32 | 8, głowy 20 | stopy (dół środka) | w prawo, bez odbicia | jest |
 | Ślady hydry (map_track_print, map_track_ripple) | wyłączone od 2026-12-23 (maxMarks 0 w hydraWalk.json). Kod: gdzie para stóp stanie, zostają odciski łap (błoto, pole), bledsze odciski (sól, wzgórze) albo kręgi na wodzie; rodzaj według terenu w `hydraWalk.json` → `tracks`. Odciski trzymają się 20 s i bledną przez 10 s, kręgi rozchodzą się przez 1,6 s. Poza zasięgiem wzroku znikają | – | 7×6, 16×8 | – | środek odcisku | pazury od widza albo do widza | jest |
 | Światła (leże, kapliczki, źródła, grzyby, pochodnie) | kod: map_glow barwione i dodawane do obrazu | – | 64×64 | – | środek | – | jest |
 | Hydra podczas postoju | Trzy szyje zginają się niezależnie, a boczne głowy wysuwają języki. Gra składa bieżącą klatkę z jednego obrazka 384×384 px. Cykl trwa 8 sekund. | 160 | 32×32, z zapasem na ruch głów 40×40 | 20 | nieruchome łapy i tułów | w obie strony | jest |
@@ -172,9 +172,26 @@ Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmian
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
-| Cinderkin pełznie (map_cinderkin_wanderer, na razie ten sam obrazek co map_cinderkin_drone) | kod: z heksu na heks w turze świata, 420 ms na heks, szybkie przysiadanie (nóżki), odwraca się w stronę ruchu (`src/scenes/mapWorms.ts`) | – | 28×20 | – | stopy (dół środka) | w prawo, odbicie w lewo | jest |
+| Cinderkin pełznie (`map_cinderkin_walk`) | Klatki nóg, jedna fala kroków na heks (420 ms). Na postoju wraca `map_cinderkin_wanderer`. Jeśli brakuje paska, `mapWorms.ts` porusza tym obrazkiem w rytm kroków. | 6 | 28×20 | ok. 14,3 | stopy (dół środka) | w prawo, odbicie w lewo | jest |
 | Cinderkin odpoczywa | kod: powolny oddech (skala w pionie) i własne pomarańczowe światło | – | 28×20 | – | stopy | – | jest |
 | Ciepły ślad za Cinderkin | kod: miękki pomarańczowy blask na kilku ostatnich heksach, słabnie z wiekiem | – | | | | | jest |
 | Cinderkin zapada się / wychodzi z ziemi | kod: zjazd w dół z zanikaniem i błysk ciepła (odwrotnie przy wyjściu) | – | | | | | jest |
-| Cinderkin z klatek | klatki: chód nóżek z boku | 4–6 | 28×20 | 8 | stopy | w prawo | później |
 | Światło z rozpadliny | kod: malowana w podłożu przepaść (tylna ściana, ciemność, kolor poziomu niżej, drobne światełka) plus wolno oddychający blask nad każdym znanym heksem rozpadliny (`CHASM` w `src/assets/groundPainter.ts`, `CHASM_GLOW` w `src/scenes/MapScene.ts`) | – | | | | | jest |
+
+## Ruch na mapie – przebicia i obozy
+
+| Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
+|---|---|---|---|---|---|---|---|
+| `map_cinderkin_surface`, `map_cinderkin_melt`, `map_cinderkin_dive` | Trzy paski po kolei. Owad wychodzi ze skały, wytapia otwór i znika. | 3 × 6 | 36×36 | 8 | dół środka u podstawy ściany | bez odbicia | jest |
+| `map_cinderkin_great_surface`, `map_cinderkin_great_melt`, `map_cinderkin_great_dive` | Te same trzy fazy wielkiego owada. Przy wyjściu kamera krótko drży. | 3 × 6 | 64×56 | 6 | dół środka u podstawy ściany | bez odbicia | jest |
+| `map_cinder_hole_small`, `map_cinder_hole_large` | Dwa stany otworu. Rozżarzona krawędź stygnie po 1,3 s. | po 2 | 20×18, 36×32 | zmiana raz | dół środka u podstawy ściany | bez odbicia | jest |
+| `map_cultists_wakers_idle` | Pętla ruchu kilofa, liny i latarni | 4 | 24×32 | 4 | stopy (dół środka) | w miejscu | jest |
+| `map_cultists_ninefold_idle` | Pielgrzymi kłaniają się i prostują | 4 | 24×32 | 4 | stopy (dół środka) | w miejscu | jest |
+| `map_cultists_oneCoil_idle` | Strażnicy poruszają liną i hakiem | 4 | 24×32 | 4 | stopy (dół środka) | w miejscu | jest |
+| `map_cultists_idle` | Płomień drga, płaszcz górnika się porusza | 4 | 26×24 | 4 | dół środka obozu | w miejscu | jest |
+
+`wallSequence.ts` i `wallMotion.ts` wybierają widoczną ścianę na poziomach od −3 do −6. Szansa wynosi 8% na turę, w odległości co najmniej 4 heksów od hydry (`depths.json`). Osobny generator liczb losowych zostawia losowania świata bez zmian. Kod dodaje pomarańczowe światło i kieruje głowy hydry ku owadowi. Bez kompletu pasków dla danego rozmiaru gra pomija animację.
+
+Mały otwór jest dekoracją. Wielki owad towarzyszy istniejącemu zdarzeniu `tunnelBored`, po którym na mapie zostaje otwarte przejście. Do podglądu wystarczy zakończyć turę przy `?scene=map&depth=4&near=cinderBreakthrough&zoom=1.5` lub `?scene=map&depth=4&near=greatCinderkin&zoom=1.3`. Oba podglądy pozostawiają nieprzechodni ślad. Gra pamięta dekoracyjne otwory tylko w bieżącej sesji, bez zapisu.
+
+`campMotion.ts` dobiera pierwszą klatkę według heksu. Przy braku paska lub ograniczeniu ruchu (`prefers-reduced-motion`) obóz zachowuje obraz statyczny. Ograniczenie ruchu pomija też animacje chodu i przebicia.

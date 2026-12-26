@@ -6,12 +6,14 @@ import { STANDING } from './hydraGait';
 import type { GaitPose } from './hydraGait';
 
 const IDLE = 'map_hydra_idle';
+const WALK = 'map_hydra_walk';
 const DENSITY = artDensity('map_hydra');
 const SIDE = 40 * DENSITY;
 const FPS = 20;
 const TAU = Math.PI * 2;
 
 type Context = CanvasRenderingContext2D;
+type Look = { x: number; y: number };
 
 /** How high a swinging foot rises and how far the heads nod, from src/data/hydraWalk.json. */
 export interface WalkReach {
@@ -70,10 +72,11 @@ function tongue(c: Context, age: number, x: number, y: number, direction: number
 
 /** Cuts run down the gaps between horns and behind the overlapping chest scales.
  * Coordinates refer to the 384px imported drawing, with the feet at the bottom. */
-function animator(c: Context, art: HTMLImageElement, reach: WalkReach): (seconds: number, gait: GaitPose) => void {
-  // The body without the lower legs (even-odd: inside a leg cut counts as outside), so a lifted foot leaves ground.
+function animator(c: Context, art: HTMLImageElement, reach: WalkReach, strip?: HTMLImageElement) {
+  // Both sources meet the same three moving necks at the shoulders. Cut the feet out only for the procedural gait.
   const body = new Path2D('M0 228 L71 228 L83 203 L122 204 L168 198 L211 198 L259 204 L302 205 L311 230 L384 230 V384 H0 Z');
-  for (const leg of LEGS) body.addPath(leg.cut);
+  const torso = new Path2D(body);
+  for (const leg of LEGS) torso.addPath(leg.cut);
   const throat = new Path2D('M142 130 L164 119 L223 105 L229 126 L244 149 L256 175 L258 207 L240 238 L196 242 L172 197 Z');
   const crown = new Path2D('M127 0 H322 V108 L281 110 L281 129 L244 130 L230 115 L204 134 L162 139 L142 119 L132 104 Z');
   const leftNeck = new Path2D('M99 142 L144 139 L159 154 L177 190 L207 224 L176 229 L116 207 L89 182 Z');
@@ -86,13 +89,15 @@ function animator(c: Context, art: HTMLImageElement, reach: WalkReach): (seconds
     c.drawImage(art, 0, 0, 384, 384);
     c.restore();
   };
-  return (seconds, gait) => {
-    const t = TAU * seconds / 8;
-    c.clearRect(0, 0, SIDE, SIDE);
-    c.save();
-    c.scale(DENSITY / 12, DENSITY / 12);
-    c.translate(48, 96);
-    draw(body, 'evenodd');
+  const drawBody = (gait: GaitPose) => {
+    if (strip && gait.walkFrame !== null && (gait.walkFrame + 1) * 384 <= strip.width) {
+      c.save();
+      c.clip(body);
+      c.drawImage(strip, gait.walkFrame * 384, 0, 384, 384, 0, 0, 384, 384);
+      c.restore();
+      return;
+    }
+    draw(torso, 'evenodd');
     // A swinging leg bends up from its top: the cut is squashed toward it, and the foot leaves the ground.
     for (const leg of LEGS) {
       const lift = gait.swinging?.pair === leg.pair ? gait.swinging.lift * leg.lift * reach.legLiftPixels * UNITS_PER_PIXEL : 0;
@@ -106,25 +111,37 @@ function animator(c: Context, art: HTMLImageElement, reach: WalkReach): (seconds
       draw(leg.cut);
       c.restore();
     }
+  };
+  return (seconds: number, gait: GaitPose, look: Look) => {
+    const t = TAU * seconds / 8;
+    c.clearRect(0, 0, SIDE, SIDE);
+    c.save();
+    c.scale(DENSITY / 12, DENSITY / 12);
+    c.translate(48, 96);
+    drawBody(gait);
+    // At a disturbance all three lean the same way. The outward-facing jaws tilt in opposite directions.
+    const lean = 0.19 * look.x;
+    const tilt = 0.23 * look.y;
+    const sway = 1 - 0.75 * Math.min(1, Math.hypot(look.x, look.y));
     // After each footfall the weight comes down and the heads dip with it, a moment late.
     const nod = gait.nod * reach.headNodDegrees * DEGREE;
     c.save();
-    pivot(c, 218, 210, 0.076 * Math.sin(2 * t) + 0.028 * Math.sin(5 * t) + nod * 0.4);
+    pivot(c, 218, 210, lean + sway * (0.076 * Math.sin(2 * t) + 0.028 * Math.sin(5 * t)) + nod * 0.4);
     draw(throat);
-    pivot(c, 190, 110, -0.035 + 0.105 * Math.sin(3 * t + 0.9) - 0.06 * Math.sin(2 * t) + nod);
+    pivot(c, 190, 110, tilt - 0.035 + sway * (0.105 * Math.sin(3 * t + 0.9) - 0.06 * Math.sin(2 * t)) + nod);
     draw(crown);
     c.restore();
     c.save();
-    pivot(c, 158, 211, -0.02 + 0.105 * Math.sin(3 * t + 1.8));
+    pivot(c, 158, 211, lean - 0.02 + sway * 0.105 * Math.sin(3 * t + 1.8));
     draw(leftNeck);
-    pivot(c, 117, 168, 0.132 * Math.sin(3 * t + 0.7) - nod);
+    pivot(c, 117, 168, -tilt + sway * 0.132 * Math.sin(3 * t + 0.7) - nod);
     draw(left);
     tongue(c, (seconds + 2.5) % 4, 43, 199, -1);
     c.restore();
     c.save();
-    pivot(c, 259, 211, 0.025 + 0.106 * Math.sin(2 * t - 1.5));
+    pivot(c, 259, 211, lean + 0.025 + sway * 0.106 * Math.sin(2 * t - 1.5));
     draw(rightNeck);
-    pivot(c, 285, 168, 0.126 * Math.sin(3 * t - 1) + nod);
+    pivot(c, 285, 168, tilt + sway * 0.126 * Math.sin(3 * t - 1) + nod);
     draw(right);
     tongue(c, (seconds + 0.33) % 4, 349, 206, 1);
     c.restore();
@@ -134,9 +151,9 @@ function animator(c: Context, art: HTMLImageElement, reach: WalkReach): (seconds
 
 /**
  * Keeps the map hydra alive: heads sway and flick their tongues, and while she walks (`gait`) her legs swing and the
- * heads nod after each footfall. Call every frame with the time since the last one.
+ * heads nod after each footfall. The optional look is a unit vector towards a disturbance in screen space.
  */
-export function idleHydra(token: Phaser.GameObjects.Image, reach: WalkReach): (delta: number, gait?: GaitPose) => void {
+export function idleHydra(token: Phaser.GameObjects.Image, reach: WalkReach): (delta: number, gait?: GaitPose, look?: Look) => void {
   if (token.frame.cutWidth !== 32 * DENSITY) return () => {};
   const textures = token.scene.textures;
   const original = token.texture.key;
@@ -145,25 +162,31 @@ export function idleHydra(token: Phaser.GameObjects.Image, reach: WalkReach): (d
   canvas.source[0]!.resolution = DENSITY;
   canvas.get().setTrim(32, 32, -4, -8, 40, 40);
   canvas.setSmoothPixelArt(false);
-  const pose = animator(canvas.context, source, reach);
+  const strip = textures.exists(WALK) ? textures.get(WALK).getSourceImage() as HTMLImageElement : undefined;
+  const pose = animator(canvas.context, source, reach, strip);
+  const look = { x: 0, y: 0 };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let elapsed = 0;
   let previous = -1;
   let previousGait = '';
-  return (delta, gait = STANDING) => {
+  return (delta, gait = STANDING, target) => {
     if (reduced.matches) {
       if (token.texture.key !== original) token.setTexture(original);
+      look.x = look.y = 0;
       previous = -1;
       return;
     }
+    const follow = 1 - Math.exp(-delta / 95);
+    look.x += ((target?.x ?? 0) * (token.flipX ? -1 : 1) - look.x) * follow;
+    look.y += ((target?.y ?? 0) - look.y) * follow;
     elapsed = (elapsed + delta) % 8000;
     const frame = Math.floor(elapsed * FPS / 1000);
     // A walking pose is drawn as often as the step changes it, not only at the idle sway's frame rate.
-    const gaitKey = `${gait.swinging?.pair ?? '-'}${Math.round((gait.swinging?.lift ?? 0) * 8)}${Math.round(gait.nod * 8)}`;
+    const gaitKey = `${gait.walkFrame ?? '-'}:${Math.round((gait.swinging?.lift ?? 0) * 8)}:${Math.round(gait.nod * 8)}`;
     if (frame === previous && gaitKey === previousGait) return;
     previous = frame;
     previousGait = gaitKey;
-    pose(frame / FPS, gait);
+    pose(frame / FPS, gait, look);
     canvas.refresh();
     if (token.texture.key !== IDLE) token.setTexture(IDLE);
   };

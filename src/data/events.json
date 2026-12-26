@@ -873,7 +873,7 @@
       "text": "A dozen pilgrims with nine knots tied in their belts. Some see you and pray. Some see you and faint. One does both, in the wrong order.",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists",
+      "mapFigure": "map_cultists_ninefold",
       "conditions": {"levels": [1]},
       "choices": [
         {"text": "Let them look.", "outcome": {"text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
@@ -888,7 +888,7 @@
       "text": "A whole camp of the Ninefold, and they have been expecting you. There is bunting. There is a choir. There is a banner with nine necks on it, and someone has painted in the necks you don't have yet, hopefully, in a lighter colour.",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists",
+      "mapFigure": "map_cultists_ninefold",
       "conditions": {"levels": [2]},
       "choices": [
         {"text": "Accept the offerings.", "outcome": {"text": "They bring everything they have. Then they bring things borrowed from each other. Somebody brings a chair. You do not need a chair. You accept the chair.", "bodyHp": 60, "headsHp": 20, "muck": [15, 25], "moisture": [10, 15], "setFlags": ["ninefoldFriend"]}},
@@ -903,7 +903,7 @@
       "text": "A Brother sits on a crate with his ears stuffed full of candle wax. He hears nothing: not the song, not you, not the key on a string round his neck, which jingles. He looks very peaceful.",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists",
+      "mapFigure": "map_cultists_wakers",
       "conditions": {"levels": [2]},
       "choices": [
         {"text": "Lift the key with one careful tooth.", "chance": 0.6, "success": {"text": "He does not notice. He will notice later, and then he will not hear himself complaining. The key is cold, and heavier than a key should be. The stairs down will open to it.", "setFlags": ["discordantKey"]}, "failure": {"text": "He notices. He cannot hear himself shouting, so he shouts very loudly indeed. Brothers come running. The key is yours, if you can keep it.", "battle": "discordantMob", "setFlags": ["discordantKey"]}},
@@ -918,7 +918,7 @@
       "text": "A barricade of salt blocks, and behind it men with shaved heads and one coiled rope over each shoulder. 'ONE SERPENT,' says their leader. 'ONE HEAD. YOU HAVE MISUNDERSTOOD SOMETHING.'",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists",
+      "mapFigure": "map_cultists_oneCoil",
       "conditions": {"levels": [2]},
       "choices": [
         {"text": "Disagree with all your heads.", "outcome": {"text": "They were hoping you would.", "battle": "oneCoilWardens", "setFlags": ["angeredOneCoil", "metDiscordant"]}},
@@ -933,7 +933,7 @@
       "text": "The One Coil keep their holiest thing here, on a velvet cushion behind a rope: a key to the stairs below. They intend never to use it. The Serpent is down there, and is one, and does not want visitors, least of all you.",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists",
+      "mapFigure": "map_cultists_oneCoil",
       "conditions": {"levels": [2]},
       "choices": [
         {"text": "Take the key.", "outcome": {"text": "They defend it with everything they have, including the cushion.", "battle": "oneCoilReliquary", "setFlags": ["discordantKey", "angeredOneCoil", "metDiscordant"]}},

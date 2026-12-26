@@ -43,6 +43,21 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .page { justify-content: start; }
 .page img { width: 100%; aspect-ratio: 3/4; box-shadow: 0 8px 26px #000b; }
 .pixel { image-rendering: pixelated; }
+.life-intro button { min-width: 164px; }
+.life-row figure { margin: 0; min-width: 0; text-align: center; }
+.life-row canvas {
+  display: block; width: 100%; height: clamp(180px, 24vw, 310px); padding: 14px 0 20px;
+  object-fit: contain; object-position: center bottom; image-rendering: pixelated;
+  border-block: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 29% 5% at 50% calc(100% - 19px), #000b, transparent),
+    radial-gradient(ellipse at 50% 86%, #29312ee6, #122021eb 48%, #091214f7 85%),
+    url(../images/texture_rock_ashVeins.png);
+}
+.life-row figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 14px; min-height: 42px; }
+.life-row figcaption a { color: var(--gold); white-space: nowrap; padding: 8px 0; }
+.life-row figcaption a:hover { color: #fff3cc; }
+.life-row:last-child canvas { height: clamp(160px, 18vw, 225px); }
 footer { margin-top: 48px; padding: 22px 0 44px; }
 dialog { width: min(96vw, 1480px); max-width: none; padding: 0; color: #efe2c4; border: 1px solid var(--line); background: #10191a; }
 dialog::backdrop { background: #010404ec; }
@@ -51,10 +66,12 @@ body:has(dialog[open]) { overflow: hidden; }
 #close, .controls button { width: 50px; height: 50px; font: 26px Georgia, serif; background: #10191ad9; }
 #close { position: absolute; right: 0; top: 0; }
 .controls { text-align: center; padding: 4px; border-top: 1px solid var(--line); }
+@media (max-width: 1160px) {
+  nav { justify-content: center; gap: 0 18px; }
+}
 @media (max-width: 850px) {
   header { grid-template-columns: auto auto; }
   header span { display: none; }
-  nav { flex-wrap: wrap; justify-content: center; gap: 0 18px; }
   nav a { padding: 8px 0; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid:has(.page) { gap: 20px 4vw; }
@@ -64,4 +81,13 @@ body:has(dialog[open]) { overflow: hidden; }
   .intro { gap: 6px; }
   footer span { display: none; }
   footer { justify-content: end; }
+}
+@media (max-width: 620px) {
+  .life-row figcaption { padding-top: 10px; min-height: 0; }
+  .life-row figcaption a { width: 100%; }
+}
+@media (max-width: 540px) {
+  .life-intro button { width: 100%; }
+  .life-row { gap: 14px 10px; font-size: 16px; }
+  .life-row canvas { height: 42vw; }
 }

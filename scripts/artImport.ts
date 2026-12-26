@@ -6,6 +6,8 @@
 // Shrinking is pixel-art friendly: each game pixel takes the most common colour of the block of pixels it covers,
 // so there are no blurred in-between colours.
 
+import { isLifeStrip } from '../src/assets/density';
+
 export interface Picture {
   width: number;
   height: number;
@@ -108,6 +110,16 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
       notes.push(`${key}: the manifest size ${entry.width}×${entry.height} is not a square squashed to ${TEXTURE_SQUASH}`);
     }
     return { images: [{ key, picture: finish(shrink(source, crop, entry.width, entry.height)) }], notes };
+  }
+
+  // A pre-aligned animation keeps the margins of its entire strip. Splitting
+  // at transparent columns would recenter each pose and detach falling drops.
+  const strip = sources[0]!;
+  const box = entries[key]!;
+  if (isLifeStrip(key) && sources.length === 1 && !rule.set && box.frames && box.frames > 1 &&
+      strip.width === box.width * box.frames && strip.height === box.height &&
+      strip.data.some((value, i) => i % 4 === 3 && value === 0)) {
+    return { images: [{ key, picture: finish(strip), frames: box.frames }], notes };
   }
 
   const cleaned = sources.map((s) => {
