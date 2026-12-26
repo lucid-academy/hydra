@@ -33,20 +33,39 @@ function sparks(g: Ink, f: number, x: number, y: number, height: number, count =
 
 // A pressure jet travels out along the mouth of a pipe, loses momentum and
 // turns upwards. Older wisps split and spread. Their trailing shade stays cool.
+// Piotr (2026-12-26): far too much steam; pipes may steam, the Hushed horns never do (they carried the song).
+const STEAM = { wisps: 8, strength: 0.6 } as const;
+
 function steam(g: Ink, f: number, x: number, y: number, reach: number, jet = 0): void {
   const wind = 0.12 * reach;
-  for (let i = 0; i < 18; i++) {
-    const age = (f / 21 + i / 18) % 1;
+  for (let i = 0; i < STEAM.wisps; i++) {
+    const age = (f / 21 + i / STEAM.wisps) % 1;
     const pressure = 0.64 + 0.36 * Math.sin((f - age * 21) * 0.32);
     const drift = jet * (1 - (1 - age) ** 4) + wind * age + Math.sin(age * 8 - f * 0.35) * wind * age;
     const cx = x + Math.round(drift + Math.cos(i * 5) * age * wind);
     const cy = y - Math.round(reach * age * (jet ? 0.3 + 0.7 * age : 1));
     const r = Math.round(reach * (0.04 + age * 0.13) * (0.7 + pressure * 0.4));
-    const opacity = (1 - age ** 1.6) * pressure;
+    const opacity = (1 - age ** 1.6) * pressure * STEAM.strength;
     g.fillStyle(0x73999b, 0.28 * opacity).fillRect(cx - r, cy - r / 2, 2 * r, r);
     g.fillStyle(0xc5e1d9, 0.45 * opacity).fillRect(cx - r + 2, cy - r, 2 * r - 2, r + 2);
     g.fillStyle(0xecfff1, 0.37 * opacity).fillRect(cx - r + 3, cy - r - 2, r, r);
   }
+}
+
+// The song leaving a Hushed horn: faint turquoise rings that open from the mouth along `angle` (radians, 0 = right,
+// -PI/2 = up), grow and fade, slow as a held note. No steam, no particles: it is sound, so it barely shows.
+function song(g: Ink, f: number, x: number, y: number, reach: number, angle: number): void {
+  const RINGS = 3;
+  for (let i = 0; i < RINGS; i++) {
+    const age = (f / 34 + i / RINGS) % 1;
+    const r = reach * (0.12 + 0.88 * age);
+    const cx = x + Math.cos(angle) * r * 0.55;
+    const cy = y + Math.sin(angle) * r * 0.55;
+    const alpha = Math.sin(Math.PI * age) * 0.55;
+    g.lineStyle(3, 0x9ff5e8, alpha).beginPath().arc(cx, cy, r * 0.5, angle - 0.75, angle + 0.75).strokePath();
+    g.lineStyle(2, 0xe2fff9, alpha * 0.6).beginPath().arc(cx, cy, r * 0.5 - 3, angle - 0.5, angle + 0.5).strokePath();
+  }
+  glow(g, x, y, reach * 0.22, 0x68efe2, 0.25 + 0.15 * Math.sin(f * 0.18));
 }
 
 // Build the course once, stepping by distance instead of by vertex. Broad,
@@ -127,7 +146,7 @@ const trickle = stream(5, 3, [76, 35], [73, 85], [78, 111], [56, 136], [51, 160]
 
 const objects: Readonly<Record<string, Detail>> = {
   map_clump_songChannels_ledgeHouse(g, f) {
-    steam(g, f, 162, 43, 75, 45);
+    song(g, f, 162, 43, 80, -0.6);
     glow(g, 113, 113, 26, 0x68efe2, 0.5 + 0.3 * Math.sin(f * 0.4));
   },
   map_clump_songChannels_brokenBridge(g, f) {
@@ -181,14 +200,11 @@ const objects: Readonly<Record<string, Detail>> = {
     steam(g, f + 9, 185, 199, 61);
   },
   map_clump_ashVeins_vents(g, f) {
-    steam(g, f, 149, 119, 152, 22);
-    steam(g, f + 7, 77, 95, 94);
-    steam(g, f + 13, 49, 161, 67);
-    steam(g, f + 11, 217, 134, 64);
+    // The picture has its steam painted in; animated steam over it only doubled it. Back once it is redrawn without.
     sparks(g, f, 149, 121, 82);
   },
   map_clump_ashVeins_buriedPipes(g, f) {
-    steam(g, f, 221, 40, 98, 71);
+    song(g, f, 221, 40, 90, -0.7);
     signal(g, f, 104, 120, 10);
     sparks(g, f + 4, 131, 203, 54, 2);
   },
@@ -227,22 +243,20 @@ const objects: Readonly<Record<string, Detail>> = {
     glow(g, 172, 181, 76, 0xffbc41, 0.62 + 0.34 * Math.sin(f * 0.35));
   },
   map_clump_hushedRuins_organ(g, f) {
-    steam(g, f, 85, 55, 94, -65);
-    steam(g, f + 10, 188, 87, 73, 56);
-    steam(g, f + 5, 130, 9, 67);
+    song(g, f, 85, 55, 90, -2.3);
+    song(g, f + 12, 188, 87, 75, -0.6);
+    song(g, f + 22, 130, 9, 60, -Math.PI / 2);
   },
   map_clump_hushedRuins_aqueduct(g, f) {
     steam(g, f, 164, 71, 88, 85);
-    steam(g, f + 6, 72, 54, 55);
   },
   map_clump_hushedRuins_houses(g, f) {
-    steam(g, f, 187, 61, 64, 10);
     signal(g, f, 85, 114, 10);
     signal(g, f + 8, 143, 68, 8);
   },
   map_landmark_hushedRuins(g, f) {
-    steam(g, f, 73, 144, 118, 18);
-    steam(g, f + 11, 254, 64, 105);
+    song(g, f, 205, 100, 110, -0.5);
+    steam(g, f + 11, 254, 64, 80);
     signal(g, f, 106, 246, 24);
   },
 };
@@ -267,7 +281,7 @@ const sheets: Readonly<Record<string, Record<number, Detail>>> = {
     },
   },
   map_props_ashVeins: {
-    1: (g, f) => steam(g, f, 74, 132, 104),
+    // 1 has its wisp painted in.
     4: (g, f) => sparks(g, f, 71, 142, 102, 3),
   },
   map_patches_ashVeins: {
@@ -286,7 +300,7 @@ const sheets: Readonly<Record<string, Record<number, Detail>>> = {
     5(g, f) { pool(g, f); sparks(g, f, 143, 70, 127); },
   },
   map_props_hushedRuins: {
-    0: (g, f) => steam(g, f, 51, 36, 124, -91),
+    0: (g, f) => song(g, f, 51, 36, 90, -2.4),
     3: (g, f) => signal(g, f, 66, 122, 12),
   },
   map_patches_hushedRuins: {
