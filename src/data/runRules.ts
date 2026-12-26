@@ -223,6 +223,14 @@ export function runRulesFrom(data: GameData): RunRules {
         letsYouBy: data.depths.cinderkin.letsYouBy,
         levels: data.depths.cinderkin.levels.map((l) => ({ level: l.level, count: l.count, shy: l.shy })),
       },
+      cinderkinBreakthrough: {
+        chancePerTurn: data.depths.cinderkinBreakthrough.chancePerTurn,
+        minDistance: data.depths.cinderkinBreakthrough.minDistance,
+        greatChancePerTurn: data.depths.cinderkinBreakthrough.greatChancePerTurn,
+        greatMinDistance: data.depths.cinderkinBreakthrough.greatMinDistance,
+        greatOncePerLevel: data.depths.cinderkinBreakthrough.greatOncePerLevel,
+        greatTunnelGround: data.depths.cinderkinBreakthrough.greatTunnelGround,
+      },
       chasmRimSight: data.depths.chasms.rimSight,
       chasms: data.depths.chasms.levels.map((c) => ({
         level: c.level,

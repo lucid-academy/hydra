@@ -10,7 +10,7 @@ Zamówienie Piotra z 2026-12-24 (wieczór): lista grafik z głębin jest zamkni�
 
 Poza zakresem (decyzja z tej samej rozmowy): siedem głów hydry do bitwy i ludzie Zakonu do bitwy. Model walki ma się zmienić, więc ta praca mogłaby pójść do kosza. Wyjątek: Wielki Mistrz i Wieczny Płomień z paczki 3, bo bez nich nie ma finału.
 
-**Stan na 2026-12-26:** paczka 1 jest zrobiona i jest w v2 (PR 90), z poprawkami niżej („Poprawki do paczki 1”). Paczki 2 i 3 czekają.
+**Stan na 2026-12-26:** paczka 1 jest zrobiona i jest w v2 (PR 90), z poprawkami niżej („Poprawki do paczki 1”). Regułę z 1.3 i 1.4 (kiedy robal przebija ścianę, tunel wielkiego robala, zapis otworów) dopisał Claude w `src/sim/turn/breakthroughs.ts`. Paczki 2 i 3 czekają.
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Wszystko, czego potrzebuje, jest tutaj albo w plikach, do których ten plik odsyła.
 

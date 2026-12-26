@@ -18,6 +18,7 @@ import { markEventSites, placeCurios } from './curios';
 import { carveLevelChasms, layStairsDown, lowestLevel, newDepths, placeSites, takeStairs } from './depths';
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
 import { wormsNoticeHydra, wormsTurn } from './worms';
+import { breakthroughTurn } from './breakthroughs';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
@@ -731,6 +732,7 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   surfaceTurn(state, rules, events);
   orderTurn(state, rules, events);
   wormsTurn(state, rules, events);
+  breakthroughTurn(state, rules, events);
   scoutsCaught(state, events);
   events.push({ type: 'turnEnded', turn: state.turn });
   return events;
