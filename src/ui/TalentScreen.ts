@@ -27,7 +27,7 @@ const SIDE = { left: PANEL.left + TREE_WIDTH + 12, width: PANEL.width - TREE_WID
  * The Flesh grows up: one column per neck of the hydra in the picture (x from the panel's left), tiers from the bottom
  * up. Each tier is one capsule holding its two forms with "or" between them, because she takes one and the other shuts.
  */
-const FLESH = { columns: [72, 172, 280], tiers: [262, 196, 130], capsule: { width: 94, height: 56 }, formGap: 24, blob: 13, nameY: 28, tierLabelX: 352 } as const;
+const FLESH = { columns: [66, 172, 282], tiers: [264, 198, 132], capsule: { width: 98, height: 56 }, formGap: 24, blob: 13, nameY: 34, tierLabelX: 360, nameWidth: 42 } as const;
 /**
  * The Song goes down: one row per depth (-1 at the top, -4 at the bottom), one column per strand, and Dissonance in a
  * column of its own at the right, apart from the song. cx/cy: the middle of the code-painted spiral.
@@ -37,11 +37,12 @@ const SONG = {
   cy: PANEL.top + 181,
   node: 9,
   rowLabelX: 36,
-  headY: 50,
+  headY: 54,
   rows: [92, 150, 208, 266],
-  columns: [118, 196, 274],
+  columns: [114, 190, 266],
   dissonanceX: 350,
   dividerX: 314,
+  nameWidth: 72,
 } as const;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 /** Words over painted art get a dark edge so they stay readable. */
@@ -129,7 +130,7 @@ export class TalentScreen {
     const tab = (x: number, page: TalentPage, label: string) => {
       const on = this.page === page;
       const color = page === 'flesh' ? COLORS.flesh.accent : COLORS.song.accent;
-      const text = this.add(scene.add.text(x, PANEL.top + 8, label.toUpperCase(), { fontFamily: FONT.title, fontSize: on ? '16px' : '12px', color: on ? color : '#8a8070' }));
+      const text = this.add(scene.add.text(x, PANEL.top + (on ? 13 : 16), label.toUpperCase(), { fontFamily: FONT.title, fontSize: on ? '15px' : '12px', color: on ? color : '#8a8070' }));
       text.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.page === page) return;
         playCue(scene, 'ui', 'button');
@@ -139,9 +140,9 @@ export class TalentScreen {
       });
       return text;
     };
-    const first = tab(PANEL.left + 14, 'flesh', words['fleshTitle']!);
+    const first = tab(PANEL.left + 18, 'flesh', words['fleshTitle']!);
     tab(first.x + first.width + 18, 'song', words['songTitle']!);
-    const close = this.add(scene.add.text(PANEL.left + PANEL.width - 12, PANEL.top + 9, `${words['close']} \u2715`, { fontFamily: FONT.text, fontSize: '10px', color: '#d8cfb4' }).setOrigin(1, 0));
+    const close = this.add(scene.add.text(PANEL.left + PANEL.width - 18, PANEL.top + 16, `${words['close']} \u2715`, { fontFamily: FONT.text, fontSize: '10px', color: '#d8cfb4' }).setOrigin(1, 0));
     close.setInteractive({ useHandCursor: true }).on('pointerup', () => this.close());
 
     if (this.page === 'flesh') this.drawFlesh();
@@ -227,7 +228,7 @@ export class TalentScreen {
     if (state === 'closed') this.add(scene.add.rectangle(x, y, r * 1.8, 1.4, 0x1a0a0e).setAngle(-28));
     if (state === 'owned') this.add(scene.add.ellipse(x, y, r * 2.3, r * 2.05).setStrokeStyle(1.2, 0xffe0a0, 0.95));
     if (this.selected === formId) this.add(scene.add.ellipse(x, y, r * 2.7, r * 2.4).setStrokeStyle(1.4, 0xfff0c0));
-    this.add(scene.add.text(x, y + r + 1, mutationName(this.data, formId), { fontFamily: FONT.text, fontSize: '8px', color: nameColor(state, COLORS.flesh), align: 'center', wordWrap: { width: 44 }, lineSpacing: -2 }).setOrigin(0.5, 0));
+    this.add(scene.add.text(x, y + r + 1, this.fitName(mutationName(this.data, formId), FLESH.nameWidth, { fontFamily: FONT.text, fontSize: '8px' }), { fontFamily: FONT.text, fontSize: '8px', color: nameColor(state, COLORS.flesh), align: 'center', wordWrap: { width: FLESH.nameWidth }, lineSpacing: -2 }).setOrigin(0.5, 0));
     blob.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(formId));
   }
 
@@ -244,8 +245,8 @@ export class TalentScreen {
     const { scene, data, run } = this;
     const words = data.talents.texts;
     const song = talentsOf(run.state);
-    this.add(scene.add.text(PANEL.left + 14, PANEL.top + 30, fillText(words['resonance']!, { n: song.resonance }), { fontFamily: FONT.text, fontSize: '10px', color: COLORS.song.text, ...EDGE.song }));
-    if (song.fraying > 0) this.add(scene.add.text(PANEL.left + 100, PANEL.top + 30, fillText(words['fraying']!, { n: song.fraying }), { fontFamily: FONT.text, fontSize: '10px', color: '#9fe6c0', ...EDGE.song }));
+    this.add(scene.add.text(PANEL.left + 18, PANEL.top + 34, fillText(words['resonance']!, { n: song.resonance }), { fontFamily: FONT.text, fontSize: '10px', color: COLORS.song.text, ...EDGE.song }));
+    if (song.fraying > 0) this.add(scene.add.text(PANEL.left + 110, PANEL.top + 34, fillText(words['fraying']!, { n: song.fraying }), { fontFamily: FONT.text, fontSize: '10px', color: '#9fe6c0', ...EDGE.song }));
     const g = this.add(scene.add.graphics());
     const left = PANEL.left + 12;
     const right = PANEL.left + SONG.dividerX - 8;
@@ -275,8 +276,10 @@ export class TalentScreen {
       });
     });
 
-    // Dissonance: apart from the song, behind a thin green line, each verse on its own.
+    // Dissonance: apart from the song, behind a thin green line, each verse on its own, on a dark slab so the painted
+    // signs behind it don't crowd the stars.
     const dx = PANEL.left + SONG.dissonanceX;
+    g.fillStyle(0x07050e, 0.82).fillRoundedRect(PANEL.left + SONG.dividerX + 6, PANEL.top + SONG.headY - 14, 392 - SONG.dividerX - 10, 296 - SONG.headY + 14, 8);
     g.lineStyle(1, COLORS.dissonance, 0.35).lineBetween(PANEL.left + SONG.dividerX, PANEL.top + SONG.headY - 8, PANEL.left + SONG.dividerX, PANEL.top + 296);
     this.add(scene.add.text(dx, PANEL.top + SONG.headY, words['dissonanceTitle']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: '#9fe6c0', ...EDGE.song }).setOrigin(0.5));
     this.add(scene.add.text(dx, PANEL.top + SONG.headY + 12, words['dissonanceAbout']!, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: '#7fb89a', ...EDGE.song }).setOrigin(0.5));
@@ -311,8 +314,17 @@ export class TalentScreen {
         : this.add(scene.add.ellipse(at.x, at.y, r * 2, r * 2, state === 'owned' ? tint : 0x1a1426).setStrokeStyle(1.6, tint, state === 'closed' ? 0.35 : 1));
     }
     if (this.selected === id) this.add(scene.add.ellipse(at.x, at.y, r * 3, r * 3).setStrokeStyle(1.4, 0xfff0c0));
-    this.tag(at.x, at.y + r + 2, name, { fontFamily: FONT.text, fontSize: '8px', color: dissonant && state !== 'closed' ? '#c9f5dd' : nameColor(state, COLORS.song), align: 'center', ...EDGE.song }, 0.5, 0, false);
+    this.tag(at.x, at.y + r + 2, this.fitName(name, SONG.nameWidth, { fontFamily: FONT.text, fontSize: '8px' }), { fontFamily: FONT.text, fontSize: '8px', color: dissonant && state !== 'closed' ? '#c9f5dd' : nameColor(state, COLORS.song), align: 'center', wordWrap: { width: SONG.nameWidth }, lineSpacing: -2, ...EDGE.song }, 0.5, 0, false);
     node.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(id));
+  }
+
+  /** A name too wide for its box, with no space to wrap at, is broken after its hyphen ("Many-" / "mouthed"). */
+  private fitName(name: string, width: number, style: Phaser.Types.GameObjects.Text.TextStyle): string {
+    if (name.includes(' ') || !name.includes('-')) return name;
+    const probe = this.scene.add.text(0, 0, name, style);
+    const wide = probe.width > width;
+    probe.destroy();
+    return wide ? name.replace('-', '-\n') : name;
   }
 
   /** A small mark for the legend, coloured as the nodes are in that state. */
@@ -456,6 +468,7 @@ function nameColor(state: NodeState, palette: { text: string; dim: string; accen
   if (state === 'closed') return palette.dim;
   return state === 'owned' ? '#fff4d8' : palette.text;
 }
+
 
 function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
