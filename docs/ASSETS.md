@@ -741,3 +741,5 @@ Astra's art since 2026-12-23 (prompts v2 in `docs/ART_PROMPTS_UI.md`); without a
 | `ui_talent_node_song` | 16×16 | 32×32 | centre | 1 | magenta |
 | `ui_talent_node_dissonance` | 18×18 | 36×36 | centre | 1 | magenta |
 | `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta |
+| `talent_<id>` (33: every form and verse) | 32×32 | 64×64 | centre | 1 | magenta; from sheets `talent_sheet_*.png`, prompts in `docs/ART_PROMPTS_UI.md` |
+| `talent_branch_<id>` (body, hide, maw, stillness, hearing, voice, dissonance) | 196×84 | 392×168 | top left of the side panel | 1 | opaque |
