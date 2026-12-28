@@ -506,6 +506,24 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
 > - **[Screamer] Answer his questions.** He faints. Alert −5.
 > - **Ask about indulgences.** −20 Muck. Gain *Indulgence*: once per run, an Expedition turns back while your case is under review.
 
+### 10.1 Pieśń w głowach: szaleństwo głów
+
+Decyzja Piotra z 2026-12-28 (wariant 1 z propozycji Claude o mechanikach bez walki). Cel: run ma stawkę i napięcie także wtedy, gdy walk jest mało (§16, tryby gry). Zagrożenie bierze się z lore, a głowy są drużyną także bez bitew (filar 1).
+
+- Każda głowa ma osobny licznik szaleństwa. Rośnie od głosu Węża, grzybni, ruin Hushed i głębszych poziomów (im niżej, tym szybciej).
+- Wyższy poziom daje więcej: wybory w eventach tylko dla tej głowy, sekrety, skróty, kawałki lore.
+- Ale kosztuje: głowa ciągnie hydrę w stronę jakiegoś miejsca, blokuje wybory, łapie obsesję. Na końcu pieśń albo grzybnia ją zabiera: głowa przepada, a z nią jej kawałek wiadomości Węża.
+- Uspokajają leże, Old Mother Toad i niektóre eventy.
+- `TODO(design)`: nazwa licznika i jego związek z Fraying z drzewka The Song (§12.1), progi i ich skutki, liczby, co zabija hydrę w trybie z małą liczbą walk (§16).
+
+### 10.2 Relikty i proroctwo
+
+Decyzja Piotra z 2026-12-28 (wariant 3 z tej samej propozycji). Cel: każdy run buduje inną hydrę i ma własny cel, jak w FTL i Hadesie.
+
+- **Relikty:** eventy i ciekawostki dają relikty, które zmieniają zasady runu. Przykłady robocze: *Tuning Fork* (z urwiska widać poziom niżej), *Drowned Bell* (przy hazardzie widać szanse). Zestawy reliktów dają combo, tak jak głowy (§6.5). Relikty Hushed dopiero od poziomu -3, żeby nie zdradzić ich za wcześnie (§5.1); wyżej relikty kultystów, Zakonu i bagna.
+- **Proroctwo:** na start każdego pokolenia Wąż daje jedno niejasne proroctwo, czyli cel runu, np. *"Drink where the salt weeps."* Spełnione daje rodowi mutację (§12).
+- `TODO(design)`: czy relikty przechodzą na córkę, ile ich hydra niesie naraz, jak gracz rozpoznaje miejsce z proroctwa, co, gdy proroctwo się nie spełni.
+
 ## 11. Dialogi (w stylu Hadesa)
 
 - Prezentacja: przyciemnione tło, duży portret (popiersie) po lewej albo prawej, plakietka z imieniem, tekst pojawiający się litera po literze, kliknięcie przewija dalej, czasem wybór.
@@ -643,7 +661,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
-- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy.
+- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Roboczo hydrę zabija tam szaleństwo zamiast bitew; do potwierdzenia.
 - **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -6; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
