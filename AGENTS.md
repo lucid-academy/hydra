@@ -21,6 +21,18 @@ These are Piotr's decisions. Check every picture and every line of text against 
 - **The song had to get out**, so canyons, rifts, cliffs and empty caverns cut through every level, mostly as scenery; on the upper levels they are the mouths of the song channels.
 - **The Order of the Eternal Flame** grows weaker with depth (`GAME_DESIGN.md` §5.1).
 
+## Physical sense (Piotr, 2026-12-29)
+
+A picture can look good and still be wrong. Before drawing, answer: what is this thing for, who put it here, what would really happen in this moment.
+- **Every object has a purpose.** No rows or piles of identical objects as decoration (forty tuning forks on a bench). One tool in use tells more than a shop display.
+- **Cause and effect hold.** An arrow that bounces off scales draws no blood. Fire lights and warms, water reflects, dust falls down, steam comes from heat.
+- **Few people, no mouth motifs.** The game has few humans. No rings or walls of human mouths and teeth as ornament. The Hushed masks have no mouth at all.
+- **Anatomy is real.** Snakes and the hydra have no outer ears. Cinderkin are insects of rock. Nothing gets wings, horns or frills it does not have.
+
+## The hydra's body
+
+ONE heavy, low body (a swamp crocodile crossed with a toad) on four short clawed legs, a thick tail, and from its shoulders several long serpent necks with python-like heads: flat skull, small amber eyes, no horns, no ears, no frills, no wings, only a short ragged crest of spines. Scales of old olive bronze in a black net, cream belly plates, moss. **Not a dragon, not several snakes**: the necks always join one visible body. Prompt block: `docs/ART_PROMPTS_SCENES.md`.
+
 ## Phaser 4 skills
 
 The official Phaser agent skills for the Phaser version in `package.json` are in `.agents/skills/` (a link to `.claude/skills/`). Load the matching skill before you write scene, camera, filter, texture or tween code: models often mix Phaser 3 and 4 APIs. After a Phaser upgrade, run `npm run skills`.
