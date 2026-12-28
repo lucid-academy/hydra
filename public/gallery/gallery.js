@@ -1,4 +1,4 @@
-// The art catalogue is independent of the run. Only the map links load Phaser.
+// The art catalogue is independent of the run. Only links into the game load Phaser.
 const lands = {
   cultMines: {
     name: 'Discordant Workings', level: 2, seed: 9, near: 'markedStones',
@@ -44,7 +44,7 @@ const lands = {
 const chapters = {
   ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
-  talents: { name: 'Talents' }, life: { name: 'Life' },
+  talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -68,7 +68,8 @@ function plate(key, name, layout = '', description = '') {
   button.setAttribute('aria-label', 'Enlarge ' + name);
   if (description) button.setAttribute('aria-description', description);
   const image = new Image();
-  image.src = key.startsWith('dialogue_') ? '../portraits/' + key.slice(9) + '.png' : '../images/' + key + '.png';
+  const portrait = key.startsWith('dialogue_') && key !== 'dialogue_grandMaster';
+  image.src = portrait ? '../portraits/' + key.slice(9) + '.png' : '../images/' + key + '.png';
   image.alt = description || (layout === 'vista' ? name : '');
   if (!/^(dialogue|codex)_/.test(key)) image.className = 'pixel';
   if (key.startsWith('event_')) image.classList.add('event-art');
@@ -152,6 +153,33 @@ function showLand(id, land) {
   tiles['texture_wall_' + id] = 'Rock face';
   section('Terrain', tiles, Object.keys(tiles).length);
   section('Small details', { ['map_props_' + id]: 'Objects', ['map_patches_' + id]: 'Ground details' }, 1, 'wide');
+}
+
+function showSurface() {
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.innerHTML = `<div><span class="depth">Level 0</span><h2>The Surface</h2><p>The sky. Very large, and full of the Order.</p></div>
+    <div class="map-links surface-links">
+      <a class="play" href="../?scene=map&surface=1&vista=surface&seed=123">Explore the surface ↗</a>
+      <a href="../?scene=map&surface=1&near=castle&night=1&seed=123">Castle at night ↗</a>
+      <a href="../?scene=battle&castle=2&seed=123&heads=biter,acidSpitter,mistBreather,screamer">Cathedral battle ↗</a>
+    </div>`;
+  main.append(plate('discovery_surface', 'The Surface', 'vista', 'A castle overlooks the valley beyond the cave mouth.'), intro);
+  section('Landmarks & scenery', {
+    map_landmark_surface: 'The Charred Oak', map_clump_surface_orchard: 'Walled orchard',
+    map_clump_surface_burnedFarm: 'Burned farm', map_clump_surface_standingStones: 'Standing stones',
+  }, 4);
+  section('The castle', { map_castle: 'The closed gate', map_castle_open: 'The breached gate' }, 2);
+  section('In the cathedral', {
+    dialogue_grandMaster: 'Grand Master Ignatius Vell', battle_enemy_grandMaster: 'Ignatius in battle',
+    battle_eternal_flame: 'The Eternal Flame',
+  }, 3, 'surface-order');
+  section('Terrain & masonry', {
+    texture_rock_surface: 'Limestone', texture_ground_castleYard_ground: 'Courtyard paving',
+    texture_ground_cathedral_ground: 'Cathedral floor', texture_wall_surface: 'Limestone scarp',
+    texture_rock_castleYard: 'Castle wall', texture_rock_cathedral: 'Cathedral wall',
+  }, 3);
+  section('Small details', { map_props_surface: 'Wayside objects', map_patches_surface: 'Ground details' }, 1, 'wide');
 }
 
 // Each stage has a fixed ground line. A tunnel and its maker share the same scale,
@@ -277,6 +305,7 @@ function render() {
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
   if (id === 'life') showLife();
+  if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
   if (id === 'talents') {
     for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {

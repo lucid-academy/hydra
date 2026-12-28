@@ -69,6 +69,19 @@
       "displayName": "The Surface",
       "discoveryLine": "The sky. Very large, and full of the Order.",
       "decorations": ["pebbles", "sprout", "reeds"],
+      "scenery": {
+        "clumps": ["orchard", "burnedFarm", "standingStones"],
+        "clumpsInWater": [],
+        "propsInWater": [],
+        "glowingProps": [3],
+        "rareProps": [4, 7],
+        "tallProps": [3],
+        "smallProps": [8],
+        "storyPatches": [3, 6],
+        "propScales": { "1": 0.82, "2": 0.75, "3": 0.96, "4": 0.86, "5": 0.68, "6": 0.65, "7": 0.74, "8": 0.52 },
+        "propCombos": [[1, 2], [3, 5], [6, 8], [5, 6]],
+        "propGlow": { "scale": 0.34, "alpha": 0.72 }
+      },
       "ground": { "field": 0.6, "forest": 0.25, "hill": 0.1, "water": 0.05 },
       "colors": {
         "ground": "#5d6a34",
