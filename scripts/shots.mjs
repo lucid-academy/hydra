@@ -342,6 +342,15 @@ const SHOTS = [
   { name: 'dialogue-phone', query: '?seed=123&scene=map&say=afterFirstWin', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'map', act: async (page) => readDialogueTo(page, 0) },
   { name: 'map-event-site', query: '?seed=123&scene=map&near=event', viewport: DESKTOP, scene: 'map' },
   { name: 'event-panel', query: '?seed=123&scene=map&event=noviceChecklist', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  ...[
+    ['channelEdge', 4], ['firstHiveCity', 6], ['firstHushedCity', 5], ['overzealousCamp', 2],
+    ['discordantOutskirts', 1], ['oneCoilCheckpoint', 2], ['deafBrother', 2], ['lonelyCinderkin', 3],
+    ['cinderEggs', 3], ['meltedTunnel', 3], ['hushedFootnote', 3], ['hushedBalcony', 4],
+    ['streetOfInstruments', 5], ['hiveBuilders', 6],
+  ].map(([event, depth]) => ({
+    name: 'illustration-' + event, viewport: DESKTOP, scene: 'map', act: stepOntoEvent,
+    query: '?scene=map&seed=123&event=' + event + (depth > 1 ? '&depth=' + depth : ''),
+  })),
   { name: 'event-result', query: '?seed=123&scene=map&event=titheBox', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoEvent(page);
     const panel = await page.evaluate(() => window.__hydra.placePanel());

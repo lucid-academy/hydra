@@ -55,7 +55,7 @@ const STANDING_THRESHOLD = /^map_threshold_[A-Za-z]+$|^map_threshold_oldWorkings
 export function ruleFor(key: string): ImportRule {
   if (key.startsWith('texture_wall_')) return { fit: 'strip', grey: false, parts: [{ key, align: 'center' }] };
   if (key.startsWith('texture_')) return { fit: 'texture', grey: false, parts: [{ key, align: 'center' }] };
-  if (key.startsWith('discovery_')) return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
+  if (key.startsWith('discovery_') || key.startsWith('event_')) return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
   if (SET.test(key)) return { fit: 'sprite', grey: false, set: true, parts: [{ key, align: STANDING.test(key) ? 'bottom' : 'center' }] };
   if (key === 'title_background') return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
   if (key === 'battle_head') {

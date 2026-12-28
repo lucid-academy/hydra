@@ -43,8 +43,8 @@ const lands = {
 
 const chapters = {
   ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
-  encounters: { name: 'Encounters' }, codex: { name: 'Codex' }, talents: { name: 'Talents' },
-  life: { name: 'Life' },
+  encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
+  talents: { name: 'Talents' }, life: { name: 'Life' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -52,26 +52,72 @@ const nav = document.querySelector('nav');
 const dialog = document.querySelector('dialog');
 const large = document.querySelector('#large');
 const caption = document.querySelector('#caption');
+caption.setAttribute('aria-live', 'polite');
+// On phones the wide paintings can pan independently of the dialog controls.
+const viewport = document.createElement('div');
+viewport.className = 'image-viewport';
+large.replaceWith(viewport);
+viewport.append(large);
 let selected;
 let stopMotion;
 
-function plate(key, name, layout = '') {
+function plate(key, name, layout = '', description = '') {
   const button = document.createElement('button');
   button.className = 'plate ' + layout;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-label', 'Enlarge ' + name);
+  if (description) button.setAttribute('aria-description', description);
   const image = new Image();
   image.src = key.startsWith('dialogue_') ? '../portraits/' + key.slice(9) + '.png' : '../images/' + key + '.png';
-  image.alt = layout === 'vista' ? name : '';
+  image.alt = description || (layout === 'vista' ? name : '');
   if (!/^(dialogue|codex)_/.test(key)) image.className = 'pixel';
+  if (key.startsWith('event_')) image.classList.add('event-art');
   button.append(image);
   if (layout !== 'vista') button.append(name);
   button.onclick = () => {
     selected = button;
     large.src = caption.href = image.src;
     large.className = image.className;
+    large.alt = description;
     caption.textContent = name + ' ↗';
     if (!dialog.open) dialog.showModal();
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
   };
   return button;
+}
+
+function showEvents() {
+  const events = [
+    [1, 'discordantOutskirts', 'The Edge of a Camp', 'A lantern lights a cluster of robed figures among tents.'],
+    [2, 'overzealousCamp', 'The Overzealous', 'The Ninefold greet their guest with offerings and a many-headed banner.'],
+    [2, 'oneCoilCheckpoint', 'The One Coil', 'Men with coiled ropes guard a barricade of salt blocks.'],
+    [2, 'deafBrother', 'Brother Wax', 'A lone Brother sits with his eyes shut and a key around his neck.'],
+    [3, 'lonelyCinderkin', 'A Cinderkin Alone', 'A Cinderkin feeds on a glowing seam in the rock.'],
+    [3, 'cinderEggs', 'A Warm Clutch', 'Five eggs glow through dark shells in a hollow of grey ash.'],
+    [3, 'meltedTunnel', 'A Melted Road', 'Orange light glints off the glass walls of a perfectly round tunnel.'],
+    [3, 'hushedFootnote', 'A Door at the Wrong Height', 'A square door sits high in the cave wall.'],
+    [4, 'channelEdge', 'The Edge', 'Steps descend into a vast shaft above rows of distant lights.'],
+    [4, 'hushedBalcony', 'A Balcony Over Nothing', 'A tuning fork lies on a stone bench overlooking a chasm.'],
+    [5, 'firstHushedCity', 'The Hushed City', 'Bridges and towers rise over the empty streets of the Hushed.'],
+    [5, 'streetOfInstruments', 'A Street of Instruments', 'Tuning forks stand in order of size beneath three brass horns.'],
+    [6, 'firstHiveCity', 'The Hive', 'Countless Cinderkin cross the glowing vaults of their city.'],
+    [6, 'hiveBuilders', 'Builders', 'Each worker carries a drop of molten rock up the wall in its jaws.'],
+  ];
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.innerHTML = '<h2>Events</h2><p>Open a map and step onto the event marker.</p>';
+  const gallery = document.createElement('div');
+  gallery.className = 'event-grid';
+  for (const [level, id, title, description] of events) {
+    const figure = document.createElement('figure');
+    const info = document.createElement('figcaption');
+    const depth = level === 1 ? '' : '&depth=' + level;
+    info.innerHTML = `<div><span class="depth">Level −${level}</span><h3>${title}</h3></div>
+      <a href="../?scene=map&seed=123${depth}&event=${id}" aria-label="Open map for ${title}">Open map ↗</a>`;
+    figure.append(plate('event_' + id, title, 'vista', description), info);
+    gallery.append(figure);
+  }
+  main.append(intro, gallery);
 }
 
 function section(title, pictures, columns, layout = '') {
@@ -231,6 +277,7 @@ function render() {
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
   if (id === 'life') showLife();
+  if (id === 'events') showEvents();
   if (id === 'talents') {
     for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {
       const intro = document.createElement('div');
@@ -268,6 +315,9 @@ function render() {
   }
   if (id === 'codex') {
     section('Leaves from the codex', {
+      codex_songChannelSection: 'A song channel in section', codex_tuningForks: 'Tuning forks of the Hushed',
+      codex_hushedCityPlan: 'Plan of a Hushed city', codex_cinderkinLifecycle: 'Life cycle of a Cinderkin',
+      codex_hiveVault: 'The hive vault', codex_orderSurveyMap: 'The Order’s survey',
       codex_depthsMap: 'The six depths', codex_discordantScrawl: 'A miner’s scrawl', codex_oneCoilTract: 'One Coil tract',
       codex_ninefoldProphecy: 'The Ninefold prophecy', codex_cinderTunnel: 'Through the rock',
       codex_cinderkinAnatomy: 'Anatomy of a Cinderkin', codex_hushedMask: 'The mask',
@@ -290,6 +340,7 @@ document.querySelector('#prevImage').onclick = () => step(-1);
 document.querySelector('#nextImage').onclick = () => step(1);
 document.querySelector('#close').onclick = () => dialog.close();
 dialog.onkeydown = event => {
+  if (event.target === viewport) return;
   if (event.key === 'ArrowLeft') step(-1);
   if (event.key === 'ArrowRight') step(1);
 };

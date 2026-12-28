@@ -727,7 +727,38 @@ The [source strips](../art/raw/v2/life/) are transparent PNGs with equal frames 
 | [`map_cultists_oneCoil_idle`](../public/images/map_cultists_oneCoil_idle.png) | 24×32 | 768×256 | 4 |
 | [`map_cultists_idle`](../public/images/map_cultists_idle.png) | 26×24 | 832×192 | 4 |
 
-Keep the standing `map_hydra`, `map_cinderkin_wanderer` and `map_cultists*` images available for rest poses and fallbacks. Each wall sequence needs all three strips and its two-state hole. Decorative holes last for the session. Only the existing `tunnelBored` event creates a passage, which then uses the open threshold art.
+Keep the standing `map_hydra`, `map_cinderkin_wanderer` and `map_cultists*` images available for rest poses and fallbacks. Each wall sequence needs all three strips and its two-state hole. In play, small holes stay on the wall and a great Cinderkin leaves open ground. The two preview URLs show the animations on intact rock.
+
+## Illustrated encounters and notebook pages (Life, pack 2)
+
+[Event originals](../art/raw/v2/life/) fill a 3:1 band above the event title. The importer takes a centred crop. The panel measures the text and choices, then trims the height of the picture if needed. Events without a texture keep the landscape vignette. Run `node scripts/shots.mjs illustration-` after a build to see the fourteen pages.
+
+The [new codex originals](../art/raw/v2/depths/) use the same ink-preserving import as the earlier concept sheets. See [Events](../public/gallery/gallery.js) and Codex in the gallery. The notebook pages wait for the in-game Book and cost no map texture memory.
+
+| Image key | Layout units | File pixels |
+|---|---|---|
+| [`event_discordantOutskirts`](../public/images/event_discordantOutskirts.png) | 336×112 | 672×224 |
+| [`event_overzealousCamp`](../public/images/event_overzealousCamp.png) | 336×112 | 672×224 |
+| [`event_oneCoilCheckpoint`](../public/images/event_oneCoilCheckpoint.png) | 336×112 | 672×224 |
+| [`event_deafBrother`](../public/images/event_deafBrother.png) | 336×112 | 672×224 |
+| [`event_lonelyCinderkin`](../public/images/event_lonelyCinderkin.png) | 336×112 | 672×224 |
+| [`event_cinderEggs`](../public/images/event_cinderEggs.png) | 336×112 | 672×224 |
+| [`event_meltedTunnel`](../public/images/event_meltedTunnel.png) | 336×112 | 672×224 |
+| [`event_hushedFootnote`](../public/images/event_hushedFootnote.png) | 336×112 | 672×224 |
+| [`event_channelEdge`](../public/images/event_channelEdge.png) | 336×112 | 672×224 |
+| [`event_hushedBalcony`](../public/images/event_hushedBalcony.png) | 336×112 | 672×224 |
+| [`event_firstHushedCity`](../public/images/event_firstHushedCity.png) | 336×112 | 672×224 |
+| [`event_streetOfInstruments`](../public/images/event_streetOfInstruments.png) | 336×112 | 672×224 |
+| [`event_firstHiveCity`](../public/images/event_firstHiveCity.png) | 336×112 | 672×224 |
+| [`event_hiveBuilders`](../public/images/event_hiveBuilders.png) | 336×112 | 672×224 |
+| [`codex_songChannelSection`](../public/images/codex_songChannelSection.png) | 384×512 | 768×1024 |
+| [`codex_tuningForks`](../public/images/codex_tuningForks.png) | 384×512 | 768×1024 |
+| [`codex_hushedCityPlan`](../public/images/codex_hushedCityPlan.png) | 384×512 | 768×1024 |
+| [`codex_cinderkinLifecycle`](../public/images/codex_cinderkinLifecycle.png) | 384×512 | 768×1024 |
+| [`codex_hiveVault`](../public/images/codex_hiveVault.png) | 384×512 | 768×1024 |
+| [`codex_orderSurveyMap`](../public/images/codex_orderSurveyMap.png) | 384×512 | 768×1024 |
+
+The [steam corrections](../art/archive/2026-12-27-life-steam/) preserve the original frame sizes. The sulfur vents and the second Ash Veins prop now have their vapour drawn by `depthMotion.ts`. The Hushed engine emits only sound rings and light. The other seven props are unchanged.
 
 ## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
 

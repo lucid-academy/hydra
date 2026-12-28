@@ -9,7 +9,7 @@
 // and the light follows the day and the night.
 
 import * as Phaser from 'phaser';
-import { MAP_COLUMN_WIDTH, MAP_FEET_BELOW_HEX_CENTER, MAP_GATE_FEET_BELOW_HEX_CENTER, MAP_ROW_HEIGHT } from '../assets/mapArt';
+import { MAP_COLUMN_WIDTH, MAP_FEET_BELOW_HEX_CENTER, MAP_GATE_FEET_BELOW_HEX_CENTER, MAP_ROW_HEIGHT, MAP_TILE } from '../assets/mapArt';
 import type { DecorationKind } from '../assets/mapArt';
 import { HEX_DIRECTIONS, hex, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { Hex, HexLayout } from '../sim/hex';
@@ -884,6 +884,11 @@ export class MapScene extends Phaser.Scene {
     const feet = object.kind === 'lair' ? y + 9 : object.kind === 'threshold' ? y + MAP_GATE_FEET_BELOW_HEX_CENTER : y + MAP_FEET_BELOW_HEX_CENTER;
     const [texture, frame] = key.includes(':') ? [key.slice(0, key.indexOf(':')), Number(key.slice(key.indexOf(':') + 1))] : [key, undefined];
     view.object = this.add.image(x, feet, texture, frame).setOrigin(0.5, 1).setScale(mapObjectScale(key, 1)).setDepth(this.standingDepth(feet));
+    // Same-row rock blocks are sorted by the front edge of the hex. Keep the
+    // landmark visible beside one, while letting the next row occlude it.
+    if (object.kind === 'event' && texture.startsWith('map_landmark_')) {
+      view.object.setDepth(this.standingDepth(y + MAP_TILE.faceHeight / 2) + 0.0001);
+    }
     if (texture.startsWith('map_cultists')) setCampMotion(view.object, this.hexSeed(view.tile.hex) >>> 0);
     if (object.kind === 'curio') {
       // As big as the same picture among the scenery: the biome's propScales shrink a helmet next to a bush.

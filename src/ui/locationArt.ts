@@ -5,6 +5,8 @@ import { SCREEN } from '../scaling';
 
 export interface LocationArt {
   biome: string;
+  /** Full-width scene for an illustrated event, when available. */
+  panorama?: string;
   /** A figure in the foreground. The panoramas already include their own landmarks. */
   figure?: string;
 }
@@ -27,12 +29,27 @@ const EVENT_ART: Readonly<Record<string, string>> = {
 };
 
 export function eventArt(id: string, biome: string): LocationArt {
-  return { biome, figure: EVENT_ART[id] };
+  return { biome, figure: EVENT_ART[id], panorama: 'event_' + id };
 }
 
 const PAGE_WIDTH = 592;
+export const EVENT_WIDTH = 336;
+export const EVENT_HEIGHT = 112;
 export const TEXT_X = 100;
 type Ink = CanvasRenderingContext2D;
+
+function paintEvent(scene: Phaser.Scene, c: Ink, key: string, w: number, h: number, band: number): void {
+  c.fillStyle = '#081012';
+  c.fillRect(0, 0, w, h);
+  const image = scene.textures.get(key).getSourceImage() as HTMLImageElement;
+  const x = (w - EVENT_WIDTH) / 2;
+  // Keep the horizon and the lights deep in the shaft in view on longer pages.
+  const crop = (EVENT_HEIGHT - band) * (key === 'event_channelEdge' ? 0.8 : 0.5);
+  c.drawImage(image, 0, crop * 2, image.width, band * 2, x, 11, EVENT_WIDTH, band);
+  c.strokeStyle = '#917040';
+  c.lineWidth = 0.5;
+  c.strokeRect(x, 11, EVENT_WIDTH, band);
+}
 
 function paint(scene: Phaser.Scene, c: Ink, art: LocationArt, w: number, h: number, pictureWidth: number): void {
   const centre = pictureWidth * 0.45;
@@ -96,7 +113,9 @@ function paint(scene: Phaser.Scene, c: Ink, art: LocationArt, w: number, h: numb
   tone.addColorStop(1, 'rgba(0,5,7,0.83)');
   c.fillStyle = tone;
   c.fillRect(0, 0, w, h);
+}
 
+function border(c: Ink, w: number, h: number): void {
   c.strokeStyle = '#bc965b';
   c.lineWidth = 1;
   c.strokeRect(0.5, 0.5, w - 1, h - 1);
@@ -114,7 +133,7 @@ function paint(scene: Phaser.Scene, c: Ink, art: LocationArt, w: number, h: numb
 }
 
 /** Repaint only when a page opens or its content changes. One texture for all places, one for the small banner. */
-function illustration(scene: Phaser.Scene, key: string, art: LocationArt, w: number, h: number, pictureWidth: number) {
+function illustration(scene: Phaser.Scene, key: string, art: LocationArt, w: number, h: number, pictureWidth: number, band = 0) {
   const texture = scene.textures.exists(key)
     ? scene.textures.get(key) as Phaser.Textures.CanvasTexture
     : scene.textures.createCanvas(key, w * 2, h * 2)!;
@@ -122,17 +141,19 @@ function illustration(scene: Phaser.Scene, key: string, art: LocationArt, w: num
   const c = texture.context;
   c.save();
   c.scale(2, 2);
-  paint(scene, c, art, w, h, pictureWidth);
+  if (band && art.panorama) paintEvent(scene, c, art.panorama, w, h, band);
+  else paint(scene, c, art, w, h, pictureWidth);
+  border(c, w, h);
   c.restore();
   texture.refresh();
   texture.setSmoothPixelArt(false);
   return scene.add.image(0, 0, texture).setScale(0.5);
 }
 
-export function locationPage(scene: Phaser.Scene, art: LocationArt, height: number) {
+export function locationPage(scene: Phaser.Scene, art: LocationArt, height: number, band = 0) {
   // The full-screen dimmer intercepts taps while the location is open.
   const dim = scene.add.rectangle(0, 0, SCREEN.width, SCREEN.height, 0x020608, 0.89).setInteractive();
-  const page = illustration(scene, 'location_page', art, PAGE_WIDTH, height, 270);
+  const page = illustration(scene, 'location_page', art, band ? EVENT_WIDTH + 24 : PAGE_WIDTH, height, 270, band);
   return [dim, page];
 }
 

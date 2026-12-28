@@ -114,6 +114,8 @@ W `src/scenes/landMotion.ts` i `src/scenes/depthVista.ts` efekty są rysowane 16
 
 Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmianie ich grafik trzeba sprawdzić, czy para, światło i żar trafiają we właściwe miejsca, także na odbitych obiektach i przy większym zoomie.
 
+W Ash Veins trzy siarkowe otwory wokół żarzącego się krateru wypuszczają parę na zmianę. Z drugiej dekoracji w pasku `map_props_ashVeins` unosi się jedna smuga. Kod działa w tempie 10 klatek na sekundę i używa współrzędnych otworów na grafice. Z budynku `map_landmark_hushedRuins` rozchodzą się turkusowe kręgi dźwięku. Ani budynek, ani jego trąby nie dymią.
+
 ## Mapa
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
@@ -192,6 +194,6 @@ Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmian
 
 `wallSequence.ts` i `wallMotion.ts` wybierają widoczną ścianę na poziomach od −3 do −6. Szansa wynosi 8% na turę, w odległości co najmniej 4 heksów od hydry (`depths.json`). Osobny generator liczb losowych zostawia losowania świata bez zmian. Kod dodaje pomarańczowe światło i kieruje głowy hydry ku owadowi. Bez kompletu pasków dla danego rozmiaru gra pomija animację.
 
-Mały otwór jest dekoracją. Wielki owad towarzyszy istniejącemu zdarzeniu `tunnelBored`, po którym na mapie zostaje otwarte przejście. Do podglądu wystarczy zakończyć turę przy `?scene=map&depth=4&near=cinderBreakthrough&zoom=1.5` lub `?scene=map&depth=4&near=greatCinderkin&zoom=1.3`. Oba podglądy pozostawiają nieprzechodni ślad. Gra pamięta dekoracyjne otwory tylko w bieżącej sesji, bez zapisu.
+Mały otwór jest dekoracją. W grze `breakthroughs.ts` zapisuje otwory na poziomie i otwiera drogę po przejściu wielkiego owada. Wielki owad towarzyszy też zdarzeniu `tunnelBored`. Do podglądu wystarczy zakończyć turę przy `?scene=map&depth=4&near=cinderBreakthrough&zoom=1.5` lub `?scene=map&depth=4&near=greatCinderkin&zoom=1.3`. Oba podglądy pozostawiają nieprzechodni ślad.
 
 `campMotion.ts` dobiera pierwszą klatkę według heksu. Przy braku paska lub ograniczeniu ruchu (`prefers-reduced-motion`) obóz zachowuje obraz statyczny. Ograniczenie ruchu pomija też animacje chodu i przebicia.
