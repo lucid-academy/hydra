@@ -112,7 +112,7 @@ W `src/scenes/landMotion.ts` i `src/scenes/depthVista.ts` efekty są rysowane 16
 | `?scene=map&depth=5&vista=hushedRuins` | Para wydobywa się z rur, pulsuje światło maszyn. |
 | `?scene=map&depth=6&vista=hiveCathedrals` | Lawa spływa po ścianach, drżą odbicia żaru. |
 
-Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Po zmianie ich grafik trzeba sprawdzić, czy para, światło i żar trafiają we właściwe miejsca, także na odbitych obiektach i przy większym zoomie.
+Na mapie `depthMotion.ts` rysuje efekty względem widocznych obiektów. Gdzie który efekt siedzi (piksele w pliku PNG, osobno dla każdej klatki paska), zapisane jest w `src/data/mapEffects.json`: po przerysowaniu grafiki poprawia się liczby tam, bez zmian w kodzie. Potem trzeba sprawdzić, czy para, światło i żar trafiają we właściwe miejsca, także na odbitych obiektach i przy większym zoomie.
 
 W Ash Veins trzy siarkowe otwory wokół żarzącego się krateru wypuszczają parę na zmianę. Z drugiej dekoracji w pasku `map_props_ashVeins` unosi się jedna smuga. Kod działa w tempie 10 klatek na sekundę i używa współrzędnych otworów na grafice. Z budynku `map_landmark_hushedRuins` rozchodzą się turkusowe kręgi dźwięku. Ani budynek, ani jego trąby nie dymią.
 

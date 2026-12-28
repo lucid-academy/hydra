@@ -11,6 +11,7 @@ import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE } from './mapLight';
 import { HD_DENSITY, useDensity } from './view';
 import { artDensity } from '../assets/density';
 import { depthMotion } from './depthMotion';
+import { getContext } from './context';
 
 // Animate in the original PNG coordinates, before mirroring and zoom.
 type Ink = Phaser.GameObjects.Graphics;
@@ -297,7 +298,7 @@ export class MapLife {
     }
     if (!image) return;
     const name = image.texture.key;
-    const depth = depthMotion(name, Number(image.frame.name));
+    const depth = depthMotion(getContext(this.scene).data.mapEffects, name, Number(image.frame.name));
     const draw = depth ?? DETAILS[name];
     if (!draw) return;
     // Older drawings use a fixed 2× grid. Depths anchors are measured on the shipped PNGs.

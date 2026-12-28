@@ -1,6 +1,8 @@
-// Measured in source pixels, relative to a single sprite or sheet frame. MapLife
-// applies the image's origin, scale, facing, visibility and phase at 10 fps.
+// How the depth scenery's light, heat, steam and song look. Where they sit (in source pixels of a single
+// picture or one strip frame) lives in src/data/mapEffects.json, so a redrawn picture needs only new numbers there.
+// MapLife applies the image's origin, scale, facing, visibility and phase at 10 fps.
 import type * as Phaser from 'phaser';
+import type { MapEffect, MapEffectsData } from '../data/schemas';
 
 type Ink = Phaser.GameObjects.Graphics;
 type Detail = (g: Ink, frame: number) => void;
@@ -70,7 +72,7 @@ function song(g: Ink, f: number, x: number, y: number, reach: number, angle: num
 
 // Build the course once, stepping by distance instead of by vertex. Broad,
 // hot surges travel downstream on a slower bed of darkening molten rock.
-function stream(width: number, speed: number, ...points: [number, number][]): Detail {
+function stream(width: number, speed: number, points: readonly (readonly [number, number])[]): Detail {
   const samples: { x: number; y: number; distance: number }[] = [];
   let distance = 0;
   let next = 0;
@@ -135,198 +137,105 @@ function signal(g: Ink, f: number, x: number, y: number, r: number): void {
   }
 }
 
-const seam = stream(4, 3, [142, 71], [133, 87], [136, 91], [116, 117], [113, 141], [98, 154], [89, 180], [56, 191]);
-const spill = stream(8, 6, [59, 99], [49, 114], [34, 128], [34, 174], [41, 183], [23, 189]);
-const runoff = stream(5, 4, [133, 79], [150, 88], [152, 108], [135, 125], [136, 151], [115, 173], [95, 181], [95, 204], [75, 215]);
-const steps = stream(9, 5, [175, 309], [175, 361], [191, 372], [172, 380]);
-const rift = stream(6, 4, [158, 26], [146, 51], [111, 63], [93, 74], [72, 72], [48, 86]);
-const vein = stream(6, 4, [105, 22], [95, 38], [126, 54], [114, 71], [103, 82], [102, 98]);
-const pool = stream(11, 5, [190, 33], [209, 49], [172, 60], [138, 72], [160, 88], [144, 100]);
-const trickle = stream(5, 3, [76, 35], [73, 85], [78, 111], [56, 136], [51, 160]);
+// Six candles in a draught: the tips bend together, each wick burns unevenly.
+function candles(g: Ink, f: number, at: readonly (readonly [number, number])[]): void {
+  for (const [x, y] of at) {
+    const pulse = 0.54 + 0.28 * Math.sin(f * 0.89 + x) + 0.18 * Math.sin(f * 1.67 + y);
+    glow(g, x, y, 16 + pulse * 25, 0xffab29, 0.42 + pulse * 0.58);
+    const tip = y - Math.round(3 + 6 * pulse);
+    g.fillStyle(0xffdf71).fillRect(x - 2, tip + 2, 5, y - tip);
+    g.fillStyle(0xffffd6).fillRect(x - 1 + Math.round(2 * Math.sin(f * 0.63 + x / 30)), tip, 3, 5);
+  }
+}
 
-const objects: Readonly<Record<string, Detail>> = {
-  map_clump_songChannels_ledgeHouse(g, f) {
-    song(g, f, 162, 43, 80, -0.6);
-    glow(g, 113, 113, 26, 0x68efe2, 0.5 + 0.3 * Math.sin(f * 0.4));
-  },
-  map_clump_songChannels_brokenBridge(g, f) {
-    steam(g, f, 169, 61, 72, 48);
-  },
-  map_clump_songChannels_mouth(g, f) {
-    draught(g, f, 126, 148, 48);
-  },
-  map_landmark_songChannels(g, f) {
-    draught(g, f, 183, 312, 66);
-    glow(g, 174, 118, 36, 0xb6fff7, 0.45 + 0.4 * Math.sin(f * 0.32));
-  },
-  map_clump_cultMines_headframe(g, f) {
-    lantern(g, f, 40, 100);
-    // Warm glints on the lip of the shaft below the bucket.
-    g.fillStyle(0xf6ad32, 0.45 + 0.32 * Math.sin(f * 0.4)).fillEllipse(147, 195, 40, 6);
-  },
-  map_clump_cultMines_scrawlwall(g, f) {
-    // The draught bends the candle tips together, each wick burns unevenly.
-    for (const [x, y] of [[45, 87], [171, 81], [233, 117], [35, 145], [74, 163], [162, 159]] as const) {
-      const pulse = 0.54 + 0.28 * Math.sin(f * 0.89 + x) + 0.18 * Math.sin(f * 1.67 + y);
-      glow(g, x, y, 16 + pulse * 25, 0xffab29, 0.42 + pulse * 0.58);
-      const tip = y - Math.round(3 + 6 * pulse);
-      g.fillStyle(0xffdf71).fillRect(x - 2, tip + 2, 5, y - tip);
-      g.fillStyle(0xffffd6).fillRect(x - 1 + Math.round(2 * Math.sin(f * 0.63 + x / 30)), tip, 3, 5);
-    }
-  },
-  map_clump_cultMines_dormitory(g, f) {
-    lantern(g, f, 56, 98);
-    lantern(g, f + 6, 237, 102, 0.8);
-    glow(g, 150, 192, 38 + 12 * Math.sin(f * 1.6), 0xff9c18, 1);
-    sparks(g, f, 148, 193, 60);
-  },
-  map_landmark_cultMines(g, f) {
-    lantern(g, f, 148, 91, 0.85);
-    // A gust passes down the spiral. The lamps get smaller on each level.
-    let delay = 0;
-    for (const [x, y, size] of [
-      [282, 153, 7], [146, 130, 7], [64, 164, 7], [40, 216, 8], [257, 291, 8],
-      [287, 247, 6], [147, 181, 6], [94, 210, 6], [105, 277, 5], [199, 228, 5], [140, 247, 4],
-    ] as const) {
-      const light = 0.5 + 0.36 * Math.sin(f * 0.38 - delay) + 0.14 * Math.sin(f * 1.35 + x);
-      glow(g, x, y, size * (2 + 3 * light), 0xffc329, 0.26 + light * 0.74);
-      g.fillStyle(0xfffec4, light).fillRect(x - (size >> 1), y - 3, size, 6);
-      delay += 0.72;
-    }
-  },
-  map_clump_ashVeins_spires(g, f) {
-    seam(g, f);
-    sparks(g, f, 76, 186, 66);
-    steam(g, f + 9, 185, 199, 61);
-  },
-  map_clump_ashVeins_vents(g, f) {
-    // Let the smaller sulphur vents breathe in turn, leaving the hot centre clear.
-    for (const [x, y, delay] of [[78, 95, 0], [218, 139, 21], [49, 162, 42]] as const) {
-      const breath = Math.cos((f + delay) * 2 * Math.PI / 63);
-      if (breath > 0) steam(g, f + delay, x, y, 48, 0, breath);
-    }
-    sparks(g, f, 149, 121, 82);
-  },
-  map_clump_ashVeins_buriedPipes(g, f) {
-    song(g, f, 221, 40, 90, -0.7);
-    signal(g, f, 104, 120, 10);
-    sparks(g, f + 4, 131, 203, 54, 2);
-  },
-  map_landmark_ashVeins(g, f) {
-    steam(g, f, 202, 158, 116);
-    glow(g, 254, 226, 47, 0xff4116, 0.5 + 0.4 * Math.sin(f * 0.35));
-    sparks(g, f, 255, 233, 89);
-  },
-  map_clump_hiveCathedrals_melted(g, f) {
-    spill(g, f);
-    runoff(g, f);
-    drip(g, f, 194, 44, 58);
-    glow(g, 35, 178, 45 + Math.sin(f * 0.5) * 13, 0xff6419, 0.94);
-    sparks(g, f, 32, 181, 74);
-    steam(g, f + 7, 208, 64, 77, 17);
-  },
-  map_clump_hiveCathedrals_spires(g, f) {
-    drip(g, f, 63, 117, 69);
-    drip(g, f + 8, 167, 89, 39);
-    drip(g, f + 12, 208, 115, 34);
-    sparks(g, f, 112, 208, 104);
-    glow(g, 158, 198, 41, 0xff6611, 0.7 + Math.sin(f * 0.47) * 0.3);
-  },
-  map_clump_hiveCathedrals_nursery(g, f) {
-    for (const [x, y] of [[68, 144], [143, 87], [194, 167]] as const) {
-      glow(g, x, y, 44, 0xffae22, 0.5 + 0.5 * Math.sin(f * 0.31 + x));
-    }
-    drip(g, f, 149, 157, 21);
-    sparks(g, f, 60, 179, 52);
-  },
-  map_landmark_hiveCathedrals(g, f) {
-    steps(g, f);
-    sparks(g, f, 174, 368, 120, 8);
-    drip(g, f, 43, 276, 64);
-    drip(g, f + 8, 290, 216, 79);
-    glow(g, 172, 181, 76, 0xffbc41, 0.62 + 0.34 * Math.sin(f * 0.35));
-  },
-  map_clump_hushedRuins_organ(g, f) {
-    song(g, f, 85, 55, 90, -2.3);
-    song(g, f + 12, 188, 87, 75, -0.6);
-    song(g, f + 22, 130, 9, 60, -Math.PI / 2);
-  },
-  map_clump_hushedRuins_aqueduct(g, f) {
-    steam(g, f, 164, 71, 88, 85);
-  },
-  map_clump_hushedRuins_houses(g, f) {
-    signal(g, f, 85, 114, 10);
-    signal(g, f + 8, 143, 68, 8);
-  },
-  map_landmark_hushedRuins(g, f) {
-    song(g, f, 181, 101, 110, -2.65);
-    signal(g, f, 106, 246, 24);
-  },
-};
+// A gust passes down a chain of lamps, one after another (size = lamp width).
+function lampGust(g: Ink, f: number, lamps: readonly (readonly [number, number, number])[], step: number): void {
+  let delay = 0;
+  for (const [x, y, size] of lamps) {
+    const light = 0.5 + 0.36 * Math.sin(f * 0.38 - delay) + 0.14 * Math.sin(f * 1.35 + x);
+    glow(g, x, y, size * (2 + 3 * light), 0xffc329, 0.26 + light * 0.74);
+    g.fillStyle(0xfffec4, light).fillRect(x - (size >> 1), y - 3, size, 6);
+    delay += step;
+  }
+}
 
-// Phaser numbers strip frames from zero. Keep heat, steam and reflected light
-// attached to the individual pieces, including several sharing the same hex.
-const sheets: Readonly<Record<string, Record<number, Detail>>> = {
-  map_props_songChannels: {
-    6: (g, f) => sparks(g, f, 83, 140, 56),
-  },
-  map_patches_songChannels: {
-    5: (g, f) => steam(g, f, 127, 58, 66, 8),
-  },
-  map_props_cultMines: {
-    3: (g, f) => lantern(g, f, 89, 117, 1.55),
-  },
-  map_patches_cultMines: {
-    5(g, f) {
-      lantern(g, f, 62, 19, 0.86);
-      lantern(g, f + 7, 137, 50, 0.7);
-      lantern(g, f + 15, 179, 30, 0.85);
-    },
-  },
-  map_props_ashVeins: {
-    1: (g, f) => steam(g, f, 72, 131, 57),
-    4: (g, f) => sparks(g, f, 71, 142, 102, 3),
-  },
-  map_patches_ashVeins: {
-    1: rift,
-    3: (g, f) => steam(g, f, 125, 53, 128),
-    4: (g, f) => sparks(g, f, 104, 59, 137),
-  },
-  map_props_hiveCathedrals: {
-    0: trickle,
-    1: (g, f) => glow(g, 74, 126, 57, 0xff810d, 0.65 + 0.35 * Math.sin(f * 0.39)),
-    6: (g, f) => sparks(g, f, 74, 139, 128),
-  },
-  map_patches_hiveCathedrals: {
-    0: vein,
-    1: (g, f) => glow(g, 93, 62, 60, 0xff9c22, 0.5 + 0.5 * Math.sin(f * 0.4)),
-    5(g, f) { pool(g, f); sparks(g, f, 143, 70, 127); },
-  },
-  map_props_hushedRuins: {
-    0: (g, f) => song(g, f, 51, 36, 90, -2.4),
-    3: (g, f) => signal(g, f, 66, 122, 12),
-  },
-  map_patches_hushedRuins: {
-    2: (g, f) => steam(g, f, 114, 62, 92, 12),
-    3(g, f) {
-      for (let i = 0; i < 4; i++) {
-        const wave = Math.sin(f * 0.53 + i * 1.8);
-        g.fillStyle(0xa6fff6, 0.55 + 0.4 * wave).fillRect(71 + Math.round(18 * wave), 37 + i * 6, 28, 4);
+// Light bars swaying over water, one under another.
+function shimmer(g: Ink, f: number, x: number, y: number, bars: number, gap: number, width: number, sway: number): void {
+  for (let i = 0; i < bars; i++) {
+    const wave = Math.sin(f * 0.53 + i * 1.8);
+    g.fillStyle(0xa6fff6, 0.55 + 0.4 * wave).fillRect(x + Math.round(sway * wave), y + i * gap, width, 4);
+  }
+}
+
+// Glyphs running round flat paving, foreshortened into an oval.
+function glyphRing(g: Ink, f: number, x: number, y: number, rx: number, ry: number): void {
+  for (let i = 0; i < 8; i++) {
+    const a = f * 0.17 - i * 0.14;
+    const u = Math.round(x + rx * Math.cos(a));
+    const v = Math.round(y + ry * Math.sin(a));
+    if (i === 0 || i === 3) glow(g, u, v, 20, 0x34fce6, 0.84 - i * 0.14);
+    g.fillStyle(0xc0fff8, 0.93 - i * 0.12).fillRect(u - 4, v - 2, 8, 4);
+  }
+}
+
+const colour = (hex: string): number => parseInt(hex.slice(1), 16);
+
+function one(e: MapEffect): Detail {
+  const later = e.delay ?? 0;
+  switch (e.effect) {
+    case 'glow': {
+      const c = colour(e.colour);
+      const { x, y, radius, strength, pulse = 0, speed = 0, phase = 0, radiusPulse = 0 } = e;
+      return (g, f) => {
+        const wave = Math.sin((f + later) * speed + phase);
+        glow(g, x, y, radius + radiusPulse * wave, c, strength + pulse * wave);
+      };
+    }
+    case 'glint': {
+      const c = colour(e.colour);
+      const { x, y, width, height, strength, pulse = 0, speed = 0 } = e;
+      return (g, f) => { g.fillStyle(c, strength + pulse * Math.sin((f + later) * speed)).fillEllipse(x, y, width, height); };
+    }
+    case 'lantern': return (g, f) => lantern(g, f + later, e.x, e.y, e.size);
+    case 'sparks': return (g, f) => sparks(g, f + later, e.x, e.y, e.height, e.count);
+    case 'steam':
+      if (e.breathe) {
+        const period = e.breathe;
+        // Breathes in and out over `breathe` frames, silent half the time.
+        return (g, f) => {
+          const breath = Math.cos((f + later) * 2 * Math.PI / period);
+          if (breath > 0) steam(g, f + later, e.x, e.y, e.reach, e.jet, breath);
+        };
       }
-    },
-    5(g, f) {
-      // The glyphs lie flat, foreshortened into an oval around the paving.
-      for (let i = 0; i < 8; i++) {
-        const a = f * 0.17 - i * 0.14;
-        const x = Math.round(119 + 67 * Math.cos(a));
-        const y = Math.round(61 + 35 * Math.sin(a));
-        if (i === 0 || i === 3) glow(g, x, y, 20, 0x34fce6, 0.84 - i * 0.14);
-        g.fillStyle(0xc0fff8, 0.93 - i * 0.12).fillRect(x - 4, y - 2, 8, 4);
-      }
-    },
-  },
-};
+      return (g, f) => steam(g, f + later, e.x, e.y, e.reach, e.jet);
+    case 'song': return (g, f) => song(g, f + later, e.x, e.y, e.reach, e.angle);
+    case 'draught': return (g, f) => draught(g, f + later, e.x, e.y, e.radius);
+    case 'signal': return (g, f) => signal(g, f + later, e.x, e.y, e.radius);
+    case 'drip': return (g, f) => drip(g, f + later, e.x, e.y, e.drop);
+    case 'shimmer': return (g, f) => shimmer(g, f + later, e.x, e.y, e.bars, e.gap, e.width, e.sway);
+    case 'glyphRing': return (g, f) => glyphRing(g, f + later, e.x, e.y, e.radiusX, e.radiusY);
+    case 'lava': {
+      const flow = stream(e.width, e.speed, e.path);
+      return (g, f) => flow(g, f + later);
+    }
+    case 'candles': return (g, f) => candles(g, f + later, e.at);
+    case 'lampGust': return (g, f) => lampGust(g, f + later, e.lamps, e.delayStep);
+  }
+}
 
-export function depthMotion(key: string, frame: number): Detail | undefined {
-  return objects[key] ?? sheets[key]?.[frame];
+function compile(effects: readonly MapEffect[]): Detail {
+  const parts = effects.map(one);
+  return (g, f) => { for (const draw of parts) draw(g, f); };
+}
+
+// Built once per effect list: lava courses are sampled up front.
+const built = new WeakMap<readonly MapEffect[], Detail>();
+
+/** The motion over one picture, or over one frame of a strip (Phaser numbers strip frames from zero). */
+export function depthMotion(data: MapEffectsData, key: string, frame: number): Detail | undefined {
+  const effects = data.pictures[key] ?? data.strips[key]?.[String(frame)];
+  if (!effects) return undefined;
+  let draw = built.get(effects);
+  if (!draw) built.set(effects, draw = compile(effects));
+  return draw;
 }

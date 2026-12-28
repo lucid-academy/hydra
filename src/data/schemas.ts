@@ -1875,6 +1875,35 @@ export const SOUND_CUES = {
 const cueList = <T extends readonly [string, ...string[]]>(names: T) => z.partialRecord(z.enum(names), z.string().min(1));
 const trackKind = z.enum(['print', 'faint', 'ripple', 'none']);
 
+/** Light, heat, steam and song drawn over the depth scenery (src/data/mapEffects.json). Only the look. */
+const pixel = z.number();
+const fxBase = { x: pixel, y: pixel, delay: z.number().min(0).optional() };
+const fxColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a colour like "#ff9c18"');
+export const mapEffectSchema = z.discriminatedUnion('effect', [
+  section({ effect: z.literal('glow'), ...fxBase, radius: z.number().positive(), colour: fxColour, strength: z.number().min(0), pulse: z.number().optional(), speed: z.number().optional(), phase: z.number().optional(), radiusPulse: z.number().optional() }),
+  section({ effect: z.literal('glint'), ...fxBase, width: z.number().positive(), height: z.number().positive(), colour: fxColour, strength: z.number().min(0), pulse: z.number().optional(), speed: z.number().optional() }),
+  section({ effect: z.literal('lantern'), ...fxBase, size: z.number().positive().optional() }),
+  section({ effect: z.literal('sparks'), ...fxBase, height: z.number().positive(), count: z.number().int().positive().optional() }),
+  section({ effect: z.literal('steam'), ...fxBase, reach: z.number().positive(), jet: z.number().optional(), breathe: z.number().positive().optional() }),
+  section({ effect: z.literal('song'), ...fxBase, reach: z.number().positive(), angle: z.number() }),
+  section({ effect: z.literal('draught'), ...fxBase, radius: z.number().positive() }),
+  section({ effect: z.literal('signal'), ...fxBase, radius: z.number().positive() }),
+  section({ effect: z.literal('drip'), ...fxBase, drop: z.number().positive() }),
+  section({ effect: z.literal('shimmer'), ...fxBase, bars: z.number().int().positive(), gap: z.number(), width: z.number().positive(), sway: z.number() }),
+  section({ effect: z.literal('glyphRing'), ...fxBase, radiusX: z.number().positive(), radiusY: z.number().positive() }),
+  section({ effect: z.literal('lava'), width: z.number().positive(), speed: z.number(), path: z.array(z.tuple([pixel, pixel])).min(2), delay: z.number().min(0).optional() }),
+  section({ effect: z.literal('candles'), at: z.array(z.tuple([pixel, pixel])).min(1), delay: z.number().min(0).optional() }),
+  section({ effect: z.literal('lampGust'), lamps: z.array(z.tuple([pixel, pixel, z.number().positive()])).min(1), delayStep: z.number(), delay: z.number().min(0).optional() }),
+]);
+export const mapEffectsSchema = section({
+  /** Whole pictures by manifest key. */
+  pictures: z.record(z.string(), z.array(mapEffectSchema).min(1)),
+  /** Strips by manifest key, then frame number from 0. */
+  strips: z.record(z.string(), z.record(z.string().regex(/^\d+$/, 'a frame number like "3"'), z.array(mapEffectSchema).min(1))),
+});
+export type MapEffect = z.infer<typeof mapEffectSchema>;
+export type MapEffectsData = z.infer<typeof mapEffectsSchema>;
+
 /** How the hydra walks on the map, and the tracks she leaves (src/data/hydraWalk.json). Only the look. */
 export const hydraWalkSchema = section({
   walk: section({

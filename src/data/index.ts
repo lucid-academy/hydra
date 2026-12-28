@@ -21,12 +21,13 @@ import depthsJson from './depths.json';
 import castleJson from './castle.json';
 import soundsJson from './sounds.json';
 import hydraWalkJson from './hydraWalk.json';
+import mapEffectsJson from './mapEffects.json';
 import curiosJson from './curios.json';
 import headPagesJson from './headPages.json';
 import talentsJson from './talents.json';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
-import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, talentsSchema, eachEventChoice } from './schemas';
+import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, mapEffectsSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, talentsSchema, eachEventChoice } from './schemas';
 import type {
   AssetManifest,
   Balance,
@@ -46,6 +47,7 @@ import type {
   DepthsData,
   SoundsData,
   HydraWalkData,
+  MapEffectsData,
   CuriosData,
   HeadPagesData,
   TalentsData,
@@ -80,6 +82,7 @@ export interface GameData {
   castle: CastleData;
   sounds: SoundsData;
   hydraWalk: HydraWalkData;
+  mapEffects: MapEffectsData;
   curios: CuriosData;
   headPages: HeadPagesData;
   talents: TalentsData;
@@ -109,6 +112,7 @@ export function loadGameData(): GameData {
     castle: validateData('src/data/castle.json', castleSchema, castleJson),
     sounds: validateData('src/data/sounds.json', soundsSchema, soundsJson),
     hydraWalk: validateData('src/data/hydraWalk.json', hydraWalkSchema, hydraWalkJson),
+    mapEffects: validateData('src/data/mapEffects.json', mapEffectsSchema, mapEffectsJson),
     curios: validateData('src/data/curios.json', curiosSchema, curiosJson),
     headPages: validateData('src/data/headPages.json', headPagesSchema, headPagesJson),
     talents: validateData('src/data/talents.json', talentsSchema, talentsJson),
