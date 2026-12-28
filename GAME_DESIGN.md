@@ -557,6 +557,7 @@ Decyzja Piotra z 2026-12-28 (wariant 3 z tej samej propozycji). Cel: każdy run 
 - **Wiedza o świecie** (odkryte tajemnice, postęp mini questów) przechodzi na kolejne pokolenia (decyzja Piotra z 2026-10-04) i zostaje także po końcu rodu, jak odblokowania konta, bo Old Mother Toad pamięta wszystkie pokolenia. Mutacje przepadają z rodem. (Decyzja Piotra z 2026-10-21.)
 - **Flagi** (decyzja Piotra z 2026-10-21): flagi wiedzy (spotkany Wąż, tajemnice, postęp mini questów) zostają, flagi życia znikają ze śmiercią hydry. Lista flag z opisem i zasięgiem jest w danych. Kwestie jednorazowe padają raz na ród, nie raz na życie.
 - **Księga Rodów:** kronika pokoleń z epitafiami, np. *„Morwenna II. Slain by a tithe collector. He gave her a receipt."* Osobny ekran z ekranu tytułowego: wszystkie hydry rodu i wcześniejsze rody.
+- **Księga Miejsc** (decyzja Piotra z 2026-12-28, warianty A i C): każde ilustrowane wydarzenie zaczyna się od obrazu na cały ekran z żywym światłem (drgające światło, pył, żar), dopiero potem pojawia się strona wydarzenia. Każdy zobaczony obraz trafia do Księgi Miejsc (osobny ekran obok Księgi Rodów), a strony kodeksu w stylu da Vinci gracz znajduje przez wydarzenia. Księga należy do konta i zostaje przez wszystkie rody, jak wiedza o świecie. Które wydarzenie daje którą stronę kodeksu, tytuły i podpisy to szkic: `TODO(design)` w `src/data/eventScenes.json`.
 
 ### 12.1 Drzewka talentów: The Flesh i The Song
 

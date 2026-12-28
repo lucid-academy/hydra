@@ -351,6 +351,29 @@ const SHOTS = [
     name: 'illustration-' + event, viewport: DESKTOP, scene: 'map', act: stepOntoEvent,
     query: '?scene=map&seed=123&event=' + event + (depth > 1 ? '&depth=' + depth : ''),
   })),
+  // An illustrated event opens full screen with living light before its page (eventScenes.json).
+  ...[['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3]].map(([event, depth]) => ({
+    name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
+    query: '?scene=map&seed=123&eventScene=1&event=' + event + '&depth=' + depth,
+    act: async (page) => {
+      const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+      const target = points.find((p) => p.object === 'event');
+      if (!target) throw new Error('No event site next to the hydra');
+      await goTo(page, target);
+      // A new land's vista comes first: close it, then let the event's scene play a moment.
+      await page.waitForTimeout(1500);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(2200);
+    },
+  })),
+  { name: 'book-places', query: '?scene=places&book=places&all=1', viewport: DESKTOP, scene: 'places' },
+  { name: 'book-codex', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places' },
+  { name: 'book-codex-open', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places', act: async (page) => {
+    const box = await page.locator('canvas').boundingBox();
+    const s = box.width / 640;
+    await page.mouse.click(box.x + (59 + 45) * s, box.y + (56 + 60) * s);
+    await page.waitForTimeout(400);
+  } },
   { name: 'event-result', query: '?seed=123&scene=map&event=titheBox', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoEvent(page);
     const panel = await page.evaluate(() => window.__hydra.placePanel());
