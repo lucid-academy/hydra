@@ -27,7 +27,7 @@ const SIDE = { left: PANEL.left + TREE_WIDTH + 12, width: PANEL.width - TREE_WID
  * The Flesh grows up: one column per neck of the hydra in the picture (x from the panel's left), tiers from the bottom
  * up. Each tier is one capsule holding its two forms with "or" between them, because she takes one and the other shuts.
  */
-const FLESH = { columns: [66, 172, 282], tiers: [264, 198, 132], capsule: { width: 98, height: 56 }, formGap: 24, blob: 13, nameY: 34, tierLabelX: 360, nameWidth: 42 } as const;
+const FLESH = { columns: [66, 172, 282], tiers: [284, 194, 104], capsule: { width: 102, height: 62 }, formGap: 24, blob: 13, nameY: 34, tierLabelX: 360, nameWidth: 42 } as const;
 /**
  * The Song goes down: one row per depth (-1 at the top, -4 at the bottom), one column per strand, and Dissonance in a
  * column of its own at the right, apart from the song. cx/cy: the middle of the code-painted spiral.
@@ -45,6 +45,8 @@ const SONG = {
   nameWidth: 72,
 } as const;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+/** The branch painting at the top of the side panel (its width is the panel's). */
+const BRANCH_ART_HEIGHT = 84;
 /** Words over painted art get a dark edge so they stay readable. */
 const EDGE = { flesh: { stroke: '#12050a', strokeThickness: 3 }, song: { stroke: '#07050e', strokeThickness: 3 } } as const;
 const COLORS = {
@@ -68,6 +70,8 @@ export class TalentScreen {
   private parts: Phaser.GameObjects.GameObject[] = [];
   private page: TalentPage = 'flesh';
   private selected: string | null = null;
+  /** The moving lights on the connections, stopped when the screen is drawn again. */
+  private flows: Phaser.Tweens.Tween[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -103,6 +107,8 @@ export class TalentScreen {
   }
 
   private clear(): void {
+    for (const flow of this.flows) flow.remove();
+    this.flows = [];
     for (const part of this.parts) part.destroy();
     this.parts = [];
   }
@@ -176,12 +182,24 @@ export class TalentScreen {
       this.tag(cx, PANEL.top + FLESH.nameY, branch.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '13px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0, false);
       this.tag(cx, PANEL.top + FLESH.nameY + 15, branch.about, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0, false);
       const tiers = branch.tiers.map((pair, t) => ({ pair, y: PANEL.top + (FLESH.tiers[t] ?? FLESH.tiers[FLESH.tiers.length - 1]! - 66 * (t - FLESH.tiers.length + 1)), states: pair.map((id) => this.formState(id)) }));
-      // The sinew up the neck from one capsule to the next: lit once the tier below is hers.
+      // Veins grow from the form she took on one tier (or from the neck, if none yet) up to both forms of the next:
+      // fat and pulsing with blood where the body has already grown that way, pink and throbbing where it can grow
+      // next, thin and grey where it cannot yet.
       tiers.forEach((tier, t) => {
         const above = tiers[t + 1];
         if (!above) return;
-        const lit = tier.states.includes('owned');
-        sinew(g, { x: cx, y: tier.y - FLESH.capsule.height / 2 }, { x: cx, y: above.y + FLESH.capsule.height / 2 }, lit ? 3 : 1.6, lit ? COLORS.flesh.owned : COLORS.flesh.line);
+        const takenSide = tier.states.indexOf('owned');
+        const from = { x: takenSide < 0 ? cx : this.formX(cx, takenSide, tier.pair.length), y: tier.y - 8 - FLESH.blob };
+        above.pair.forEach((_, side) => {
+          const to = { x: this.formX(cx, side, above.pair.length), y: above.y - 8 + FLESH.blob };
+          const upper = above.states[side]!;
+          const grown = takenSide >= 0 && upper === 'owned';
+          const next = takenSide >= 0 && upper === 'ready';
+          const shut = upper === 'closed';
+          const points = vein(g, from, to, grown ? 3 : next ? 2 : 1.2, grown ? COLORS.flesh.owned : next ? COLORS.flesh.accentHex : COLORS.flesh.line, shut ? 0.35 : 1, (t * 7 + side * 3 + b) % 5);
+          if (grown) this.flow(points, 0xffd0a0, 2, 1800, 2.2);
+          else if (next) this.flow(points, COLORS.flesh.accentHex, 1, 1300, 2);
+        });
       });
       for (const tier of tiers) this.fleshTier(cx, tier.y, tier.pair, tier.states);
     });
@@ -195,19 +213,39 @@ export class TalentScreen {
     const taken = states.includes('owned');
     const ready = states.includes('ready');
     const locked = states.every((s) => s === 'closed');
+    // A soft dark pod holding the two forms of the tier, edged gold once one of them is hers.
     const capsule = this.add(scene.add.graphics());
-    capsule.fillStyle(0x12050a, locked ? 0.55 : 0.78).fillRoundedRect(cx - width / 2, y - height / 2, width, height, 10);
-    capsule.lineStyle(taken ? 1.6 : 1.2, taken ? 0xe8c070 : ready ? COLORS.flesh.accentHex : COLORS.flesh.line, locked ? 0.5 : 1).strokeRoundedRect(cx - width / 2, y - height / 2, width, height, 10);
-    if (ready) {
-      const pulse = this.add(scene.add.graphics());
-      pulse.lineStyle(2.4, COLORS.flesh.accentHex, 1).strokeRoundedRect(cx - width / 2 - 2, y - height / 2 - 2, width + 4, height + 4, 12);
-      scene.tweens.add({ targets: pulse, alpha: { from: 0.15, to: 0.6 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    }
+    capsule.fillStyle(0x12050a, locked ? 0.5 : 0.7).fillEllipse(cx, y, width, height);
+    capsule.lineStyle(taken ? 1.4 : 1, taken ? 0xe8c070 : ready ? COLORS.flesh.accentHex : COLORS.flesh.line, locked ? 0.4 : taken ? 0.9 : 0.6).strokeEllipse(cx, y, width, height);
     if (pair.length === 2) this.add(scene.add.text(cx, y - 7, this.data.talents.texts['or']!, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: locked ? COLORS.flesh.dim : COLORS.flesh.text }).setOrigin(0.5));
     pair.forEach((formId, side) => {
-      const x = pair.length === 1 ? cx : cx + (side === 0 ? -FLESH.formGap : FLESH.formGap);
-      this.fleshBlob(formId, x, y - 8, states[side]!);
+      this.fleshBlob(formId, this.formX(cx, side, pair.length), y - 8, states[side]!);
     });
+  }
+
+  private formX(cx: number, side: number, count: number): number {
+    return count === 1 ? cx : cx + (side === 0 ? -FLESH.formGap : FLESH.formGap);
+  }
+
+  /** A few drops of light running along a connection, over and over. */
+  private flow(points: Point[], color: number, count: number, duration: number, size: number): void {
+    const { scene } = this;
+    for (let i = 0; i < count; i++) {
+      const drop = this.add(scene.add.ellipse(points[0]!.x, points[0]!.y, size, size, color, 0));
+      const tween = scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration,
+        delay: (duration / count) * i,
+        repeat: -1,
+        onUpdate: (tw) => {
+          const t = tw.getValue() ?? 0;
+          const at = along(points, t);
+          drop.setPosition(at.x, at.y).setAlpha(Math.sin(Math.PI * t) * 0.95);
+        },
+      });
+      this.flows.push(tween);
+    }
   }
 
   private fleshBlob(formId: string, x: number, y: number, state: NodeState): void {
@@ -215,7 +253,12 @@ export class TalentScreen {
     const r = FLESH.blob;
     if (state === 'owned' || state === 'ready') this.add(scene.add.ellipse(x, y, r * 2.8, r * 2.4, state === 'owned' ? 0xffc070 : COLORS.flesh.accentHex, state === 'owned' ? 0.3 : 0.22));
     let blob: Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse;
-    if (hasArt(scene, 'ui_talent_node_flesh')) {
+    if (hasArt(scene, `talent_${formId}`)) {
+      // The form's own icon (Astra), tinted by state like the cocoons.
+      blob = this.add(scene.add.image(x, y, `talent_${formId}`).setDisplaySize(r * 2, r * 2));
+      if (state === 'later') blob.setTint(0x9a8484);
+      if (state === 'closed') blob.setTint(0x403236).setAlpha(0.7);
+    } else if (hasArt(scene, 'ui_talent_node_flesh')) {
       // Astra's cocoon: full colour once grown or when it can be grown now, darker for later, grey when shut.
       blob = this.add(scene.add.image(x, y, 'ui_talent_node_flesh').setDisplaySize(r * 2, r * 1.75));
       if (state === 'later') blob.setTint(0x9a8484);
@@ -268,12 +311,18 @@ export class TalentScreen {
       this.add(scene.add.text(x, PANEL.top + SONG.headY, strand.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: hex(tint), ...EDGE.song }).setOrigin(0.5));
       // The strand as one thread running down through the depths, bright as far as she knows it.
       const ys = strand.verses.map((_, i) => PANEL.top + (SONG.rows[i] ?? SONG.rows[SONG.rows.length - 1]! + 58 * (i - SONG.rows.length + 1)));
+      // Between verses the strand is a wave of sound: bright, with notes running down it, as far as she knows it;
+      // throbbing where the next verse is ready; faint and still below that.
+      const states = strand.verses.map((v) => this.verseState(v.id));
       strand.verses.forEach((verse, i) => {
-        const state = this.verseState(verse.id);
-        const top = i === 0 ? PANEL.top + SONG.headY + 8 : ys[i - 1]! + SONG.node;
-        g.lineStyle(state === 'owned' ? 2.6 : 1.2, tint, state === 'owned' ? 0.95 : 0.35).lineBetween(x, top, x, ys[i]! - SONG.node);
-        this.songNode(verse.id, verse.name, { x, y: ys[i]! - 6 }, tint, state);
+        const state = states[i]!;
+        const top = i === 0 ? PANEL.top + SONG.headY + 8 : ys[i - 1]! - 6;
+        const known = state === 'owned';
+        const points = wave(g, x, top, ys[i]! - 6, 3, known ? 2.2 : 1, tint, known ? 0.95 : state === 'ready' ? 0.7 : 0.3, i);
+        if (known) this.flow(points, 0xffffff, 2, 2000, 2);
+        else if (state === 'ready') this.flow(points, tint, 1, 1200, 2.2);
       });
+      strand.verses.forEach((verse, i) => this.songNode(verse.id, verse.name, { x, y: ys[i]! - 6 }, tint, states[i]!));
     });
 
     // Dissonance: apart from the song, behind a thin green line, each verse on its own, on a dark slab so the painted
@@ -299,7 +348,14 @@ export class TalentScreen {
     }
     const key = dissonant ? 'ui_talent_node_dissonance' : 'ui_talent_node_song';
     let node: Phaser.GameObjects.Image | Phaser.GameObjects.Shape;
-    if (hasArt(scene, key)) {
+    if (hasArt(scene, `talent_${id}`)) {
+      // The verse's own icon (Astra), tinted by state.
+      const size = r * 2 + 2;
+      node = this.add(scene.add.image(at.x, at.y, `talent_${id}`).setDisplaySize(size, size));
+      if (state === 'later') node.setTint(0x8c86a0);
+      if (state === 'closed') node.setTint(0x34304a).setAlpha(0.75);
+      if (state === 'owned') this.add(scene.add.ellipse(at.x, at.y, size + 4, size + 4).setStrokeStyle(1, 0xffe0a0, 0.9));
+    } else if (hasArt(scene, key)) {
       // Astra's disc or cracked star: bright once known or learnable now, dimmer for later, dark when out of reach.
       const size = r * 2 + (dissonant ? 2 : 0);
       node = this.add(scene.add.image(at.x, at.y, key).setDisplaySize(size, size));
@@ -325,6 +381,16 @@ export class TalentScreen {
     const wide = probe.width > width;
     probe.destroy();
     return wide ? name.replace('-', '-\n') : name;
+  }
+
+  /** The branch (Flesh), strand (Song) or 'dissonance' a talent belongs to. */
+  private branchOf(id: string): string | null {
+    const { flesh, song } = this.data.talents;
+    const fleshBranch = flesh.branches.find((b) => b.tiers.some((pair) => pair.includes(id)));
+    if (fleshBranch) return fleshBranch.id;
+    const strand = song.strands.find((st) => st.verses.some((v) => v.id === id));
+    if (strand) return strand.id;
+    return song.dissonance.verses.some((v) => v.id === id) ? 'dissonance' : null;
   }
 
   /** A small mark for the legend, coloured as the nodes are in that state. */
@@ -368,6 +434,13 @@ export class TalentScreen {
     const palette = flesh ? COLORS.flesh : COLORS.song;
     const x = SIDE.left;
     let y = PANEL.top + 36;
+    // The chosen talent's branch as a painting at the top of the panel (talent_branch_<id>), once there is art for it.
+    const branch = this.selected === null ? null : this.branchOf(this.selected);
+    if (branch && hasArt(scene, `talent_branch_${branch}`)) {
+      const art = this.add(scene.add.image(x, y, `talent_branch_${branch}`).setOrigin(0).setDisplaySize(SIDE.width, BRANCH_ART_HEIGHT));
+      this.add(scene.add.rectangle(x, y, SIDE.width, BRANCH_ART_HEIGHT).setOrigin(0).setStrokeStyle(1, flesh ? 0xd0566b : 0xb9a6e8, 0.8));
+      y = art.y + BRANCH_ART_HEIGHT + 6;
+    }
     const line = (text: string, style: Phaser.Types.GameObjects.Text.TextStyle, gap = 6) => {
       const t = this.add(scene.add.text(x, y, text, { wordWrap: { width: SIDE.width }, ...style }));
       y += t.height + gap;
@@ -472,6 +545,75 @@ function nameColor(state: NodeState, palette: { text: string; dim: string; accen
 
 function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
+}
+
+type Point = { x: number; y: number };
+
+/** Draws a line through points with the Graphics' current line style. */
+function strokeLine(g: Phaser.GameObjects.Graphics, points: readonly Point[]): void {
+  g.beginPath();
+  g.moveTo(points[0]!.x, points[0]!.y);
+  for (const p of points.slice(1)) g.lineTo(p.x, p.y);
+  g.strokePath();
+}
+
+/** The point a fraction t of the way along a line of points. */
+function along(points: readonly Point[], t: number): Point {
+  const i = Math.min(points.length - 2, Math.max(0, Math.floor(t * (points.length - 1))));
+  const f = t * (points.length - 1) - i;
+  const a = points[i]!;
+  const b = points[i + 1] ?? a;
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+}
+
+/**
+ * A living vein from one form up to another: a curve with a slight twist, and small offshoots ending in buds, as if
+ * the body were still growing that way. variant (0-4) changes where the buds sit. Returns the curve's points.
+ */
+function vein(g: Phaser.GameObjects.Graphics, from: Point, to: Point, width: number, color: number, alpha: number, variant: number): Point[] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const twist = (variant % 2 === 0 ? 1 : -1) * 6;
+  const curve = new Phaser.Curves.CubicBezier(
+    new Phaser.Math.Vector2(from.x, from.y),
+    new Phaser.Math.Vector2(from.x + twist, from.y + dy * 0.45),
+    new Phaser.Math.Vector2(to.x - twist - dx * 0.1, to.y - dy * 0.4),
+    new Phaser.Math.Vector2(to.x, to.y),
+  );
+  const points = curve.getPoints(20).map((p) => ({ x: p.x, y: p.y }));
+  g.lineStyle(width + 1.6, 0x12060a, 0.7 * alpha);
+  strokeLine(g, points);
+  g.lineStyle(width, color, alpha);
+  strokeLine(g, points);
+  // Offshoots: little tendrils with a bud at the tip.
+  for (const at of [0.35 + variant * 0.04, 0.62 - variant * 0.03]) {
+    const base = along(points, at);
+    const side = (at < 0.5 ? -1 : 1) * (variant % 2 === 0 ? 1 : -1);
+    const tip = { x: base.x + side * (7 + variant), y: base.y - 5 };
+    g.lineStyle(Math.max(0.8, width * 0.45), color, alpha * 0.8);
+    g.lineBetween(base.x, base.y, tip.x, tip.y);
+    g.fillStyle(color, alpha * 0.9);
+    g.fillCircle(tip.x, tip.y, Math.max(1.3, width * 0.7));
+  }
+  return points;
+}
+
+/** A wave of sound running down from one verse to the next. Returns its points. */
+function wave(g: Phaser.GameObjects.Graphics, x: number, top: number, bottom: number, amplitude: number, width: number, color: number, alpha: number, phase: number): Point[] {
+  const points: Point[] = [];
+  const steps = 24;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const y = top + (bottom - top) * t;
+    // Still at both ends (it leaves one verse and arrives at the next), widest in the middle.
+    const swell = Math.sin(Math.PI * t);
+    points.push({ x: x + Math.sin(t * Math.PI * 4 + phase) * amplitude * swell, y });
+  }
+  g.lineStyle(width + 1.4, 0x07050e, 0.6 * alpha);
+  strokeLine(g, points);
+  g.lineStyle(width, color, alpha);
+  strokeLine(g, points);
+  return points;
 }
 
 /** A curved sinew from one point up to another. */

@@ -228,3 +228,115 @@ A tiny node for a skill tree, seen straight on, no ground, no cast shadow, on a 
 [blok pieczęci]
 A small round button seal, on a 1024 by 1024 canvas. The glyph fills about half of the disc and joins both trees: on the left half a single scaled hydra neck rising, on the right half a curl of serpent coil with a sound ripple above it, meeting at the bottom in one shared root. Bold and simple, readable at 20 by 20 pixels (not a plain spiral: the Meditate seal has the spiral).
 ```
+
+## Ikony talentów i obrazy gałęzi (2026-12-28)
+
+Piotr: ikony wszystkich talentów są takie same, trudno je odróżnić; podobają mu się ekrany talentów z World of Warcraft, gdzie każdy talent ma własną ikonkę, a gałąź ma duży obraz. Gra ma już na to miejsce (klucze dopiszę do `src/assets/manifest.json`, gdy przyjdą pliki):
+
+- **ikona talentu** `talent_<id>` (32×32 w grze, plik 64×64): zastępuje kokon albo krążek w węźle; gra ją przyciemnia według stanu (twoje / do wzięcia / później / zamknięte), więc rysujemy jeden jasny wariant;
+- **obraz gałęzi** `talent_branch_<id>` (196×84 w grze): duży obraz na górze panelu po prawej, gdy wybierzesz talent z tej gałęzi, jak karty specjalizacji w WoW.
+
+Dopóki obrazków nie ma, gra pokazuje to, co teraz.
+
+**Kolejność:** 1) arkusz Body, 2) Hide, 3) Maw, 4) Stillness, 5) Hearing, 6) Voice, 7) Dissonance, potem 8) siedem obrazów gałęzi. Jedna rozmowa (żeby styl był wspólny), jeden prompt na wiadomość. Do pierwszej wiadomości dołącz `ui_talent_node_flesh.png` i `ui_talent_node_song.png` z `art/raw/v2/` jako wzór ramek. Arkusze wrzuć do `art/raw/v2/` pod nazwami z nagłówków; potnę je na pojedyncze ikony.
+
+Wspólny blok ikon (zamiast `[blok ikon]`):
+
+```text
+A sheet of skill-tree icons for a dark fantasy game, seen straight on, flat front view, no perspective, no ground and no cast shadow; ignore the camera angle of the style block. Every icon is a separate square tile of the same size with an even margin of flat magenta between tiles and round the edge, arranged in the grid described below, in the order given (left to right, then top to bottom). Inside each frame one bold, simple subject, big and centred, readable at 32 by 32 pixels: strong silhouette, 4 to 6 tones, a rim light from the upper left. No text, no letters, no numbers. The world: a hydra from an underground swamp; the great Serpent whose song she hears is never shown with a head.
+```
+
+Ramka Flesh (wklej do arkuszy 1–3): `Each icon sits in a rounded-square frame of overlapping bronze-green scales (#3a2a14 to #6b5a24) with a thin rim of old gold; inside, wet crimson flesh (#2a0b12 to #8a2a3a) as the background, the subject in bone, pale scale-green and blood tones.`
+
+Ramka Song (wklej do arkuszy 4–6): `Each icon is a round medallion: a rim of old hammered gold with a tiny stepped meander, an enamel of deep violet (#1d1533) inside, the subject drawn in glowing lavender (#c9b8ff) and pale gold light, like a glyph that is also a small painting.`
+
+Ramka Dissonance (wklej do arkusza 7): `Each icon is a round medallion like the song ones but cracked: a rim of dark green stone with a thin gold edge, split by a lightning-like crack lit sickly green (#9fe6c0); inside, green-black (#0f1f18) with the subject in pale poisonous green light.`
+
+### 1. `talent_sheet_body.png` (2 kolumny × 3 rzędy, płótno 1024×1536)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Flesh]
+Row 1: Long-bodied (an absurdly long scaled body looping in from one side of the frame and out of the other, more of it than seems possible); Eel-Spined (a spine rippling like an eel's through dark water).
+Row 2: Root-Slither (a scaled body sliding between gnarled roots, eyes shut in concentration); Salt-Crusted Belly (a belly plated with white salt crystals, sliding like a sledge on a salt pan).
+Row 3: Burrower (a clawed snout bursting through a cracked rock wall, rubble flying); Coiled Spring (a body coiled tight like a steel spring, slightly plump).
+```
+
+### 2. `talent_sheet_hide.png` (2 × 3, 1024×1536)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Flesh]
+Row 1: Thick Hide (thick, cracked, leathery hide like an old boot left in the rain, a broken arrow bouncing off it); Slow Blood (a single dark, heavy drop of blood that has not finished falling).
+Row 2: Bog-scented (a reptile eye peering out of swamp reeds, wavy lines of smell rising); Mud-Mimic (a mound of swamp mud shaped like a crouching hydra, only two eyes showing).
+Row 3: Chrysalis (a split leathery cocoon, a small hydra head peeking out, cross); Scar Tissue (a cauterised neck stump ringed with ridged, shiny scars).
+```
+
+### 3. `talent_sheet_maw.png` (2 × 3, 1024×1536)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Flesh]
+Row 1: Many-mouthed (a crowded bunch of small hydra heads on thin necks, all talking); Thick-necked (two short, enormously thick muscular necks, smug heads).
+Row 2: Quick Regrowth (a fresh glistening head sprouting from a stump); Grafting (a mismatched head stitched onto a neck with coarse sinew stitches, looking opinionated).
+Row 3: Devourer (wide-open jaws full of teeth with bones tumbling in); Adaptive Strain (one big scale with a crossbow bolt stuck in it, the scale grown thicker round the wound).
+```
+
+### 4. `talent_sheet_stillness.png` (2 × 2, 1024×1024)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Song]
+Row 1: Still Water (perfectly calm water with a single ring spreading); Deep Breath (a coiled body seen from above, swelling with one slow breath, breath lines rising).
+Row 2: Coiled Sleep (a serpent body coiled asleep in a tight spiral, a few drifting sleepy motes of light); Bliss (a coil wrapped in a halo of soft light, as if the song were finally in tune).
+```
+
+### 5. `talent_sheet_hearing.png` (2 × 2, 1024×1024)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Song]
+Row 1: Ear to the Stone (a hydra head pressed sideways against a rock wall, rings of sound in the stone); Song Lines (glowing threads of light running through layers of rock).
+Row 2: Seeing Sound (an eye among mushroom caps, ripples of sound visible in the air); The Hushed Measure (a carved stone tablet of stepped Hushed notation, one line of it lit as if being read).
+```
+
+### 6. `talent_sheet_voice.png` (2 × 2, 1024×1024)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Song]
+Row 1: Hum (a closed reptile mouth with a soft ripple of sound leaving it); Lullaby (an Order of Eternal Fire helmet lying on its side, a crescent moon above, peaceful).
+Row 2: Counter-melody (two waves of sound twined together, a calm one smoothing a jagged one); The Serpent Answers (stone stairs going down into a glowing spiral of light; no serpent head).
+```
+
+### 7. `talent_sheet_dissonance.png` (3 × 1, 1536×640)
+
+```text
+[stały blok stylu v2]
+[blok ikon]
+[ramka Dissonance]
+In one row: The Other Hum (an eye whose iris is fractured into green shards); Many Choirs (a ring of many small open mouths, all singing different notes); Open Ear (an ear grown out of pale mycelium threads).
+```
+
+### 8. Obrazy gałęzi `talent_branch_<id>.png` (196×84 w grze, płótno 1536×658, bez magenty)
+
+Siedem obrazów, każdy w osobnej wiadomości. Wspólny początek:
+
+```text
+[stały blok stylu v2]
+A wide painted banner for a skill branch, 1536 by 658, filling the whole canvas edge to edge (no magenta, no frame, no text). Dramatic, atmospheric, like the specialisation cards of a big fantasy game, but in this game's pixel-painted style and palette. The subject fills the middle; the edges fall off into darkness so the game can frame it.
+```
+
+- `talent_branch_body.png`: `The hydra's long body pouring through a winding tunnel, coils everywhere, roots and rock giving way.`
+- `talent_branch_hide.png`: `The hydra half sunk in the swamp, hide scarred and crusted, crossbow bolts sticking out of it harmlessly, a split cocoon nearby.`
+- `talent_branch_maw.png`: `Many hydra heads rising together out of the dark, jaws open, one fresh head still glistening.`
+- `talent_branch_stillness.png`: `The hydra coiled in meditation on still black water, a soft violet spiral of light above her, everything quiet.`
+- `talent_branch_hearing.png`: `The hydra with one head pressed to a cave wall, glowing threads of song running through the rock towards her.`
+- `talent_branch_voice.png`: `The hydra humming in a dark cavern, rings of lavender sound spreading, Order soldiers in the distance lying down asleep.`
+- `talent_branch_dissonance.png`: `A mycelium cavern glowing sickly green, threads of fungus everywhere, the hydra listening with a strained look; the light is a little wrong.`

@@ -102,5 +102,12 @@
   "site_undertow": "map_place_undertow",
   "Święty Górnik z Solnego Kryształu": "map_landmark_saltMines",
   "Święty Saltu nad Drogą Kopalnianą": "discovery_saltMines",
-  "ui_talents_flesh_original": null
+  "ui_talents_flesh_original": null,
+  "talent_sheet_body": null,
+  "talent_sheet_hide": null,
+  "talent_sheet_maw": null,
+  "talent_sheet_stillness": null,
+  "talent_sheet_hearing": null,
+  "talent_sheet_voice": null,
+  "talent_sheet_dissonance": null
 }
