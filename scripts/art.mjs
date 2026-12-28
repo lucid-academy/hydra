@@ -7,6 +7,7 @@
 // so the importer and loader share the zoom-aware densities in src/assets/density.ts. With art/palette.json
 // ({"colors": ["#rrggbb", ...]}) colours are matched to it.
 // A picture uploaded under another name is listed in art/aliases.json ({"file name": "manifest key"}).
+// For a grid of icons the alias is an array of rows of keys. Pass one icon key or the whole sheet's name.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, parse, relative, resolve } from 'node:path';
 import sharp from 'sharp';
@@ -38,17 +39,24 @@ function listPictures(dir) {
 
 // Pictures grouped by key; frames of one animation go together, in order.
 const groups = new Map();
+function addSource(key, source) {
+  const list = groups.get(key) ?? [];
+  list.push(source);
+  groups.set(key, list);
+}
 for (const name of existsSync(RAW) ? listPictures(RAW) : []) {
   if (!PICTURE.test(name)) continue;
   const base = parse(name).name;
   const frame = /^(.+)_frame(\d+)$/.exec(base);
   const own = frame ? frame[1] : base;
   // null in aliases.json marks a spare picture (a second attempt Piotr kept): left where it is, not imported.
-  if (aliases[own] === null) continue;
-  const key = typeof aliases[own] === 'string' ? aliases[own] : own;
-  const list = groups.get(key) ?? [];
-  list.push({ name, order: frame ? Number(frame[2]) : 0 });
-  groups.set(key, list);
+  const alias = aliases[own];
+  if (alias === null) continue;
+  if (Array.isArray(alias)) {
+    alias.forEach((row, y) => row.forEach((key, x) => {
+      addSource(key, { name, order: 0, sheet: own, cell: { x, y, cols: row.length, rows: alias.length } });
+    }));
+  } else addSource(alias ?? own, { name, order: frame ? Number(frame[2]) : 0 });
 }
 
 let failed = 0;
@@ -59,7 +67,7 @@ const hdEntries = Object.fromEntries(
   Object.entries(manifest.images).map(([key, entry]) => [key, { ...entry, width: entry.width * artDensity(key), height: entry.height * artDensity(key) }]),
 );
 for (const [key, files] of groups) {
-  if (wanted.length > 0 && !wanted.includes(key)) continue;
+  if (wanted.length > 0 && !wanted.includes(key) && !files.some((f) => wanted.includes(f.sheet))) continue;
   if (key.startsWith('key_art')) {
     console.log(`- ${key}: the cover, used for the palette, not imported`);
     continue;
@@ -78,7 +86,7 @@ for (const [key, files] of groups) {
   if (key.startsWith('codex_')) continue;
   try {
     files.sort((a, b) => a.order - b.order);
-    const sources = await Promise.all(files.map((f) => read(join(RAW, f.name))));
+    const sources = await Promise.all(files.map((f) => read(join(RAW, f.name), f.cell)));
     const result = art.importArt(sources, key, hdEntries, palette);
     for (const { key: outKey, picture, frames } of result.images) {
       const file = `images/${outKey}.png`;
@@ -122,7 +130,16 @@ async function save(picture, path) {
     .toFile(path);
 }
 
-async function read(path) {
-  const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function read(path, cell) {
+  const source = sharp(path);
+  if (cell) {
+    // Cut through the magenta gutters. Round the boundaries, so odd sizes never lose a pixel.
+    const { width, height } = await source.metadata();
+    const { x, y, cols, rows } = cell;
+    const left = Math.round(x * width / cols);
+    const top = Math.round(y * height / rows);
+    source.extract({ left, top, width: Math.round((x + 1) * width / cols) - left, height: Math.round((y + 1) * height / rows) - top });
+  }
+  const { data, info } = await source.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { width: info.width, height: info.height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length) };
 }

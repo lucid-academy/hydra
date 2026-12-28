@@ -760,6 +760,26 @@ The [new codex originals](../art/raw/v2/depths/) use the same ink-preserving imp
 
 The [steam corrections](../art/archive/2026-12-27-life-steam/) preserve the original frame sizes. The sulfur vents and the second Ash Veins prop now have their vapour drawn by `depthMotion.ts`. The Hushed engine emits only sound rings and light. The other seven props are unchanged.
 
+## The surface and the assault (Life, pack 3)
+
+All 18 [originals](../art/raw/v2/life/) pass through `npm run art`. The two [earlier castles](../art/archive/2026-12-28-surface/) include their raw and shipped versions. The [surface gallery](../public/gallery/) links to the discovery, castle at night and cathedral battle.
+
+| Key | Units | Pixels per frame | Frames | Placement |
+|---|---|---|---|---|
+| `texture_rock_surface`, `texture_ground_castleYard_ground`, `texture_rock_castleYard`, `texture_ground_cathedral_ground`, `texture_rock_cathedral` | 96×67 | 192×134 | 1 | repeating terrain |
+| `texture_wall_surface` | 96×32 | 192×64 | 1 | repeating limestone face |
+| `map_props_surface` | 24×28 | 144×168 | 8 | bottom centre |
+| `map_patches_surface` | 40×20 | 240×120 | 6 | centre |
+| `map_clump_surface_orchard`, `map_clump_surface_burnedFarm`, `map_clump_surface_standingStones` | 64×56 | 256×224 | 1 | bottom centre |
+| `map_landmark_surface` | 88×96 | 352×384 | 1 | bottom centre |
+| `discovery_surface` | 640×360 | 1280×720 | 1 | full screen |
+| `map_castle`, `map_castle_open` | 56×52 | 224×208 | 1 | gate at bottom centre |
+| `battle_enemy_grandMaster` | 30×44 | 60×88 | 1 | feet, facing right |
+| `battle_eternal_flame` | 40×56 | 80×112 | 1 | pedestal base |
+| `dialogue_grandMaster` | 192×220 | 384×440 | 1 | dialogue portrait |
+
+The scenery planner reserves dry fields and hills for the new pictures. The Charred Oak appears once, with no interaction. The lantern in frame 3 lights up only at night. Frames 4 and 7 (broken cart and beehives) are rare. The settlement, shrine, passage and castle hexes and any lanes stay clear, including the sides of a clump.
+
 ## The talent trees (GAME_DESIGN.md §12.1, 2026-12-23)
 
 Astra's art since 2026-12-23 (prompts v2 in `docs/ART_PROMPTS_UI.md`); without a file `src/ui/TalentScreen.ts` paints its own. The node positions in `TalentScreen.ts` (FLESH, SONG) are fitted to these two pictures: a new background needs them moved. The Flesh original had dark crimson corners instead of magenta; `art/raw/v2/ui_talents_flesh.png` is a copy with the corners keyed, the untouched file is `ui_talents_flesh_original.png`.
@@ -774,3 +794,7 @@ Astra's art since 2026-12-23 (prompts v2 in `docs/ART_PROMPTS_UI.md`); without a
 | `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta |
 | `talent_<id>` (33: every form and verse) | 32×32 | 64×64 | centre | 1 | magenta; from sheets `talent_sheet_*.png`, prompts in `docs/ART_PROMPTS_UI.md` |
 | `talent_branch_<id>` (body, hide, maw, stillness, hearing, voice, dissonance) | 196×84 | 392×168 | top left of the side panel | 1 | opaque |
+
+The [December 28 brief](ART_PROMPTS_UI.md) supplies the order of the icons. Keep each untouched sheet in `art/raw/v2/`. Its grid in [aliases.json](../art/aliases.json) names the individual manifest keys, left to right and top to bottom. Flesh sheets have two columns and three rows, Song sheets have two of each and Dissonance has a single row of three. The importer splits the sheet at the magenta gutters before removing the background. The seven paintings fill their whole frame.
+
+Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_longBodied` for a single icon, or `npm run art -- talent_branch_body` for the painting. Archive existing artwork before a replacement. The 32-unit icons keep the original cocoon, disc and star as fallbacks. Select a node in `?scene=map&seed=123&talents=flesh` or `?scene=map&seed=123&talents=song` to see its branch painting.

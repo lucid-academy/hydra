@@ -1,4 +1,4 @@
-// Where the scenery of the underground map stands (GAME_DESIGN.md §13): props, flat patches and big clumps, laid out
+// Where the scenery of the map stands (GAME_DESIGN.md §13): props, flat patches and big clumps, laid out
 // once per map from the map and its seed. Plain TypeScript, no Phaser, so it can be tested (tests/sceneryPlan.test.ts).
 //
 // Piotr's note of 2026-12-22: pictures were too big, scattered evenly like confetti, or repeated like a copy-paste.
@@ -57,6 +57,8 @@ export interface SceneryKit {
   props: PropKind[];
   patches: PatchKind[];
   clumps: ClumpKind[];
+  /** One purely scenic landmark on the surface. Underground landmarks are interactive objects. */
+  landmark?: string;
   unit: number;
   /** Props that look good together (biomes.json propCombos): the first leads a group, the others go round it. */
   combos?: PropKind[][];
@@ -129,7 +131,9 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
   const combos = (s?.propCombos ?? [])
     .map((numbers) => numbers.map((n) => props.find((k) => k.frame === n - 1)).filter((k): k is PropKind => k !== undefined && k.role !== 'story'))
     .filter((combo) => combo.length >= 2);
-  return { props, patches, clumps, unit, combos };
+  const landmark = `map_landmark_${biome}`;
+  return { props, patches, clumps, unit, combos,
+    ...(biome === data.biomes.surfaceBiome && frames(landmark) > 0 ? { landmark } : {}) };
 }
 
 type Range = readonly [number, number];
@@ -223,8 +227,32 @@ function inRange(rng: Rng, [from, to]: Range): number {
   return from + (to - from) * rng.next();
 }
 
+/** Fields have no chambers. Group nearby fields into districts to give the rare
+ * pictures and patches the same breathing room as in an underground chamber.
+ * The existing renderer still tends the forests and the river's reeds. */
+export function planSurfaceScenery(tiles: ReadonlyMap<string, Tile>, seed: number, kit: SceneryKit, layout: SceneryLayout): SceneryPlan {
+  const districts = new Map<string, { hexes: Hex[] }>();
+  const blocked = new Set<string>();
+  const span = layout.clumps.spacing;
+  for (const [key, tile] of tiles) {
+    if (tile.terrain !== 'field' && tile.terrain !== 'hill') {
+      blocked.add(key);
+      continue;
+    }
+    const { x, y } = flat(tile.hex);
+    const id = `${Math.floor(x / span)},${Math.floor(y / span)}`;
+    const district = districts.get(id) ?? { hexes: [] };
+    district.hexes.push(tile.hex);
+    districts.set(id, district);
+  }
+  // Without a props sheet, leave the original single decorations to MapScene.
+  const fields = { ...kit, props: kit.props.filter(p => p.frame !== undefined) };
+  const chambers = [...districts.values()].sort((a, b) => b.hexes.length - a.hexes.length);
+  return planScenery({ tiles, chambers, lair: null }, seed ^ 0x6d3e, () => fields, layout, blocked);
+}
+
 /**
- * Lays out the scenery of an underground map. The same map and seed always give the same layout.
+ * Lays out the scenery of a map. The same map and seed always give the same layout.
  * `blocked`: hexes that must stay clear besides those with a thing or a fast lane (e.g. a current's way).
  */
 export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string) => SceneryKit, layout: SceneryLayout, blocked: ReadonlySet<string> = new Set()): SceneryPlan {
@@ -288,18 +316,29 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
     });
   };
 
-  // 1. Big clumps, against the back wall of a chamber, in its lush part.
+  // 1. Big clumps against a back wall, or in a clear stretch of countryside.
   const clumps: ScenePiece[] = [];
   const covered = new Set<string>();
+  const footprint = (h: Hex) => [h, hex(h.q - 1, h.r), hex(h.q + 1, h.r)];
   const lairTiles = rest.filter((t) => t.region === 'lair').map((t) => t.hex);
   for (const hexes of [...map.chambers.map((c) => c.hexes), lairTiles]) {
     const count = hexes.length >= layout.clumps.twoFrom ? 2 : hexes.length >= layout.clumps.oneFrom ? 1 : 0;
     for (let n = 0; n < count; n++) {
       const spots = hexes.filter((h) => {
         const t = tileAt(h);
-        if (!t || !free(t) || !lush.has(hexKey(h)) || covered.has(hexKey(h)) || nearThing(h, 2) || !wallBehind(h)) return false;
+        if (!t || !free(t) || !lush.has(hexKey(h)) || covered.has(hexKey(h)) || nearThing(h, 2)) return false;
+        const kit = kitOf(t.biome);
+        if (t.region === 'surface') {
+          // One scene per district. Keep both wings off roads, woods and the river too.
+          if (n > 0 || !footprint(h).every(m => {
+            const neighbour = tileAt(m);
+            return neighbour && free(neighbour);
+          })) return false;
+          if (clumps.some(c => hexDistance(c.hex, h) < layout.groupSpacing)) return false;
+          if (kit.landmark && clumps.length === 0) return true;
+        } else if (!wallBehind(h)) return false;
         if (map.lair !== null && hexDistance(h, map.lair) < layout.clumps.awayFromLair) return false;
-        return kitOf(t.biome).clumps.some((c) => c.wet || !wet(t)) && hexNeighbors(h).every((m) => !covered.has(hexKey(m)));
+        return kit.clumps.some((c) => c.wet || !wet(t)) && hexNeighbors(h).every((m) => !covered.has(hexKey(m)));
       });
       if (spots.length === 0) break;
       const anchor = rng.pick(spots);
@@ -310,9 +349,10 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       const fitting = kit.clumps.filter((c) => (wet(tile) ? c.wet : !c.wet || shore));
       const pool = fitting.length > 0 ? fitting : kit.clumps.filter((c) => c.wet || !wet(tile));
       const fresh = pool.filter((c) => !nearCopy(c.image, anchor, layout.clumps.spacing));
-      if (fresh.length === 0) continue;
-      const choice = rng.pick(fresh);
-      const covers = [anchor, hex(anchor.q - 1, anchor.r), hex(anchor.q + 1, anchor.r)].filter(open);
+      const landmark = kit.landmark && clumps.length === 0 ? { image: kit.landmark, size: 1 } : null;
+      if (!landmark && fresh.length === 0) continue;
+      const choice = landmark ?? rng.pick(fresh);
+      const covers = footprint(anchor).filter(open);
       // A narrow ledge gets a smaller clump, so it never hangs over the facing cliff.
       const [from, to] = layout.scale.clump;
       const scale = (from + ((to - from) * (covers.length - 1)) / 2 + (rng.next() - 0.5) * 0.04) * (choice.size ?? 1);
@@ -400,7 +440,8 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       const side = rng.chance(0.5) ? 0 : 1;
       // The middle and the members along its wall or shore are thick (the leader's kind, a second kind, a filler);
       // the far members thin out to a second kind and a filler, so the group fades into the bare ground.
-      const core = i === 0 || (i <= 3 && (along?.(h) ?? i <= 2));
+      // One lamp or haystack per group, with smaller details leading away from it.
+      const core = i === 0 || (tile.region !== 'surface' && i <= 3 && (along?.(h) ?? i <= 2));
       if (core) {
         const leader = fits(lead, tile) ? lead : pick(kit.props.filter((k) => k.role === lead.role));
         if (leader) list.push({ kind: leader, slot: i === 0 ? LEAD_SLOT : SLOTS[side]!, shrink: i === 0 ? 1 : 0.88 });
@@ -459,7 +500,7 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       putPatch(t.hex, kind);
     }
     const zoneIndex = zones.indexOf(zone);
-    const lushHere = zone.filter((t) => lush.has(hexKey(t.hex)) && piecesOn(t.hex) === 0);
+    const lushHere = zone.filter((t) => lush.has(hexKey(t.hex)) && piecesOn(t.hex) === 0 && (t.region !== 'surface' || !covered.has(hexKey(t.hex))));
     if (lushHere.length === 0 || storyPatchUsed.has(zoneIndex) || !rng.chance(layout.storyChance)) continue;
     const t = rng.pick(lushHere);
     const stories = kitOf(t.biome).patches.filter((p) => p.story && (wet(t) ? p.onWater : p.onLand) && !nearCopy(nameOf(p.image, p.frame), t.hex, layout.storySpacing));

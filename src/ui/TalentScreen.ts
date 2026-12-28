@@ -47,6 +47,7 @@ const SONG = {
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 /** The branch painting at the top of the side panel (its width is the panel's). */
 const BRANCH_ART_HEIGHT = 84;
+const ICON_RADIUS = 16;
 /** Words over painted art get a dark edge so they stay readable. */
 const EDGE = { flesh: { stroke: '#12050a', strokeThickness: 3 }, song: { stroke: '#07050e', strokeThickness: 3 } } as const;
 const COLORS = {
@@ -61,6 +62,12 @@ const COLORS = {
  * the lair, or a meditation deeper down. closed: shut for this life, or the one below it comes first.
  */
 type NodeState = 'owned' | 'ready' | 'later' | 'closed';
+
+/** Leave enough contrast to recognise the illustration even on a locked tier. */
+function shadeIcon(image: Phaser.GameObjects.Image, state: NodeState, flesh: boolean): void {
+  if (state === 'later') image.setTint(flesh ? 0xdec7c2 : 0xccc6e0);
+  if (state === 'closed') image.setTint(flesh ? 0x947d80 : 0x847d99).setAlpha(0.9);
+}
 /** The tree area of the art, dimmed a little so nodes and words stand out of the painting. */
 /** right: where each picture's reading slab begins. */
 const TREE_SHADE = { left: 10, top: 22, right: { flesh: 398, song: 392 }, bottom: 316, alpha: 0.38 } as const;
@@ -173,14 +180,14 @@ export class TalentScreen {
     data.talents.flesh.tierCosts.forEach((cost, t) => {
       const y = FLESH.tiers[t];
       if (y === undefined) return;
-      this.tag(PANEL.left + FLESH.tierLabelX, PANEL.top + y - 6, fillText(words['tierLabel']!, { n: ROMAN[t] ?? t + 1 }), { fontFamily: FONT.title, fontSize: '11px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0.5, false);
-      this.tag(PANEL.left + FLESH.tierLabelX, PANEL.top + y + 7, fillText(words['tierCost']!, { cost }), { fontFamily: FONT.text, fontSize: '9px', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0.5, false);
+      this.tag(PANEL.left + FLESH.tierLabelX, PANEL.top + y - 8, fillText(words['tierLabel']!, { n: ROMAN[t] ?? t + 1 }), { fontFamily: FONT.title, fontSize: '11px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0.5, false);
+      this.tag(PANEL.left + FLESH.tierLabelX, PANEL.top + y + 8, fillText(words['tierCost']!, { cost }), { fontFamily: FONT.text, fontSize: '9px', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0.5, false);
     });
 
     data.talents.flesh.branches.forEach((branch, b) => {
       const cx = PANEL.left + (FLESH.columns[b] ?? FLESH.columns[0] + b * 104);
       this.tag(cx, PANEL.top + FLESH.nameY, branch.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '13px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0, false);
-      this.tag(cx, PANEL.top + FLESH.nameY + 15, branch.about, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0, false);
+      this.tag(cx, PANEL.top + FLESH.nameY + 18, branch.about, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0, false);
       const tiers = branch.tiers.map((pair, t) => ({ pair, y: PANEL.top + (FLESH.tiers[t] ?? FLESH.tiers[FLESH.tiers.length - 1]! - 66 * (t - FLESH.tiers.length + 1)), states: pair.map((id) => this.formState(id)) }));
       // Veins grow from the form she took on one tier (or from the neck, if none yet) up to both forms of the next:
       // fat and pulsing with blood where the body has already grown that way, pink and throbbing where it can grow
@@ -250,14 +257,13 @@ export class TalentScreen {
 
   private fleshBlob(formId: string, x: number, y: number, state: NodeState): void {
     const { scene } = this;
-    const r = FLESH.blob;
+    const icon = hasArt(scene, `talent_${formId}`);
+    const r = icon ? ICON_RADIUS : FLESH.blob;
     if (state === 'owned' || state === 'ready') this.add(scene.add.ellipse(x, y, r * 2.8, r * 2.4, state === 'owned' ? 0xffc070 : COLORS.flesh.accentHex, state === 'owned' ? 0.3 : 0.22));
     let blob: Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse;
-    if (hasArt(scene, `talent_${formId}`)) {
-      // The form's own icon (Astra), tinted by state like the cocoons.
+    if (icon) {
       blob = this.add(scene.add.image(x, y, `talent_${formId}`).setDisplaySize(r * 2, r * 2));
-      if (state === 'later') blob.setTint(0x9a8484);
-      if (state === 'closed') blob.setTint(0x403236).setAlpha(0.7);
+      shadeIcon(blob, state, true);
     } else if (hasArt(scene, 'ui_talent_node_flesh')) {
       // Astra's cocoon: full colour once grown or when it can be grown now, darker for later, grey when shut.
       blob = this.add(scene.add.image(x, y, 'ui_talent_node_flesh').setDisplaySize(r * 2, r * 1.75));
@@ -269,8 +275,17 @@ export class TalentScreen {
     }
     // A scar across a shut form; a gold ring round a grown one.
     if (state === 'closed') this.add(scene.add.rectangle(x, y, r * 1.8, 1.4, 0x1a0a0e).setAngle(-28));
-    if (state === 'owned') this.add(scene.add.ellipse(x, y, r * 2.3, r * 2.05).setStrokeStyle(1.2, 0xffe0a0, 0.95));
-    if (this.selected === formId) this.add(scene.add.ellipse(x, y, r * 2.7, r * 2.4).setStrokeStyle(1.4, 0xfff0c0));
+    if (icon) {
+      const selected = this.selected === formId;
+      if (selected || state === 'owned') {
+        const edge = r + (selected ? 1.5 : 0.5);
+        this.add(scene.add.graphics()).lineStyle(selected ? 1.5 : 1, selected ? 0xfff0c0 : 0xffd065)
+          .strokeRoundedRect(x - edge, y - edge, edge * 2, edge * 2, 9);
+      }
+    } else {
+      if (state === 'owned') this.add(scene.add.ellipse(x, y, r * 2.3, r * 2.05).setStrokeStyle(1.2, 0xffe0a0, 0.95));
+      if (this.selected === formId) this.add(scene.add.ellipse(x, y, r * 2.7, r * 2.4).setStrokeStyle(1.4, 0xfff0c0));
+    }
     this.add(scene.add.text(x, y + r + 1, this.fitName(mutationName(this.data, formId), FLESH.nameWidth, { fontFamily: FONT.text, fontSize: '8px' }), { fontFamily: FONT.text, fontSize: '8px', color: nameColor(state, COLORS.flesh), align: 'center', wordWrap: { width: FLESH.nameWidth }, lineSpacing: -2 }).setOrigin(0.5, 0));
     blob.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(formId));
   }
@@ -302,7 +317,7 @@ export class TalentScreen {
       g.lineStyle(1, reached ? 0x8a76c8 : 0x2e2650, 0.8).strokeRoundedRect(left, y - 24, right - left, 48, 8);
       const cost = data.talents.song.ringCosts[i] ?? 0;
       this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y - 6, `-${i + 1}`, { fontFamily: FONT.title, fontSize: '15px', color: reached ? '#e3dbff' : '#8f86b0', ...EDGE.song }).setOrigin(0.5));
-      this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y + 9, fillText(words['ringCost']!, { cost }), { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#7d7499', ...EDGE.song }).setOrigin(0.5));
+      this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y + 11, fillText(words['ringCost']!, { cost }), { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#7d7499', ...EDGE.song }).setOrigin(0.5));
     });
 
     data.talents.song.strands.forEach((strand, s) => {
@@ -330,30 +345,29 @@ export class TalentScreen {
     const dx = PANEL.left + SONG.dissonanceX;
     g.fillStyle(0x07050e, 0.82).fillRoundedRect(PANEL.left + SONG.dividerX + 6, PANEL.top + SONG.headY - 14, 392 - SONG.dividerX - 10, 296 - SONG.headY + 14, 8);
     g.lineStyle(1, COLORS.dissonance, 0.35).lineBetween(PANEL.left + SONG.dividerX, PANEL.top + SONG.headY - 8, PANEL.left + SONG.dividerX, PANEL.top + 296);
-    this.add(scene.add.text(dx, PANEL.top + SONG.headY, words['dissonanceTitle']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: '#9fe6c0', ...EDGE.song }).setOrigin(0.5));
+    this.add(scene.add.text(dx, PANEL.top + SONG.headY - 3, words['dissonanceTitle']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: '#9fe6c0', ...EDGE.song }).setOrigin(0.5));
     this.add(scene.add.text(dx, PANEL.top + SONG.headY + 12, words['dissonanceAbout']!, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: '#7fb89a', ...EDGE.song }).setOrigin(0.5));
     data.talents.song.dissonance.verses.forEach((verse, i) => {
       const y = PANEL.top + (SONG.rows[i] ?? SONG.rows[0] + 58 * i);
-      this.songNode(verse.id, verse.name, { x: dx, y: y - 6 }, COLORS.dissonance, this.verseState(verse.id), true);
+      this.songNode(verse.id, verse.name, { x: dx, y: y - 1 }, COLORS.dissonance, this.verseState(verse.id), true);
     });
     this.drawSide();
   }
 
   private songNode(id: string, name: string, at: { x: number; y: number }, tint: number, state: NodeState, dissonant = false): void {
     const { scene } = this;
-    const r = SONG.node;
+    const icon = hasArt(scene, `talent_${id}`);
+    const r = icon ? ICON_RADIUS : SONG.node;
     if (state === 'owned' || state === 'ready') {
       const glow = this.add(scene.add.ellipse(at.x, at.y, r * 3.2, r * 3.2, tint, state === 'owned' ? 0.35 : 0.25));
       scene.tweens.add({ targets: glow, alpha: state === 'owned' ? 0.15 : 0.55, scale: state === 'owned' ? 1 : 1.2, duration: state === 'owned' ? 2200 : 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const key = dissonant ? 'ui_talent_node_dissonance' : 'ui_talent_node_song';
     let node: Phaser.GameObjects.Image | Phaser.GameObjects.Shape;
-    if (hasArt(scene, `talent_${id}`)) {
-      // The verse's own icon (Astra), tinted by state.
-      const size = r * 2 + 2;
+    if (icon) {
+      const size = r * 2;
       node = this.add(scene.add.image(at.x, at.y, `talent_${id}`).setDisplaySize(size, size));
-      if (state === 'later') node.setTint(0x8c86a0);
-      if (state === 'closed') node.setTint(0x34304a).setAlpha(0.75);
+      shadeIcon(node, state, false);
       if (state === 'owned') this.add(scene.add.ellipse(at.x, at.y, size + 4, size + 4).setStrokeStyle(1, 0xffe0a0, 0.9));
     } else if (hasArt(scene, key)) {
       // Astra's disc or cracked star: bright once known or learnable now, dimmer for later, dark when out of reach.
@@ -369,7 +383,8 @@ export class TalentScreen {
         ? this.add(scene.add.star(at.x, at.y, 5, r * 0.55, r * 1.2, state === 'owned' ? tint : 0x0f1f18).setStrokeStyle(1.4, tint, state === 'closed' ? 0.4 : 1))
         : this.add(scene.add.ellipse(at.x, at.y, r * 2, r * 2, state === 'owned' ? tint : 0x1a1426).setStrokeStyle(1.6, tint, state === 'closed' ? 0.35 : 1));
     }
-    if (this.selected === id) this.add(scene.add.ellipse(at.x, at.y, r * 3, r * 3).setStrokeStyle(1.4, 0xfff0c0));
+    const ring = icon ? r * 2 + 4 : r * 3;
+    if (this.selected === id) this.add(scene.add.ellipse(at.x, at.y, ring, ring).setStrokeStyle(1.4, 0xfff0c0));
     this.tag(at.x, at.y + r + 2, this.fitName(name, SONG.nameWidth, { fontFamily: FONT.text, fontSize: '8px' }), { fontFamily: FONT.text, fontSize: '8px', color: dissonant && state !== 'closed' ? '#c9f5dd' : nameColor(state, COLORS.song), align: 'center', wordWrap: { width: SONG.nameWidth }, lineSpacing: -2, ...EDGE.song }, 0.5, 0, false);
     node.setInteractive({ useHandCursor: true }).on('pointerup', () => this.select(id));
   }
@@ -402,8 +417,7 @@ export class TalentScreen {
     if (state === 'ready') this.add(scene.add.ellipse(x, y, 16, 16, accent, 0.35));
     if (hasArt(scene, key)) {
       const mark = this.add(scene.add.image(x, y, key).setDisplaySize(flesh ? 12 : 10, flesh ? 10 : 10));
-      if (state === 'later') mark.setTint(flesh ? 0x9a8484 : 0x8c86a0);
-      if (state === 'closed') mark.setTint(flesh ? 0x403236 : 0x34304a).setAlpha(0.75);
+      shadeIcon(mark, state, flesh);
     } else {
       this.add(scene.add.ellipse(x, y, 10, 10, state === 'owned' ? accent : state === 'closed' ? 0x222222 : 0x444444));
     }
