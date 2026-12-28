@@ -33,7 +33,7 @@
     "wardensKnot": {
       "name": "A Ninefold Knot",
       "origin": "discordant",
-      "fromLevel": 2,
+      "fromLevel": 1,
       "text": "Nine knots in a cord, tied by someone who loved you without ever meeting you. The heads hold it in turns.",
       "effects": { "frayingPercent": -20 }
     },
@@ -92,6 +92,8 @@
     "noRoom": "{name}: she carries all she can. It stays where it lay.",
     "label": "Relics",
     "chance": "({n}%)",
-    "bookTitle": "Relics found"
+    "bookTitle": "Relics found",
+    "bookFound": "{name}: first found by {hydra} of the Line of {lineage}",
+    "bookUnknown": "???  Nobody has found it. Or nobody kept it long enough to say."
   }
 }

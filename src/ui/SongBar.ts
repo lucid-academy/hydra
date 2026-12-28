@@ -1,0 +1,89 @@
+// The song in the heads on the map's screen (GAME_DESIGN.md §10.1, §10.2): the Fraying bar with a notch for each
+// threshold, the Serpent's prophecy for this life, and the relics she carries. Below the top bar, at the left.
+// Hover (or tap) the bar for what it means.
+
+import * as Phaser from 'phaser';
+import type { GameData } from '../data';
+import { carriedTotal, frayingNow, setsComplete } from '../sim/turn';
+import type { RunRules, RunState } from '../sim/turn';
+import { FONT } from './fonts';
+import { alertTrack } from './metalwork';
+import { fillText } from './mutationText';
+
+const BAR = { width: 80, height: 6 } as const;
+const FILL = 0x9b7ee8;
+const FULL = 0xd06cff;
+const NOTCH = 0xe8d9ff;
+const WORDS = '#c9b8ff';
+const DONE = '#f3d58e';
+
+export class SongBar {
+  private readonly fill: Phaser.GameObjects.Rectangle;
+  private readonly value: Phaser.GameObjects.Text;
+  private readonly prophecy: Phaser.GameObjects.Text;
+  private readonly relics: Phaser.GameObjects.Text;
+  private readonly hint: Phaser.GameObjects.Text;
+  private hintText = '';
+
+  constructor(
+    scene: Phaser.Scene,
+    private readonly data: GameData,
+    private readonly rules: RunRules,
+    /** Upper left corner of the group, on the 640×360 screen. */
+    private readonly left: number,
+    private readonly top: number,
+  ) {
+    const mono = { fontFamily: FONT.text, fontSize: '9px' };
+    const label = scene.add.text(left, top, data.madness.texts['bar']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '9px', color: WORDS });
+    const barX = left + label.width + 4;
+    alertTrack(scene, BAR.width, BAR.height).setPosition(barX + BAR.width / 2, top + 6);
+    this.fill = scene.add.rectangle(barX + 1, top + 4, 0, BAR.height - 2, FILL).setOrigin(0, 0);
+    const { max, thresholds } = rules.madness;
+    for (const t of thresholds) scene.add.rectangle(barX + Math.round((BAR.width - 1) * (t / max)), top + 2, 0.8, BAR.height + 2, NOTCH, 0.7).setOrigin(0.5, 0);
+    this.value = scene.add.text(barX + BAR.width + 4, top, '', { ...mono, color: WORDS });
+    const zone = scene.add.zone(left, top - 1, barX + BAR.width + 24 - left, 13).setOrigin(0, 0).setInteractive();
+    this.hint = scene.add
+      .text(left, top + 14, '', { ...mono, color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 }, wordWrap: { width: 220 } })
+      .setDepth(50)
+      .setVisible(false);
+    zone.on('pointerover', () => this.hint.setText(this.hintText).setVisible(true));
+    zone.on('pointerout', () => this.hint.setVisible(false));
+    zone.on('pointerup', () => this.hint.setText(this.hintText).setVisible(!this.hint.visible));
+    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 260 } };
+    this.prophecy = scene.add.text(left, top + 13, '', { ...band, color: WORDS });
+    this.relics = scene.add.text(left, top + 26, '', { ...band, color: '#e0c890' });
+  }
+
+  show(state: RunState): void {
+    const { madness, relics, prophecies } = this.data;
+    const { max, thresholds } = this.rules.madness;
+    const n = frayingNow(state);
+    const share = Math.min(1, n / max);
+    this.fill.setSize(Math.round((BAR.width - 2) * share), BAR.height - 2).setFillStyle(n >= max ? FULL : FILL);
+    this.value.setText(String(Math.floor(n)));
+    const next = thresholds.find((t) => t > n);
+    this.hintText = fillText(next !== undefined ? madness.texts['barHint']! : madness.texts['barHintNoNext']!, { n: Math.floor(n), max, next: next ?? max });
+
+    const p = state.prophecy;
+    const words = p ? prophecies.prophecies[p.id]?.words : undefined;
+    this.prophecy
+      .setText(words ? `${prophecies.texts['label']}: “${words}”${p!.fulfilled ? ` (${prophecies.texts['done']})` : ''}` : '')
+      .setColor(p?.fulfilled ? DONE : WORDS)
+      .setVisible(words !== undefined);
+
+    const carried = state.hydra.relics ?? [];
+    const names = [
+      ...carried.map((id) => relics.relics[id]?.name ?? id),
+      ...setsComplete(state.hydra, this.rules).map((id) => `[${relics.sets[id]?.name ?? id}]`),
+    ];
+    this.relics
+      .setText(names.length > 0 ? `${relics.texts['label']} ${carried.length}/${relics.carryAtOnce}: ${names.join(' · ')}` : '')
+      .setY(this.prophecy.visible ? this.prophecy.y + this.prophecy.height + 1 : this.prophecy.y)
+      .setVisible(names.length > 0);
+  }
+
+  /** Does she see an event's chances (a relic shows them)? */
+  showsChances(state: RunState): boolean {
+    return carriedTotal(state.hydra, this.rules, 'showChances') > 0;
+  }
+}

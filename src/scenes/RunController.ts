@@ -7,7 +7,10 @@ import type { Hex } from '../sim/hex';
 import { hex, hexDistance, hexKey, hexNeighbors } from '../sim/hex';
 import { hexesSeenFrom, updateVisibility } from '../sim/map';
 import type { MapObject } from '../sim/map';
+import { Rng } from '../sim/rng';
 import {
+  findRelic,
+  fray,
   acceptBlessing,
   addOrderUnit,
   chooseEventOption,
@@ -216,6 +219,15 @@ export class RunController extends Phaser.Events.EventEmitter {
       this.state.resources.bones = resonance;
     }
     this.emit('changed');
+  }
+
+  /** Test URLs: the Fraying bar this full (obsessions come as thresholds pass), and these relics. */
+  stakesForTest(fraying: number | null, relics: readonly string[]): void {
+    const events: RunEvent[] = [];
+    if (fraying !== null) fray(this.state, this.rules, fraying - talentsOf(this.state).fraying, events, { quiet: true });
+    const rng = new Rng(1);
+    for (const id of relics) if (this.rules.relics.relics[id]) findRelic(this.state, this.rules, id, rng, events);
+    this.publish(events);
   }
 
   /** The Song: a verse. */

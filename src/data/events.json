@@ -51,7 +51,8 @@
           "success": { "text": "Nothing falls. The rock sighs behind you, disappointed." },
           "failure": { "text": "A boulder lands on the body. The heads argue about whose idea it was to hurry.", "bodyHp": -30 }
         },
-        { "text": "Prop it up with muck.", "cost": { "muck": 6 }, "outcome": { "text": "The ceiling settles. From the steady ledge you can see a good way down the tunnels.", "reveal": 5 } }
+        { "text": "Prop it up with muck.", "cost": { "muck": 6 }, "outcome": { "text": "The ceiling settles. From the steady ledge you can see a good way down the tunnels.", "reveal": 5 } },
+        { "text": "Go down with it.", "needsObsession": "drawnBelow", "outcome": { "text": "The head wanted to. The ceiling comes down, the floor goes with it, and for one long moment you are going exactly where it wanted. It is very calm afterwards. The body is not.", "bodyHp": -12, "reveal": 7, "fraying": -3 } }
       ]
     },
     {
@@ -63,11 +64,12 @@
         {
           "text": "Listen with him.",
           "chance": 0.5,
-          "success": { "text": "For a moment the beats line up, and the heads hear something vast breathe in. The tunnels around you feel very clear.", "reveal": 6, "setFlags": ["metDiscordant"] },
-          "failure": { "text": "The wrong beat crawls into every skull at once. The heads spend the rest of the day arguing about rhythm.", "headsHp": -8, "setFlags": ["metDiscordant"] }
+          "success": { "text": "For a moment the beats line up, and the heads hear something vast breathe in. The tunnels around you feel very clear.", "reveal": 6, "fraying": 1, "setFlags": ["metDiscordant"] },
+          "failure": { "text": "The wrong beat crawls into every skull at once. The heads spend the rest of the day arguing about rhythm.", "headsHp": -8, "fraying": 2, "setFlags": ["metDiscordant"] }
         },
         { "text": "Eat him.", "outcome": { "text": "The drum keeps going for a while on its own.", "bones": 3, "setFlags": ["metDiscordant"] } },
         { "text": "Leave him to it.", "outcome": { "text": "Behind you the beat goes on, wrong, and certain of itself.", "setFlags": ["metDiscordant"] } },
+        { "text": "Hum it his way.", "needsObsession": "hums", "outcome": { "text": "The head hums it wrong, exactly as wrong as the drum. The man weeps. 'Finally,' he says, 'someone who hears it properly.' He gives you everything he has. It is mostly drum.", "muck": [4, 7], "fraying": 1, "setFlags": ["metDiscordant"] } },
         {"text": "Hum the beat as it should go.", "needsVerse": "hum", "outcome": {"text": "He stops. He listens. He plays it your way, once, and weeps a little. Then he points down a tunnel nobody told you about.", "reveal": 8, "setFlags": ["metDiscordant"]}}
       ]
     },
@@ -78,7 +80,8 @@
       "text": "Nine unlit candles in a circle around a bowl of fish heads. A note in a shaky hand: 'For the Many-Headed. One candle for each head, when you have nine. We are patient.'",
       "choices": [
         { "text": "Eat the fish heads.", "outcome": { "text": "The heads count the candles, then each other. They arrive at different numbers.", "bodyHp": 15, "moisture": 4 } },
-        { "text": "Leave the offering.", "outcome": { "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } }
+        { "text": "Leave the offering.", "outcome": { "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } },
+        { "text": "Make sure they never light.", "needsObsession": "fearsLight", "outcome": { "text": "Every wick bitten off, every candle eaten, the bowl turned face down. The head sleeps well for the first time in days. Someone will come back and not know what to think.", "alert": -3, "fraying": -2 } }
       ]
     },
     {
@@ -124,7 +127,8 @@
       "text": "An iron box bolted to the rock. On its lid: TITHES FOR THE ETERNAL FLAME. TEN PARTS IN A HUNDRED. RECEIPTS ISSUED.",
       "choices": [
         { "text": "Break it open.", "outcome": { "text": "Inside: a small fortune in muck and a receipt book. The Order will want the book back.", "muck": 12, "alert": 4 } },
-        { "text": "Pay the tithe.", "cost": { "muck": 3 }, "outcome": { "text": "A receipt slides out of a slot. It thanks you for your contribution to the burning of your swamp.", "alert": -6 } }
+        { "text": "Pay the tithe.", "cost": { "muck": 3 }, "outcome": { "text": "A receipt slides out of a slot. It thanks you for your contribution to the burning of your swamp. You keep it. It is very official.", "alert": -6, "relic": "titheReceipt" } },
+        { "text": "Count what is in it.", "needsObsession": "countsThings", "outcome": { "text": "Four hundred and twelve pieces, three buttons and a tooth. The head takes exactly ten parts in a hundred, as stated on the lid. The Order cannot fault the arithmetic.", "muck": 6 } }
       ]
     },
     {
@@ -137,8 +141,8 @@
         {
           "text": "Step into the ring.",
           "chance": 0.5,
-          "success": { "text": "For one long moment the heads are a single body and agree on everything. Afterwards they argue about who agreed first. The mycelium keeps whispering.", "condition": { "id": "myceliumWhisper", "turns": 4 }, "setFlags": ["heardMycelium"] },
-          "failure": { "text": "Too many songs at once. Something with too many eyes says something kind, and it is the worst thing the heads have ever heard.", "headsHp": -8, "setFlags": ["heardMycelium"] }
+          "success": { "text": "For one long moment the heads are a single body and agree on everything. Afterwards they argue about who agreed first. The mycelium keeps whispering.", "condition": { "id": "myceliumWhisper", "turns": 4 }, "fraying": 2, "setFlags": ["heardMycelium"] },
+          "failure": { "text": "Too many songs at once. Something with too many eyes says something kind, and it is the worst thing the heads have ever heard.", "headsHp": -8, "fraying": 3, "setFlags": ["heardMycelium"] }
         },
         { "text": "Eat a cap.", "outcome": { "text": "It tastes of earth and of the colour green. Afterwards the heads hear things a long way off. Some of them are even there.", "mutation": "echoEared" } },
         { "text": "Walk around it.", "outcome": { "text": "Wise. The ring looks almost disappointed." } }
@@ -150,7 +154,7 @@
       "marker": "people",
       "text": "A pilgrim of the Order, lost for days. He has eaten his candles. He asks, very politely, which way is up.",
       "choices": [
-        { "text": "Point the way up.", "outcome": { "text": "He thanks you and leaves to tell everyone about the kind monster. Nobody will believe the kind part.", "alert": 5 } },
+        { "text": "Point the way up.", "outcome": { "text": "He thanks you and leaves to tell everyone about the kind monster. Nobody will believe the kind part. He leaves you his lantern, since he has nothing left to put in it.", "alert": 5, "relic": "pilgrimsLantern" } },
         { "text": "Point the wrong way.", "outcome": { "text": "He thanks you and walks deeper. The Order will search for him in all the wrong places.", "alert": -4 } },
         { "text": "Eat him.", "outcome": { "text": "He was mostly candle.", "bones": 3 } }
       ]
@@ -172,6 +176,7 @@
       "marker": "find",
       "text": "A skull with too many eye sockets, half sunk in the mud. Not human. Not quite yours. The teeth match your own.",
       "choices": [
+        { "text": "Take the teeth. All of them.", "needsObsession": "keepsTeeth", "outcome": { "text": "The head takes them one by one, counts them and puts them somewhere you would rather not know about. They match. It is very pleased with itself.", "bones": [3, 5], "fraying": 1, "setFlags": ["foundAncestor"] } },
         { "text": "Bury it.", "outcome": { "text": "None of the heads knows the words, so they hum something instead. For a moment it sounds like someone else's song.", "setFlags": ["foundAncestor"] } },
         { "text": "Crack it for the marrow.", "outcome": { "text": "Old marrow, dry as paper. Nobody says anything for a while. That night the necks ache, and in the morning they are thicker.", "bones": 6, "mutation": "thickNecked", "setFlags": ["foundAncestor"] } }
       ]
@@ -185,6 +190,7 @@
       "choices": [
         { "text": "Roll in it.", "outcome": { "text": "The smell soaks in past the scales and stays. The heads complain about it, then stop noticing, which is worse.", "mutation": "bogScented" } },
         { "text": "Scoop up the mud.", "outcome": { "text": "Good mud. Old mud. It keeps its shape in the jaw.", "muck": 10 } },
+        { "text": "Dig where the smell is strongest.", "outcome": { "text": "At the bottom of the wallow, a little god of mud, fat and smiling, with a face worn off by a long time of being sat on. It seems pleased to be found. It seems pleased about everything.", "relic": "mudIdol" } },
         { "text": "Leave it.", "outcome": { "text": "Someone else's smell is someone else's business." } }
       ]
     },
@@ -701,7 +707,7 @@
           "text": "Breathe in.",
           "outcome": {
             "text": "The heads breathe in together. For a moment there is one hydra, very large, and very calm. Then the spiral opens like an eye.",
-            "setFlags": ["heardMycelium"],
+            "fraying": 2, "setFlags": ["heardMycelium"],
             "then": {
               "choices": [
                 {
@@ -780,6 +786,7 @@
         { "text": "Buy something warm in a box.", "cost": { "muck": 6 }, "outcome": { "text": "Don't open the box. You can feel it through the box. Things that eat heat will smell it on you.", "condition": { "id": "warmed", "turns": 6 }, "setFlags": ["metDiscordant"] } },
         { "text": "Buy a rumour.", "cost": { "bones": 2 }, "outcome": { "text": "He leans in. 'A hoard,' he whispers, 'a real one, and nobody guarding it but a hole.' He points. You are fairly sure he points.", "lead": { "event": "pedlarsHoard", "distance": [12, 22] }, "setFlags": ["metDiscordant"] } },
         { "text": "Sell him your shed skin.", "outcome": { "text": "He pays in muck, and wears the skin as a hat at once.", "muck": [3, 6], "bodyHp": -5, "setFlags": ["metDiscordant"] } },
+        { "text": "Buy something old.", "cost": { "muck": 10 }, "outcome": { "text": "From the bottom of the cart, wrapped in a sermon: something he swears is very old and very lucky, and is at least one of those.", "relic": "any", "setFlags": ["metDiscordant"] } },
         { "text": "Move on.", "always": true, "outcome": { "text": "His bell rings off-key behind you for a long time.", "setFlags": ["metDiscordant"] } }
       ]
     },
@@ -848,7 +855,8 @@
       "text": "A still, black pool. Nothing happens here, which in the underground counts as an event.",
       "choices": [
         { "text": "Drink.", "outcome": { "text": "Cold, clean, and quiet.", "moisture": 6 } },
-        { "text": "Rest a moment.", "outcome": { "text": "The heads doze off one by one. None at the same time, but it's a start.", "bodyHp": 15 } }
+        { "text": "Rest a moment.", "outcome": { "text": "The heads doze off one by one. None at the same time, but it's a start.", "bodyHp": 15, "fraying": -1 } },
+        { "text": "Put an ear to the water.", "needsObsession": "listensDown", "outcome": { "text": "Under the water, under the rock, the level below: every footstep on it. Some of them are not footsteps. The head is delighted.", "reveal": 12, "fraying": 1 } }
       ]
     },
 
@@ -876,9 +884,10 @@
       "mapFigure": "map_cultists_ninefold",
       "conditions": {"levels": [1]},
       "choices": [
-        {"text": "Let them look.", "outcome": {"text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
+        {"text": "Let them look.", "outcome": {"fraying": -2, "text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
         {"text": "Count your heads for them.", "outcome": {"text": "'Not nine,' says the eldest, disappointed and relieved. 'Not yet,' says the youngest. They argue about it all the way down the tunnel, and you follow the argument to somewhere you hadn't been.", "reveal": 8, "setFlags": ["metDiscordant"]}},
-        {"text": "Leave them be.", "outcome": {"text": "Behind you, someone faints again. Late, but sincere."}}
+        {"text": "Leave them be.", "outcome": {"text": "Behind you, someone faints again. Late, but sincere."}},
+        {"text": "Accept a knot.", "outcome": {"text": "The eldest unties a cord of nine knots from her own belt and hangs it on the nearest neck. 'For when it gets loud,' she says. She does not say what.", "relic": "wardensKnot"}}
       ]
     },
 
@@ -967,6 +976,7 @@
         {"text": "Listen to the sermon.", "outcome": {"text": "It is mostly about you. Some of it is flattering. Most of it is anatomically wrong. The heads come away pleased anyway.", "headsHp": [3, 6]}},
         {"text": "Take the bucket.", "needsHead": "biter", "outcome": {"text": "He keeps preaching, lower down. The bucket had someone's supper under it.", "muck": [4, 7]}},
         {"text": "Walk on.", "outcome": {"text": "He follows for a while, preaching at your tail, then finds a new bucket."}},
+        {"text": "Ask for his hymnal.", "outcome": {"text": "He gives it gladly. He has it by heart, he says, and shows you where. The book is bound in what he does not need any more.", "relic": "flayedHymnal", "fraying": 1}},
         {"text": "Sing a counter-melody under his sermon.", "needsVerse": "counterMelody", "outcome": {"text": "The sermon slows. It finds a key. For the first time in years he says one true thing, and then sits down on the bucket, very tired. He gives you everything in his pockets.", "muck": [6, 10], "moisture": [4, 8], "bones": [2, 4]}}
       ]
     },
@@ -1090,7 +1100,7 @@
       "conditions": {"levels": [3]},
       "choices": [
         {"text": "Try to read the writing.", "outcome": {"text": "You cannot. But the letters are made of curves and straight strokes that look exactly like a tuning fork and exactly like a snake, and somebody went to a great deal of trouble over that.", "setFlags": ["hushedTraced"]}},
-        {"text": "Hum into the slot.", "outcome": {"text": "The door does not open. But from far below, something hums back the note you got wrong, corrected.", "reveal": 8, "setFlags": ["hushedTraced"]}}
+        {"text": "Hum into the slot.", "outcome": {"text": "The door does not open. But from far below, something hums back the note you got wrong, corrected.", "reveal": 8, "fraying": 1, "setFlags": ["hushedTraced"]}}
       ]
     },
 
@@ -1181,8 +1191,9 @@
       "once": false,
       "conditions": {"levels": [5]},
       "choices": [
-        {"text": "Strike the biggest.", "outcome": {"text": "Nothing, then everything. The note goes on so long you forget it started.", "reveal": 10}},
-        {"text": "Take a small one.", "outcome": {"text": "The heads pass it round. It hums against the teeth.", "bones": [3, 6]}},
+        {"text": "Strike the biggest.", "outcome": {"text": "Nothing, then everything. The note goes on so long you forget it started.", "reveal": 10, "fraying": 2}},
+        {"text": "Take a small one.", "outcome": {"text": "The heads pass it round. It hums against the teeth, and goes on humming long after it should have stopped.", "relic": "tuningFork"}},
+        {"text": "Look in the drawers.", "outcome": {"text": "A drawer of small bells with no clappers, each tagged. One of them, when you pick it up, makes you feel about to do something foolish. You keep that one.", "relic": "hushedBell"}},
         {"text": "Touch nothing.", "outcome": {"text": "It seems the polite thing. Everything here was put down very carefully."}}
       ]
     },
@@ -1430,7 +1441,8 @@
       "text": "A length of pipe in the ash, green with age, too fine for any human foundry. Along it, a row of small dials, each stopped at a different hour. Breathe near it and it gives a note.",
       "byLeadOnly": true,
       "choices": [
-        {"text": "Breathe into it.", "outcome": {"text": "A low note, then the same note an octave down, then a note under hearing. Somewhere far below, something answers in kind. The dials move one tick.", "reveal": 8}},
+        {"text": "Breathe into it.", "outcome": {"text": "A low note, then the same note an octave down, then a note under hearing. Somewhere far below, something answers in kind. The dials move one tick.", "reveal": 8, "fraying": 1}},
+        {"text": "Pull the end free.", "outcome": {"text": "It is not a mouthpiece. It is an ear, of brass, as big as a head, and it is still listening. Every head wants a turn.", "relic": "brassEar"}},
         {"text": "Break off a dial.", "outcome": {"text": "It comes away with a click, and the pipe goes quiet as if hurt. The dial is warm in your mouth for an hour.", "bones": 4, "condition": {"id": "warmed", "turns": 3}}},
         {"text": "Leave it be.", "outcome": {"text": "It was built to wait. It is good at it."}}
       ]
@@ -1476,8 +1488,9 @@
       "text": "A carving of a serpent, coiled nine times about itself on a plinth worn smooth by hands. It has no head. The coils are cut so that, from one side only, they make a spiral, and from that side only you can hear the song.",
       "byLeadOnly": true,
       "choices": [
-        {"text": "Stand on that side.", "outcome": {"text": "The song, clear for once, not a cacophony but a tune, slow as tides. For a breath the heads understand it, all at once, and for the rest of the day none of them can say what they understood.", "headsHp": 8}},
-        {"text": "Look for a head.", "outcome": {"text": "There isn't one. There never was. On the plinth's back, small, a line of the Hushed's tidy marks, and under it, scratched much later by somebody human: 'WHERE IS IT?'", "reveal": 6}}
+        {"text": "Stand on that side.", "outcome": {"fraying": 2, "text": "The song, clear for once, not a cacophony but a tune, slow as tides. For a breath the heads understand it, all at once, and for the rest of the day none of them can say what they understood.", "headsHp": 8}},
+        {"text": "Look for a head.", "outcome": {"text": "There isn't one. There never was. On the plinth's back, small, a line of the Hushed's tidy marks, and under it, scratched much later by somebody human: 'WHERE IS IT?'", "reveal": 6}},
+        {"text": "Lift the weight from the plinth.", "outcome": {"text": "Under the idol, in a socket cut for it, a smooth heavy stone. With it gone, the spiral is only a carving. With it in your coils, the song is only a song.", "relic": "stillingStone"}}
       ]
     },
 

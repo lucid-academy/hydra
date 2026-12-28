@@ -30,6 +30,8 @@
 //   ?talents=song  with ?scene=map: the talent trees open at the start on that page (flesh or song); ?verses=stillWater,hum
 //                 the hydra knows these verses, ?resonance=12 has this much Resonance and this many Bones, and has
 //                 meditated deep enough for every ring
+//   ?fraying=12   with ?scene=map: the song in the heads has filled the Fraying bar this far (obsessions come as
+//                 thresholds pass); ?relics=tuningFork,brassEar she carries these relics (relics.json)
 //   ?ults=1       ultimate skills (key E) can be used in battle
 //   ?surface=1    with ?scene=map: the hydra starts up on the surface, on the first Passage (with ?near=, next to
 //                 the nearest of that kind up there: flameShrine, castle, settlement, find...); with ?scene=battle:
@@ -99,6 +101,9 @@ export interface UrlParams {
   /** With scene=map: verses she knows, and Resonance (and Bones) she has. */
   verses: string[];
   resonance: number | null;
+  /** With scene=map: the Fraying bar (madness.json) and relics she carries. */
+  fraying: number | null;
+  relics: string[];
   /** Ultimate skills can be used in battle. */
   ults: boolean;
   /** Start on the surface. */
@@ -155,6 +160,8 @@ export function parseUrlParams(search: string): UrlParams {
     talents: params.get('talents') === 'flesh' || params.get('talents') === 'song' ? (params.get('talents') as 'flesh' | 'song') : null,
     verses: list('verses'),
     resonance: positive('resonance') === null ? null : Math.floor(positive('resonance')!),
+    fraying: positive('fraying'),
+    relics: list('relics'),
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
     depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 6 ? Number(params.get('depth')) : null,
@@ -194,6 +201,8 @@ export function testUrl(params: UrlParams): boolean {
     params.talents !== null ||
     params.verses.length > 0 ||
     params.resonance !== null ||
+    params.fraying !== null ||
+    params.relics.length > 0 ||
     params.ults ||
     params.surface ||
     params.depth !== null ||

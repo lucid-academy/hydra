@@ -68,7 +68,8 @@ import { eventArt } from './locationArt';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
-import { verseReady } from '../sim/turn';
+import { SongBar } from './SongBar';
+import { liveObsessions, verseReady } from '../sim/turn';
 import { exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
@@ -83,7 +84,7 @@ const VIEW_SEAL = { radius: 11, angle: -Math.PI / 4 } as const;
 /** The heads stand at the left, as heroes do in Songs of Conquest (Piotr 2026-12-23: two thirds of the way up from the bottom edge): their group's middle is this far right of the minimap's middle, and this share of the screen's height from the top. */
 const HEADS_ABOVE_MINIMAP = { dx: 10, fromTop: 1 / 3 } as const;
 /** The line of the hydra's conditions starts right of the heads. */
-const CONDITIONS_X = 140;
+const CONDITIONS_X = 164;
 const MENU_DEPTH = 1000;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
 const WORK_THRESHOLD = '__work';
@@ -133,6 +134,7 @@ export class HudScene extends Phaser.Scene {
   private endTurnReady = true;
   /** A row of small portraits, one per place for a head: her heads lit, burnt stumps charred, empty places grey. */
   private headCluster!: HeadCluster;
+  private songBar!: SongBar;
   private headPage!: HeadPage;
   /** The talent trees, The Flesh and The Song (GAME_DESIGN.md §12.1); key T, the seal by the Menu, or the lair. */
   private talents!: TalentScreen;
@@ -238,6 +240,8 @@ export class HudScene extends Phaser.Scene {
       if ((event.key === 'm' || event.key === 'M') && this.run.state.hydra.layer === 'surface' && !this.placePanel.visible) this.run.exhaleMist();
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
+    // The song in the heads, the prophecy and the relics (GAME_DESIGN.md §10.1, §10.2), below the top bar at the left.
+    this.songBar = new SongBar(this, getContext(this).data, this.run.rules, 6, BAR_BOTTOM + 3);
     this.conditionsText = this.add.text(CONDITIONS_X, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
 
     this.minimap = new Minimap(this, 4, height - 4, this.run, getContext(this).data, (h) => this.lookAt(h));
@@ -344,6 +348,11 @@ export class HudScene extends Phaser.Scene {
         const modifier = runModifiers[id as keyof typeof runModifiers];
         if (modifier && typeof modifier === 'object') this.toast(`${modifier.name}. ${modifier.text}`, '#e0c890');
       }
+      // The Serpent's prophecy for this life (GAME_DESIGN.md §10.2).
+      const prophecy = this.run.state.prophecy;
+      const { prophecies } = getContext(this).data;
+      const words = prophecy && !prophecy.fulfilled ? prophecies.prophecies[prophecy.id]?.words : undefined;
+      if (words) this.toast(fillText(prophecies.texts['given']!, { words }), SONG_COLOR);
     }
     // Test URLs: the talent trees open at the start (?talents=flesh or song).
     const talentsPage = getContext(this).params.talents;
@@ -359,6 +368,7 @@ export class HudScene extends Phaser.Scene {
     const { text, palette, shrines, world } = getContext(this).data;
     const hint = '#a8c8d8';
     const talk = getContext(this).data.talents.texts;
+    const { madness, relics, prophecies } = getContext(this).data;
     const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
     for (const event of events) {
       playCue(this, 'map', event.type);
@@ -549,6 +559,36 @@ export class HudScene extends Phaser.Scene {
           this.toast(`${fill(tithe.taken, { list })} ${tithe.receipt}`, palette.order.gold);
           break;
         }
+        case 'frayingChanged':
+          this.toast(event.amount > 0 ? fill(madness.texts['rose']!, { n: event.amount }) : fill(madness.texts['fell']!, { n: -event.amount }), SONG_COLOR);
+          break;
+        case 'obsessionCaught': {
+          const o = madness.obsessions[event.obsessionId];
+          this.toast(fill(madness.texts['obsessed']!, { obsession: o?.name ?? event.obsessionId, text: fill(o?.text ?? '', { head: event.headName }) }), '#d06cff');
+          break;
+        }
+        case 'obsessionsCalmed':
+          this.toast(madness.texts['calmed']!, SONG_COLOR);
+          break;
+        case 'frayingFull':
+          this.toast(madness.texts['full']!, '#d06cff');
+          break;
+        case 'relicFound': {
+          const r = relics.relics[event.relicId];
+          this.toast(fill(relics.texts['found']!, { name: r?.name ?? event.relicId, text: r?.text ?? '' }), '#e0c890');
+          break;
+        }
+        case 'relicLeft':
+          this.toast(fill(relics.texts['noRoom']!, { name: relics.relics[event.relicId]?.name ?? event.relicId }), '#c8c0b0');
+          break;
+        case 'relicSetComplete': {
+          const set = relics.sets[event.setId];
+          this.toast(fill(relics.texts['setComplete']!, { name: set?.name ?? event.setId, text: set?.text ?? '' }), '#e0c890');
+          break;
+        }
+        case 'prophecyFulfilled':
+          this.toast(fill(prophecies.texts['fulfilled']!, { mutation: mutationName(getContext(this).data, event.mutationId) }), '#f3d58e');
+          break;
         case 'mutationGained': {
           const data = getContext(this).data;
           this.toast(fillText(text.lineages.mutationGained, { name: mutationName(data, event.id), text: mutationWords(data, event.id) }), MUTATION_COLOR);
@@ -853,7 +893,9 @@ export class HudScene extends Phaser.Scene {
     const restingPanel = panel === 'lair' || panel === 'passage' || panel === 'castle';
     this.endTurnReady = pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over;
     this.actionBar.show(this.actionStates());
-    this.headCluster.show(hydra.heads);
+    this.songBar.show(this.run.state);
+    const obsessed = liveObsessions(hydra).flatMap((o) => hydra.heads.filter((h) => h.id === o.headId).map((h) => h.classId));
+    this.headCluster.show(hydra.heads, obsessed);
     this.refreshSurface();
     this.refreshLand();
     const data = getContext(this).data;
@@ -1074,12 +1116,16 @@ export class HudScene extends Phaser.Scene {
               const choice = stage.choices[i]!;
               const check = canChooseEventOption(state, rules, i);
               const cost = priced(choice.cost);
+              const obsession = choice.needsObsession ? getContext(this).data.madness.obsessions[choice.needsObsession]?.name ?? choice.needsObsession : '';
               const label = [
+                obsession ? `[${obsession}]` : '',
                 choice.needsHead ? `[${className(choice.needsHead)}]` : '',
                 choice.needsCondition ? `[${conditionName(choice.needsCondition)}]` : '',
                 choice.text,
                 cost ? fill(words.cost, { cost }) : '',
                 choice.chance !== null ? words.gamble : '',
+                // A relic shows the chance of a gamble (relics.json showChances).
+                choice.chance !== null && choice.failure !== null && this.songBar.showsChances(state) ? fillText(getContext(this).data.relics.texts['chance']!, { n: Math.round(choice.chance * 100) }) : '',
               ]
                 .filter((part) => part)
                 .join(' ');

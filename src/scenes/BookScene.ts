@@ -112,6 +112,26 @@ export class BookScene extends Phaser.Scene {
       if (land && biome.mapRule) lines.push({ text: biome.mapRule.text, style: { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }, gapBefore: 1, indent: 22 });
     }
 
+    // Relics any hydra has found (GAME_DESIGN.md §10.2): each hydra loses hers, the Book keeps them. Unknown ones as ???.
+    const { relics } = getContext(this).data;
+    lines.push(heading(relics.texts['bookTitle']!));
+    const relicsFound = [...(keeper.profile.knowledge.relicsFound ?? [])];
+    if (living && live) {
+      for (const relic of live.state.hydra.relics ?? []) {
+        if (!relicsFound.some((r) => r.relic === relic)) relicsFound.push({ relic, hydra: living.hydraName, lineage: living.name, generation: living.generation });
+      }
+    }
+    for (const [id, relic] of Object.entries(relics.relics)) {
+      const got = relicsFound.find((r) => r.relic === id);
+      lines.push({
+        text: got ? fillText(relics.texts['bookFound']!, { name: relic.name, hydra: got.hydra, lineage: got.lineage }) : relics.texts['bookUnknown']!,
+        style: { fontFamily: FONT.text, fontSize: '10px', color: got ? '#e0c890' : palette.mist },
+        gapBefore: 4,
+        indent: 10,
+      });
+      if (got) lines.push({ text: relic.text, style: { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }, gapBefore: 1, indent: 22 });
+    }
+
     lines.push(heading(words.bookUnlocks));
     for (const [id, modifier] of Object.entries(world.runModifiers)) {
       if (typeof modifier !== 'object') continue;

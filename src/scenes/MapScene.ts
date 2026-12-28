@@ -402,6 +402,7 @@ export class MapScene extends Phaser.Scene {
     if (firstTime && night) this.run.nightForTest();
     if (firstTime && getContext(this).params.mutations.length > 0) this.run.mutationsForTest(getContext(this).params.mutations);
     if (firstTime && (getContext(this).params.verses.length > 0 || getContext(this).params.resonance !== null)) this.run.songForTest(getContext(this).params.verses, getContext(this).params.resonance);
+    if (firstTime && (getContext(this).params.fraying !== null || getContext(this).params.relics.length > 0)) this.run.stakesForTest(getContext(this).params.fraying, getContext(this).params.relics);
     if (firstTime && (getContext(this).params.heads.length > 0 || getContext(this).params.level !== null)) this.run.headsForTest(getContext(this).params.heads, getContext(this).params.level);
     if (firstTime && flags.length > 0) this.run.flagsForTest(flags);
     if (firstTime && conditions.length > 0) this.run.conditionsForTest(conditions);
