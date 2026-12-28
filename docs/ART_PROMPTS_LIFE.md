@@ -168,7 +168,7 @@ Piotr after playing pack 1: too much steam; painted (static) steam sits next to 
 | `map_props_ashVeins` | the pink-grey wisp over prop 2 (the glowing fissure); the other seven props stay as they are |
 | `map_landmark_hushedRuins` | the turquoise wisp over the small chimney at top left |
 
-When a redrawn picture is in, give it animated steam again in `depthMotion.ts` (vents and the fissure only; the Hushed landmark gets none: its horns already sing). Do not add steam to any horn, bell-mouth or trumpet shape, in any biome.
+When a redrawn picture is in, give it animated steam again in `src/data/mapEffects.json` (positions live there, not in code) (vents and the fissure only; the Hushed landmark gets none: its horns already sing). Do not add steam to any horn, bell-mouth or trumpet shape, in any biome.
 
 ## Paczka 2: ilustracje wydarzeń i strony kodeksu
 

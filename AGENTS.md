@@ -29,4 +29,5 @@ The official Phaser agent skills for the Phaser version in `package.json` are in
 
 - Never delete or overwrite a picture that is already in the repository. Before you replace one, move the old file (raw source, concept and `public/` copy) to `art/archive/<date>-<reason>/` and keep it there.
 - Each picture goes through a manifest key (`src/assets/manifest.json`) and the importer (`npm run art`). Sizes and densities: `docs/ASSETS.md`, `src/assets/density.ts`.
+- Animated light, heat, steam and song over the depth scenery: positions go in `src/data/mapEffects.json` (pixels of the shipped PNG, per strip frame), never as numbers in `src/scenes/depthMotion.ts`. The code only says how an effect looks.
 - Before you open a pull request, look at your own screenshots and check them against the world rules above, not only against the prompt.

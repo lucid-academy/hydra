@@ -1,0 +1,187 @@
+{
+  "//": "Living light, heat, steam and song drawn over the depth scenery (src/scenes/depthMotion.ts draws them). Positions are in pixels of the shipped PNG: a single image, or one frame of a strip (frames counted from 0). Redraw a picture -> move its numbers here, no code change. 'delay' shifts an effect in time so neighbours don't pulse together. Glow: strength + pulse*sin(frame*speed + phase); radiusPulse makes the size breathe too. Angles are radians (0 = right, -1.57 = up).",
+  "pictures": {
+    "map_clump_songChannels_ledgeHouse": [
+      {"effect": "song", "x": 162, "y": 43, "reach": 80, "angle": -0.6},
+      {"effect": "glow", "x": 113, "y": 113, "radius": 26, "colour": "#68efe2", "strength": 0.5, "pulse": 0.3, "speed": 0.4}
+    ],
+    "map_clump_songChannels_brokenBridge": [
+      {"effect": "steam", "x": 169, "y": 61, "reach": 72, "jet": 48}
+    ],
+    "map_clump_songChannels_mouth": [
+      {"effect": "draught", "x": 126, "y": 148, "radius": 48}
+    ],
+    "map_landmark_songChannels": [
+      {"effect": "draught", "x": 183, "y": 312, "radius": 66},
+      {"effect": "glow", "x": 174, "y": 118, "radius": 36, "colour": "#b6fff7", "strength": 0.45, "pulse": 0.4, "speed": 0.32}
+    ],
+    "map_clump_cultMines_headframe": [
+      {"effect": "lantern", "x": 40, "y": 100},
+      {"effect": "glint", "x": 147, "y": 195, "width": 40, "height": 6, "colour": "#f6ad32", "strength": 0.45, "pulse": 0.32, "speed": 0.4}
+    ],
+    "map_clump_cultMines_scrawlwall": [
+      {"effect": "candles", "at": [[45, 87], [171, 81], [233, 117], [35, 145], [74, 163], [162, 159]]}
+    ],
+    "map_clump_cultMines_dormitory": [
+      {"effect": "lantern", "x": 56, "y": 98},
+      {"effect": "lantern", "x": 237, "y": 102, "size": 0.8, "delay": 6},
+      {"effect": "glow", "x": 150, "y": 192, "radius": 38, "colour": "#ff9c18", "strength": 1, "radiusPulse": 12, "speed": 1.6},
+      {"effect": "sparks", "x": 148, "y": 193, "height": 60}
+    ],
+    "map_landmark_cultMines": [
+      {"effect": "lantern", "x": 148, "y": 91, "size": 0.85},
+      {"effect": "lampGust", "delayStep": 0.72, "lamps": [[282, 153, 7], [146, 130, 7], [64, 164, 7], [40, 216, 8], [257, 291, 8], [287, 247, 6], [147, 181, 6], [94, 210, 6], [105, 277, 5], [199, 228, 5], [140, 247, 4]]}
+    ],
+    "map_clump_ashVeins_spires": [
+      {"effect": "lava", "width": 4, "speed": 3, "path": [[142, 71], [133, 87], [136, 91], [116, 117], [113, 141], [98, 154], [89, 180], [56, 191]]},
+      {"effect": "sparks", "x": 76, "y": 186, "height": 66},
+      {"effect": "steam", "x": 185, "y": 199, "reach": 61, "delay": 9}
+    ],
+    "map_clump_ashVeins_vents": [
+      {"effect": "steam", "x": 78, "y": 95, "reach": 48, "breathe": 63},
+      {"effect": "steam", "x": 218, "y": 139, "reach": 48, "breathe": 63, "delay": 21},
+      {"effect": "steam", "x": 49, "y": 162, "reach": 48, "breathe": 63, "delay": 42},
+      {"effect": "sparks", "x": 149, "y": 121, "height": 82}
+    ],
+    "map_clump_ashVeins_buriedPipes": [
+      {"effect": "song", "x": 221, "y": 40, "reach": 90, "angle": -0.7},
+      {"effect": "signal", "x": 104, "y": 120, "radius": 10},
+      {"effect": "sparks", "x": 131, "y": 203, "height": 54, "count": 2, "delay": 4}
+    ],
+    "map_landmark_ashVeins": [
+      {"effect": "steam", "x": 202, "y": 158, "reach": 116},
+      {"effect": "glow", "x": 254, "y": 226, "radius": 47, "colour": "#ff4116", "strength": 0.5, "pulse": 0.4, "speed": 0.35},
+      {"effect": "sparks", "x": 255, "y": 233, "height": 89}
+    ],
+    "map_clump_hiveCathedrals_melted": [
+      {"effect": "lava", "width": 8, "speed": 6, "path": [[59, 99], [49, 114], [34, 128], [34, 174], [41, 183], [23, 189]]},
+      {"effect": "lava", "width": 5, "speed": 4, "path": [[133, 79], [150, 88], [152, 108], [135, 125], [136, 151], [115, 173], [95, 181], [95, 204], [75, 215]]},
+      {"effect": "drip", "x": 194, "y": 44, "drop": 58},
+      {"effect": "glow", "x": 35, "y": 178, "radius": 45, "colour": "#ff6419", "strength": 0.94, "radiusPulse": 13, "speed": 0.5},
+      {"effect": "sparks", "x": 32, "y": 181, "height": 74},
+      {"effect": "steam", "x": 208, "y": 64, "reach": 77, "jet": 17, "delay": 7}
+    ],
+    "map_clump_hiveCathedrals_spires": [
+      {"effect": "drip", "x": 63, "y": 117, "drop": 69},
+      {"effect": "drip", "x": 167, "y": 89, "drop": 39, "delay": 8},
+      {"effect": "drip", "x": 208, "y": 115, "drop": 34, "delay": 12},
+      {"effect": "sparks", "x": 112, "y": 208, "height": 104},
+      {"effect": "glow", "x": 158, "y": 198, "radius": 41, "colour": "#ff6611", "strength": 0.7, "pulse": 0.3, "speed": 0.47}
+    ],
+    "map_clump_hiveCathedrals_nursery": [
+      {"effect": "glow", "x": 68, "y": 144, "radius": 44, "colour": "#ffae22", "strength": 0.5, "pulse": 0.5, "speed": 0.31, "phase": 68},
+      {"effect": "glow", "x": 143, "y": 87, "radius": 44, "colour": "#ffae22", "strength": 0.5, "pulse": 0.5, "speed": 0.31, "phase": 143},
+      {"effect": "glow", "x": 194, "y": 167, "radius": 44, "colour": "#ffae22", "strength": 0.5, "pulse": 0.5, "speed": 0.31, "phase": 194},
+      {"effect": "drip", "x": 149, "y": 157, "drop": 21},
+      {"effect": "sparks", "x": 60, "y": 179, "height": 52}
+    ],
+    "map_landmark_hiveCathedrals": [
+      {"effect": "lava", "width": 9, "speed": 5, "path": [[175, 309], [175, 361], [191, 372], [172, 380]]},
+      {"effect": "sparks", "x": 174, "y": 368, "height": 120, "count": 8},
+      {"effect": "drip", "x": 43, "y": 276, "drop": 64},
+      {"effect": "drip", "x": 290, "y": 216, "drop": 79, "delay": 8},
+      {"effect": "glow", "x": 172, "y": 181, "radius": 76, "colour": "#ffbc41", "strength": 0.62, "pulse": 0.34, "speed": 0.35}
+    ],
+    "map_clump_hushedRuins_organ": [
+      {"effect": "song", "x": 85, "y": 55, "reach": 90, "angle": -2.3},
+      {"effect": "song", "x": 188, "y": 87, "reach": 75, "angle": -0.6, "delay": 12},
+      {"effect": "song", "x": 130, "y": 9, "reach": 60, "angle": -1.5707963267948966, "delay": 22}
+    ],
+    "map_clump_hushedRuins_aqueduct": [
+      {"effect": "steam", "x": 164, "y": 71, "reach": 88, "jet": 85}
+    ],
+    "map_clump_hushedRuins_houses": [
+      {"effect": "signal", "x": 85, "y": 114, "radius": 10},
+      {"effect": "signal", "x": 143, "y": 68, "radius": 8, "delay": 8}
+    ],
+    "map_landmark_hushedRuins": [
+      {"effect": "song", "x": 181, "y": 101, "reach": 110, "angle": -2.65},
+      {"effect": "signal", "x": 106, "y": 246, "radius": 24}
+    ]
+  },
+  "strips": {
+    "map_props_songChannels": {
+      "6": [
+        {"effect": "sparks", "x": 83, "y": 140, "height": 56}
+      ]
+    },
+    "map_patches_songChannels": {
+      "5": [
+        {"effect": "steam", "x": 127, "y": 58, "reach": 66, "jet": 8}
+      ]
+    },
+    "map_props_cultMines": {
+      "3": [
+        {"effect": "lantern", "x": 89, "y": 117, "size": 1.55}
+      ]
+    },
+    "map_patches_cultMines": {
+      "5": [
+        {"effect": "lantern", "x": 62, "y": 19, "size": 0.86},
+        {"effect": "lantern", "x": 137, "y": 50, "size": 0.7, "delay": 7},
+        {"effect": "lantern", "x": 179, "y": 30, "size": 0.85, "delay": 15}
+      ]
+    },
+    "map_props_ashVeins": {
+      "1": [
+        {"effect": "steam", "x": 72, "y": 131, "reach": 57}
+      ],
+      "4": [
+        {"effect": "sparks", "x": 71, "y": 142, "height": 102, "count": 3}
+      ]
+    },
+    "map_patches_ashVeins": {
+      "1": [
+        {"effect": "lava", "width": 6, "speed": 4, "path": [[158, 26], [146, 51], [111, 63], [93, 74], [72, 72], [48, 86]]}
+      ],
+      "3": [
+        {"effect": "steam", "x": 125, "y": 53, "reach": 128}
+      ],
+      "4": [
+        {"effect": "sparks", "x": 104, "y": 59, "height": 137}
+      ]
+    },
+    "map_props_hiveCathedrals": {
+      "0": [
+        {"effect": "lava", "width": 5, "speed": 3, "path": [[76, 35], [73, 85], [78, 111], [56, 136], [51, 160]]}
+      ],
+      "1": [
+        {"effect": "glow", "x": 74, "y": 126, "radius": 57, "colour": "#ff810d", "strength": 0.65, "pulse": 0.35, "speed": 0.39}
+      ],
+      "6": [
+        {"effect": "sparks", "x": 74, "y": 139, "height": 128}
+      ]
+    },
+    "map_patches_hiveCathedrals": {
+      "0": [
+        {"effect": "lava", "width": 6, "speed": 4, "path": [[105, 22], [95, 38], [126, 54], [114, 71], [103, 82], [102, 98]]}
+      ],
+      "1": [
+        {"effect": "glow", "x": 93, "y": 62, "radius": 60, "colour": "#ff9c22", "strength": 0.5, "pulse": 0.5, "speed": 0.4}
+      ],
+      "5": [
+        {"effect": "lava", "width": 11, "speed": 5, "path": [[190, 33], [209, 49], [172, 60], [138, 72], [160, 88], [144, 100]]},
+        {"effect": "sparks", "x": 143, "y": 70, "height": 127}
+      ]
+    },
+    "map_props_hushedRuins": {
+      "0": [
+        {"effect": "song", "x": 51, "y": 36, "reach": 90, "angle": -2.4}
+      ],
+      "3": [
+        {"effect": "signal", "x": 66, "y": 122, "radius": 12}
+      ]
+    },
+    "map_patches_hushedRuins": {
+      "2": [
+        {"effect": "steam", "x": 114, "y": 62, "reach": 92, "jet": 12}
+      ],
+      "3": [
+        {"effect": "shimmer", "x": 71, "y": 37, "bars": 4, "gap": 6, "width": 28, "sway": 18}
+      ],
+      "5": [
+        {"effect": "glyphRing", "x": 119, "y": 61, "radiusX": 67, "radiusY": 35}
+      ]
+    }
+  }
+}
