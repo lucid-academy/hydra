@@ -178,6 +178,26 @@ function glyphRing(g: Ink, f: number, x: number, y: number, rx: number, ry: numb
   }
 }
 
+// A shaft of light from a crack: a soft wedge that breathes, brighter at its core.
+function beam(g: Ink, f: number, x: number, y: number, toX: number, toY: number, width: number, c: number, strength: number, pulse: number, speed: number): void {
+  const a = strength + pulse * Math.sin(f * speed) + pulse * 0.4 * Math.sin(f * speed * 2.7 + 1);
+  for (let i = 3; i > 0; i--) {
+    const w = (width * i) / 3;
+    g.fillStyle(c, a * 0.45).fillTriangle(x - w * 0.35, y, x + w * 0.35, y, toX, toY);
+    g.fillStyle(c, a * 0.35).fillTriangle(x + w * 0.35, y, toX + w * 0.5, toY, toX - w * 0.5, toY);
+  }
+}
+
+// Dust in the air, drifting and catching light, then fading.
+function motes(g: Ink, f: number, x: number, y: number, width: number, height: number, count: number, c: number, rise: number): void {
+  for (let i = 0; i < count; i++) {
+    const age = (f / (40 + (i % 5) * 9) + i * 0.137) % 1;
+    const u = Math.round(x + ((i * 37) % 100) / 100 * width + Math.sin(f * 0.05 + i) * 4);
+    const v = Math.round(y + ((i * 61) % 100) / 100 * height - rise * age);
+    g.fillStyle(c, Math.sin(Math.PI * age) * 0.8).fillRect(u, v, 2, 2);
+  }
+}
+
 const colour = (hex: string): number => parseInt(hex.slice(1), 16);
 
 function one(e: MapEffect): Detail {
@@ -218,12 +238,21 @@ function one(e: MapEffect): Detail {
       const flow = stream(e.width, e.speed, e.path);
       return (g, f) => flow(g, f + later);
     }
+    case 'beam': {
+      const c = colour(e.colour);
+      return (g, f) => beam(g, f + later, e.x, e.y, e.toX, e.toY, e.width, c, e.strength, e.pulse ?? 0, e.speed ?? 0);
+    }
+    case 'motes': {
+      const c = colour(e.colour);
+      return (g, f) => motes(g, f + later, e.x, e.y, e.width, e.height, e.count, c, e.rise ?? 0);
+    }
     case 'candles': return (g, f) => candles(g, f + later, e.at);
     case 'lampGust': return (g, f) => lampGust(g, f + later, e.lamps, e.delayStep);
   }
 }
 
-function compile(effects: readonly MapEffect[]): Detail {
+/** The drawing for any list of effects (also used for the event scenes). */
+export function compile(effects: readonly MapEffect[]): Detail {
   const parts = effects.map(one);
   return (g, f) => { for (const draw of parts) draw(g, f); };
 }

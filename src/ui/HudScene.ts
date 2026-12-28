@@ -65,6 +65,8 @@ import { barEnamel, grecaBand } from './frieze';
 import { toggleFullscreen } from './fullscreen';
 import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
+import { playEventScene } from './eventScene';
+import { meetEvent } from './placesStore';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
@@ -152,6 +154,9 @@ export class HudScene extends Phaser.Scene {
   private nameText!: Phaser.GameObjects.Text;
   private shrinePanel!: ShrinePanel;
   private placePanel!: PlacePanel;
+  /** The full-screen picture an illustrated event opens with, while it is up; which events have had theirs. */
+  private eventScene: (() => void) | null = null;
+  private eventScenesShown = new Set<string>();
   private menu!: GameMenu;
   private conditionsText!: Phaser.GameObjects.Text;
   private resourceTexts!: Record<'muck' | 'moisture' | 'bones', Phaser.GameObjects.Text>;
@@ -276,7 +281,7 @@ export class HudScene extends Phaser.Scene {
     this.toasts = [];
     this.placeResult = null;
     // A queued panel isn't clickable while a discovery or a dialogue covers the map.
-    exposePlacePanel(() => (this.input.enabled && !this.run.talking && !this.mapView()?.showingVista && this.placePanel.visible ? this.placePanel.buttons : null));
+    exposePlacePanel(() => (this.input.enabled && !this.run.talking && !this.mapView()?.showingVista && !this.eventScene && this.placePanel.visible ? this.placePanel.buttons : null));
     this.menu = new GameMenu(this, MENU_DEPTH, {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
       inBattle: false,
@@ -786,6 +791,8 @@ export class HudScene extends Phaser.Scene {
    * Keep the scene running so any queued encounter panel is ready when they leave. */
   override update(): void {
     const visible = !this.run.talking && !this.mapView()?.showingVista;
+    // A waiting event's full-screen picture plays once the vista or the dialogue has gone.
+    if (visible && !this.cameras.main.visible && this.run.state.pendingEvent) this.refresh();
     this.cameras.main.setVisible(visible);
     this.input.enabled = visible;
   }
@@ -860,6 +867,29 @@ export class HudScene extends Phaser.Scene {
     else this.lookAt(this.run.state.hydra.position);
   }
 
+  /**
+   * An event met for the first time this turn opens with its picture full screen (eventScenes.json), and goes
+   * into the Book of Places. Automated browsers skip the scene unless the URL asks for it (?eventScene=1).
+   */
+  private openEventScene(view: PlacePanelView | null): void {
+    const pending = this.run.state.pendingEvent;
+    if (!view || !pending || this.eventScene || this.mapView()?.showingVista) return;
+    const added = meetEvent(pending.eventId);
+    const key = view.art.panorama;
+    if (pending.previous || pending.result || !key || !this.textures.exists(key)) return;
+    const instance = `${pending.eventId}@${this.run.state.turn}@${hexKey(this.run.state.hydra.position)}`;
+    if (this.eventScenesShown.has(instance)) return;
+    this.eventScenesShown.add(instance);
+    const forced = new URLSearchParams(window.location.search).get('eventScene') === '1';
+    if (navigator.webdriver && !forced) return;
+    const { eventScenes } = getContext(this).data;
+    const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.eventScene = playEventScene(this, eventScenes, { key, name: view.name, added: added ? eventScenes.texts.added : null }, motion, () => {
+      this.eventScene = null;
+      this.refresh();
+    });
+  }
+
   private refresh(): void {
     const { text, balance, world } = getContext(this).data;
     const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over } = this.run.state;
@@ -878,7 +908,9 @@ export class HudScene extends Phaser.Scene {
     const shrine = shrineTile?.object;
     this.shrinePanel.show(shrine?.kind === 'shrine' ? (shrine.mark ? { mark: shrine.mark } : { blessingId: shrine.blessingId }) : null, shrineTile?.biome);
     if (!pendingPlace || (this.placeResult && this.placeResult.at !== hexKey(pendingPlace))) this.placeResult = null;
-    this.placePanel.show(this.run.animating || this.run.talking ? null : this.placeView());
+    const placeView = this.run.animating || this.run.talking ? null : this.placeView();
+    this.openEventScene(placeView);
+    this.placePanel.show(this.eventScene ? null : placeView);
     const share = (alert - balance.alert.min) / (balance.alert.max - balance.alert.min);
     this.alertFill.setSize(Math.round((ALERT_BAR_WIDTH - 2) * share), 6);
     this.alertValue.setText(String(Math.floor(alert)));

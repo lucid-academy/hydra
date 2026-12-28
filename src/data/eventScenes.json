@@ -1,0 +1,78 @@
+{
+  "//": "Event pictures (event_<id>) open full screen for holdMs before the event page, with living light: the same effects as mapEffects.json (src/scenes/depthMotion.ts), in pixels of the picture file (672x224). A picture with no entry here still opens full screen, just still. Codex pages are found by meeting their event and kept in the Book of Places across lineages. TODO(design): which event finds which page, the titles and captions are Claude's drafts (2026-12-29).",
+  "holdMs": 4200,
+  "scenes": {
+    "event_hushedFootnote": [
+      {"effect": "beam", "x": 232, "y": 0, "toX": 292, "toY": 58, "width": 46, "colour": "#7ff5e8", "strength": 0.16, "pulse": 0.05, "speed": 0.06},
+      {"effect": "motes", "x": 214, "y": 4, "width": 70, "height": 60, "count": 14, "colour": "#c0fff8", "rise": -14},
+      {"effect": "glow", "x": 336, "y": 91, "radius": 34, "colour": "#34fce6", "strength": 0.35, "pulse": 0.25, "speed": 0.09}
+    ],
+    "event_channelEdge": [
+      {"effect": "motes", "x": 200, "y": 60, "width": 140, "height": 150, "count": 22, "colour": "#9ff5e8", "rise": 60},
+      {"effect": "glow", "x": 270, "y": 180, "radius": 60, "colour": "#2ceedf", "strength": 0.25, "pulse": 0.15, "speed": 0.05}
+    ],
+    "event_deafBrother": [
+      {"effect": "candles", "at": [[136, 30], [146, 52]]}
+    ],
+    "event_discordantOutskirts": [
+      {"effect": "lantern", "x": 324, "y": 176, "size": 0.9}
+    ],
+    "event_cinderEggs": [
+      {"effect": "glow", "x": 320, "y": 160, "radius": 40, "colour": "#ff8a2a", "strength": 0.45, "pulse": 0.3, "speed": 0.11},
+      {"effect": "glow", "x": 256, "y": 120, "radius": 34, "colour": "#ff7a22", "strength": 0.4, "pulse": 0.3, "speed": 0.09, "phase": 2},
+      {"effect": "glow", "x": 404, "y": 128, "radius": 34, "colour": "#ff7a22", "strength": 0.4, "pulse": 0.3, "speed": 0.1, "phase": 4}
+    ],
+    "event_firstHiveCity": [
+      {"effect": "glow", "x": 396, "y": 92, "radius": 70, "colour": "#ffbc41", "strength": 0.5, "pulse": 0.3, "speed": 0.07},
+      {"effect": "sparks", "x": 384, "y": 188, "height": 120, "count": 8}
+    ],
+    "event_firstHushedCity": [
+      {"effect": "glow", "x": 372, "y": 64, "radius": 30, "colour": "#34fce6", "strength": 0.4, "pulse": 0.3, "speed": 0.08},
+      {"effect": "glow", "x": 464, "y": 52, "radius": 24, "colour": "#34fce6", "strength": 0.35, "pulse": 0.3, "speed": 0.07, "phase": 2},
+      {"effect": "glow", "x": 300, "y": 68, "radius": 24, "colour": "#34fce6", "strength": 0.3, "pulse": 0.3, "speed": 0.09, "phase": 4}
+    ],
+    "event_lonelyCinderkin": [
+      {"effect": "glow", "x": 460, "y": 164, "radius": 40, "colour": "#ff6a1a", "strength": 0.4, "pulse": 0.25, "speed": 0.1},
+      {"effect": "sparks", "x": 460, "y": 168, "height": 60, "count": 4}
+    ],
+    "event_meltedTunnel": [
+      {"effect": "glow", "x": 332, "y": 136, "radius": 46, "colour": "#ff7a22", "strength": 0.4, "pulse": 0.3, "speed": 0.06}
+    ],
+    "event_hiveBuilders": [
+      {"effect": "glow", "x": 488, "y": 60, "radius": 40, "colour": "#ff8a2a", "strength": 0.4, "pulse": 0.3, "speed": 0.1},
+      {"effect": "sparks", "x": 340, "y": 130, "height": 70, "count": 5}
+    ],
+    "event_overzealousCamp": [
+      {"effect": "candles", "at": [[136, 136], [128, 200]]},
+      {"effect": "lantern", "x": 500, "y": 64, "size": 0.7}
+    ],
+    "event_oneCoilCheckpoint": [
+      {"effect": "lantern", "x": 120, "y": 56, "size": 0.8}
+    ]
+  },
+  "codex": {
+    "codex_cinderTunnel": {"event": "meltedTunnel", "title": "On Tunnels Not Dug", "caption": "Round, glassed, straight as a ruler. No tool marks. No spoil heap. Something ate its way through."},
+    "codex_cinderkinAnatomy": {"event": "lonelyCinderkin", "title": "Anatomy of a Cinderkin", "caption": "Plates of basalt, a belly of embers. It eats heat and leaves cold stone behind it."},
+    "codex_cinderkinLifecycle": {"event": "cinderEggs", "title": "The Life of a Cinderkin", "caption": "Egg, mite, drone, queen. Each stage is hotter than the last, and less interested in you."},
+    "codex_depthsMap": {"event": "channelEdge", "title": "The Depths, as Far as Anyone Knows", "caption": "Six levels down to the core. The last one is mostly a guess and partly a serpent."},
+    "codex_discordantScrawl": {"event": "discordantOutskirts", "title": "Scrawl of the Discordant", "caption": "Spirals, coils, a hand pressing an ear shut. They hear something. They would rather not."},
+    "codex_hiveVault": {"event": "firstHiveCity", "title": "The Vault of a Hive", "caption": "Ribs of cooled lava, laid in rings like a tree. They have been building since before the Order had a name."},
+    "codex_hushedCityPlan": {"event": "firstHushedCity", "title": "Plan of a Hushed Quarter", "caption": "Streets in a spiral round a tower that is also an instrument. Half of it is crossed out."},
+    "codex_hushedMask": {"event": "lastNote", "title": "Masks of the Hushed", "caption": "Eyes closed. No mouth. Made for a face that was long, and listened."},
+    "codex_ninefoldProphecy": {"event": "overzealousCamp", "title": "The Ninefold Prophecy", "caption": "Nine heads, one body, much kneeling. The Ninefold have drawn it many times. Never the same number of necks."},
+    "codex_oneCoilTract": {"event": "oneCoilCheckpoint", "title": "A Tract of the One Coil", "caption": "There is one serpent. Anything with more heads is a clerical error, to be corrected."},
+    "codex_orderSurveyMap": {"event": "surveyOffice", "title": "The Order's Survey", "caption": "Neat lines, wax seals, a cross where the beast should be. Someone has corrected it in a shaking hand."},
+    "codex_songChannelSection": {"event": "hushedBalcony", "title": "Section of a Song Channel", "caption": "A shaft cut for sound to rise. Steps for feet that were not quite feet."},
+    "codex_tuningForks": {"event": "streetOfInstruments", "title": "Studies of a Fork", "caption": "From a needle to a tower. Each one tuned to the same note, for reasons nobody wrote down."}
+  },
+  "texts": {
+    "bookButton": "Book of Places",
+    "title": "The Book of Places",
+    "places": "Places",
+    "codex": "Codex",
+    "unknown": "Not yet found",
+    "added": "Added to the Book of Places",
+    "tapToGo": "tap to go on",
+    "back": "Back"
+  }
+}

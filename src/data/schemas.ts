@@ -1900,6 +1900,8 @@ export const mapEffectSchema = z.discriminatedUnion('effect', [
   section({ effect: z.literal('drip'), ...fxBase, drop: z.number().positive() }),
   section({ effect: z.literal('shimmer'), ...fxBase, bars: z.number().int().positive(), gap: z.number(), width: z.number().positive(), sway: z.number() }),
   section({ effect: z.literal('glyphRing'), ...fxBase, radiusX: z.number().positive(), radiusY: z.number().positive() }),
+  section({ effect: z.literal('beam'), ...fxBase, toX: pixel, toY: pixel, width: z.number().positive(), colour: fxColour, strength: z.number().min(0), pulse: z.number().optional(), speed: z.number().optional() }),
+  section({ effect: z.literal('motes'), ...fxBase, width: z.number().positive(), height: z.number().positive(), count: z.number().int().positive(), colour: fxColour, rise: z.number().optional() }),
   section({ effect: z.literal('lava'), width: z.number().positive(), speed: z.number(), path: z.array(z.tuple([pixel, pixel])).min(2), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('candles'), at: z.array(z.tuple([pixel, pixel])).min(1), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('lampGust'), lamps: z.array(z.tuple([pixel, pixel, z.number().positive()])).min(1), delayStep: z.number(), delay: z.number().min(0).optional() }),
@@ -1912,6 +1914,18 @@ export const mapEffectsSchema = section({
 });
 export type MapEffect = z.infer<typeof mapEffectSchema>;
 export type MapEffectsData = z.infer<typeof mapEffectsSchema>;
+
+/** Event pictures as full-screen scenes, and the Book of Places (src/data/eventScenes.json). Only the look and the book. */
+export const eventScenesSchema = section({
+  /** How long the scene holds before the event page opens by itself, in milliseconds (a tap opens it sooner). */
+  holdMs: z.number().int().min(500),
+  /** Living light over an event picture, by its key, in pixels of the picture file. */
+  scenes: z.record(z.string().regex(/^event_/, 'an event picture key like "event_hushedFootnote"'), z.array(mapEffectSchema).min(1)),
+  /** Codex pages, by key: the event that finds the page, its title and caption in the Book. */
+  codex: z.record(z.string().regex(/^codex_/, 'a codex page key like "codex_hushedMask"'), section({ event: z.string().min(1), title: z.string().min(1), caption: z.string().min(1) })),
+  texts: section({ bookButton: z.string(), title: z.string(), places: z.string(), codex: z.string(), unknown: z.string(), added: z.string(), tapToGo: z.string(), back: z.string() }),
+});
+export type EventScenesData = z.infer<typeof eventScenesSchema>;
 
 /** How the hydra walks on the map, and the tracks she leaves (src/data/hydraWalk.json). Only the look. */
 export const hydraWalkSchema = section({
