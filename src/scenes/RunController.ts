@@ -222,11 +222,14 @@ export class RunController extends Phaser.Events.EventEmitter {
   }
 
   /** Test URLs: the Fraying bar this full (obsessions come as thresholds pass), and these relics. */
-  stakesForTest(fraying: number | null, relics: readonly string[]): void {
+  stakesForTest(fraying: number | null, relics: readonly string[], obsessions: readonly string[] = []): void {
     const events: RunEvent[] = [];
     if (fraying !== null) fray(this.state, this.rules, fraying - talentsOf(this.state).fraying, events, { quiet: true });
     const rng = new Rng(1);
     for (const id of relics) if (this.rules.relics.relics[id]) findRelic(this.state, this.rules, id, rng, events);
+    const heads = this.state.hydra.heads;
+    const known = obsessions.filter((id) => this.rules.madness.obsessions[id]);
+    if (known.length > 0) this.state.hydra.obsessions = known.slice(0, heads.length).map((id, i) => ({ headId: heads[i]!.id, id }));
     this.publish(events);
   }
 

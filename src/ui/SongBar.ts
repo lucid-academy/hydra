@@ -49,7 +49,7 @@ export class SongBar {
     zone.on('pointerover', () => this.hint.setText(this.hintText).setVisible(true));
     zone.on('pointerout', () => this.hint.setVisible(false));
     zone.on('pointerup', () => this.hint.setText(this.hintText).setVisible(!this.hint.visible));
-    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 260 } };
+    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 400 } };
     this.prophecy = scene.add.text(left, top + 13, '', { ...band, color: WORDS });
     this.relics = scene.add.text(left, top + 26, '', { ...band, color: '#e0c890' });
   }

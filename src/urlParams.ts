@@ -31,7 +31,8 @@
 //                 the hydra knows these verses, ?resonance=12 has this much Resonance and this many Bones, and has
 //                 meditated deep enough for every ring
 //   ?fraying=12   with ?scene=map: the song in the heads has filled the Fraying bar this far (obsessions come as
-//                 thresholds pass); ?relics=tuningFork,brassEar she carries these relics (relics.json)
+//                 thresholds pass); ?relics=tuningFork,brassEar she carries these relics (relics.json);
+//                 ?obsessions=listensDown,hums her first heads have these obsessions (madness.json)
 //   ?ults=1       ultimate skills (key E) can be used in battle
 //   ?surface=1    with ?scene=map: the hydra starts up on the surface, on the first Passage (with ?near=, next to
 //                 the nearest of that kind up there: flameShrine, castle, settlement, find...); with ?scene=battle:
@@ -104,6 +105,7 @@ export interface UrlParams {
   /** With scene=map: the Fraying bar (madness.json) and relics she carries. */
   fraying: number | null;
   relics: string[];
+  obsessions: string[];
   /** Ultimate skills can be used in battle. */
   ults: boolean;
   /** Start on the surface. */
@@ -162,6 +164,7 @@ export function parseUrlParams(search: string): UrlParams {
     resonance: positive('resonance') === null ? null : Math.floor(positive('resonance')!),
     fraying: positive('fraying'),
     relics: list('relics'),
+    obsessions: list('obsessions'),
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
     depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 6 ? Number(params.get('depth')) : null,
@@ -203,6 +206,7 @@ export function testUrl(params: UrlParams): boolean {
     params.resonance !== null ||
     params.fraying !== null ||
     params.relics.length > 0 ||
+    params.obsessions.length > 0 ||
     params.ults ||
     params.surface ||
     params.depth !== null ||

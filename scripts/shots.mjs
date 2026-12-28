@@ -364,6 +364,14 @@ const SHOTS = [
     await tapGame(page, panel.actions[0]); // take the floor
     await page.waitForTimeout(400);
   } },
+  // Stakes without battles (GAME_DESIGN.md §10.1, §10.2, 2026-12-28): the Fraying bar, the prophecy and relics on the
+  // map; an obsession's mad choice; a relic that shows a gamble's chance.
+  { name: 'stakes-map', query: '?seed=123&scene=map&fraying=11&relics=titheReceipt,pilgrimsLantern,mudIdol', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.waitForTimeout(400);
+  } },
+  { name: 'stakes-mad-choice', query: '?seed=123&scene=map&event=titheBox&obsessions=countsThings&fraying=6', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'stakes-chances', query: '?seed=123&scene=map&event=paleRing&relics=hushedBell', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-pedlar', query: '?seed=123&scene=map&event=pedlarOfWrongNotes', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-lead', query: '?seed=123&scene=map&event=knottedPrayers', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoEvent(page);
