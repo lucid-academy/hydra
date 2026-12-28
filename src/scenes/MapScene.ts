@@ -38,7 +38,7 @@ import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
 import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit, softPatchesKey } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
-import { planScenery } from './sceneryPlan';
+import { planScenery, planSurfaceScenery } from './sceneryPlan';
 import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
@@ -535,8 +535,9 @@ export class MapScene extends Phaser.Scene {
       return kits.get(biome)!;
     };
     const map = this.level.map;
-    const scenery = this.onSurface
-      ? null
+    const surfaceKit = this.onSurface ? kitOf(data.biomes.surfaceBiome) : null;
+    const scenery = surfaceKit
+      ? planSurfaceScenery(this.shown.tiles, this.run.state.seed, surfaceKit, data.biomes.sceneryLayout)
       : planScenery({ tiles: map.tiles, chambers: map.layout.chambers, lair: this.layer === 'underground' ? map.lair : null }, this.run.state.seed ^ (this.layer === 'underground' ? 0 : 0x6d3e), kitOf, data.biomes.sceneryLayout, new Set(carried.keys()));
     this.ground = new MapGround(
       this,
@@ -575,11 +576,11 @@ export class MapScene extends Phaser.Scene {
       };
       if (tile.terrain !== 'rock' && !tile.object) {
         const key = hexKey(tile.hex);
-        if (this.onSurface) this.decorateSurface(view, x, y);
-        else {
-          this.drawLane(view, x, y, carried.get(key));
-          for (const piece of scenery?.byHex.get(key) ?? []) this.drawPiece(view, x, y, piece);
+        if (!surfaceKit) this.drawLane(view, x, y, carried.get(key));
+        else if (!tile.lane && (tile.terrain === 'forest' || tile.terrain === 'water' || !surfaceKit.props.some(p => p.frame !== undefined))) {
+          this.decorateSurface(view, x, y);
         }
+        for (const piece of scenery.byHex.get(key) ?? []) this.drawPiece(view, x, y, piece);
       }
       this.views.set(hexKey(tile.hex), view);
       this.syncObject(view);
@@ -709,7 +710,11 @@ export class MapScene extends Phaser.Scene {
     if (piece.glow) {
       const biome = data.biomes.biomes[view.tile.biome];
       const { propGlow } = this.sceneryOf(view.tile.biome);
-      if (biome) view.propGlows.push(this.glow(px, py - Math.min(9, prop.displayHeight / 2), biome.colors.glow, propGlow.scale, propGlow.alpha, py));
+      // The lantern hangs off one side of the post. Follow it when the sprite is flipped.
+      const lantern = piece.image === 'map_props_surface' && piece.frame === 2;
+      const gx = lantern ? px + (piece.flip ? -1 : 1) * prop.displayWidth * (26 / 144) : px;
+      const gy = py - (lantern ? prop.displayHeight * (96 / 168) : Math.min(9, prop.displayHeight / 2));
+      if (biome) view.propGlows.push(this.glow(gx, gy, biome.colors.glow, propGlow.scale, propGlow.alpha, py));
     }
   }
 
@@ -975,6 +980,7 @@ export class MapScene extends Phaser.Scene {
   /** Brings every hex in line with the run state: what is known, what changed, where the hydra can go, and the hints. */
   private refresh(): void {
     const visibility = this.known;
+    const lightProps = !this.onSurface || isNight(this.run.state.turn, this.run.rules);
     const whispered = !this.onSurface && encountersRevealed(this.run.state, this.run.rules);
     this.ground.update(visibility);
     for (const [key, view] of this.views) {
@@ -985,7 +991,7 @@ export class MapScene extends Phaser.Scene {
       this.syncObject(view);
       for (const image of view.props) image.setVisible(known).setTint(tint);
       for (const shadow of view.shadows) shadow.setVisible(known);
-      for (const glow of view.propGlows) glow.image.setVisible(known).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
+      for (const glow of view.propGlows) glow.image.setVisible(known && lightProps).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
 
       const object = view.tile.object;
       const spent = (object?.kind === 'shrine' && object.used) || (object?.kind === 'remains' && object.looted) || (object?.kind === 'curio' && object.done);

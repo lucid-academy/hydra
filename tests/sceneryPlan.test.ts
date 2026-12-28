@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data';
 import { runRulesFrom } from '../src/data/runRules';
-import { hexDistance, hexKey, hexNeighbors } from '../src/sim/hex';
-import { generateUnderground } from '../src/sim/map';
+import { hex, hexDistance, hexKey, hexNeighbors } from '../src/sim/hex';
+import { generateSurface, generateUnderground } from '../src/sim/map';
 import type { HexMap } from '../src/sim/map';
-import { kitFromData, planScenery, valueNoise } from '../src/scenes/sceneryPlan';
+import { kitFromData, planScenery, planSurfaceScenery, valueNoise } from '../src/scenes/sceneryPlan';
 import type { SceneryPlan } from '../src/scenes/sceneryPlan';
 
 const data = loadGameData();
@@ -26,6 +26,42 @@ function frames(key: string): number {
 function plan(map: HexMap, seed: number): SceneryPlan {
   return planScenery({ tiles: map.tiles, chambers: map.layout.chambers, lair: map.lair }, seed, (biome) => kitFromData(data, biome, frames), layout);
 }
+
+describe('surface scenery', () => {
+  const kit = kitFromData(data, 'surface', frames);
+  const surface = (seed: number) => generateSurface(seed, rules.surface.generator, rules.terrain, [hex(-10, 0)]).tiles;
+
+  it('lights only the wayside lantern and reserves the cart and beehives for rare appearances', () => {
+    expect(kit.props.filter((p) => p.glow).map((p) => p.frame! + 1)).toEqual([3]);
+    expect(kit.props.filter((p) => p.role === 'story').map((p) => p.frame! + 1)).toEqual([4, 7]);
+  });
+
+  it.each([7, 123])('keeps props, clumps and the lone charred oak on clear land (seed %i)', (seed) => {
+    const tiles = surface(seed);
+    // Reserve two paths across the fields until the surface generator lays roads.
+    for (const t of tiles.values()) {
+      if ((t.hex.q === 0 || t.hex.r === 0) && t.terrain === 'field' && !t.object) t.lane = 'corridor';
+    }
+    const { byHex, clumps } = planSurfaceScenery(tiles, seed, kit, layout);
+    const props = [...byHex.values()].flat().filter((p) => p.layer === 'prop');
+    expect(props.length).toBeGreaterThan(0);
+    expect(clumps.some((p) => p.image.startsWith('map_clump_surface_') && (p.covers?.length ?? 0) > 1)).toBe(true);
+    expect(clumps.filter((p) => p.image === 'map_landmark_surface')).toHaveLength(1);
+    const occupied = [...props, ...clumps].flatMap((p) => [p.hex, ...(p.covers ?? [])]);
+    expect(occupied.filter((h) => {
+      const t = tiles.get(hexKey(h));
+      return !t || t.object || t.lane || (t.terrain !== 'field' && t.terrain !== 'hill');
+    })).toEqual([]);
+    const repeat = planSurfaceScenery(tiles, seed, kit, layout);
+    expect([...repeat.byHex]).toEqual([...byHex]);
+    expect(repeat.clumps).toEqual(clumps);
+  });
+
+  it('leaves the ground clear when the surface art is missing', () => {
+    const missing = kitFromData(data, 'surface', () => 0);
+    expect(planSurfaceScenery(surface(7), 7, missing, layout)).toEqual({ byHex: new Map(), clumps: [] });
+  });
+});
 
 describe('scenery layout', () => {
   it('follows its rules on 400 worlds', () => {
