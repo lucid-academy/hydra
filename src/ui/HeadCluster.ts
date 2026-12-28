@@ -17,6 +17,8 @@ interface ClusterHead {
   classId: string;
   image: Phaser.GameObjects.Image;
   count: Phaser.GameObjects.Text;
+  /** A small violet eye: the song has settled on a head of this kind (GAME_DESIGN.md §10.1). */
+  obsessed: Phaser.GameObjects.Arc;
   size: number;
   /** Its size now: bigger when the hydra has such a head, smaller when not. */
   shown: number;
@@ -66,7 +68,11 @@ export class HeadCluster {
       const count = scene.add
         .text(x + (place.flip ? -size * 0.3 : size * 0.3), y + size * 0.28, '', { fontFamily: FONT.title, fontSize: '8px', color: '#fff1c9', stroke: '#05090a', strokeThickness: 2 })
         .setOrigin(0.5, 0.5);
-      this.heads.push({ classId: place.class, image, count, size, shown: size, keys: { lit, faded } });
+      const obsessed = scene.add
+        .circle(x + (place.flip ? size * 0.3 : -size * 0.3), y - size * 0.3, 2.5, 0xd06cff)
+        .setStrokeStyle(1, 0x05090a)
+        .setVisible(false);
+      this.heads.push({ classId: place.class, image, count, obsessed, size, shown: size, keys: { lit, faded } });
     }
     this.hint = scene.add
       .text(left, top, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
@@ -78,7 +84,8 @@ export class HeadCluster {
     return this.heads.find((h) => h.classId === classId)?.shown ?? 0;
   }
 
-  show(heads: readonly HeadRecord[]): void {
+  /** `obsessed`: classes of heads the song has settled on. */
+  show(heads: readonly HeadRecord[], obsessed: readonly string[] = []): void {
     const { labels } = this.data.headPages;
     for (const head of this.heads) {
       const n = heads.filter((h) => h.classId === head.classId).length;
@@ -88,6 +95,7 @@ export class HeadCluster {
       fit(head.image, head.shown);
       head.image.setAlpha(n > 0 ? 1 : 0.8);
       head.count.setText(n > 1 ? fillText(labels.count, { n }) : '').setVisible(n > 1);
+      head.obsessed.setVisible(n > 0 && obsessed.includes(head.classId));
     }
   }
 }

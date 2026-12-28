@@ -279,6 +279,10 @@ export interface EventOutcome {
   shaft?: boolean;
   /** The hydra gains this mutation (mutations.json), for herself and her heiresses. */
   mutation: string | null;
+  /** The Fraying rises by this much (negative: falls). */
+  fraying?: number;
+  /** A relic (relics.json id), or "any". */
+  relic?: string | null;
   /**
    * Numbers rolled when the outcome happens (GAME_DESIGN.md §10, FTL-style rewards): each one, from min to max,
    * replaces the fixed number above. Absent: the fixed numbers.
@@ -308,6 +312,8 @@ export interface EventChoiceRules {
   needsCondition: string | null;
   /** Only for a hydra who knows this verse; hidden from the others. */
   needsVerse?: string | null;
+  /** Only while one of her heads has this obsession (madness.json); hidden otherwise. */
+  needsObsession?: string | null;
   /** Paid when chosen; can't be chosen without it. */
   cost: { muck: number; moisture: number; bones: number };
   /** A gamble: `success` with this chance, else `failure`. Null: always `success`. */
@@ -765,6 +771,60 @@ export interface CurioRulesSet {
   curios: readonly CurioRules[];
 }
 
+/**
+ * What a relic, a set of relics or a head's obsession changes while it lasts (relics.json, madness.json). The words
+ * the mutations share with them count with the mutations' (mutationTotal); movement, sight, frayingPercent,
+ * chasmRimSight and showChances are read on their own (carriedTotal).
+ */
+export interface CarriedEffects {
+  movement?: number;
+  sight?: number;
+  echoRange?: number;
+  findsPercent?: number;
+  bonesPercent?: number;
+  alertPercent?: number;
+  alertPerTurn?: number;
+  meditateCooldown?: number;
+  exposedDamagePercent?: number;
+  rootsCost?: number;
+  saltCost?: number;
+  /** The Fraying fills this many percent faster (negative: slower). */
+  frayingPercent?: number;
+  /** More sight from a chasm's edge. */
+  chasmRimSight?: number;
+  /** 1: an event's gamble shows its chance. */
+  showChances?: number;
+}
+
+/** The song in the heads (madness.json, GAME_DESIGN.md §10.1). */
+export interface MadnessRules {
+  max: number;
+  thresholds: readonly number[];
+  deathWhenFull: boolean;
+  calmPerLairRest: number;
+  serpentLine: number;
+  perTurnInBiome: Readonly<Record<string, number>>;
+  /** By level: index 0 = level -1. */
+  perTurnOnLevel: readonly number[];
+  obsessions: Readonly<Record<string, CarriedEffects>>;
+}
+
+/** Relics (relics.json, GAME_DESIGN.md §10.2). */
+export interface RelicRules {
+  carryAtOnce: number;
+  relics: Readonly<Record<string, { fromLevel: number; effects: CarriedEffects }>>;
+  sets: ReadonlyArray<{ id: string; relics: readonly string[]; effects: CarriedEffects }>;
+}
+
+/** What a prophecy asks (prophecies.json). */
+export type ProphecyGoal = { enterBiome: string } | { reachLevel: number } | { eventSeen: string };
+
+export interface ProphecyRules {
+  id: string;
+  goal: ProphecyGoal;
+  mutation: string;
+}
+
 export interface RunRules {
   movementPointsPerTurn: number;
   sightRangeHexes: number;
@@ -822,6 +882,9 @@ export interface RunRules {
   curios: CurioRulesSet;
   /** The two talent trees, The Flesh and The Song (talents.json, GAME_DESIGN.md §12.1). */
   talents: TalentRules;
+  madness: MadnessRules;
+  relics: RelicRules;
+  prophecies: readonly ProphecyRules[];
 }
 
 export interface Hydra {
@@ -850,6 +913,10 @@ export interface Hydra {
   blessings: string[];
   /** Conditions for a few turns (world.json conditions), with the turns left. */
   conditions: Array<{ id: string; turnsLeft: number }>;
+  /** Relics she carries (relics.json ids), first found first. Missing in saves from before them. */
+  relics?: string[];
+  /** Heads the song has settled on (madness.json obsessions), by head id. Missing in saves from before them. */
+  obsessions?: Array<{ headId: string; id: string }>;
 }
 
 export interface Resources {
@@ -961,6 +1028,19 @@ export interface RunState {
   depths: DepthsState;
   /** The Song and what the trees remember in this life (missing in saves from before them: talentsOf makes it). */
   talents?: TalentsState;
+  /** The song in the heads (madness.ts; missing in saves from before it). */
+  madness?: MadnessState;
+  /** The Serpent's prophecy for this life (prophecy.ts; null when prophecies.json has none). */
+  prophecy?: { id: string; fulfilled: boolean } | null;
+}
+
+/** The song in the heads in this life: how much each head has listened since its last obsession, and how many thresholds the Fraying has passed. */
+export interface MadnessState {
+  listened: Record<string, number>;
+  passed: number;
+  /** The bar was full: she was told; a turn ending full kills her. */
+  warned: boolean;
+  rngState: number;
 }
 
 /** The event the hydra stands at (GAME_DESIGN.md §10). */
@@ -1078,6 +1158,18 @@ export type RunEvent =
   /** A lost battle for the lair: eggs the Order broke. */
   | { type: 'eggsBroken'; count: number }
   | { type: 'turnEnded'; turn: number }
+  /** The song in the heads (GAME_DESIGN.md §10.1): the Fraying rose or fell by `amount` (an event, a verse, the Serpent). */
+  | { type: 'frayingChanged'; amount: number }
+  /** The song settled on a head. */
+  | { type: 'obsessionCaught'; headId: string; headName: string; obsessionId: string }
+  /** Resting in the lair took every obsession away. */
+  | { type: 'obsessionsCalmed' }
+  /** The bar is full: if it still is at the end of the turn, she follows the song. */
+  | { type: 'frayingFull' }
+  | { type: 'relicFound'; relicId: string }
+  | { type: 'relicLeft'; relicId: string }
+  | { type: 'relicSetComplete'; setId: string }
+  | { type: 'prophecyFulfilled'; prophecyId: string; mutationId: string }
   /** She stood on a Passage: its panel opened. */
   | { type: 'passageReached'; at: Hex; layer: Layer }
   /** She reached stairs to another depth level (their panel opens). */

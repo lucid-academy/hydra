@@ -22,7 +22,8 @@ export interface LineageRules {
   names: readonly string[];
   /** The chance that an heiress is named after one of her ancestresses. */
   takeAncestorName: number;
-  epitaphs: { byEnemy: Readonly<Record<string, readonly string[]>>; any: readonly string[]; ended: readonly string[]; won: readonly string[] };
+  /** song: a hydra who followed the song in her heads (GAME_DESIGN.md §10.1). */
+  epitaphs: { byEnemy: Readonly<Record<string, readonly string[]>>; any: readonly string[]; ended: readonly string[]; won: readonly string[]; song: readonly string[] };
   flagScopes: Readonly<Record<string, FlagScope>>;
   /** For {biome} in epitaphs. */
   biomeNames: Readonly<Record<string, string>>;
@@ -87,6 +88,14 @@ export interface Lineage {
 }
 
 /** A biome in the Book of Lineages: the first hydra who entered it. */
+/** A relic some hydra found (GAME_DESIGN.md §10.2): she loses it with her life, the Book remembers it. */
+export interface RelicFound {
+  relic: string;
+  hydra: string;
+  lineage: string;
+  generation: number;
+}
+
 export interface LandFound {
   biome: string;
   /** Her name with its number, her lineage's name, her generation. */
@@ -103,7 +112,7 @@ export interface Profile {
    * World knowledge: flags of scope 'world', and places (world.json ids) any hydra has seen. landsFound (the Big World,
    * GAME_DESIGN.md §9.2): each biome any hydra has entered, and who entered it first (older saves have none yet).
    */
-  knowledge: { flags: string[]; placesSeen: string[]; landsFound?: LandFound[] };
+  knowledge: { flags: string[]; placesSeen: string[]; landsFound?: LandFound[]; relicsFound?: RelicFound[] };
   /** Run modifiers unlocked (world.json runModifiers). */
   unlocked: string[];
 }

@@ -1,0 +1,99 @@
+{
+  "//": "TODO(design): relics (GAME_DESIGN.md §10.2, decided 2026-12-28), written by Claude; names, texts and numbers are working values, change them freely. Events give them (events.json outcome \"relic\": a relic's id, or \"any\" for one she hasn't got that can be found this deep). A relic changes the rules while she carries it; she loses them all when she dies, but the Book of Lineages remembers every relic any hydra found. carryAtOnce: how many she can carry; a relic found when she carries that many is left where it lay. origin: hushed, discordant, order or swamp. fromLevel: found from this level down (1 = -1); relics of the Hushed only from -3, so the upper levels don't give them away (GAME_DESIGN.md §5.1). sets: carrying all the relics of a set adds its effects too. effects (relics, sets and obsessions): movement (per turn), sight, echoRange (hexes), findsPercent (Muck and Moisture), bonesPercent, alertPercent (how much faster the Alert rises; negative: slower), alertPerTurn, meditateCooldown (turns), exposedDamagePercent, rootsCost, saltCost, frayingPercent (how much faster the Fraying fills; negative: slower), chasmRimSight (more sight from a chasm's edge), showChances (1 = an event's gamble shows its chance).",
+  "carryAtOnce": 4,
+  "relics": {
+    "titheReceipt": {
+      "name": "A Receipt of Tithe",
+      "origin": "order",
+      "fromLevel": 1,
+      "text": "Paid in full, stamped twice. The Order honours its paperwork, even in the dark.",
+      "effects": { "alertPercent": -15 }
+    },
+    "pilgrimsLantern": {
+      "name": "A Pilgrim's Lantern",
+      "origin": "order",
+      "fromLevel": 1,
+      "text": "Still lit. Nobody knows on what. The Order would like it back.",
+      "effects": { "sight": 1, "alertPercent": 10 }
+    },
+    "mudIdol": {
+      "name": "A Mud Idol",
+      "origin": "swamp",
+      "fromLevel": 1,
+      "text": "A fat little god of the swamp. It is pleased with everything, and things go well around it.",
+      "effects": { "findsPercent": 15 }
+    },
+    "flayedHymnal": {
+      "name": "A Flayed Hymnal",
+      "origin": "discordant",
+      "fromLevel": 1,
+      "text": "The Discordant wrote the song down. The book is bound in whoever was nearest.",
+      "effects": { "meditateCooldown": -1, "frayingPercent": 20 }
+    },
+    "wardensKnot": {
+      "name": "A Ninefold Knot",
+      "origin": "discordant",
+      "fromLevel": 1,
+      "text": "Nine knots in a cord, tied by someone who loved you without ever meeting you. The heads hold it in turns.",
+      "effects": { "frayingPercent": -20 }
+    },
+    "tuningFork": {
+      "name": "A Tuning Fork",
+      "origin": "hushed",
+      "fromLevel": 3,
+      "text": "Its prongs still disagree with each other, after an age. Struck at a cliff's edge, it rings off everything below.",
+      "effects": { "chasmRimSight": 2 }
+    },
+    "hushedBell": {
+      "name": "A Small Bell of the Hushed",
+      "origin": "hushed",
+      "fromLevel": 3,
+      "text": "It does not ring. It tells you, before you try something foolish, how foolish.",
+      "effects": { "showChances": 1 }
+    },
+    "brassEar": {
+      "name": "A Brass Ear",
+      "origin": "hushed",
+      "fromLevel": 3,
+      "text": "An ear trumpet the size of a head. Every head wants to listen through it. None of them should.",
+      "effects": { "echoRange": 3, "frayingPercent": 15 }
+    },
+    "stillingStone": {
+      "name": "A Stilling Stone",
+      "origin": "hushed",
+      "fromLevel": 4,
+      "text": "A heavy, smooth weight, cut to sit in the middle of a song and keep it from moving. It is very heavy.",
+      "effects": { "frayingPercent": -30, "movement": -1 }
+    }
+  },
+  "sets": {
+    "hushedInstrument": {
+      "name": "The Instrument, Reassembled",
+      "relics": ["tuningFork", "brassEar"],
+      "text": "Fork and ear fit together. The song through them is in tune, and quieter.",
+      "effects": { "frayingPercent": -25, "sight": 1 }
+    },
+    "clericalError": {
+      "name": "A Clerical Error",
+      "relics": ["titheReceipt", "pilgrimsLantern"],
+      "text": "Together, the two documents prove she is a pilgrim in good standing. The Order cannot disprove it without admitting a mistake.",
+      "effects": { "alertPercent": -15 }
+    },
+    "ninefoldWay": {
+      "name": "The Ninefold Way",
+      "relics": ["flayedHymnal", "wardensKnot"],
+      "text": "One book wrote the song down, the other ties it shut. Between them, the heads can read it without drowning.",
+      "effects": { "frayingPercent": -20 }
+    }
+  },
+  "texts": {
+    "found": "Relic: {name}. {text}",
+    "setComplete": "{name}. {text}",
+    "noRoom": "{name}: she carries all she can. It stays where it lay.",
+    "label": "Relics",
+    "chance": "({n}%)",
+    "bookTitle": "Relics found",
+    "bookFound": "{name}: first found by {hydra} of the Line of {lineage}",
+    "bookUnknown": "???  Nobody has found it. Or nobody kept it long enough to say."
+  }
+}

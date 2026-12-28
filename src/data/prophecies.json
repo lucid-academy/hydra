@@ -1,0 +1,17 @@
+{
+  "//": "TODO(design): the Serpent's prophecy (GAME_DESIGN.md §10.2, decided 2026-12-28), written by Claude; change freely. At the start of each generation one prophecy is drawn: the run's goal. words: what the Serpent says (shown at the start and on the top of the screen). goal, one of: enterBiome (she enters this land in her life), reachLevel (she stands on this level, 2 = -2), eventSeen (this event happens to her in her life). mutation: what her lineage gets when it comes true (mutations.json). An unfulfilled prophecy costs nothing.",
+  "prophecies": {
+    "saltWeeps": { "words": "Drink where the salt weeps.", "goal": { "enterBiome": "saltMines" }, "mutation": "saltCrustedBelly" },
+    "openEyes": { "words": "Lie down among the ones who sleep with their eyes open.", "goal": { "enterBiome": "oldCrypts" }, "mutation": "thickNecked" },
+    "lightWithWeather": { "words": "Breathe the light that has weather in it.", "goal": { "eventSeen": "sporeCommunion" }, "mutation": "echoEared" },
+    "louderThanYou": { "words": "Go down until the song is louder than you are.", "goal": { "reachLevel": 3 }, "mutation": "longBodied" },
+    "whereTheyListen": { "words": "Walk where the ones who listen too hard walk.", "goal": { "reachLevel": 2 }, "mutation": "eelSpined" },
+    "rootsLetGo": { "words": "Let the roots hold you. Then let them go.", "goal": { "eventSeen": "hangingPods" }, "mutation": "rootSlither" }
+  },
+  "texts": {
+    "given": "The Serpent, in her first sleep: \"{words}\"",
+    "fulfilled": "The prophecy comes true. Her lineage carries it: {mutation}.",
+    "label": "Prophecy",
+    "done": "fulfilled"
+  }
+}

@@ -15,3 +15,7 @@ export * from './curios';
 export * from './stillness';
 export * from './talents';
 export * from './worms';
+export * from './carried';
+export * from './madness';
+export * from './relics';
+export * from './prophecy';

@@ -1,5 +1,5 @@
 {
-  "//": "TODO(design): lineages and generations (GAME_DESIGN.md §12), written by Claude for M6; change freely. names: what a hydra can be called, picked at random; a name that comes again in the same lineage gets a number (Morwenna II), and the lineage is named after its first hydra. takeAncestorName: the chance that an heiress is named after one of her ancestresses (so numbers come up). inheritedShare: the share of her mother's mutations an heiress inherits, picked at random and rounded up. ancestorVoice.chance: how often an ancestress speaks through sleep when a new generation hatches (dialogues.json, trigger ancestorInSleep). epitaphs: the lines of the Book of Lineages, after the hydra's name. byEnemy: by the kind of enemy that killed her (enemies.json types; when a group of several kinds kills her, one of them is picked); any: when the killer has no lines of its own; ended: the last hydra of a lineage the player ended by starting a new one; won (TODO(design), M7): the hydra who put out the Eternal Flame, whose line ends there as victorious. {turns}: how many turns she lived; {biome}: where she fell.",
+  "//": "TODO(design): lineages and generations (GAME_DESIGN.md §12), written by Claude for M6; change freely. names: what a hydra can be called, picked at random; a name that comes again in the same lineage gets a number (Morwenna II), and the lineage is named after its first hydra. takeAncestorName: the chance that an heiress is named after one of her ancestresses (so numbers come up). inheritedShare: the share of her mother's mutations an heiress inherits, picked at random and rounded up. ancestorVoice.chance: how often an ancestress speaks through sleep when a new generation hatches (dialogues.json, trigger ancestorInSleep). epitaphs: the lines of the Book of Lineages, after the hydra's name. byEnemy: by the kind of enemy that killed her (enemies.json types; when a group of several kinds kills her, one of them is picked); any: when the killer has no lines of its own; ended: the last hydra of a lineage the player ended by starting a new one; won (TODO(design), M7): the hydra who put out the Eternal Flame, whose line ends there as victorious; song (TODO(design), 2026-12-28): the hydra whose Fraying was full at the end of a turn and who followed the song (madness.json). {turns}: how many turns she lived; {biome}: where she fell.",
   "names": [
     "Morwenna", "Ysolde", "Gudrun", "Hespera", "Brannagh", "Ottilie", "Agathe", "Wendeline", "Mab", "Sabeth",
     "Orla", "Ethne", "Grizel", "Hildegund", "Ermengarde", "Clothilde", "Melisende", "Isolt", "Brunhild", "Radegund",
@@ -54,6 +54,11 @@
     "won": [
       "Put out the Eternal Flame after {turns} turns. The mist settled, and stayed.",
       "Smothered the Eternal Flame in its own cathedral. The Order is still looking for a match."
+    ],
+    "song": [
+      "Followed the song down after {turns} turns. The heads agreed, for once, and went.",
+      "Heard the Serpent clearly in {biome}, and went to answer in person.",
+      "Listened too hard. Her heads are still listening, somewhere below {biome}."
     ]
   }
 }
