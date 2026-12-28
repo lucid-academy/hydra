@@ -1,0 +1,57 @@
+{
+  "//": "TODO(design): the song in the heads (GAME_DESIGN.md §10.1, decided 2026-12-28), written by Claude; numbers and texts are working values, change them freely. One Fraying bar for the whole hydra (the same Fraying the Dissonance verses of talents.json give). fraying.max: a full bar. fraying.thresholds: each time the bar rises past one of these, the song settles on one head: the head that has listened most since its last obsession gets an obsession (below). A head is never lost to it, and still opens the events of its class. fraying.deathWhenFull: true = a hydra whose bar is still full at the end of a turn follows the song and dies (the one setting for this rule; false = the bar just stays full). fraying.calmPerLairRest: how much a rest in the lair takes off the bar (0 = nothing; the bar falls with Bliss and in some events, which have \"fraying\": -n in events.json). Resting in the lair takes every obsession away. sources: what fills the bar. serpentLine: each time the Serpent speaks to her (dialogues.json, speaker serpent). perTurnInBiome: at the end of each turn she ends in that land. perTurnOnLevel: at the end of each turn, by level (first number = level -1, second = -2...). Events add their own (\"fraying\": n). obsessions: what a head can catch. name, text (shown when it happens; {head} is the head's name). effects: what it changes while it lasts, the same words as relics.json effects. Events can have choices only an obsessed head can take (events.json needsObsession).",
+  "fraying": {
+    "max": 20,
+    "thresholds": [5, 10, 15],
+    "deathWhenFull": true,
+    "calmPerLairRest": 0
+  },
+  "sources": {
+    "serpentLine": 0.5,
+    "perTurnInBiome": { "fungalDeeps": 0.15, "hushedRuins": 0.25, "songChannels": 0.3, "hiveCathedrals": 0.15 },
+    "perTurnOnLevel": [0, 0, 0.05, 0.1, 0.15, 0.2]
+  },
+  "obsessions": {
+    "listensDown": {
+      "name": "Listens Downward",
+      "text": "{head} keeps one ear to the floor at all times now. It can hear the level below. It can no longer hear you.",
+      "effects": { "echoRange": 3, "sight": -1 }
+    },
+    "countsThings": {
+      "name": "Counts Everything",
+      "text": "{head} has started counting. Stones, steps, the other heads. It finds more. It stops for every number.",
+      "effects": { "findsPercent": 20, "movement": -1 }
+    },
+    "drawnBelow": {
+      "name": "Drawn Below",
+      "text": "{head} wants to go down. Not for any reason. Down.",
+      "effects": { "movement": 1, "frayingPercent": 25 }
+    },
+    "fearsLight": {
+      "name": "Afraid of Light",
+      "text": "{head} is afraid of every light now, including the ones that are not there. It keeps the whole hydra low.",
+      "effects": { "alertPercent": -15, "sight": -1 }
+    },
+    "hums": {
+      "name": "Hums Along",
+      "text": "{head} hums the song under its breath, all day, slightly wrong. The Order can hear it. So can the others, who have asked it to stop.",
+      "effects": { "alertPerTurn": 0.25, "meditateCooldown": -1 }
+    },
+    "keepsTeeth": {
+      "name": "Keeps Teeth",
+      "text": "{head} keeps the teeth of everything it eats. For later. For the song.",
+      "effects": { "bonesPercent": 20, "findsPercent": -10 }
+    }
+  },
+  "texts": {
+    "bar": "Fraying",
+    "barHint": "Fraying {n}/{max}: the song in the heads. At {next} it settles on a head. Full: she follows it.",
+    "barHintNoNext": "Fraying {n}/{max}: the song in the heads. Full: she follows it.",
+    "rose": "Fraying +{n}",
+    "fell": "The song quiets. Fraying -{n}",
+    "obsessed": "{obsession}. {text}",
+    "calmed": "Old Mother Toad hums over the heads until they forget what they were listening to. Obsessions gone.",
+    "full": "The song is all she hears. If it is still all she hears at the end of the turn, she will follow it.",
+    "followed": "She followed the song."
+  }
+}

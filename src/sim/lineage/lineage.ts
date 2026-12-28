@@ -4,6 +4,7 @@
 
 import { hexKey } from '../hex';
 import { Rng } from '../rng';
+import { SONG_DEATH } from '../turn';
 import type { Heritage, RunState } from '../turn';
 import type { Challenge, ChronicleEntry, Lineage, LineageRules, Profile } from './types';
 
@@ -96,8 +97,18 @@ export function remember(profile: Profile, lineage: Lineage, run: RunState, rule
     if (tile.object?.kind === 'place' && run.visibility.has(hexKey(tile.hex))) addOnce(profile.knowledge.placesSeen, tile.object.placeId);
   }
   noteLandsFound(profile, lineage, run);
+  noteRelicsFound(profile, lineage, run);
   // The Song stays with the lineage: Old Mother Toad hums every verse to the eggs.
   for (const verse of run.talents?.verses ?? []) addOnce((lineage.verses ??= []), verse);
+}
+
+/** Relics she found that no hydra had before go into the Book under her name (she loses them with her life). */
+export function noteRelicsFound(profile: Profile, lineage: Lineage, run: RunState): void {
+  const found = (profile.knowledge.relicsFound ??= []);
+  for (const relic of run.hydra.relics ?? []) {
+    if (found.some((r) => r.relic === relic)) continue;
+    found.push({ relic, hydra: lineage.hydraName, lineage: lineage.name, generation: lineage.generation });
+  }
 }
 
 /** Biomes she entered that no hydra had before go into the Book under her name. */
@@ -119,7 +130,9 @@ export function hydraDied(profile: Profile, lineage: Lineage, run: RunState, rul
   const rng = Rng.fromState(lineage.rngState);
   const killers = [...new Set(run.deathCause?.enemyTypes ?? [])];
   const killedBy = killers.length > 0 ? rng.pick(killers) : null;
-  const lines = (killedBy !== null ? rules.epitaphs.byEnemy[killedBy] : undefined) ?? rules.epitaphs.any;
+  // She followed the song in her heads (sim/turn/madness.ts): an epitaph of its own.
+  const song = run.deathCause?.groupId === SONG_DEATH;
+  const lines = song ? rules.epitaphs.song : ((killedBy !== null ? rules.epitaphs.byEnemy[killedBy] : undefined) ?? rules.epitaphs.any);
   const biome = run.deathCause ? run.map.tiles.get(hexKey(run.deathCause.at))?.biome : undefined;
   const values = { turns: run.turn, biome: rules.biomeNames[biome ?? ''] ?? '' };
   // An epitaph already in the lineage's book is written again only when every other one is.

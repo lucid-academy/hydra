@@ -13,6 +13,8 @@ import { biomeRuleHere } from './biomeRules';
 import { levelOf, depthNow } from './levels';
 import { gainMutation, mutationTotal } from './mutations';
 import { endTurn } from './run';
+import { fray, quietSong } from './madness';
+import { carriedTotal } from './carried';
 import { growHeads, revealNearestHidden, tileHere } from './world';
 import type { RunEvent, RunRules, RunState, TalentsState, VerseEffects, VerseRules } from './types';
 
@@ -199,10 +201,12 @@ export function learnVerse(state: RunState, rules: RunRules, verseId: string): R
   const verse = verseRules(rules, verseId);
   song.resonance -= check.cost;
   song.verses.push(verseId);
-  song.fraying += verse.fraying;
+  const events: RunEvent[] = [{ type: 'verseLearned', verseId }];
+  // Dissonance: the one Fraying bar of the song in the heads (madness.ts, GAME_DESIGN.md §10.1).
+  fray(state, rules, verse.fraying, events);
   // Sight changes at once, like a mutation's.
   if (verse.effects.sight) state.hydra.sightRange = Math.max(1, state.hydra.sightRange + verse.effects.sight);
-  return [{ type: 'verseLearned', verseId }];
+  return events;
 }
 
 export function gainResonance(state: RunState, amount: number, events: RunEvent[]): void {
@@ -278,7 +282,7 @@ export function meditateSong(state: RunState, rules: RunRules, events: RunEvent[
 function bliss(state: RunState, rules: RunRules, events: RunEvent[]): void {
   const { hydra } = state;
   talentsOf(state).used.push('bliss');
-  talentsOf(state).fraying = 0;
+  quietSong(state);
   hydra.bodyHp = hydra.bodyMaxHp;
   for (const head of hydra.heads) head.hp = head.maxHp;
   const scars = hydra.scars;
@@ -319,6 +323,6 @@ function serpentAnswers(state: RunState, events: RunEvent[]): void {
 
 /** Biome rule sight plus the Song's, plus the open view from a chasm's edge: what is added to her sight range where she stands. */
 export function sightBonusHere(state: RunState, rules: RunRules): number {
-  const rim = state.hydra.layer !== 'surface' && onChasmRim(levelOf(state).map, state.hydra.position) ? rules.depths.chasmRimSight : 0;
+  const rim = state.hydra.layer !== 'surface' && onChasmRim(levelOf(state).map, state.hydra.position) ? rules.depths.chasmRimSight + carriedTotal(state.hydra, rules, 'chasmRimSight') : 0;
   return (biomeRuleHere(state, rules)?.sight ?? 0) + songSightHere(state, rules) + rim;
 }

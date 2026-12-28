@@ -1,6 +1,7 @@
 // What the hydra meets on the map besides battles and shrines (GAME_DESIGN.md §9): thresholds between rings, places
 // and what can be done there, remains and hoards, conditions, and the hints (draughts, echoes, landmarks seen from afar).
 
+import { carriedTotal } from './carried';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, hexesInRange } from '../hex';
 import type { Hex } from '../hex';
 import { hexesSeenFrom, updateVisibility } from '../map';
@@ -68,7 +69,8 @@ export function hydraOn(state: RunState, layer: Layer): Hex | null {
 export function sightNow(state: RunState, rules: RunRules): number {
   const night = state.hydra.layer === 'surface' && isNight(state.turn, rules);
   const biome = sightBonusHere(state, rules);
-  return Math.max(1, state.hydra.sightRange + biome - (night ? rules.surface.dayNight.nightSight : 0));
+  // Relics and obsessions (carried.ts) change it while they last.
+  return Math.max(1, state.hydra.sightRange + biome + carriedTotal(state.hydra, rules, 'sight') - (night ? rules.surface.dayNight.nightSight : 0));
 }
 
 /** Night on the surface (GAME_DESIGN.md §5.2): each day is dayTurns turns of daylight, then nightTurns of night. */
@@ -543,7 +545,7 @@ export function movementForTurn(state: RunState, rules: RunRules): number {
   const change = state.hydra.conditions.reduce((sum, c) => sum + (rules.conditions[c.id]?.movement ?? 0), 0);
   // Eel-Spined: more when the turn starts with her in water.
   const inWater = tileHere(state, state.hydra.position)?.terrain === 'water' ? mutationTotal(state.hydra, rules, 'movementInWater') : 0;
-  return Math.max(1, state.hydra.movementPerTurn + change + inWater);
+  return Math.max(1, state.hydra.movementPerTurn + change + inWater + carriedTotal(state.hydra, rules, 'movement'));
 }
 
 /** One turn passes for every condition; those used up end (call before working out the next turn's movement). */

@@ -1128,6 +1128,8 @@ export interface EventOutcomeData {
   bore?: boolean;
   shaft?: boolean;
   mutation?: string;
+  fraying?: number;
+  relic?: string;
   then?: EventStageData;
   lead?: { '//'?: string; event: string; distance: [number, number] };
 }
@@ -1138,6 +1140,7 @@ export interface EventChoiceData {
   needsHead?: string;
   needsCondition?: string;
   needsVerse?: string;
+  needsObsession?: string;
   cost?: { '//'?: string; muck?: number; moisture?: number; bones?: number };
   outcome?: EventOutcomeData;
   chance?: number;
@@ -1173,6 +1176,10 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   // A shaft straight down to the level below opens where the event is, sealed or not (the Cinderkin shortcut).
   shaft: z.boolean().optional(),
   mutation: z.string().min(1).optional(),
+  // The song in the heads (madness.json): the Fraying bar rises (or, negative, falls) by this much.
+  fraying: z.number().optional(),
+  // A relic (relics.json id), or "any": one she hasn't got that lies this deep.
+  relic: z.string().min(1).optional(),
   // The story goes on: a next scene of the same event, with its own choices.
   then: z.lazy(() => eventStageSchema).optional(),
   // A lead: an event site with this event appears on the map, `distance` [min, max] hexes away.
@@ -1186,6 +1193,8 @@ const eventChoiceSchema: z.ZodType<EventChoiceData> = section({
   needsCondition: z.string().min(1).optional(),
   // Only for a hydra who knows this verse of the Song (talents.json); hidden from the others.
   needsVerse: z.string().min(1).optional(),
+  // Only while a head has this obsession (madness.json); hidden otherwise.
+  needsObsession: z.string().min(1).optional(),
   cost: costSchema.optional(),
   outcome: eventOutcomeSchema.optional(),
   chance: share.optional(),
@@ -1334,7 +1343,7 @@ export const lineageSchema = section({
   takeAncestorName: share,
   inheritedShare: share,
   ancestorVoice: section({ chance: share }),
-  epitaphs: section({ byEnemy: entries(lines.min(1)), any: lines.min(1), ended: lines.min(1), won: lines.min(1) }),
+  epitaphs: section({ byEnemy: entries(lines.min(1)), any: lines.min(1), ended: lines.min(1), won: lines.min(1), song: lines.min(1) }),
 });
 
 /** An encounter group (enemies.json) the Order sends, by weight. */

@@ -264,6 +264,25 @@ export function runRulesFrom(data: GameData): RunRules {
       curios: Object.entries(data.curios.curios).map(([id, c]) => ({ id, biome: c.biome, eventId: c.event, inWater: c.inWater === true })),
     },
     talents: talentRulesFrom(data),
+    ...stakesRulesFrom(data),
+  };
+}
+
+/** The song in the heads, relics and prophecies (madness.json, relics.json, prophecies.json). */
+export function stakesRulesFrom(data: GameData): Pick<RunRules, 'madness' | 'relics' | 'prophecies'> {
+  const { madness, relics, prophecies } = data;
+  return {
+    madness: {
+      ...madness.fraying,
+      ...madness.sources,
+      obsessions: Object.fromEntries(Object.entries(madness.obsessions).map(([id, o]) => [id, o.effects])),
+    },
+    relics: {
+      carryAtOnce: relics.carryAtOnce,
+      relics: Object.fromEntries(Object.entries(relics.relics).map(([id, r]) => [id, { fromLevel: r.fromLevel, effects: r.effects }])),
+      sets: Object.entries(relics.sets).map(([id, set]) => ({ id, relics: set.relics, effects: set.effects })),
+    },
+    prophecies: Object.entries(prophecies.prophecies).map(([id, p]) => ({ id, goal: p.goal, mutation: p.mutation })),
   };
 }
 
@@ -409,6 +428,8 @@ export function storyRulesFrom(data: GameData): StoryRules {
       bore: o.bore === true,
       shaft: o.shaft === true,
       mutation: o.mutation ?? null,
+      fraying: o.fraying ?? 0,
+      relic: o.relic ?? null,
       ranges,
       then: o.then ? stage(o.then.choices, o.then.drawChoices) : null,
       lead: o.lead ? { eventId: o.lead.event, distance: o.lead.distance } : null,
@@ -420,6 +441,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
     needsHead: c.needsHead ?? null,
     needsCondition: c.needsCondition ?? null,
     needsVerse: c.needsVerse ?? null,
+    needsObsession: c.needsObsession ?? null,
     cost: { muck: c.cost?.muck ?? 0, moisture: c.cost?.moisture ?? 0, bones: c.cost?.bones ?? 0 },
     chance: c.chance ?? null,
     success: outcome((c.outcome ?? c.success)!),
@@ -468,7 +490,7 @@ export function lineageRulesFrom(data: GameData): LineageRules {
   return {
     names: lineage.names,
     takeAncestorName: lineage.takeAncestorName,
-    epitaphs: { byEnemy: lineage.epitaphs.byEnemy, any: lineage.epitaphs.any, ended: lineage.epitaphs.ended, won: lineage.epitaphs.won },
+    epitaphs: { byEnemy: lineage.epitaphs.byEnemy, any: lineage.epitaphs.any, ended: lineage.epitaphs.ended, won: lineage.epitaphs.won, song: lineage.epitaphs.song },
     flagScopes: Object.fromEntries(Object.entries(data.flags.flags).map(([id, f]) => [id, f.scope])),
     biomeNames: Object.fromEntries(Object.entries(data.biomes.biomes).map(([id, b]) => [id, b.displayName])),
     dialogueIds: new Set(data.dialogues.dialogues.map((d) => d.id)),

@@ -2,6 +2,8 @@
 // Commands mutate the state and return events, which the scenes use to animate and show messages.
 // What the hydra meets on the way (thresholds, places, remains, hints) is in ./world.
 
+import { calmInLair, songTurn } from './madness';
+import { checkProphecy, drawProphecy } from './prophecy';
 import type { BattleResult, BattleSetup } from '../battle';
 import { HEX_DIRECTIONS, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors } from '../hex';
 import type { Hex } from '../hex';
@@ -90,6 +92,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
       scars: 0,
       blessings: [],
       conditions: [],
+      relics: [],
+      obsessions: [],
     },
     visibility: new Map(),
     alert: rules.alertMin,
@@ -135,6 +139,8 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   markEventSites(map, 1, (seed ^ 0x3a7c) >>> 0, rules);
   // Chasms after everything else, in rock that nothing leans on (GAME_DESIGN.md §5.1).
   carveLevelChasms(map, 1, (seed ^ 0xc4a5) >>> 0, rules);
+  // The Serpent's prophecy for this life (GAME_DESIGN.md §10.2), in its own stream of numbers.
+  drawProphecy(state, rules);
   // Seeing the lair's surroundings at the start doesn't count as exploring.
   lookAround(state, rules, []);
   // An heiress: Old Mother Toad greets her, and her mother may speak through her sleep.
@@ -387,6 +393,7 @@ function noticeDiscoveries(state: RunState, rules: RunRules, discovered: number,
   // A land new to her: Resonance for the Song (GAME_DESIGN.md §12.1).
   noteNewLands(state, rules, newBiomes.length, events);
   if (newBiomes.length > 0) storyMoment(state, rules, 'newBiome', { biome: newBiomes[0] }, events);
+  checkProphecy(state, rules, events);
 }
 
 /** A battle is about to start: the story notices people of the Order never met before. */
@@ -699,6 +706,8 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   if (isWaiting(state)) return [];
   const { hydra } = state;
   const events: RunEvent[] = [];
+  // A bar of Fraying still full: she follows the song (GAME_DESIGN.md §10.1). Otherwise it fills a little where she is.
+  if (songTurn(state, rules, events)) return events;
   state.turn += 1;
   tickConditions(state, events);
   coolTunnels(state, events);
@@ -723,6 +732,8 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
     hydra.scars = 0;
     const newHeadIds = growHeads(state, rules, healedScars * 2);
     events.push({ type: 'rested', healedScars, newHeadIds });
+    // Old Mother Toad hums the obsessions away (GAME_DESIGN.md §10.1).
+    calmInLair(state, rules, events);
     // Old Mother Toad speaks while the hydra rests (GAME_DESIGN.md §11).
     storyMoment(state, rules, 'restInLair', { grown: newHeadIds.length, newHeadIds }, events);
   } else {
@@ -734,6 +745,7 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   wormsTurn(state, rules, events);
   breakthroughTurn(state, rules, events);
   scoutsCaught(state, events);
+  checkProphecy(state, rules, events);
   events.push({ type: 'turnEnded', turn: state.turn });
   return events;
 }

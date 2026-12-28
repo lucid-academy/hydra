@@ -5,13 +5,18 @@ import { hexesSeenFrom, updateVisibility } from '../map';
 import { sightBlockedBy } from './biomeRules';
 import { sightBonusHere } from './talents';
 import { levelOf } from './levels';
-import type { Hydra, MutationEffects, RunEvent, RunRules, RunState } from './types';
+import { carriedTotal } from './carried';
+import type { CarriedEffects, Hydra, MutationEffects, RunEvent, RunRules, RunState } from './types';
 
 type Effect = keyof MutationEffects;
 
-/** The sum of one effect over the mutations the hydra carries. */
+/** Words the mutations share with relics and obsessions (carried.ts): those count too. */
+const CARRIED_TOO: ReadonlySet<string> = new Set(['echoRange', 'findsPercent', 'bonesPercent', 'alertPercent', 'alertPerTurn', 'meditateCooldown', 'exposedDamagePercent', 'rootsCost', 'saltCost']);
+
+/** The sum of one effect over the mutations the hydra carries, and her relics and obsessions where they share the word. */
 export function mutationTotal(hydra: Hydra, rules: RunRules, effect: Effect): number {
-  return hydra.mutations.reduce((sum, id) => sum + (rules.mutations[id]?.[effect] ?? 0), 0);
+  const own = hydra.mutations.reduce((sum, id) => sum + (rules.mutations[id]?.[effect] ?? 0), 0);
+  return own + (CARRIED_TOO.has(effect) ? carriedTotal(hydra, rules, effect as keyof CarriedEffects) : 0);
 }
 
 /** A head's max HP with the hydra's mutations (e.g. Thick-necked: +20%), from its class's. */

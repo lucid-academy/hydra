@@ -22,6 +22,9 @@ import type {
   StoryTrigger,
 } from './types';
 import { gainMutation } from './mutations';
+import { fray, hasObsession } from './madness';
+import { findRelic } from './relics';
+import { checkProphecy } from './prophecy';
 import { bonesGained, knowsVerse, noteDiscovery } from './talents';
 import { openShaft } from './depths';
 import { depthNow } from './levels';
@@ -145,12 +148,14 @@ function castDialogue(state: RunState, rules: RunRules, d: DialogueRules, facts:
 }
 
 /** Says a dialogue: it is queued for the screen, counts as seen, and sets its flags. */
-function say(state: RunState, d: DialogueRules, shown: ShownDialogue, events: RunEvent[]): void {
+function say(state: RunState, rules: RunRules, d: DialogueRules, shown: ShownDialogue, events: RunEvent[]): void {
   const { story } = state;
   story.dialogues.push(shown);
   if (!story.seen.includes(d.id)) story.seen.push(d.id);
   setFlags(state, d.setFlags);
   events.push({ type: 'dialogueQueued', id: d.id });
+  // The Serpent's voice frays the heads a little (madness.ts, GAME_DESIGN.md §10.1).
+  if (shown.lines.some((l) => l.speaker === 'serpent')) fray(state, rules, rules.madness.serpentLine, events, { quiet: true });
 }
 
 /** Something happened: the dialogue that fits it best is queued (if any fits). Returns whether one was. */
@@ -168,7 +173,7 @@ export function storyMoment(state: RunState, rules: RunRules, trigger: StoryTrig
       for (const { d } of order) {
         const shown = castDialogue(state, rules, d, facts, rng);
         if (shown) {
-          say(state, d, shown, events);
+          say(state, rules, d, shown, events);
           return true;
         }
       }
@@ -184,7 +189,7 @@ export function storyDialogue(state: RunState, rules: RunRules, id: string, even
   if (!d) throw new Error(`Unknown dialogue "${id}"`);
   const shown = withRng(state.story, (rng) => castDialogue(state, rules, d, facts, rng));
   if (!shown) return false;
-  say(state, d, shown, events);
+  say(state, rules, d, shown, events);
   return true;
 }
 
@@ -311,19 +316,24 @@ export function currentEventStage(state: RunState, rules: RunRules): EventStage 
 
 /** Indices of the choices of a scene shown this time: all, or those marked `always` and a random draw of the rest. */
 function drawShown(state: RunState, stage: EventStage): number[] {
-  // A choice of a verse of the Song is there only for a hydra who knows it, and then always.
-  const verse = (i: number) => stage.choices[i]!.needsVerse ?? null;
-  const all = stage.choices.map((_, i) => i).filter((i) => verse(i) === null || knowsVerse(state, verse(i)!));
+  // A choice of a verse of the Song is there only for a hydra who knows it, and then always; so is a choice of an
+  // obsession (madness.json) while a head has it.
+  const special = (i: number) => stage.choices[i]!.needsVerse ?? stage.choices[i]!.needsObsession ?? null;
+  const open = (i: number) => {
+    const c = stage.choices[i]!;
+    return (!c.needsVerse || knowsVerse(state, c.needsVerse)) && (!c.needsObsession || hasObsession(state, c.needsObsession));
+  };
+  const all = stage.choices.map((_, i) => i).filter(open);
   if (stage.drawChoices === null || stage.drawChoices >= all.length) return all;
-  const kept = all.filter((i) => stage.choices[i]!.always || verse(i) !== null);
-  const rest = all.filter((i) => !stage.choices[i]!.always && verse(i) === null);
+  const kept = all.filter((i) => stage.choices[i]!.always || special(i) !== null);
+  const rest = all.filter((i) => !stage.choices[i]!.always && special(i) === null);
   withRng(state.story, (rng) => {
     while (kept.length < stage.drawChoices! && rest.length > 0) kept.push(rest.splice(rng.int(0, rest.length - 1), 1)[0]!);
   });
   return kept.sort((a, b) => a - b);
 }
 
-export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsCondition' | 'needsVerse' | 'cost' | 'done' };
+export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsCondition' | 'needsVerse' | 'needsObsession' | 'cost' | 'done' };
 
 export function canChooseEventOption(state: RunState, rules: RunRules, index: number): EventChoiceCheck {
   const pending = state.pendingEvent;
@@ -332,6 +342,7 @@ export function canChooseEventOption(state: RunState, rules: RunRules, index: nu
   if (choice.needsHead && !state.hydra.heads.some((h) => h.classId === choice.needsHead && h.hp > 0)) return { can: false, why: 'needsHead' };
   if (choice.needsCondition && !state.hydra.conditions.some((c) => c.id === choice.needsCondition)) return { can: false, why: 'needsCondition' };
   if (choice.needsVerse && !knowsVerse(state, choice.needsVerse)) return { can: false, why: 'needsVerse' };
+  if (choice.needsObsession && !hasObsession(state, choice.needsObsession)) return { can: false, why: 'needsObsession' };
   const { resources } = state;
   if (resources.muck < choice.cost.muck || resources.moisture < choice.cost.moisture || resources.bones < choice.cost.bones) return { can: false, why: 'cost' };
   return { can: true };
@@ -371,7 +382,8 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   const success = choice.chance === null || choice.failure === null || withRng(state.story, (rng) => rng.chance(choice.chance!));
   const outcome = rollOutcome(state, success ? choice.success : choice.failure!);
   const events: RunEvent[] = [];
-  applyOutcome(state, rules, outcome, pending.at, events);
+  const listener = choice.needsHead ? state.hydra.heads.find((h) => h.classId === choice.needsHead && h.hp > 0)?.id : choice.needsObsession ? state.hydra.obsessions?.find((o) => o.id === choice.needsObsession)?.headId : undefined;
+  applyOutcome(state, rules, outcome, pending.at, events, listener);
   events.unshift({ type: 'eventResolved', at: pending.at, eventId: event.id, choice: index, success });
   if (outcome.then && outcome.then.choices.length > 0) {
     pending.path.push({ choice: index, success });
@@ -382,6 +394,7 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   pending.result = { text: outcome.text, choice: index, success, outcome };
   // Finding something of the song's (talents.json discoveryEvents) gives Resonance.
   noteDiscovery(state, rules, event.id, events);
+  checkProphecy(state, rules, events);
   const object = tileHere(state, pending.at)?.object;
   if (object?.kind === 'event' || object?.kind === 'curio') object.done = true;
   return events;
@@ -416,7 +429,7 @@ export function placeLead(state: RunState, rules: RunRules, eventId: string, dis
   return at;
 }
 
-function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex, events: RunEvent[]): void {
+function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex, events: RunEvent[], listener?: string): void {
   const { hydra, resources } = state;
   for (const kind of ['muck', 'moisture', 'bones'] as const) resources[kind] = Math.max(0, resources[kind] + (kind === 'bones' ? bonesGained(state, rules, o.loot.bones) : o.loot[kind]));
   if (o.alert !== 0) raiseAlert(state, o.alert, rules);
@@ -433,6 +446,9 @@ function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex
   setFlags(state, o.setFlags);
   if (o.newHead) growHeads(state, rules, 1, o.newHead);
   if (o.mutation) gainMutation(state, o.mutation, rules, events);
+  // The song in the heads, and relics (GAME_DESIGN.md §10.1, §10.2). A head the choice needed is the one who listened.
+  if (o.fraying) fray(state, rules, o.fraying, events, { headId: listener });
+  if (o.relic) withRng(state.story, (rng) => findRelic(state, rules, o.relic!, rng, events));
   if (o.lead) {
     const placed = placeLead(state, rules, o.lead.eventId, o.lead.distance);
     events.push(placed ? { type: 'leadPlaced', at: placed, eventId: o.lead.eventId } : { type: 'leadLost', eventId: o.lead.eventId });

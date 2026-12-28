@@ -25,6 +25,10 @@ import mapEffectsJson from './mapEffects.json';
 import curiosJson from './curios.json';
 import headPagesJson from './headPages.json';
 import talentsJson from './talents.json';
+import madnessJson from './madness.json';
+import relicsJson from './relics.json';
+import propheciesJson from './prophecies.json';
+import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
 import { balanceSchema, biomesSchema, broodSchema, castleSchema, combosSchema, depthsSchema, soundsSchema, hydraWalkSchema, mapEffectsSchema, dialoguesSchema, eventsSchema, flagsSchema, lineageSchema, mutationsSchema, orderSchema, shrinesSchema, enemiesSchema, headsSchema, manifestSchema, paletteSchema, surfaceSchema, textSchema, worldSchema, curiosSchema, headPagesSchema, talentsSchema, eachEventChoice } from './schemas';
@@ -86,6 +90,9 @@ export interface GameData {
   curios: CuriosData;
   headPages: HeadPagesData;
   talents: TalentsData;
+  madness: MadnessData;
+  relics: RelicsData;
+  prophecies: PropheciesData;
 }
 
 export function loadGameData(): GameData {
@@ -116,6 +123,9 @@ export function loadGameData(): GameData {
     curios: validateData('src/data/curios.json', curiosSchema, curiosJson),
     headPages: validateData('src/data/headPages.json', headPagesSchema, headPagesJson),
     talents: validateData('src/data/talents.json', talentsSchema, talentsJson),
+    madness: validateData('src/data/madness.json', madnessSchema, madnessJson),
+    relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
+    prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
   };
   checkCrossReferences(data);
   return data;
@@ -124,7 +134,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -223,6 +233,7 @@ export function checkCrossReferences(
     problems.push(...generationProblems(data as GameData));
   }
   if (data.talents && data.mutations) problems.push(...talentProblems(data.talents, data.mutations, data.biomes, data.events));
+  if (data.madness || data.relics || data.prophecies) problems.push(...stakesProblems(data));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -564,6 +575,54 @@ function talentProblems(talents: TalentsData, mutations: MutationsData, biomes: 
   if (events) {
     const ids = events.events.map((e) => e.id);
     talents.song.discoveryEvents.forEach((e, i) => !ids.includes(e) && where(`song.discoveryEvents.${i}`, `unknown event "${e}" (events.json)`));
+  }
+  return problems;
+}
+
+/**
+ * The song in the heads, relics and prophecies (madness.json, relics.json, prophecies.json) name biomes, events and
+ * mutations that exist; events name relics and obsessions that exist; no relic of the Hushed lies above level -3.
+ */
+function stakesProblems(data: Partial<GameData>): string[] {
+  const problems: string[] = [];
+  const where = (file: string, path: string, message: string) => problems.push(`  - src/data/${file}, ${path}: ${message}`);
+  const known = (list: readonly string[]) => `known: ${list.join(', ')}`;
+  const biomes = data.biomes ? Object.keys(data.biomes.biomes) : null;
+  const events = data.events ? data.events.events.map((e) => e.id) : null;
+  if (data.madness) {
+    const { fraying, sources } = data.madness;
+    fraying.thresholds.forEach((t, i) => {
+      if (t >= fraying.max) where('madness.json', `fraying.thresholds.${i}`, `${t} is not below fraying.max (${fraying.max})`);
+      if (i > 0 && t <= fraying.thresholds[i - 1]!) where('madness.json', `fraying.thresholds.${i}`, 'thresholds go from low to high');
+    });
+    for (const b of Object.keys(sources.perTurnInBiome)) if (biomes && !biomes.includes(b)) where('madness.json', `sources.perTurnInBiome.${b}`, `unknown biome; ${known(biomes)}`);
+  }
+  if (data.relics) {
+    const relicIds = Object.keys(data.relics.relics);
+    for (const [id, r] of Object.entries(data.relics.relics)) {
+      if (r.origin === 'hushed' && r.fromLevel < 3) where('relics.json', `relics.${id}.fromLevel`, 'relics of the Hushed lie only from level -3 down (GAME_DESIGN.md §5.1, §10.2)');
+    }
+    for (const [id, set] of Object.entries(data.relics.sets)) {
+      set.relics.forEach((r, i) => !relicIds.includes(r) && where('relics.json', `sets.${id}.relics.${i}`, `unknown relic "${r}"; ${known(relicIds)}`));
+    }
+  }
+  if (data.prophecies) {
+    const mutations = data.mutations ? data.mutations.mutations.map((m) => m.id) : null;
+    for (const [id, p] of Object.entries(data.prophecies.prophecies)) {
+      if (mutations && !mutations.includes(p.mutation)) where('prophecies.json', `prophecies.${id}.mutation`, `unknown mutation "${p.mutation}"; ${known(mutations)}`);
+      if ('enterBiome' in p.goal && biomes && !biomes.includes(p.goal.enterBiome)) where('prophecies.json', `prophecies.${id}.goal.enterBiome`, `unknown biome; ${known(biomes)}`);
+      if ('eventSeen' in p.goal && events && !events.includes(p.goal.eventSeen)) where('prophecies.json', `prophecies.${id}.goal.eventSeen`, `unknown event (events.json)`);
+    }
+  }
+  if (data.events) {
+    const relicIds = data.relics ? [...Object.keys(data.relics.relics), 'any'] : null;
+    const obsessions = data.madness ? Object.keys(data.madness.obsessions) : null;
+    data.events.events.forEach((e, i) =>
+      eachEventChoice(e.choices, (c, at, outcomes) => {
+        if (c.needsObsession && obsessions && !obsessions.includes(c.needsObsession)) where('events.json', `events.${i} (${e.id}).${at}.needsObsession`, `unknown obsession "${c.needsObsession}"; ${known(obsessions)}`);
+        for (const [n, o] of outcomes) if (o.relic && relicIds && !relicIds.includes(o.relic)) where('events.json', `events.${i} (${e.id}).${n}.relic`, `unknown relic "${o.relic}"; ${known(relicIds)}`);
+      }),
+    );
   }
   return problems;
 }
