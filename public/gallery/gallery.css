@@ -48,6 +48,12 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .pixel { image-rendering: pixelated; }
 .surface-order img.pixel { width: 160px; }
 .surface-order:nth-child(2) img { width: 120px; }
+.talent-branch { display: grid; grid-template-columns: 34% minmax(0, 1fr); align-items: center; gap: 20px; }
+.talent-branch .vista img { aspect-ratio: 7/3; }
+.talent-branch + .intro { margin-top: 24px; }
+.talent-icons { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 18px 8px; }
+.talent-icons .plate { justify-content: start; text-wrap: balance; gap: 8px; font-size: clamp(16px, 1.5vw, 18px); }
+.talent-icons img { width: 64px; aspect-ratio: 1; }
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 2vw; margin-top: 20px; }
 .event-grid figure { margin: 0; }
 .event-grid figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
@@ -77,6 +83,8 @@ dialog { width: min(96vw, 1480px); max-width: none; padding: 0; color: #efe2c4; 
 dialog::backdrop { background: #010404ec; }
 body:has(dialog[open]) { overflow: hidden; }
 #large { display: block; width: 100%; height: 78dvh; object-fit: contain; }
+dialog:has(#large.talent-icon) { max-width: 480px; }
+#large.talent-icon { height: min(60vw, 50dvh, 320px); margin: 48px 0 24px; }
 #close, .controls button { width: 50px; height: 50px; font: 26px Georgia, serif; background: #10191ad9; }
 #close { position: absolute; right: 0; top: 0; }
 .controls { text-align: center; padding: 4px; border-top: 1px solid var(--line); }
@@ -86,6 +94,9 @@ body:has(dialog[open]) { overflow: hidden; }
   nav::before { content: ''; flex-basis: 100%; order: 1; }
   nav a:nth-child(n+6) { order: 2; }
 }
+@media (max-width: 1000px) {
+  .talent-icons:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 850px) {
   header { grid-template-columns: auto auto; }
   header span { display: none; }
@@ -93,6 +104,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid:has(.page) { gap: 20px 4vw; }
   .surface-order:first-child { grid-column: 1 / -1; }
+  .talent-branch { grid-template-columns: minmax(0, 1fr); }
+  .talent-branch .vista { justify-self: center; max-width: 560px; }
   .brand { font-size: 19px; gap: 4px; }
   .brand img { width: 36px; }
   h1 { font-size: 28px; }
@@ -118,4 +131,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .life-intro button { width: 100%; }
   .life-row { gap: 14px 10px; font-size: 16px; }
   .life-row canvas { height: 42vw; }
+}
+@media (max-width: 420px) {
+  .talent-icons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

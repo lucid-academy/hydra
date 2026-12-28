@@ -794,3 +794,7 @@ Astra's art since 2026-12-23 (prompts v2 in `docs/ART_PROMPTS_UI.md`); without a
 | `ui_talent_node_flesh` | 30×26 | 60×52 | centre | 1 | magenta |
 | `talent_<id>` (33: every form and verse) | 32×32 | 64×64 | centre | 1 | magenta; from sheets `talent_sheet_*.png`, prompts in `docs/ART_PROMPTS_UI.md` |
 | `talent_branch_<id>` (body, hide, maw, stillness, hearing, voice, dissonance) | 196×84 | 392×168 | top left of the side panel | 1 | opaque |
+
+The [December 28 brief](ART_PROMPTS_UI.md) supplies the order of the icons. Keep each untouched sheet in `art/raw/v2/`. Its grid in [aliases.json](../art/aliases.json) names the individual manifest keys, left to right and top to bottom. Flesh sheets have two columns and three rows, Song sheets have two of each and Dissonance has a single row of three. The importer splits the sheet at the magenta gutters before removing the background. The seven paintings fill their whole frame.
+
+Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_longBodied` for a single icon, or `npm run art -- talent_branch_body` for the painting. Archive existing artwork before a replacement. The 32-unit icons keep the original cocoon, disc and star as fallbacks. Select a node in `?scene=map&seed=123&talents=flesh` or `?scene=map&seed=123&talents=song` to see its branch painting.

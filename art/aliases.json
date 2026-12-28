@@ -103,11 +103,34 @@
   "Święty Górnik z Solnego Kryształu": "map_landmark_saltMines",
   "Święty Saltu nad Drogą Kopalnianą": "discovery_saltMines",
   "ui_talents_flesh_original": null,
-  "talent_sheet_body": null,
-  "talent_sheet_hide": null,
-  "talent_sheet_maw": null,
-  "talent_sheet_stillness": null,
-  "talent_sheet_hearing": null,
-  "talent_sheet_voice": null,
-  "talent_sheet_dissonance": null
+  "talent_sheet_body": [
+    ["talent_longBodied", "talent_eelSpined"],
+    ["talent_rootSlither", "talent_saltCrustedBelly"],
+    ["talent_burrower", "talent_coiledSpring"]
+  ],
+  "talent_sheet_hide": [
+    ["talent_thickHide", "talent_slowBlood"],
+    ["talent_bogScented", "talent_mudMimic"],
+    ["talent_chrysalis", "talent_scarTissue"]
+  ],
+  "talent_sheet_maw": [
+    ["talent_manyMouthed", "talent_thickNecked"],
+    ["talent_quickRegrowth", "talent_grafting"],
+    ["talent_devourer", "talent_adaptiveStrain"]
+  ],
+  "talent_sheet_stillness": [
+    ["talent_stillWater", "talent_deepBreath"],
+    ["talent_coiledSleep", "talent_bliss"]
+  ],
+  "talent_sheet_hearing": [
+    ["talent_earToTheStone", "talent_songLines"],
+    ["talent_seeingSound", "talent_hushedMeasure"]
+  ],
+  "talent_sheet_voice": [
+    ["talent_hum", "talent_lullaby"],
+    ["talent_counterMelody", "talent_serpentAnswers"]
+  ],
+  "talent_sheet_dissonance": [
+    ["talent_otherHum", "talent_manyChoirs", "talent_openEar"]
+  ]
 }

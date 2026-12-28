@@ -2,6 +2,8 @@
 
 ## Graphics
 
+- The 33 talent icons and seven branch paintings were made with the built-in OpenAI ImageGen tool in Codex from the [December 28 talent brief](docs/ART_PROMPTS_UI.md). The [original sheets and panoramas](art/raw/v2/) use the existing Flesh and Song nodes and map hydra as references.
+
 - The [surface and castle art](art/raw/v2/life/) was created with OpenAI ImageGen in Codex from [Life, pack 3](docs/ART_PROMPTS_LIFE.md) in December 2026. It includes the countryside, the Charred Oak, both gates, the assault arenas, Ignatius Vell and the Eternal Flame. The [previous castle artwork](art/archive/2026-12-28-surface/) is preserved.
 
 - [Event panoramas](art/raw/v2/life/) and [six new notebook pages](art/raw/v2/depths/) were made with the built-in OpenAI ImageGen tool in Codex for [Life, pack 2](docs/ART_PROMPTS_LIFE.md), December 2026. Piotr's sketches, the field notes and the existing discovery scenes informed the designs. The same tool retouched the Ash Veins vents, [fissure](art/concept/life/fissure.png) and Hushed engine to remove painted steam. [Earlier artwork](art/archive/2026-12-27-life-steam/) is preserved.

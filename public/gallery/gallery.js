@@ -73,6 +73,7 @@ function plate(key, name, layout = '', description = '') {
   image.alt = description || (layout === 'vista' ? name : '');
   if (!/^(dialogue|codex)_/.test(key)) image.className = 'pixel';
   if (key.startsWith('event_')) image.classList.add('event-art');
+  if (layout === 'talent-icon') image.classList.add('talent-icon');
   button.append(image);
   if (layout !== 'vista') button.append(name);
   button.onclick = () => {
@@ -287,6 +288,59 @@ function showLife() {
   };
 }
 
+function showTalents() {
+  // Use the names and order from talents.json and mutations.json. The gallery
+  // also works offline, without loading the game data or starting a run.
+  const trees = {
+    song: {
+      Stillness: { stillWater: 'Still Water', deepBreath: 'Deep Breath', coiledSleep: 'Coiled Sleep', bliss: 'Bliss' },
+      Hearing: { earToTheStone: 'Ear to the Stone', songLines: 'Song Lines', seeingSound: 'Seeing Sound', hushedMeasure: 'The Hushed Measure' },
+      Voice: { hum: 'Hum', lullaby: 'Lullaby', counterMelody: 'Counter-melody', serpentAnswers: 'The Serpent Answers' },
+      Dissonance: { otherHum: 'The Other Hum', manyChoirs: 'Many Choirs', openEar: 'Open Ear' },
+    },
+    flesh: {
+      Body: {
+        longBodied: 'Long-bodied', eelSpined: 'Eel-Spined', rootSlither: 'Root-Slither',
+        saltCrustedBelly: 'Salt-Crusted Belly', burrower: 'Burrower', coiledSpring: 'Coiled Spring',
+      },
+      Hide: {
+        thickHide: 'Thick Hide', slowBlood: 'Slow Blood', bogScented: 'Bog-scented',
+        mudMimic: 'Mud-Mimic', chrysalis: 'Chrysalis', scarTissue: 'Scar Tissue',
+      },
+      Maw: {
+        manyMouthed: 'Many-mouthed', thickNecked: 'Thick-necked', quickRegrowth: 'Quick Regrowth',
+        grafting: 'Grafting', devourer: 'Devourer', adaptiveStrain: 'Adaptive Strain',
+      },
+    },
+  };
+  for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {
+    const intro = document.createElement('div');
+    intro.className = 'intro';
+    intro.innerHTML = `<h2>${name}</h2><a class="play" href="../?scene=map&seed=123&talents=${page}" aria-label="Open ${name} in game">Open in game ↗</a>`;
+    const relief = plate('ui_talents_' + page, name, 'vista');
+    relief.querySelector('img').style.aspectRatio = '608/326';
+    main.append(intro, relief);
+    for (const [branch, talents] of Object.entries(trees[page])) {
+      const heading = document.createElement('h3');
+      heading.textContent = branch;
+      const row = document.createElement('div');
+      row.className = 'talent-branch';
+      const icons = document.createElement('div');
+      icons.className = 'talent-icons';
+      icons.style.setProperty('--columns', Object.keys(talents).length);
+      for (const [id, label] of Object.entries(talents)) {
+        icons.append(plate('talent_' + id, label, 'talent-icon'));
+      }
+      row.append(plate('talent_branch_' + branch.toLowerCase(), branch + ' branch', 'vista'), icons);
+      main.append(heading, row);
+    }
+  }
+  section('Seals & growths', {
+    ui_talent_node_song: 'Verse', ui_talent_node_dissonance: 'Dissonance',
+    ui_talent_node_flesh: 'Form', ui_seal_talents: 'Talents',
+  }, 4);
+}
+
 function render() {
   const hash = location.hash.slice(1);
   const id = ids.includes(hash) ? hash : ids[0];
@@ -307,20 +361,7 @@ function render() {
   if (id === 'life') showLife();
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
-  if (id === 'talents') {
-    for (const [page, name] of [['song', 'The Song'], ['flesh', 'The Flesh']]) {
-      const intro = document.createElement('div');
-      intro.className = 'intro';
-      intro.innerHTML = `<h2>${name}</h2><a class="play" href="../?scene=map&seed=123&talents=${page}">Open in game ↗</a>`;
-      const relief = plate('ui_talents_' + page, name, 'vista');
-      relief.querySelector('img').style.aspectRatio = '608/326';
-      main.append(intro, relief);
-    }
-    section('Seals & growths', {
-      ui_talent_node_song: 'Verse', ui_talent_node_dissonance: 'Dissonance',
-      ui_talent_node_flesh: 'Form', ui_seal_talents: 'Talents',
-    }, 4);
-  }
+  if (id === 'talents') showTalents();
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
     section('Cults', { map_cultists_wakers: 'The Wakers', map_cultists_ninefold: 'The Ninefold', map_cultists_oneCoil: 'The One Coil' }, 3);
