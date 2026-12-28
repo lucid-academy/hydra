@@ -4,7 +4,7 @@
 
 import type * as Phaser from 'phaser';
 import { discoverySeal } from '../scenes/titleArt';
-import { locationPage, TEXT_X } from './locationArt';
+import { EVENT_HEIGHT, EVENT_WIDTH, locationPage, TEXT_X } from './locationArt';
 import type { LocationArt } from './locationArt';
 import { Button } from './Button';
 import { FONT } from './fonts';
@@ -34,7 +34,6 @@ export interface PlacePanelView {
   leave: string | null;
 }
 
-const WIDTH = 336;
 const LEAVE = { width: 126, height: 24 };
 
 /** Where the panel's buttons are on screen (game pixels), for tests. */
@@ -78,10 +77,11 @@ export class PlacePanel {
 
     // Laid out top to bottom first; the box is sized to fit and everything is then moved to centre it.
     const parts: (Phaser.GameObjects.Text | Phaser.GameObjects.Image)[] = [];
+    const illustrated = view.art.panorama && this.scene.textures.exists(view.art.panorama);
     const compact = view.actions.length >= 5;
     let y = 0;
     const line = (text: string, size: number, fill: string, gapAfter: number, font: string = FONT.story): Phaser.GameObjects.Text => {
-      const t = add.text(0, y, text, { fontFamily: font, fontSize: `${size}px`, color: fill, align: 'center', wordWrap: { width: WIDTH } }).setOrigin(0.5, 0);
+      const t = add.text(0, y, text, { fontFamily: font, fontSize: `${size}px`, color: fill, align: 'center', wordWrap: { width: EVENT_WIDTH } }).setOrigin(0.5, 0);
       parts.push(t);
       y += t.height + gapAfter;
       return t;
@@ -95,7 +95,7 @@ export class PlacePanel {
     if (view.result) line(view.result, 11, '#c9e494', 6);
     y += compact ? 0 : 6;
 
-    const style = { width: WIDTH, height: compact ? 21 : 25, fill: 0x103538, border: 0xa6804c, textColor: '#fff3d4', fontSize: '11px' };
+    const style = { width: EVENT_WIDTH, height: compact ? 21 : 25, fill: 0x103538, border: 0xa6804c, textColor: '#fff3d4', fontSize: '11px' };
     const actionButtons: Button[] = [];
     for (const action of view.actions) {
       const button = new Button(this.scene, 0, y + style.height / 2, action.label, style, () => this.onAction(action.id)).setEnabled(action.enabled);
@@ -113,14 +113,18 @@ export class PlacePanel {
       : null;
     y += leave ? LEAVE.height : 0;
 
-    const boxHeight = Math.min(SCREEN.height - 12, Math.max(256, y + 32));
+    // Measure the actual wrapped story, disabled-choice hints and buttons first.
+    // Only the illustration gives up space to a longer event.
+    const band = illustrated ? Math.max(0, Math.min(EVENT_HEIGHT, SCREEN.height - 12 - 22 - 6 - y)) : 0;
+    const extra = band ? band + 6 : 0;
+    const boxHeight = band ? extra + y + 22 : Math.min(SCREEN.height - 12, Math.max(256, y + 32));
     // Some combinations of eggs, inherited mutations and unavailable actions take extra lines.
-    const scale = Math.min(1, (boxHeight - 22) / y);
+    const scale = illustrated ? 1 : Math.min(1, (boxHeight - 22) / y);
     const all = [...parts, ...actionButtons, ...(leave ? [leave] : [])];
     for (const part of all) {
-      part.setPosition(TEXT_X, Math.round((part.y - y / 2) * scale)).setScale(part.scaleX * scale);
+      part.setPosition(band ? 0 : TEXT_X, Math.round((part.y - y / 2) * scale + extra / 2)).setScale(part.scaleX * scale);
     }
-    this.container.add([...locationPage(this.scene, view.art, boxHeight), ...all]);
+    this.container.add([...locationPage(this.scene, view.art, boxHeight, band), ...all]);
     const screen = (b: Button) => ({ x: this.container.x + b.x, y: this.container.y + b.y });
     this.buttons = {
       leave: leave ? screen(leave) : null,

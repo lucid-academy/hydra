@@ -36,7 +36,7 @@ function sparks(g: Ink, f: number, x: number, y: number, height: number, count =
 // Piotr (2026-12-26): far too much steam; pipes may steam, the Hushed horns never do (they carried the song).
 const STEAM = { wisps: 8, strength: 0.6 } as const;
 
-function steam(g: Ink, f: number, x: number, y: number, reach: number, jet = 0): void {
+function steam(g: Ink, f: number, x: number, y: number, reach: number, jet = 0, strength = 1): void {
   const wind = 0.12 * reach;
   for (let i = 0; i < STEAM.wisps; i++) {
     const age = (f / 21 + i / STEAM.wisps) % 1;
@@ -45,7 +45,7 @@ function steam(g: Ink, f: number, x: number, y: number, reach: number, jet = 0):
     const cx = x + Math.round(drift + Math.cos(i * 5) * age * wind);
     const cy = y - Math.round(reach * age * (jet ? 0.3 + 0.7 * age : 1));
     const r = Math.round(reach * (0.04 + age * 0.13) * (0.7 + pressure * 0.4));
-    const opacity = (1 - age ** 1.6) * pressure * STEAM.strength;
+    const opacity = (1 - age ** 1.6) * pressure * STEAM.strength * strength;
     g.fillStyle(0x73999b, 0.28 * opacity).fillRect(cx - r, cy - r / 2, 2 * r, r);
     g.fillStyle(0xc5e1d9, 0.45 * opacity).fillRect(cx - r + 2, cy - r, 2 * r - 2, r + 2);
     g.fillStyle(0xecfff1, 0.37 * opacity).fillRect(cx - r + 3, cy - r - 2, r, r);
@@ -200,7 +200,11 @@ const objects: Readonly<Record<string, Detail>> = {
     steam(g, f + 9, 185, 199, 61);
   },
   map_clump_ashVeins_vents(g, f) {
-    // The picture has its steam painted in; animated steam over it only doubled it. Back once it is redrawn without.
+    // Let the smaller sulphur vents breathe in turn, leaving the hot centre clear.
+    for (const [x, y, delay] of [[78, 95, 0], [218, 139, 21], [49, 162, 42]] as const) {
+      const breath = Math.cos((f + delay) * 2 * Math.PI / 63);
+      if (breath > 0) steam(g, f + delay, x, y, 48, 0, breath);
+    }
     sparks(g, f, 149, 121, 82);
   },
   map_clump_ashVeins_buriedPipes(g, f) {
@@ -255,8 +259,7 @@ const objects: Readonly<Record<string, Detail>> = {
     signal(g, f + 8, 143, 68, 8);
   },
   map_landmark_hushedRuins(g, f) {
-    song(g, f, 205, 100, 110, -0.5);
-    steam(g, f + 11, 254, 64, 80);
+    song(g, f, 181, 101, 110, -2.65);
     signal(g, f, 106, 246, 24);
   },
 };
@@ -281,7 +284,7 @@ const sheets: Readonly<Record<string, Record<number, Detail>>> = {
     },
   },
   map_props_ashVeins: {
-    // 1 has its wisp painted in.
+    1: (g, f) => steam(g, f, 72, 131, 57),
     4: (g, f) => sparks(g, f, 71, 142, 102, 3),
   },
   map_patches_ashVeins: {

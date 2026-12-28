@@ -4,7 +4,7 @@
 :root { color-scheme: dark; --gold: #ebc786; --line: #aa915b52; }
 * { box-sizing: border-box; }
 body {
-  margin: 0 auto; padding: 0 4vw; max-width: 1280px; min-height: 100vh;
+  margin: 0 auto; padding: 0 min(4vw, 56px); max-width: 1280px; min-height: 100vh;
   background: #070e10 radial-gradient(ellipse at 50% 20%, #142023, #070e10 75%);
   font: 18px Alegreya, Georgia, serif; color: #e7deca;
 }
@@ -43,6 +43,15 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .page { justify-content: start; }
 .page img { width: 100%; aspect-ratio: 3/4; box-shadow: 0 8px 26px #000b; }
 .pixel { image-rendering: pixelated; }
+.event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 2vw; margin-top: 20px; }
+.event-grid figure { margin: 0; }
+.event-grid figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
+.event-grid h3 { display: block; margin: 0; color: inherit; font-size: clamp(20px, 2.1vw, 26px); text-wrap: balance; }
+.event-grid a { padding: 12px 0; color: var(--gold); white-space: nowrap; }
+.event-grid a:hover { color: #fff3cc; }
+.vista .event-art, #large.event-art { height: auto; aspect-ratio: 3/1; }
+.image-viewport { overflow-x: auto; overscroll-behavior-x: contain; }
+#large.event-art { min-width: min(672px, 180dvh); max-height: calc(90dvh - 60px); }
 .life-intro button { min-width: 164px; }
 .life-row figure { margin: 0; min-width: 0; text-align: center; }
 .life-row canvas {
@@ -66,8 +75,11 @@ body:has(dialog[open]) { overflow: hidden; }
 #close, .controls button { width: 50px; height: 50px; font: 26px Georgia, serif; background: #10191ad9; }
 #close { position: absolute; right: 0; top: 0; }
 .controls { text-align: center; padding: 4px; border-top: 1px solid var(--line); }
-@media (max-width: 1160px) {
-  nav { justify-content: center; gap: 0 18px; }
+@media (min-width: 700px) and (max-width: 1179px) {
+  /* Keep the five lands together, with the other chapters on a second line. */
+  nav { justify-content: center; column-gap: 3vw; }
+  nav::before { content: ''; flex-basis: 100%; order: 1; }
+  nav a:nth-child(n+6) { order: 2; }
 }
 @media (max-width: 850px) {
   header { grid-template-columns: auto auto; }
@@ -82,11 +94,19 @@ body:has(dialog[open]) { overflow: hidden; }
   footer span { display: none; }
   footer { justify-content: end; }
 }
+@media (max-width: 699px) {
+  nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px; font-size: 16px; }
+  nav a { display: grid; place-items: center; min-height: 44px; line-height: 1.1; text-wrap: balance; }
+  .event-grid { grid-template-columns: 1fr; gap: 24px; }
+  .event-grid h3 { font-size: 22px; }
+}
 @media (max-width: 620px) {
   .life-row figcaption { padding-top: 10px; min-height: 0; }
   .life-row figcaption a { width: 100%; }
 }
 @media (max-width: 540px) {
+  nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid:has(.page) { grid-template-columns: 1fr; }
   .life-intro button { width: 100%; }
   .life-row { gap: 14px 10px; font-size: 16px; }
   .life-row canvas { height: 42vw; }

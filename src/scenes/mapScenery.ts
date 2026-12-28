@@ -35,6 +35,8 @@ export interface BiomeScenery {
  * distance and should never expand to cover a whole room. */
 export function mapObjectScale(key: string, growth: number): number {
   if (key === 'map_landmark_lairSwamp') return 0.88;
+  // The listening engine marks a single event hex in a narrow street.
+  if (key === 'map_landmark_hushedRuins') return 0.45 * Math.min(growth, 1.08);
   if (key === 'map_lair' || key.startsWith('map_threshold_')) return 1;
   if (key.startsWith('map_landmark_')) return 0.72 * Math.min(growth, 1.08);
   if (key.startsWith('map_place_') || key.startsWith('map_settlement_')) return Math.min(growth, 1.15);

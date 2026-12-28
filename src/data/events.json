@@ -1161,6 +1161,7 @@
 
     {
       "id": "firstHushedCity",
+      "mapFigure": "map_landmark_hushedRuins",
       "title": "The Hushed City",
       "text": "Streets. Real streets, laid by somebody with a level and a great deal of time, under a roof of rock so high it has its own weather. Houses with doors at the wrong height. Towers shaped like tuning forks. Bridges, squares, fountains that once ran. Not a sound anywhere, and every surface built to carry one. Nobody has lived here for a very long time. Everything is waiting for them anyway.",
       "once": true,

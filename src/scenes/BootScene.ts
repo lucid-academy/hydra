@@ -36,6 +36,8 @@ export class BootScene extends Phaser.Scene {
   private queuePictures(retry: boolean): number {
     let count = 0;
     for (const [key, entry] of Object.entries(getContext(this).data.manifest.images)) {
+      // Notebook pages live in the catalogue until there is an in-game Book.
+      if (key.startsWith('codex_')) continue;
       if (!entry.file || (retry && this.textures.exists(key))) continue;
       const density = artDensity(key);
       // Old sheets have the same filenames but a different grid. Never cut the browser's

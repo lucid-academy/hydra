@@ -74,6 +74,8 @@ for (const [key, files] of groups) {
     failed++;
     continue;
   }
+  // Whole notebook pages go through the ink-preserving import below.
+  if (key.startsWith('codex_')) continue;
   try {
     files.sort((a, b) => a.order - b.order);
     const sources = await Promise.all(files.map((f) => read(join(RAW, f.name))));
@@ -93,11 +95,12 @@ for (const [key, files] of groups) {
   }
 }
 
-// Ink drawings keep their fine strokes and full page edges. These originals live
-// with the concept sketches. Only import a published page again by explicit key.
+// The first pages live with the concept sketches, later leaves in art/raw/.
+// Only import a published page again by explicit key.
 for (const [key, entry] of Object.entries(manifest.images)) {
   if (!key.startsWith('codex_') || (wanted.length ? !wanted.includes(key) : entry.file)) continue;
-  const source = join('art/concept/codex', key + '.png');
+  const raw = groups.get(key)?.[0];
+  const source = raw ? join(RAW, raw.name) : join('art/concept/codex', key + '.png');
   if (!existsSync(source)) continue;
   const { width, height } = hdEntries[key];
   await sharp(source).resize(width, height, { fit: 'fill' })
