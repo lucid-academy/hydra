@@ -41,8 +41,10 @@ export class PlacesScene extends Phaser.Scene {
 
   /** Codex pages are large and wait in the catalogue until the book opens (BootScene skips them). */
   preload(): void {
-    for (const [key, entry] of Object.entries(getContext(this).data.manifest.images)) {
-      if (key.startsWith('codex_') && entry.file && !this.textures.exists(key)) this.load.image(key, entry.file);
+    const { manifest, eventScenes } = getContext(this).data;
+    for (const key of Object.keys(eventScenes.codex)) {
+      const file = manifest.images[key]?.file;
+      if (file && !this.textures.exists(key)) this.load.image(key, file);
     }
   }
 

@@ -7,7 +7,7 @@ export function isLifeStrip(key: string): boolean {
 }
 
 export function artDensity(key: string): number {
-  if (!key.startsWith('map_')) return HD_DENSITY;
+  if (!key.startsWith('map_') || key === 'map_mist_edge') return HD_DENSITY;
   // 32 units × 4 device pixels per unit × 3× wheel zoom = 384 px at the closest view.
   if (key === 'map_hydra' || key === 'map_hydra_walk') return 12;
   // Cap the memory footprint of large scenery, reed animations and multi-frame strips.

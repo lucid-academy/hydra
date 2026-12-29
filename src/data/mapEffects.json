@@ -16,8 +16,8 @@
       {"effect": "glow", "x": 174, "y": 118, "radius": 36, "colour": "#b6fff7", "strength": 0.45, "pulse": 0.4, "speed": 0.32}
     ],
     "map_clump_cultMines_headframe": [
-      {"effect": "lantern", "x": 40, "y": 100},
-      {"effect": "glint", "x": 147, "y": 195, "width": 40, "height": 6, "colour": "#f6ad32", "strength": 0.45, "pulse": 0.32, "speed": 0.4}
+      {"effect": "lantern", "x": 40, "y": 99},
+      {"effect": "glint", "x": 145, "y": 195, "width": 36, "height": 6, "colour": "#f6ad32", "strength": 0.45, "pulse": 0.32, "speed": 0.4}
     ],
     "map_clump_cultMines_scrawlwall": [
       {"effect": "candles", "at": [[45, 87], [171, 81], [233, 117], [35, 145], [74, 163], [162, 159]]}

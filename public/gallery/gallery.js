@@ -5,7 +5,7 @@ const lands = {
     line: 'Someone dug here for salt, then kept digging for a sound only they could hear.',
     landmark: 'The Coil Pit',
     clumps: { headframe: 'Mine headframe', scrawlwall: 'Scrawled wall', dormitory: 'Sleeping quarters' },
-    terrain: { mud: 'Cart tracks', salt: 'Salt and slag', water: 'Flooded workings' },
+    terrain: { mud: 'Trampled mud', salt: 'Salt crust', water: 'Flooded workings' },
   },
   ashVeins: {
     name: 'Ash Veins', level: 3, near: 'stairs',
@@ -28,7 +28,7 @@ const lands = {
     line: 'Streets. Doors at the wrong height. Nobody home for a very long time.',
     landmark: 'The silent engine',
     clumps: { organ: 'Organ pipes', aqueduct: 'Broken aqueduct', houses: 'Empty houses' },
-    terrain: { mud: 'Bronze inlay', salt: 'Fallen masonry', water: 'Condensation' },
+    terrain: { mud: 'Worn paving', salt: 'Broken stone', water: 'Condensation' },
     finds: { map_place_hushedMask: 'Mask of the Hushed', map_place_quietRoom: 'The quiet room' },
   },
   hiveCathedrals: {
@@ -45,6 +45,7 @@ const chapters = {
   ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
+  playtest: { name: 'Playtest' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -71,10 +72,10 @@ function plate(key, name, layout = '', description = '') {
   const portrait = key.startsWith('dialogue_') && key !== 'dialogue_grandMaster';
   image.src = portrait ? '../portraits/' + key.slice(9) + '.png' : '../images/' + key + '.png';
   image.alt = description || (layout === 'vista' ? name : '');
-  if (!/^(dialogue|codex)_/.test(key)) image.className = 'pixel';
+  if (!/^(dialogue|codex)_/.test(key) || key.startsWith('codex_seal_')) image.className = 'pixel';
   if (key.startsWith('event_')) image.classList.add('event-art');
   if (key.startsWith('scene_generationEnd')) image.classList.add('generation-art');
-  if (layout === 'talent-icon') image.classList.add('talent-icon');
+  if (layout === 'talent-icon' || layout === 'seal') image.classList.add('small-icon');
   button.append(image);
   if (layout !== 'vista') button.append(name);
   button.onclick = () => {
@@ -106,13 +107,37 @@ function sceneGroup(heading, hint, cards) {
   main.append(intro, gallery);
 }
 
+// TODO(design): gallery headings, notes and descriptions. Event titles follow events.json.
+const coldMachine = [3, 'coldMachine', 'The Cold Machine', 'A wheel valve sits above a short brass spout. Water drips into a pool below.'];
+const generation = 'seed=123&scene=generation&ancestors=3&eggs=';
+const lineages = [
+  {
+    key: 'scene_generationEnd', title: 'The Last Clutch', label: 'In the lair',
+    description: 'Two cream-white eggs cast pale reflections in the water beside an empty nest.',
+    action: 'Open page', query: generation + '2',
+  },
+  {
+    key: 'scene_generationEnd_castle', title: 'The Flame Above', label: 'After the assault',
+    description: 'The Eternal Flame lights the far end of the pool. Closer to the nest, two pale eggs glow.',
+    action: 'Open page', query: generation + '2&castle=2',
+  },
+  {
+    key: 'scene_generationEnd_empty', title: 'The Empty Nest', label: 'No eggs left',
+    description: 'A nest of reeds stands at the water’s edge. Nothing lights the water beneath it.',
+    action: 'Open page', query: generation + '0',
+  },
+];
+
+function eventCard([level, id, title, description]) {
+  return {
+    key: 'event_' + id, title, description, label: 'Level −' + level, action: 'Open map',
+    query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
+  };
+}
+
 function showEvents() {
-  // TODO(design): gallery headings, notes and descriptions. Event titles follow events.json.
   function onMap(heading, rows) {
-    sceneGroup(heading, 'Open a map and step onto the event marker.', rows.map(([level, id, title, description]) => ({
-      key: 'event_' + id, title, description, label: 'Level −' + level, action: 'Open map',
-      query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
-    })));
+    sceneGroup(heading, 'Open a map and step onto the event marker.', rows.map(eventCard));
   }
 
   onMap('Places', [
@@ -127,29 +152,12 @@ function showEvents() {
   onMap('Moments in the Depths', [
     [2, 'threeNotes', 'Three Notes', 'Three chalk notes on a mine wall, corrected several times. There is very little candle left.'],
     [3, 'hushedCarving', 'A Carving in the Rock', 'Water runs over a carving of tall figures around a coil. The chalk mark beside them is newer.'],
-    [3, 'coldMachine', 'The Cold Machine', 'Brass pipes run from stone bellows into the rock. A little pool waits under the tap.'],
+    coldMachine,
     [3, 'lastNote', 'The Last Note', 'A bronze mask lies face up in the dust. Its eyes are closed. There is no mouth.'],
     [3, 'shedCarapace', 'A Shed Shell', 'The split edges of a Cinderkin shell still glow. Its owner has left.'],
     [4, 'risingDraught', 'The Draught Upwards', 'A red ribbon tied to a stake at the brink of a shaft points straight up.'],
   ]);
-  const generation = 'seed=123&scene=generation&ancestors=3&eggs=';
-  sceneGroup('From the Book of Lineages', 'The lair after a mother dies.', [
-    {
-      key: 'scene_generationEnd', title: 'The Last Clutch', label: 'In the lair',
-      description: 'Two green eggs cast a reflection in the still water beside an empty nest.',
-      action: 'Open page', query: generation + '2',
-    },
-    {
-      key: 'scene_generationEnd_castle', title: 'The Flame Above', label: 'After the assault',
-      description: 'Light from the Eternal Flame reaches the far end of the pool. The eggs are still here.',
-      action: 'Open page', query: generation + '2&castle=2',
-    },
-    {
-      key: 'scene_generationEnd_empty', title: 'The Empty Nest', label: 'No eggs left',
-      description: 'A nest of reeds stands at the water’s edge. Nothing lights the water beneath it.',
-      action: 'Open page', query: generation + '0',
-    },
-  ]);
+  sceneGroup('From the Book of Lineages', 'The lair after a mother dies.', lineages);
   onMap('Other Events', [
     [1, 'discordantOutskirts', 'The Edge of a Camp', 'A lantern lights a cluster of robed figures among tents.'],
     [2, 'overzealousCamp', 'The Overzealous', 'The Ninefold greet their guest with offerings and a many-headed banner.'],
@@ -178,12 +186,43 @@ function section(title, pictures, columns, layout = '') {
   main.append(heading, group);
 }
 
+function showPlaytest() {
+  sceneGroup('The Workings', 'Walk down to the pit or follow the drip into the ruins.', [
+    { key: 'discovery_cultMines', title: 'The Coil Pit', label: 'Level −2', action: 'Explore',
+      description: 'A barrow lies on its side beside the plank path to the pit.',
+      query: 'scene=map&seed=123&depth=2&vista=cultMines&zoom=1.6' },
+    eventCard(coldMachine),
+  ]);
+  section('The mine entrance', {
+    map_threshold_oldWorkings_open: 'Old Workings', map_clump_cultMines_headframe: 'The hoist',
+    texture_ground_cultMines_mud: 'Trampled mud', texture_ground_cultMines_water: 'Standing water',
+    texture_ground_cultMines_salt: 'Salt crust',
+  }, 5);
+  section('At ground level', {
+    map_props_cultMines: 'Tools and sledge', map_patches_cultMines: 'Walkway and wheel ruts',
+    map_patches_saltMines: 'Salt and rubble',
+  }, 1, 'wide');
+  sceneGroup('The Last Clutch', 'Two views across the water.', lineages.slice(0, 2));
+  section('Faction seals', {
+    codex_seal_order: 'Order of the Eternal Flame', codex_seal_wakers: 'Wakers',
+    codex_seal_ninefold: 'Ninefold', codex_seal_oneCoil: 'One Coil',
+    codex_seal_discordant: 'Discordant', codex_seal_hushed: 'Hushed', codex_seal_cinderkin: 'Cinderkin',
+  }, 7, 'seal');
+  section('Mist over the fields', {
+    texture_mist_surface: 'Mist bank', map_mist_edge: 'Trailing wisp',
+  }, 2, 'mist');
+}
+
+function landMap(land) {
+  return `../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}`;
+}
+
 function showLand(id, land) {
   const vista = plate('discovery_' + id, land.name, 'vista');
   main.append(vista);
   const intro = document.createElement('div');
   intro.className = 'intro';
-  const map = `../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}`;
+  const map = landMap(land);
   intro.innerHTML = `<div><span class="depth">Level −${land.level}</span><h2>${land.name}</h2><p>${land.line}</p></div>
     <div class="map-links">
       <a class="play" href="${map}&zoom=1.6&vista=${id}">Explore this map ↗</a>
@@ -407,6 +446,7 @@ function render() {
   if (id === 'life') showLife();
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
+  if (id === 'playtest') showPlaytest();
   if (id === 'talents') showTalents();
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');

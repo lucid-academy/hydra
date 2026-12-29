@@ -1339,7 +1339,7 @@
     {
       "id": "curioSpilledCart",
       "title": "A Spilled Cart",
-      "text": "An ore cart on its side, its load of pink salt in a fan across the floor. The rails stop a hand's width from where it lies, as if they gave up first.",
+      "text": "An ore cart on its side, its load of pink salt in a fan across the floor. The plank path stops a hand's width short of the cart, as if it gave up first.",
       "byLeadOnly": true,
       "choices": [
         {"text": "Lick the salt.", "outcome": {"text": "Ah. That is the stuff. Your hide goes stiff as a boot.", "headsHp": 6, "condition": {"id": "salted", "turns": 2}}},
