@@ -1603,6 +1603,330 @@
       ]
     },
     {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "theSaltCount",
+      "title": "A Count of Salt",
+      "marker": "people",
+      "text": "A clerk of the Order sits at a folding desk in the dark, counting salt into a ledger one grain at a time. He is on page four thousand and eleven. He does not look up.",
+      "conditions": {"biomes": ["saltMines"]},
+      "choices": [
+        {"text": "Knock the ledger over.", "outcome": {"text": "Four thousand pages of salt, in the air. He starts again from one without a word. You almost feel bad.", "moisture": [4, 7], "alert": 1}},
+        {"text": "Wait for him to finish.", "outcome": {"text": "He will not finish. The Order knows this. That is not the point. You leave with a strange respect for something.", "reveal": 5}},
+        {"text": "Leave him to it.", "outcome": {"text": "Behind you: 'One.' Then, after a long while: 'Two.'"}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "saltLick",
+      "title": "The Salt Lick",
+      "marker": "wild",
+      "text": "A block of salt worn into a shape by generations of tongues. The shape is almost a face. The face is almost yours.",
+      "conditions": {"biomes": ["saltMines"]},
+      "choices": [
+        {"text": "Lick it.", "outcome": {"text": "It tastes of every animal that came before you. Your wounds sting, then close.", "bodyHp": [2, 4]}},
+        {"text": "Break off a piece for later.", "outcome": {"text": "The face loses its nose. It still looks like you, which is worse.", "moisture": [3, 6]}},
+        {"text": "Leave it.", "outcome": {"text": "Somebody else will lick it into somebody else's face."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "echoShaft",
+      "title": "The Echo Shaft",
+      "marker": "omen",
+      "text": "An old shaft drops away into the salt. Every sound you make comes back nine times. Then a tenth time, a beat late, in a voice none of the heads will own.",
+      "conditions": {"biomes": ["saltMines"]},
+      "choices": [
+        {"text": "Shout down it.", "outcome": {"text": "Nine echoes, then the tenth. It shouts back the way down, more or less. You decide to trust it.", "reveal": 6}},
+        {"text": "Count the echoes again.", "outcome": {"text": "Nine. Ten. Eleven. You stop counting before anyone has to talk about it.", "fraying": 1, "bones": [2, 3]}},
+        {"text": "Say nothing.", "outcome": {"text": "The shaft waits for you to speak first. You don't. Somewhere down there, something respects that."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "litLamp",
+      "title": "A Lamp Still Lit",
+      "marker": "find",
+      "text": "A miner's lamp hangs on a peg, burning. There is no miner. The oil is fresh. Somebody keeps coming back to fill it.",
+      "conditions": {"biomes": ["saltMines", "oldCrypts"]},
+      "choices": [
+        {"text": "Drink the oil.", "outcome": {"text": "It is lamp oil, and you are a hydra. You both knew how this would go. It goes fine.", "muck": [4, 8]}},
+        {"text": "Blow it out.", "outcome": {"text": "Far above, a door opens and a tired voice says: 'Again?'", "alert": 1, "bones": 2}},
+        {"text": "Leave it burning.", "outcome": {"text": "It is someone's whole job, that lamp. You let them keep it."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "sleepingCap",
+      "title": "A Cap Asleep",
+      "marker": "wild",
+      "text": "A mushroom as tall as a cart breathes out slow puffs of spores, in and out, like something asleep. It is asleep. It is snoring.",
+      "conditions": {"biomes": ["fungalDeeps"]},
+      "choices": [
+        {"text": "Breathe in with it.", "outcome": {"text": "You sleep standing up. All the heads dream the same dream, about a door. You wake rested and slightly uneasy.", "headsHp": [1, 2]}},
+        {"text": "Eat the cap.", "outcome": {"text": "Delicious. For the rest of the day one head insists it is the mushroom, and nobody has the heart to argue.", "muck": [6, 10], "fraying": 1}},
+        {"text": "Let it sleep.", "outcome": {"text": "It snores on. One of the heads yawns, and then they all do."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "mushroomPickers",
+      "title": "The Mushroom Pickers",
+      "marker": "people",
+      "text": "Two novices of the Order are picking mushrooms with long tongs and labelling each one PROBABLY NOT. They have a great many baskets and a very short list.",
+      "conditions": {"biomes": ["fungalDeeps", "rootTangle"]},
+      "choices": [
+        {"text": "Show them which ones.", "outcome": {"text": "You nod at the bad ones. They relabel them DEFINITELY NOT and thank you without looking up to see who.", "moisture": [3, 6], "reveal": 3}},
+        {"text": "Eat the baskets.", "outcome": {"text": "All of them. The novices write this down too.", "muck": [5, 8], "alert": 1}},
+        {"text": "Leave them picking.", "outcome": {"text": "'This one?' 'Probably not.' It goes on for a long way behind you."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "unmarkedGrave",
+      "title": "An Unmarked Grave",
+      "marker": "find",
+      "text": "A grave with no name, kept very tidy. Fresh flowers, a swept step, a small sign: PLEASE DO NOT. It does not say please do not what.",
+      "conditions": {"biomes": ["oldCrypts"]},
+      "choices": [
+        {"text": "Dig.", "outcome": {"text": "A plain box and old bones, nobody you know. Under them, a coin the Order would want back.", "bones": [3, 5], "fraying": 1}},
+        {"text": "Eat the flowers.", "outcome": {"text": "They are paper. Somebody has been bringing paper flowers. You feel you have intruded on something.", "muck": 2}},
+        {"text": "Do not.", "outcome": {"text": "You do not. The sign seems satisfied."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "listeningShift",
+      "title": "The Listening Shift",
+      "marker": "people",
+      "text": "Cultists in a long row, ears pressed to the rock, writing down what the Serpent is thinking. Today the Serpent thought: warm. Yesterday: warm. They are very excited about tomorrow.",
+      "conditions": {"levels": [2], "biomes": ["cultMines", "saltMines"]},
+      "choices": [
+        {"text": "Press an ear to the rock too.", "outcome": {"text": "Warm. It is definitely thinking warm. Also, faintly, which way the tunnels run.", "reveal": 6}},
+        {"text": "Eat the notes.", "outcome": {"text": "A year of warm, in small handwriting. The cultists start again, with great dignity.", "bones": [2, 4]}},
+        {"text": "Leave them listening.", "outcome": {"text": "One of them looks up as you pass and writes something down. You hope it is not about you."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "votiveScales",
+      "title": "A Heap of Votive Scales",
+      "marker": "find",
+      "text": "Scales cut from tin and tied to the rock with string, hundreds of them, each scratched with a wish. Most wish for the Serpent to wake. One wishes for a better knee.",
+      "conditions": {"levels": [2], "biomes": ["cultMines"]},
+      "choices": [
+        {"text": "Take the tin.", "outcome": {"text": "It rattles all the way down your gullet. The wishes go with it, which seems a lot to digest.", "bones": [3, 5]}},
+        {"text": "Add a wish of your own.", "outcome": {"text": "None of the heads can write. They scratch nine lines, side by side. It means something to all of them.", "headsHp": [1, 2]}},
+        {"text": "Leave the wishes.", "outcome": {"text": "The knee one, at least, you hope comes true."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "greyPasture",
+      "title": "The Grey Pasture",
+      "marker": "wild",
+      "text": "Pale mould grows on the floor here like a lawn, and blind goats graze it, belled. Somebody keeps them. Somebody has given them names, painted on their sides.",
+      "conditions": {"levels": [2], "biomes": ["cultMines", "fungalDeeps"]},
+      "choices": [
+        {"text": "Eat a goat.", "outcome": {"text": "MERCY, it said on the side. It was not, in the end, a good name for it.", "muck": [6, 10]}},
+        {"text": "Graze the mould.", "outcome": {"text": "Damp and bland. The goats regard you as one of their own, which is a first.", "moisture": [3, 6]}},
+        {"text": "Let them graze.", "outcome": {"text": "The bells follow you a little way, then lose interest."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "saltBoundDoor",
+      "title": "The Salt-Bound Door",
+      "marker": "old",
+      "text": "A door in the rock, crusted over with salt so thick it has grown crystals. Nobody has opened it in a very long time. Nobody here knows who made it.",
+      "conditions": {"levels": [2], "biomes": ["saltMines"]},
+      "choices": [
+        {"text": "Scrape the salt off.", "outcome": {"text": "Under the salt, more salt. Under that, the door. It has no handle on this side.", "moisture": [4, 8]}},
+        {"text": "Knock.", "outcome": {"text": "Nothing knocks back. That is an answer, probably.", "fraying": 1, "bones": [2, 3]}},
+        {"text": "Leave it shut.", "outcome": {"text": "It was shut before you came. It will be shut after."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "brineDipping",
+      "title": "The Dipping",
+      "marker": "people",
+      "text": "Cultists are lowering their novices into a brine pool on a rope, one by one, so they will hear clearer. The novices come up coughing and say they heard nothing. They are lowered again.",
+      "conditions": {"levels": [2], "biomes": ["saltMines", "cultMines"]},
+      "choices": [
+        {"text": "Get in.", "outcome": {"text": "The brine stings every stump. Under the surface, for a moment, you hear it too: very far down, very slow.", "bodyHp": [2, 3], "reveal": 3}},
+        {"text": "Take their supper.", "outcome": {"text": "Salted fish, salted bread, salted something. Nobody stops you. They are busy with the rope.", "muck": [4, 7]}},
+        {"text": "Leave them dipping.", "outcome": {"text": "'Anything?' 'No.' 'Again.'"}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "lampRot",
+      "title": "The Lamp Rot",
+      "marker": "wild",
+      "text": "A rot that glows, scraped off the walls by cultists for their lamps. They have scraped it into the shape of a coiled serpent. It is growing back the wrong way round.",
+      "conditions": {"levels": [2], "biomes": ["fungalDeeps"]},
+      "choices": [
+        {"text": "Eat it.", "outcome": {"text": "Your necks glow faintly for an hour. Everything can see you. You can see everything.", "reveal": 7, "fraying": 1}},
+        {"text": "Scrape some off.", "outcome": {"text": "It keeps glowing in your gullet. Very reassuring, in a way.", "moisture": [3, 5]}},
+        {"text": "Leave it.", "outcome": {"text": "The serpent of rot grows on, backwards, in the dark."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "warmWall",
+      "title": "The Warm Wall",
+      "marker": "heat",
+      "text": "A queue of cultists waits to lay their palms on a wall that is warm to the touch. Some weep. Behind the wall, something large turns over in its sleep.",
+      "conditions": {"levels": [2], "biomes": ["cultMines", "ashVeins"]},
+      "choices": [
+        {"text": "Lie against it.", "outcome": {"text": "Warm, and faintly moving. The cultists let you have a turn. One of them asks how it was.", "bodyHp": [1, 3]}},
+        {"text": "Push to the front.", "outcome": {"text": "They let you. Nobody argues with nine heads. You find a small pile of offerings there.", "bones": [2, 4]}},
+        {"text": "Leave the queue.", "outcome": {"text": "It does not get shorter behind you."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "warmWallow",
+      "title": "A Warm Wallow",
+      "marker": "heat",
+      "text": "A hollow in the ash pressed smooth by something heavy and hot that slept here. It is still warm. It is a very good hollow.",
+      "conditions": {"levels": [3], "biomes": ["ashVeins"]},
+      "choices": [
+        {"text": "Curl up in it.", "outcome": {"text": "It fits you badly and warmly. You sleep without dreaming, for once.", "bodyHp": [2, 4]}},
+        {"text": "Dig for what it left.", "outcome": {"text": "Scales of glass, shed like fingernails, and something hard that might have been dinner.", "bones": [2, 4]}},
+        {"text": "Leave it for its owner.", "outcome": {"text": "Whatever slept here will want it back. You would."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "ashCairn",
+      "title": "A Cairn in the Ash",
+      "marker": "find",
+      "text": "A cairn of stones, and under the top one a note in a cultist's hand: Turned back here. The heat is not angry. It is busy.",
+      "conditions": {"levels": [3], "biomes": ["ashVeins", "cultMines"]},
+      "choices": [
+        {"text": "Read the rest.", "outcome": {"text": "A map, drawn by somebody who was very hot at the time. Most of it is right.", "reveal": 7}},
+        {"text": "Take the provisions.", "outcome": {"text": "Dried mushrooms and a flask of something. They turned back without them. Brave, or in a hurry.", "muck": [5, 8], "moisture": [2, 4]}},
+        {"text": "Leave the cairn.", "outcome": {"text": "Somebody might come back for it. Nobody has, so far."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "lastListener",
+      "title": "The Last Listener",
+      "marker": "people",
+      "text": "An old cultist sits alone on a stone, far below where the others stop. She says the song is clearer here. Also hotter. She is not going back.",
+      "conditions": {"levels": [3], "biomes": ["cultMines", "ashVeins"]},
+      "choices": [
+        {"text": "Listen with her.", "outcome": {"text": "She hums. One of your heads hums with her, badly. She does not mind at all.", "headsHp": [2, 3]}},
+        {"text": "Ask the way down.", "outcome": {"text": "She points. She has been pointing that way for some years now, she says, and nobody has asked.", "reveal": 8}},
+        {"text": "Leave her be.", "outcome": {"text": "She waves without looking. She is busy listening."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "glassBubble",
+      "title": "A Bubble in the Glass",
+      "marker": "omen",
+      "text": "The rock here melted once and set like glass, and inside it is a single bubble of air, perfectly round, older than anything you know.",
+      "conditions": {"levels": [3]},
+      "choices": [
+        {"text": "Break it.", "outcome": {"text": "It sighs out an old breath. It smells of rain, which none of you has ever smelled.", "fraying": 1, "headsHp": [1, 2]}},
+        {"text": "Leave it whole.", "outcome": {"text": "Some things are better kept. The heads agree, which is rare enough to be an omen of its own."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "tallyWall",
+      "title": "The Tally Wall",
+      "marker": "omen",
+      "text": "A whole wall scratched with tallies, in groups of nine, from floor to as high as an arm can reach. Then a ladder. Then more tallies. Nobody remembers what they were counting, only that it is not finished.",
+      "conditions": {"levels": [2], "biomes": ["cultMines"]},
+      "choices": [
+        {"text": "Add a tally.", "outcome": {"text": "Nine heads, nine scratches. For a moment the whole wall seems to add up to something.", "reveal": 5}},
+        {"text": "Count them.", "outcome": {"text": "You lose count in the third thousand. So, it seems, did they.", "fraying": 1, "bones": [2, 4]}},
+        {"text": "Leave it uncounted.", "outcome": {"text": "Somebody will finish it. Somebody always means to."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "tinCoils",
+      "title": "The Coil Smithy",
+      "marker": "people",
+      "text": "A cultist hammers tin into a coiled serpent, again and again, and throws each one on a heap because it is not right. The heap is taller than he is. He has never seen a serpent.",
+      "conditions": {"levels": [2], "biomes": ["cultMines", "saltMines"]},
+      "choices": [
+        {"text": "Pose for him.", "outcome": {"text": "He stares. He drops the hammer. He picks it up again and makes nine small coils, all wrong in new ways. He gives you the old ones.", "bones": [3, 5]}},
+        {"text": "Eat the heap.", "outcome": {"text": "Tin, mostly. Some of it was nearly right.", "muck": [4, 7]}},
+        {"text": "Leave him to it.", "outcome": {"text": "Clang. Not right. Clang."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "blindCrickets",
+      "title": "The Blind Crickets",
+      "marker": "wild",
+      "text": "Pale crickets in their thousands, all singing the same note the cultists hum. Nobody taught them. Nobody taught the cultists either.",
+      "conditions": {"levels": [2], "biomes": ["cultMines", "saltMines", "fungalDeeps"]},
+      "choices": [
+        {"text": "Eat a mouthful.", "outcome": {"text": "Crunchy, and the note goes on singing inside you for some time.", "muck": [4, 6], "moisture": [2, 3]}},
+        {"text": "Sing a different note.", "outcome": {"text": "The crickets stop. Every one of them turns towards you. Then, very slowly, they take up your note instead.", "headsHp": [1, 2]}},
+        {"text": "Leave them singing.", "outcome": {"text": "The note follows you down the tunnel and out of hearing, and a little beyond."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "sermonBoard",
+      "title": "Rules for Hearing",
+      "marker": "find",
+      "text": "A board nailed to a prop, with rules for those who wish to hear the Serpent. Rule one: be quiet. Rule two: be quieter. Rules three to forty have been scratched out by someone in a hurry.",
+      "conditions": {"levels": [2], "biomes": ["cultMines"]},
+      "choices": [
+        {"text": "Take the board.", "outcome": {"text": "Good, dry wood. Rule one is very hard to follow with nine heads.", "bones": [2, 3]}},
+        {"text": "Read what is left of rule forty.", "outcome": {"text": "...and if it answers, do not answer back. The heads look at each other.", "reveal": 4, "fraying": 1}},
+        {"text": "Be quiet.", "outcome": {"text": "You try. It lasts nearly a breath."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "ashFall",
+      "title": "Ash Falling Upwards",
+      "marker": "omen",
+      "text": "Here the ash falls up. It rises off the floor in slow flakes and gathers on the ceiling like snow. Something below is breathing out, very gently, and has been for a long time.",
+      "conditions": {"levels": [3], "biomes": ["ashVeins"]},
+      "choices": [
+        {"text": "Stand in it.", "outcome": {"text": "The ash settles on your scales on its way up. You feel warmer, and lighter, and further from the surface than ever.", "bodyHp": [1, 3]}},
+        {"text": "Follow the draught down.", "outcome": {"text": "It leads somewhere. You note where, and come back before it can lead you any further.", "reveal": 7}},
+        {"text": "Leave it falling.", "outcome": {"text": "Behind you it goes on falling the wrong way, patiently."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "glassFlowers",
+      "title": "Glass Flowers",
+      "marker": "wild",
+      "text": "Where something hot passed over damp rock, the rock has bloomed: thin flowers of black glass, each one different, each one ringing faintly when you breathe on it.",
+      "conditions": {"levels": [3], "biomes": ["ashVeins"]},
+      "choices": [
+        {"text": "Breathe on them all.", "outcome": {"text": "A chord, held for a long moment. Every head goes quiet to listen.", "headsHp": [1, 2]}},
+        {"text": "Snap a few off.", "outcome": {"text": "Sharp. Brittle. Worth something to someone, surely.", "bones": [3, 5]}},
+        {"text": "Leave them blooming.", "outcome": {"text": "They ring once as you pass, all together. Probably the draught."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft of 2026-12-29 (Piotr: every biome should make the player curious what is next).",
+      "id": "cinderTrail",
+      "title": "A Trail of Warm Droppings",
+      "marker": "heat",
+      "text": "Neat warm pellets of something like slag, in a line that goes on and on. Whatever left them eats rock and has very regular habits.",
+      "conditions": {"levels": [3], "biomes": ["ashVeins", "cultMines"]},
+      "choices": [
+        {"text": "Follow the trail.", "outcome": {"text": "It wanders, grazes and wanders on, and shows you a good deal of the level along the way.", "reveal": 8}},
+        {"text": "Eat one.", "outcome": {"text": "Rock, eaten and returned. It is warm all the way down, and the heads agree never to mention it.", "muck": [5, 8], "fraying": 1}},
+        {"text": "Step over it.", "outcome": {"text": "Carefully. They are still warm."}}
+      ]
+    },
+    {
       "//": "TODO(design): Claude's draft. Opens on a people site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
       "id": "quietPeople",
       "title": "Someone Was Here",
