@@ -335,6 +335,18 @@ describe('being Exposed', () => {
     expect(state.hydra.movementLeft).toBe(0);
   });
 
+  it('with no Moisture, a hydra standing in mist can still crawl one step onto bare ground', () => {
+    const state = upThere();
+    state.hydra.position = hex(3, 0);
+    putMist(state, [hex(3, 0)], 3, surfaceRules);
+    state.resources.moisture = 0;
+    const reach = reachableHexes(state, surfaceRules);
+    expect(reach.has(hexKey(hex(4, 0)))).toBe(true);
+    moveHydra(state, hex(4, 0), surfaceRules);
+    expect(state.hydra.position).toEqual(hex(4, 0));
+    expect(state.hydra.movementLeft).toBe(0);
+  });
+
   it('a journey that starts with a crawl takes the rest of the turn there', () => {
     const state = upThere();
     state.hydra.position = hex(3, 0);
