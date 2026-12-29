@@ -183,26 +183,26 @@ The city's plan is drawn by the game (streets, rings, squares, gates), so draw *
 
 **The Hushed look, for every picture here** (with `AGENTS.md`): pale grey-green stone, fitted without mortar, edges worn round by time; bronze gone green; doors and windows **taller and narrower than human ones**, set a little too high; stairs with low, deep steps; ornament only coiled-serpent knots and spiral grooves; faint turquoise rune-light in a few cracks. **Every building was made for listening:** bell-mouths on roofs, resonating chambers, long pipes from house to house, no fireplaces, no chimneys. **Destroyed**: roofs fallen in, dust and rubble in doorways, a few walls melted and glassy where the Cinderkin came for the heat. **Silent and empty**: no figures, no bodies, no lights in windows. Physical sense: rubble lies where it fell (under the broken part), pipes connect to something, stairs lead to doors.
 
-Keys, sizes and how the game uses them come from the city's code (level "The Hushed City", `depths.json`); widths in layout units, files at the density of `src/assets/density.ts`, magenta background unless said otherwise.
+Keys, sizes and how the game uses them come from the city's code (level "The Hushed City", `depths.json`; `hushedCity` becomes its own biome when this art arrives); widths in layout units, files at the density of `src/assets/density.ts`, magenta background unless said otherwise.
 
-### 7.1 Houses on the city blocks: `map_city_house_1` … `map_city_house_6` (6 pictures)
+### 7.1 Houses on the city blocks: `map_clump_hushedCity_<name>` (6 pictures)
 
-Each block of the city between streets gets one building, scaled to the block's width. **96 × 84 layout units**, the building's base flat across the full width at the bottom (the feet on the block's front edge), **no ground around it**, the game's three-quarter view from above. Six different houses of one street, so neighbours can stand side by side:
+Each block of the city between streets gets one building, which the game scales to the block's width (about 1.4 to 2 times the box). **64 × 56 layout units**, the building's **base flat across the full width at the bottom** (its feet stand on the block's front edge), **no ground around it**, the game's three-quarter view from above. Six different houses of one street, so neighbours can stand side by side:
 
-1. A narrow tall house with one tall door up three deep steps and a bell-mouth on the roof ridge.
-2. A wide low house, roof half fallen in, a resonating chamber like a bronze drum in its side wall.
-3. Two houses joined by a covered bridge at the upper floor, a pipe running along it.
-4. A workshop: open front with a stone bench inside, a bronze pipe leaving through the back wall.
-5. A house with a round listening room on top (a dome with slits), one slit glowing faintly turquoise.
-6. A house half melted at one corner into black glass where the Cinderkin ate its heat, the rest intact.
+1. `map_clump_hushedCity_tallHouse`: a narrow tall house with one tall door up three deep steps and a bell-mouth on the roof ridge.
+2. `map_clump_hushedCity_drumHouse`: a wide low house, roof half fallen in, a resonating chamber like a bronze drum in its side wall.
+3. `map_clump_hushedCity_bridgedHouses`: two houses joined by a covered bridge at the upper floor, a pipe running along it.
+4. `map_clump_hushedCity_workshop`: an open front with a stone bench inside, a bronze pipe leaving through the back wall.
+5. `map_clump_hushedCity_listeningDome`: a house with a round listening room on top (a dome with slits), one slit glowing faintly turquoise.
+6. `map_clump_hushedCity_meltedHouse`: a house half melted at one corner into black glass where the Cinderkin ate its heat, the rest intact.
 
-### 7.2 Grand buildings: `map_city_grand_1` … `map_city_grand_3` (3 pictures)
+### 7.2 Grand buildings, seen from afar (3 pictures)
 
-The only buildings seen from afar, as dark outlines, so **the silhouette must read at a glance**. **112 × 140 layout units**, base flat across the full width, no ground.
+The only buildings shown from far away as dark outlines, so **the silhouette must read at a glance**. Base flat across the full width, no ground.
 
-1. A tower-instrument: a tall spire of stacked resonating rings narrowing upwards, a great bell-mouth at the top turned down over the city.
-2. An organ hall: a long hall whose roof is a row of upright pipes of different heights, the tallest in the middle, some broken off.
-3. A listening amphitheatre: tiered stone seats in a half-circle around a single tall stone fork in the middle, half of the tiers collapsed.
+1. `map_landmark_hushedCity`, **88 × 96**: a tower-instrument, a tall spire of stacked resonating rings narrowing upwards, a great bell-mouth at the top turned down over the city.
+2. `map_clump_hushedCity_organHall`, **64 × 56**, as tall a silhouette as the box allows: a long hall whose roof is a row of upright pipes of different heights, the tallest in the middle, some broken off.
+3. `map_clump_hushedCity_amphitheatre`, **64 × 56**: tiered stone seats in a half-circle around a single tall stone fork in the middle, half of the tiers collapsed.
 
 ### 7.3 City ground, roofs and facades (5 pictures, seamless squares)
 
@@ -211,7 +211,7 @@ Same format as every `texture_*` (pack 6 rule: **material only, no objects**). S
 | Key | Size | Subject |
 |---|---|---|
 | `texture_ground_hushedCity_mud` | 96 × 67 | Large worn flagstones of pale grey-green stone, fitted without mortar, dust in the joints. |
-| `texture_ground_hushedCity_salt` | 96 × 67 | Small cobbles in a fan pattern, salt-white crust in the gaps. |
+| `texture_ground_hushedCity_salt` | 96 × 67 | Pale cut paving in squares, salt-white dust in the joints. |
 | `texture_ground_hushedCity_water` | 96 × 67 | Shallow still water over flagstones, the joints visible under it. |
 | `texture_rock_hushedCity` | 96 × 67 | Roofs seen from above: grey stone slabs and green-bronze ridges, here and there a hole fallen in to the dark. |
 | `texture_wall_hushedCity` | 96 × 32 | A strip of house fronts seen from the street, tiling left-right: tall narrow doors set a little high, slit windows, one bell-mouth, a pipe along the top. Dark doorways, no light. |
@@ -228,6 +228,11 @@ Ordinary scenery clumps, **64 × 56**, magenta, half sunk in rubble or rock, so 
 | `map_clump_hushedRuins_buriedStreet` | Hushed Quarters | Two facing house fronts with a strip of paving between them, the rest still under rock: a street half dug out by time. |
 | `map_clump_hushedRuins_brokenTower` | Hushed Quarters | The lower half of a tower-instrument, its rings cracked, the top lying beside it in pieces. |
 | `map_clump_hushedRuins_meltedCorner` | Hushed Quarters | A street corner where the Cinderkin came: walls slumped into black glass, a melted bell-mouth like wax. |
+
+### 7.6 Street things: `map_props_hushedCity` (8 frames, 24 × 28) and `map_patches_hushedCity` (6 frames, 40 × 20)
+
+Props, tallest to smallest: 1. a fallen bell-mouth on its side; 2. a street pipe standing up from the paving with a small valve wheel; 3. a stone bench facing a wall; 4. a broken stone fork the height of a door; 5. a dry basin on a plinth; 6. a pile of fallen roof slabs; 7. a bronze grille over a drain; 8. a single cracked tile (smallest).
+Patches: 1. rubble spilled from a fallen front; 2. a spiral groove worn into the paving; 3. a black glass puddle where stone melted; 4. dust drifted against a step; 5. a dark crack with faint turquoise light; 6. scattered green-bronze fragments.
 
 ### 7.5 Optional, only if there is time
 
