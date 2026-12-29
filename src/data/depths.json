@@ -76,7 +76,7 @@
         { "event": "hushedBalcony", "rings": [1, 2] },
         { "event": "channelEdge", "rings": [2] }
       ],
-      "randomEventSites": 4
+      "randomEventSites": 10
     },
     {
       "level": 5,
@@ -96,7 +96,7 @@
       "sites": [
         { "event": "streetOfInstruments", "rings": [2, 3] }
       ],
-      "randomEventSites": 4
+      "randomEventSites": 10
     },
     {
       "level": 6,
@@ -148,7 +148,7 @@
       "sites": [
         { "event": "firstHushedCity", "rings": [1] }
       ],
-      "randomEventSites": 4
+      "randomEventSites": 10
     },
     {
       "level": 7,
@@ -165,7 +165,7 @@
       "sites": [
         { "event": "firstHiveCity", "rings": [1] }
       ],
-      "randomEventSites": 4
+      "randomEventSites": 10
     }
   ],
   "chasms": {
