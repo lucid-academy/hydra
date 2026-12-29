@@ -135,6 +135,25 @@ describe('scenery layout', () => {
     expect(lone / all).toBeLessThan(0.15);
   });
 
+  it('never stands the same tall picture in neighbouring hexes (no rows of identical timber props)', () => {
+    const problems: string[] = [];
+    for (let seed = 1; seed <= 150; seed++) {
+      const map = generateUnderground(seed, rules.generator, rules.terrain);
+      const tall = [...plan(map, seed).byHex.values()].flat().filter((p) => p.layer === 'prop' && p.role === 'tall');
+      for (const a of tall) {
+        if (tall.some((b) => b !== a && b.image === a.image && b.frame === a.frame && hexDistance(a.hex, b.hex) === 1)) problems.push(`${seed}: ${a.image}#${a.frame} at ${hexKey(a.hex)}`);
+      }
+    }
+    expect(problems.slice(0, 10)).toEqual([]);
+  });
+
+  it('never lays out the pictures a biome marks unused (rail track in the Discordant Workings)', () => {
+    const kit = kitFromData(data, 'cultMines', frames);
+    expect(kit.props.map((p) => p.frame! + 1)).not.toContain(3);
+    expect(kit.patches.map((p) => p.frame + 1)).not.toContain(2);
+    expect(kit.props.length).toBeGreaterThan(0);
+  });
+
   it('gives the same layout for the same seed, and another for another seed', () => {
     const map = generateUnderground(42, rules.generator, rules.terrain);
     const describe = (p: SceneryPlan) => JSON.stringify([...p.byHex.entries()].sort());
