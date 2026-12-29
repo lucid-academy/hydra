@@ -277,6 +277,7 @@ function storyProblems(data: GameData): string[] {
   // So do the events of curios (curios.json) and of places on the first visit (world.json visitEvent).
   for (const c of Object.values(data.curios?.curios ?? {})) leadTargets.add(c.event);
   for (const p of Object.values(data.world.places)) if (p.visitEvent) leadTargets.add(p.visitEvent);
+  for (const m of Object.values(data.events.markers ?? {})) if (typeof m !== 'string' && m.whenEmpty) leadTargets.add(m.whenEmpty);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
@@ -303,6 +304,9 @@ function storyProblems(data: GameData): string[] {
   for (const [id, m] of Object.entries(data.events.markers ?? {})) {
     if (id === '//' || typeof m === 'string') continue;
     if (!data.manifest.images[m.fallback]?.file) where('events.json', `markers.${id}.fallback`, `"${m.fallback}" has no picture in src/assets/manifest.json`);
+    const quiet = m.whenEmpty ? data.events.events.find((e) => e.id === m.whenEmpty) : undefined;
+    if (m.whenEmpty && !quiet) where('events.json', `markers.${id}.whenEmpty`, `unknown event "${m.whenEmpty}"`);
+    if (quiet && (quiet.once !== false || !quiet.byLeadOnly)) where('events.json', `markers.${id}.whenEmpty`, `"${m.whenEmpty}" must have "once": false and "byLeadOnly": true (it can come on any site of its kind, any number of times)`);
   }
   for (const [id, p] of Object.entries(data.world.places)) {
     if (p.visitEvent && !eventIds.includes(p.visitEvent)) where('world.json', `places.${id}.visitEvent`, `unknown event "${p.visitEvent}" (events.json)`);
