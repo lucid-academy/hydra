@@ -802,8 +802,11 @@ export interface CarriedEffects {
 export interface MadnessRules {
   max: number;
   thresholds: readonly number[];
-  deathWhenFull: boolean;
   calmPerLairRest: number;
+  /** Lost in the Song: what a full bar changes while it stays full. */
+  lostEffects: CarriedEffects;
+  /** Turn ends she can spend with a full bar; at that one she follows the song (null = never). */
+  lostTurnsBeforeDeath: number | null;
   serpentLine: number;
   perTurnInBiome: Readonly<Record<string, number>>;
   /** By level: index 0 = level -1. */
@@ -919,6 +922,8 @@ export interface Hydra {
   relics?: string[];
   /** Heads the song has settled on (madness.json obsessions), by head id. Missing in saves from before them. */
   obsessions?: Array<{ headId: string; id: string }>;
+  /** Lost in the Song (the Fraying bar is full): turn ends spent so. Missing when the bar is not full. */
+  lostInSong?: number;
 }
 
 export interface Resources {
@@ -1040,8 +1045,8 @@ export interface RunState {
 export interface MadnessState {
   listened: Record<string, number>;
   passed: number;
-  /** The bar was full: she was told; a turn ending full kills her. */
-  warned: boolean;
+  /** Not used any more (a full bar is Hydra.lostInSong); kept for old saves. */
+  warned?: boolean;
   rngState: number;
 }
 
@@ -1167,7 +1172,9 @@ export type RunEvent =
   /** Resting in the lair took every obsession away. */
   | { type: 'obsessionsCalmed' }
   /** The bar is full: if it still is at the end of the turn, she follows the song. */
-  | { type: 'frayingFull' }
+  | { type: 'frayingFull'; turnsLeft: number | null }
+  | { type: 'songPulls'; turnsLeft: number }
+  | { type: 'songLoosened' }
   | { type: 'relicFound'; relicId: string }
   | { type: 'relicLeft'; relicId: string }
   | { type: 'relicSetComplete'; setId: string }

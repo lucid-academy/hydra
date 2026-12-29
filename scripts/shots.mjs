@@ -402,13 +402,22 @@ const SHOTS = [
     await page.waitForTimeout(400);
   } },
   { name: 'stakes-mad-choice', query: '?seed=123&scene=map&event=titheBox&obsessions=countsThings&fraying=6', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
-  { name: 'stakes-full', query: '?seed=123&scene=map&fraying=20', viewport: DESKTOP, scene: 'map', act: async (page) => {
+  { name: 'stakes-full', query: '?seed=123&scene=map&fraying=20&near=moisture', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await readThrough(page);
     await page.waitForTimeout(2600);
   } },
-  { name: 'stakes-followed', query: '?seed=123&scene=map&fraying=20', viewport: DESKTOP, scene: 'map', act: async (page) => {
+  { name: 'stakes-lost', query: '?seed=123&scene=map&fraying=20&near=moisture', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await readThrough(page);
     await page.keyboard.press('Enter');
+    await page.waitForTimeout(2600);
+  } },
+  { name: 'stakes-followed', query: '?seed=123&scene=map&fraying=20&near=moisture', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    // Lost in the Song for a few turns (madness.json lost.turnsBeforeDeath), then she follows it.
+    for (let i = 0; i < 6 && !(await page.evaluate(() => window.__hydra.readyScenes.includes('generation'))); i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(1500);
+    }
     await page.waitForFunction(() => window.__hydra.readyScenes.includes('generation'), null, { timeout: 20_000 });
     await page.waitForTimeout(800);
   } },

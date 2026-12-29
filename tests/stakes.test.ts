@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { hex } from '../src/sim/hex';
 import { Rng } from '../src/sim/rng';
 import {
+  movementForTurn,
   SONG_DEATH,
   carriedTotal,
   checkProphecy,
@@ -49,7 +50,7 @@ describe('the song in the heads', () => {
     expect(state.hydra.heads).toHaveLength(heads);
   });
 
-  it('is calmed by a rest in the lair: the obsessions go, the bar stays', () => {
+  it('is calmed by a rest in the lair: the obsessions go, the bar falls', () => {
     const state = runOn(flatMap(4));
     fray(state, rules, rules.madness.thresholds[0]!, [], {});
     expect(liveObsessions(state.hydra)).toHaveLength(1);
@@ -57,32 +58,55 @@ describe('the song in the heads', () => {
     const events = endTurn(state, rules);
     expect(events.some((e) => e.type === 'obsessionsCalmed')).toBe(true);
     expect(liveObsessions(state.hydra)).toHaveLength(0);
-    expect(frayingNow(state)).toBeGreaterThanOrEqual(bar - rules.madness.calmPerLairRest);
+    expect(rules.madness.calmPerLairRest).toBeGreaterThan(0);
+    expect(frayingNow(state)).toBeLessThan(bar);
   });
 
-  it('warns when the bar is full, and a turn that ends full ends her life', () => {
+  it('a full bar is Lost in the Song first (a debuff), and deadly only after some turns', () => {
     const state = runOn(flatMap(4));
     state.hydra.position = hex(2, 0);
+    const limit = rules.madness.lostTurnsBeforeDeath!;
+    expect(limit).toBeGreaterThan(1);
     const events: RunEvent[] = [];
     fray(state, rules, rules.madness.max + 5, events);
     expect(frayingNow(state)).toBe(rules.madness.max);
     expect(events.some((e) => e.type === 'frayingFull')).toBe(true);
-    // Calmed in time (an event), she lives.
-    fray(state, rules, -3, []);
-    expect(endTurn(state, rules).some((e) => e.type === 'hydraDied')).toBe(false);
-    fray(state, rules, 10, []);
+    expect(state.hydra.lostInSong).toBe(0);
+    const lostMove = movementForTurn(state, rules);
+    delete state.hydra.lostInSong;
+    expect(lostMove).toBe(Math.max(1, movementForTurn(state, rules) + (rules.madness.lostEffects.movement ?? 0)));
+    state.hydra.lostInSong = 0;
+    for (let i = 1; i < limit; i++) {
+      const turn = endTurn(state, rules);
+      expect(turn.some((e) => e.type === 'hydraDied')).toBe(false);
+      expect(turn.some((e) => e.type === 'songPulls')).toBe(true);
+    }
     const last = endTurn(state, rules);
     expect(last.some((e) => e.type === 'hydraDied')).toBe(true);
     expect(state.over).toBe(true);
     expect(state.deathCause?.groupId).toBe(SONG_DEATH);
   });
 
-  it('only fills the bar when deathWhenFull is off (one setting in madness.json)', () => {
-    const gentle: RunRules = { ...rules, madness: { ...rules.madness, deathWhenFull: false } };
+  it('quieting a full bar ends Lost in the Song and starts the count again', () => {
+    const state = runOn(flatMap(4));
+    state.hydra.position = hex(2, 0);
+    fray(state, rules, rules.madness.max, []);
+    endTurn(state, rules);
+    const events: RunEvent[] = [];
+    fray(state, rules, -3, events);
+    expect(events.some((e) => e.type === 'songLoosened')).toBe(true);
+    expect(state.hydra.lostInSong).toBeUndefined();
+    fray(state, rules, 10, []);
+    expect(state.hydra.lostInSong).toBe(0);
+    expect(endTurn(state, rules).some((e) => e.type === 'hydraDied')).toBe(false);
+  });
+
+  it('never kills when lost.turnsBeforeDeath is null (one setting in madness.json)', () => {
+    const gentle: RunRules = { ...rules, madness: { ...rules.madness, lostTurnsBeforeDeath: null } };
     const state = runOn(flatMap(4));
     state.hydra.position = hex(2, 0);
     fray(state, gentle, gentle.madness.max, []);
-    endTurn(state, gentle);
+    for (let i = 0; i < 10; i++) endTurn(state, gentle);
     expect(state.over).toBe(false);
   });
 
