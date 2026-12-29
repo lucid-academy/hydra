@@ -851,7 +851,7 @@
       "marker": "omen",
       "priority": -10,
       "once": false,
-      "conditions": { "levels": [1, 2, 3, 4, 5, 6] },
+      "conditions": { "levels": [1, 2, 3, 4, 5, 6, 7] },
       "text": "A still, black pool. Nothing happens here, which in the underground counts as an event.",
       "choices": [
         { "text": "Drink.", "outcome": { "text": "Cold, clean, and quiet.", "moisture": 6 } },
@@ -1054,7 +1054,7 @@
       "once": false,
       "byLeadOnly": true,
       "mapFigure": "map_cinderkin",
-      "conditions": {"levels": [3, 4, 5, 6]},
+      "conditions": {"levels": [3, 4, 5, 6, 7]},
       "choices": [
         {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
         {"text": "Heap up Muck for it.", "cost": {"muck": 20}, "outcome": {"text": "It eats the Muck, which is not heat. It looks at you with something like pity, and melts you a way down anyway.", "shaft": true, "setFlags": ["cinderkinMet"]}},
@@ -1069,7 +1069,7 @@
       "text": "This one stops eating when it sees you. It lowers its head until its eyes, all of them, are level with yours, and hums a question. None of the heads speak Cinderkin. Several of them answer anyway.",
       "once": true,
       "byLeadOnly": true,
-      "conditions": {"levels": [4, 5, 6]},
+      "conditions": {"levels": [4, 5, 6, 7]},
       "choices": [
         {"text": "Hum back.", "outcome": {"text": "You hum the only thing you know, which is the swamp. It listens to the end, very politely, then hums the same thing back, warmer. Far below, a great many others take it up.", "reveal": 8, "setFlags": ["cinderkinMet"]}},
         {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide and, by way of thanks, melts you a way down. The heads agree it is the nicest thing anyone has done for them, and that it was also slightly alarming.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
@@ -1083,7 +1083,7 @@
       "text": "You walk into the side of a Cinderkin. It is warm, the way a stove is warm, and about as interested in you. It goes on eating the floor.",
       "once": true,
       "byLeadOnly": true,
-      "conditions": {"levels": [4, 5, 6]},
+      "conditions": {"levels": [4, 5, 6, 7]},
       "choices": [
         {"text": "Lie against it and get warm.", "outcome": {"text": "For a while you are the warmest swamp in the world. When it moves on, you keep some of the heat.", "condition": {"id": "warmed", "turns": 6}, "setFlags": ["cinderkinMet"]}},
         {"text": "Follow where it has eaten.", "outcome": {"text": "Its track runs on through the rock, glassy and warm. You learn the shape of the level a mouthful at a time.", "reveal": 10, "setFlags": ["cinderkinTraced"]}},
@@ -1176,7 +1176,7 @@
       "text": "Streets. Real streets, laid by somebody with a level and a great deal of time, under a roof of rock so high it has its own weather. Houses with doors at the wrong height. Towers shaped like tuning forks. Bridges, squares, fountains that once ran. Not a sound anywhere, and every surface built to carry one. Nobody has lived here for a very long time. Everything is waiting for them anyway.",
       "once": true,
       "byLeadOnly": true,
-      "conditions": {"levels": [5]},
+      "conditions": {"levels": [6]},
       "choices": [
         {"text": "Walk in.", "outcome": {"text": "Your steps come back to you from every direction at once, tidied up.", "reveal": 18, "setFlags": ["hushedCityFound"]}},
         {"text": "Listen.", "outcome": {"text": "Under the silence there is something: one long note, held by the whole city since before the Order, before the swamp, before you. The heads do not argue. For once.", "headsHp": 10, "setFlags": ["hushedCityFound"]}}
@@ -1189,7 +1189,7 @@
       "marker": "old",
       "text": "A whole street of workshops, doors open, benches laid out: tuning forks by the thousand, every size, from a needle to a bridge, all labelled in a hand you cannot read and sorted in an order you almost can.",
       "once": false,
-      "conditions": {"levels": [5]},
+      "conditions": {"levels": [5, 6]},
       "choices": [
         {"text": "Strike the biggest.", "outcome": {"text": "Nothing, then everything. The note goes on so long you forget it started.", "reveal": 10, "fraying": 2}},
         {"text": "Take a small one.", "outcome": {"text": "The heads pass it round. It hums against the teeth, and goes on humming long after it should have stopped.", "relic": "tuningFork"}},
@@ -1204,7 +1204,7 @@
       "text": "The cave opens, and keeps opening. Vaults of cooled lava rise in rows, buttressed and ribbed, lit from inside by a heat that makes the air shake, and on every rib, every vault, every pillar: Cinderkin. Millions. Building, eating, humming one chord with no end. Nearer the heart of the world than anything should live, they have built a cathedral to nothing in particular, and it is the most beautiful thing you have ever seen.",
       "once": true,
       "byLeadOnly": true,
-      "conditions": {"levels": [6]},
+      "conditions": {"levels": [7]},
       "choices": [
         {"text": "Go nearer.", "outcome": {"text": "Too hot. Worth it.", "reveal": 18, "bodyHp": -10, "setFlags": ["hiveCityFound"]}},
         {"text": "Hum their chord.", "outcome": {"text": "Nothing happens. Then a million small heads turn, very slightly, towards you, and back. You have been noted.", "setFlags": ["hiveCityFound"]}}
@@ -1217,7 +1217,7 @@
       "marker": "heat",
       "text": "A column of Cinderkin carries molten rock up a wall in their mouths, one drop each, and sets it in place. The wall is a mile high. They are not halfway.",
       "once": false,
-      "conditions": {"levels": [6]},
+      "conditions": {"levels": [7]},
       "choices": [
         {"text": "Watch them work.", "outcome": {"text": "Drop, set, back down for another. Nobody is in charge. Nobody needs to be.", "reveal": 8}},
         {"text": "Warm yourself by the wall.", "outcome": {"text": "They step round you, politely, the way water goes round a stone.", "bodyHp": 15}}

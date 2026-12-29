@@ -1087,7 +1087,7 @@ const storyConditionsSchema = section({
   mutations: z.array(z.string().min(1)).optional(),
   inheritedAtLeast: z.number().int().min(0).optional(),
   motherKilledBy: z.array(z.string().min(1)).optional(),
-  levels: z.array(z.number().int().min(1).max(6)).optional(),
+  levels: z.array(z.number().int().min(1).max(7)).optional(),
 });
 const speakerSchema = z
   .string()
@@ -1753,7 +1753,7 @@ export const depthsSchema = section({
   levels: z
     .array(
       section({
-        level: z.number().int().min(2).max(6),
+        level: z.number().int().min(2).max(7),
         name: z.string().min(1),
         shortName: z.string().min(1).max(12),
         opensWith: z.enum(['greatBurning', 'always', 'flag']),
@@ -1774,7 +1774,7 @@ export const depthsSchema = section({
     rimSight: z.number().int().min(0),
     levels: z.array(
       section({
-        level: z.number().int().min(1).max(6),
+        level: z.number().int().min(1).max(7),
         count: z.number().int().min(0),
         length: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
         widen: z.number().min(0).max(1),
@@ -1792,7 +1792,7 @@ export const depthsSchema = section({
     returnAwayFrom: z.number().int().min(0),
     meetEvents: z.array(z.string().min(1)),
     letsYouBy: z.string().min(1),
-    levels: z.array(section({ level: z.number().int().min(2).max(6), count: z.number().int().min(0), shy: z.boolean() })),
+    levels: z.array(section({ level: z.number().int().min(2).max(7), count: z.number().int().min(0), shy: z.boolean() })),
   }),
   texts: section({
     stairsDownName: z.string().min(1),
