@@ -9,7 +9,7 @@
 // A picture uploaded under another name is listed in art/aliases.json ({"file name": "manifest key"}).
 // For a grid of icons the alias is an array of rows of keys. Pass one icon key or the whole sheet's name.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, parse, relative, resolve } from 'node:path';
+import { join, parse, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { runnerImport } from 'vite';
 
@@ -20,6 +20,7 @@ const MANIFEST = 'src/assets/manifest.json';
 const PALETTE = 'art/palette.json';
 const ALIASES = 'art/aliases.json';
 const PICTURE = /\.(png|jpe?g|webp)$/i;
+const notebookPage = key => key.startsWith('codex_') && !key.startsWith('codex_seal_');
 
 const { module: art } = await runnerImport(resolve('scripts/artImport.ts'), { logLevel: 'warn' });
 const wanted = process.argv.slice(2);
@@ -82,18 +83,24 @@ for (const [key, sources] of groups) {
     failed++;
     continue;
   }
-  if (files.length > 1 && files.some((f) => f.order === 0)) {
+  // An intact set plus numbered replacement pieces keeps the scale of its untouched neighbours.
+  const replacePieces = art.ruleFor(key).set && files.filter(f => f.order === 0).length === 1;
+  if (!replacePieces && files.length > 1 && files.some((f) => f.order === 0)) {
     console.log(`✗ ${key}: ${files.map((f) => f.name).join(', ')} are all pictures of it. Keep one, or name animation frames <key>_frame1.png, ...`);
     failed++;
     continue;
   }
   // Whole notebook pages go through the ink-preserving import below.
-  if (key.startsWith('codex_')) continue;
+  if (notebookPage(key)) continue;
   try {
     files.sort((a, b) => a.order - b.order);
     const sources = await Promise.all(files.map((f) => read(join(RAW, f.name), f.cell)));
-    const result = art.importArt(sources, key, hdEntries, palette);
+    const replacements = replacePieces ? files.slice(1).map((f, i) => ({ frame: f.order, source: sources[i + 1] })) : [];
+    const result = art.importArt(replacePieces ? [sources[0]] : sources, key, hdEntries, palette, replacements);
     for (const { key: outKey, picture, frames } of result.images) {
+      if (files[0].name.startsWith(join('v2', 'materials') + sep)) {
+        art.wrapTile(picture, !outKey.startsWith('texture_wall_'));
+      }
       const file = `images/${outKey}.png`;
       await save(picture, join(OUT, `${outKey}.png`));
       const entry = manifest.images[outKey];
@@ -111,7 +118,7 @@ for (const [key, sources] of groups) {
 // The first pages live with the concept sketches, later leaves in art/raw/.
 // Only import a published page again by explicit key.
 for (const [key, entry] of Object.entries(manifest.images)) {
-  if (!key.startsWith('codex_') || (wanted.length ? !wanted.includes(key) : entry.file)) continue;
+  if (!notebookPage(key) || (wanted.length ? !wanted.includes(key) : entry.file)) continue;
   const raw = groups.get(key)?.[0];
   const source = raw ? join(RAW, raw.name) : join('art/concept/codex', key + '.png');
   if (!existsSync(source)) continue;

@@ -28,6 +28,9 @@ A picture can look good and still be wrong. Before drawing, answer: what is this
 - **Cause and effect hold.** An arrow that bounces off scales draws no blood. Fire lights and warms, water reflects, dust falls down, steam comes from heat.
 - **Few people, no mouth motifs.** The game has few humans. No rings or walls of human mouths and teeth as ornament. The Hushed masks have no mouth at all.
 - **Anatomy is real.** Snakes and the hydra have no outer ears. Cinderkin are insects of rock. Nothing gets wings, horns or frills it does not have.
+- **No rails, sleepers or rail tracks anywhere, wood or iron.** Miners use wooden wheelbarrows, sledges, hand carts on plank walkways, baskets on ropes, windlasses and ladders.
+- **Ground, rock and wall textures hold only material (mud, stone, salt, water, cracks, pebbles), never tools, planks, bones or other objects.** Put objects in props and patches, which the game places one by one.
+- **Hydra eggs are pale cream-white**, including their light and reflections.
 
 ## The hydra's body
 

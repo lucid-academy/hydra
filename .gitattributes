@@ -1,0 +1,3 @@
+# The importer and fenced-prompt checks read these files as literal strings.
+src/assets/manifest.json text eol=lf
+docs/ART_PROMPTS.md text eol=lf

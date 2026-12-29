@@ -236,15 +236,15 @@ const cinderScarOpen = drawer((g, cx, b, width, height) => {
   px(g, '#6a6070', cx - 6, b - 14, 5, 1); // a glassy shine
 });
 
-/** Timber props of an old shaft, cut dead straight, and the rails it ran on. */
+/** A timber frame and the beaten earth leading down into the shaft. */
 const oldWorkingsOpen = drawer((g, cx, b) => {
   px(g, '#3a2a1a', cx - 12, b - 26, 3, 24);
   px(g, '#3a2a1a', cx + 9, b - 26, 3, 24);
   px(g, '#5a4028', cx - 12, b - 28, 24, 3);
   px(g, '#7a5a38', cx - 12, b - 28, 24, 1);
-  px(g, '#6a6058', cx - 6, b - 12, 1, 11);
-  px(g, '#6a6058', cx + 5, b - 12, 1, 11);
-  for (let y = b - 11; y < b; y += 3) px(g, '#4a3420', cx - 7, y, 14, 1);
+  for (let i = 0; i < 6; i++) px(g, i < 3 ? '#38271c' : '#65472c', cx - 3 - i, b - 12 + i * 2, 6 + 2 * i, 2);
+  px(g, '#98714b', cx - 5, b - 4, 3, 1);
+  px(g, '#4a3420', cx + 3, b - 2, 2, 1);
   px(g, '#d9a93b', cx + 6, b - 24, 2, 3); // a lantern of the Order, long out
 });
 

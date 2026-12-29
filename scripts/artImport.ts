@@ -70,6 +70,7 @@ export function ruleFor(key: string): ImportRule {
     return { fit: 'sprite', grey: false, parts: [{ key, align: 'bottom' }, { key: `${key}_jaw`, align: 'top-right' }] };
   }
   const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
+    || /^map_(mist_source_.+|bog|fungal_chimney|spore_bed|bellows)$/.test(key)
     || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };
 }
@@ -86,9 +87,13 @@ export interface ImportResult {
  * Imports one picture (or the frames of one animation, in order) for a manifest key.
  * `entries` are the manifest entries of every key the picture fills (several for a picture in parts).
  */
-export function importArt(sources: Picture[], key: string, entries: Record<string, ManifestEntry>, palette: Rgb[] | null): ImportResult {
+export function importArt(
+  sources: Picture[], key: string, entries: Record<string, ManifestEntry>, palette: Rgb[] | null,
+  replacements: { frame: number; source: Picture }[] = [],
+): ImportResult {
   const rule = ruleFor(key);
   const notes: string[] = [];
+  if (replacements.length && (!rule.set || sources.length !== 1)) throw new ImportError(`${key}: replacements need one base set`);
   for (const part of rule.parts) {
     if (!entries[part.key]) throw new ImportError(`${key}: the manifest has no image "${part.key}"`);
   }
@@ -97,6 +102,11 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
     if (palette && !rule.grey) out = toPalette(out, palette);
     return out;
   };
+
+  if (key === 'texture_mist_surface' || key === 'map_mist_edge') {
+    if (sources.length !== 1) throw new ImportError(`${key}: expected one mist layer`);
+    return { images: [{ key, picture: shrinkMist(sources[0]!, entries[key]!) }], notes };
+  }
 
   if (rule.fit !== 'sprite') {
     if (sources.length > 1) throw new ImportError(`${key}: textures and full-screen pictures have no frames`);
@@ -127,7 +137,7 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
     // The thin trails of mist above the event markers have the backing
     // colour mixed into them. Despill before shrinking, retaining the
     // red of the hot vent and the violet caps of the fairy ring.
-    if (key.startsWith('map_event_')) {
+    if (key.startsWith('map_event_') || key === 'map_mist_source_oldWell' || key === 'map_fungal_chimney') {
       const { data } = cutout;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i + 3]) continue;
@@ -170,7 +180,17 @@ export function importArt(sources: Picture[], key: string, entries: Record<strin
     const pieces = splitPieces(only, count, key, rule.set);
     const scale = Math.min(...pieces.map((p) => Math.min(entry.width / p.box.width, entry.height / p.box.height)));
     const strip = blank(entry.width * pieces.length, entry.height);
-    pieces.forEach((p, i) => paste(strip, place(shrinkBy(p, scale), entry, rule.parts[0]!.align), i * entry.width, 0));
+    const sprites = pieces.map(piece => shrinkBy(piece, scale));
+    const replaced = new Set<number>();
+    for (const { frame, source } of replacements) {
+      const old = sprites[frame - 1];
+      if (!old || replaced.has(frame)) throw new ImportError(`${key}: missing or duplicate target frame ${frame}`);
+      const piece = dropSpecks(removeMagenta(source));
+      if (!piece.opaque) throw new ImportError(`${key}: empty replacement for frame ${frame}`);
+      sprites[frame - 1] = shrinkBy(piece, Math.min(old.width / piece.box.width, old.height / piece.box.height));
+      replaced.add(frame);
+    }
+    sprites.forEach((sprite, i) => paste(strip, place(sprite, entry, rule.parts[0]!.align), i * entry.width, 0));
     return { images: [{ key, picture: finish(strip), frames: pieces.length }], notes };
   }
 
@@ -431,6 +451,59 @@ function splitPieces(cleaned: Cleaned, count: number, key: string, rows = false)
 }
 
 // ------------------------------------------------------------------ shrinking and placing
+
+/** Average premultiplied colours so wisps retain their partial coverage and clear pixels don't leave black rims. */
+function shrinkMist(source: Picture, { width, height }: ManifestEntry): Picture {
+  const out = blank(width, height);
+  for (let y = 0; y < height; y++) {
+    const top = Math.floor(y * source.height / height);
+    const bottom = Math.max(top + 1, Math.floor((y + 1) * source.height / height));
+    for (let x = 0; x < width; x++) {
+      const left = Math.floor(x * source.width / width);
+      const right = Math.max(left + 1, Math.floor((x + 1) * source.width / width));
+      let a = 0, r = 0, g = 0, b = 0;
+      for (let sy = top; sy < bottom; sy++) {
+        for (let sx = left; sx < right; sx++) {
+          const i = (sy * source.width + sx) * 4;
+          const alpha = source.data[i + 3]!;
+          a += alpha;
+          r += source.data[i]! * alpha;
+          g += source.data[i + 1]! * alpha;
+          b += source.data[i + 2]! * alpha;
+        }
+      }
+      // Even the densest part of the mist must leave the terrain visible.
+      if (a) out.data.set([r / a, g / a, b / a, 0.6 * a / ((bottom - top) * (right - left))], 4 * (y * width + x));
+    }
+  }
+  return out;
+}
+
+/** Feather opposite edges of a repeating material in place. Cliff tops and bottoms never meet. */
+export function wrapTile({ width, height, data }: Picture, vertical: boolean): void {
+  function join(lines: number, length: number, stride: number, step: number): void {
+    const band = Math.round(length / 16);
+    for (let line = 0; line < lines; line++) {
+      for (let d = 0; d < band; d++) {
+        const l = 4 * (line * stride + d * step);
+        const r = 4 * (line * stride + (length - 1 - d) * step);
+        const weight = 0.5 * (1 - d / band) ** 2;
+        const al = data[l + 3]!, ar = data[r + 3]!;
+        const left = al * (1 - weight) + ar * weight;
+        const right = ar * (1 - weight) + al * weight;
+        for (let c = 0; c < 3; c++) {
+          const a = data[l + c]! * al, b = data[r + c]! * ar;
+          data[l + c] = left ? (a * (1 - weight) + b * weight) / left : 0;
+          data[r + c] = right ? (b * (1 - weight) + a * weight) / right : 0;
+        }
+        data[l + 3] = left;
+        data[r + 3] = right;
+      }
+    }
+  }
+  join(height, width, width, 1);
+  if (vertical) join(width, height, 1, width);
+}
 
 /** The biggest box of the given shape (width / height) in the middle of the picture. */
 export function centredCrop(picture: Picture, aspect: number): Box {

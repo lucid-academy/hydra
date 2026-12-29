@@ -37,7 +37,7 @@
     "event_coldMachine": [
       {"effect": "beam", "x": 162, "y": 0, "toX": 233, "toY": 50, "width": 51, "colour": "#acfff2", "strength": 0.14, "pulse": 0.045, "speed": 0.065},
       {"effect": "motes", "x": 153, "y": 2, "width": 71, "height": 31, "count": 10, "colour": "#c0fff8", "rise": -12},
-      {"effect": "waterDrop", "x": 437, "y": 147, "drop": 56}
+      {"effect": "waterDrop", "x": 437, "y": 168, "drop": 35}
     ],
     "event_lastNote": [
       {"effect": "beam", "x": 145, "y": 0, "toX": 246, "toY": 89, "width": 71, "colour": "#89f5ec", "strength": 0.14, "pulse": 0.055, "speed": 0.065},

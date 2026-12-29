@@ -89,8 +89,10 @@ dialog { width: min(96vw, 1480px); max-width: none; padding: 0; color: #efe2c4; 
 dialog::backdrop { background: #010404ec; }
 body:has(dialog[open]) { overflow: hidden; }
 #large { display: block; width: 100%; height: 78dvh; object-fit: contain; }
-dialog:has(#large.talent-icon) { max-width: 480px; }
-#large.talent-icon { height: min(60vw, 50dvh, 320px); margin: 48px 0 24px; }
+.seal { justify-content: start; text-wrap: balance; }
+.mist img { width: 100%; aspect-ratio: 2; background: url(../images/texture_ground_surface_field.png); }
+dialog:has(#large.small-icon) { max-width: 480px; }
+#large.small-icon { height: min(60vw, 50dvh, 320px); margin: 48px 0 24px; }
 #close, .controls button { width: 50px; height: 50px; font: 26px Georgia, serif; background: #10191ad9; }
 #close { position: absolute; right: 0; top: 0; }
 .controls { text-align: center; padding: 4px; border-top: 1px solid var(--line); }

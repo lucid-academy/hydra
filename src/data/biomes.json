@@ -106,7 +106,7 @@
       "discoveryLine": "Someone dug here for salt, then kept digging for a sound only they could hear.",
       "decorations": ["pebbles", "bones", "pebbles"],
       "ground": { "mud": 0.6, "salt": 0.25, "water": 0.15 },
-      "scenery": { "clumps": ["headframe", "scrawlwall", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [4, 8], "tallProps": [1, 5], "unusedProps": [3], "unusedPatches": [2], "propScales": { "1": 0.85, "2": 0.8, "5": 0.85, "6": 0.8 }, "propCombos": [[1, 6], [5, 2], [2, 6]], "chamberLight": 0.7 },
+      "scenery": { "clumps": ["headframe", "scrawlwall", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [3, 4, 8], "tallProps": [1, 5], "propScales": { "1": 0.85, "2": 0.8, "5": 0.85, "6": 0.8 }, "propCombos": [[1, 6], [5, 2], [2, 6]], "chamberLight": 0.7 },
       "colors": { "ground": "#3a302a", "detail": "#5a4636", "water": "#1d2a2c", "rock": "#2e2724", "glow": "#c6e04a" }
     },
     "ashVeins": {

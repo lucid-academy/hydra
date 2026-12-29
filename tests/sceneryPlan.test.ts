@@ -147,8 +147,15 @@ describe('scenery layout', () => {
     expect(problems.slice(0, 10)).toEqual([]);
   });
 
-  it('never lays out the pictures a biome marks unused (rail track in the Discordant Workings)', () => {
-    const kit = kitFromData(data, 'cultMines', frames);
+  it('allows the sledge and wheelbarrow ruts unless the biome marks them unused', () => {
+    const mine = kitFromData(data, 'cultMines', frames);
+    expect(mine.props.map(p => p.frame! + 1)).toContain(3);
+    expect(mine.patches.map(p => p.frame + 1)).toContain(2);
+    const hidden = loadGameData();
+    const scenery = hidden.biomes.biomes['cultMines']!.scenery!;
+    scenery.unusedProps = [3];
+    scenery.unusedPatches = [2];
+    const kit = kitFromData(hidden, 'cultMines', frames);
     expect(kit.props.map((p) => p.frame! + 1)).not.toContain(3);
     expect(kit.patches.map((p) => p.frame + 1)).not.toContain(2);
     expect(kit.props.length).toBeGreaterThan(0);

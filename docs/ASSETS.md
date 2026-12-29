@@ -810,6 +810,28 @@ Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_lon
 
 For a redraw of one cell, keep the shared sheet intact for its other icons. An individual `art/raw/v2/<key>.png` takes precedence over that cell on both sheet and single-key imports. [Scenes, pack 4](ART_PROMPTS_SCENES.md) uses this for Thick Hide, Adaptive Strain, Open Ear, Hum, Ear to the Stone, Many Choirs and Chrysalis. The [archive](../art/archive/2026-12-29-sense/) also holds copies of the five shared sheets.
 
+## Faction seals, materials and surface mist (Scenes 6)
+
+[Playtest gallery](../public/gallery/) (`#playtest`) and [archived originals](../art/archive/2026-12-29-play/). Sizes below are per frame.
+
+| Key | Layout | PNG |
+|---|---|---|
+| `codex_seal_order`, `codex_seal_wakers`, `codex_seal_ninefold`, `codex_seal_oneCoil`, `codex_seal_discordant`, `codex_seal_hushed`, `codex_seal_cinderkin` | 48×48 | 96×96 |
+| `texture_mist_surface` | 96×67 | 192×134 |
+| `map_mist_edge` | 48×24 | 96×48 |
+| `map_mist_source_oxbowPond` | 30×22 | 240×176 |
+| `map_mist_source_millDam`, `map_mist_source_sunkenMeadow` | 30×20 | 240×160 |
+| `map_mist_source_oldWell` | 24×28 | 192×224 |
+| `map_mist_source_woodlandSpring` | 32×40 | 256×320 |
+| `map_bog` | 32×24 | 256×192 |
+| `map_fungal_chimney` | 24×40 | 192×320 |
+| `map_spore_bed` | 20×12 | 160×96 |
+| `map_bellows` | 30×34 | 240×272 |
+
+Use the ordinary magenta cutout for bronze seals and the nine bottom-centred map objects. Only notebook illustrations listed in `eventScenes.codex` load as book pages. The two mist layers retain partial alpha. The edge points right. The gallery previews both over a field while the surface renderer retains its own drifting mist.
+
+Put tileable source images in [materials](../art/raw/v2/materials/). The importer joins matching edges across both axes for floors, roofs and mist, horizontally for walls. Keep individual objects on separate sprite sheets. To redraw one prop or patch, keep its original shared sheet and add an isolated magenta `<key>_frameN.png` under [scenes](../art/raw/v2/scenes/). Give `npm run art --` the base key. Frames start at 1. The importer fits each replacement to the old bounds after establishing the sheet scale.
+
 ## Event scenes and the Book of Places (2026-12-29)
 
 [Scenes, pack 5](ART_PROMPTS_SCENES.md) adds the following opaque, centre-cropped images. The [originals](../art/raw/v2/scenes/) keep the subject and light source near the middle of the event strip. The nest and ceiling fissure sit on opposite sides of the lineage heading.
