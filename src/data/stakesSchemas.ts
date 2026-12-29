@@ -40,7 +40,7 @@ export const madnessSchema = section({
     perTurnInBiome: z.record(z.string(), z.number().min(0)),
     perTurnOnLevel: z.array(z.number().min(0)),
   }),
-  obsessions: z.record(z.string(), section({ name, text: name, effects: carriedEffectsSchema })),
+  obsessions: z.record(z.string(), section({ name, does: name, text: name, effects: carriedEffectsSchema })),
   texts,
 });
 export type MadnessData = z.infer<typeof madnessSchema>;

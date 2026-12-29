@@ -40,7 +40,8 @@ export class HeadPage {
     this.parts = [];
   }
 
-  open(classId: string, heads: readonly HeadRecord[], scars: number): void {
+  /** `obsessions`: heads the song has settled on (GAME_DESIGN.md §10.1), shown under their condition. */
+  open(classId: string, heads: readonly HeadRecord[], scars: number, obsessions: ReadonlyArray<{ headId: string; id: string }> = []): void {
     this.close();
     const { scene, data } = this;
     const page = data.headPages.pages[classId];
@@ -98,6 +99,11 @@ export class HeadPage {
     if (shown.length > 0) y = this.section(add, x1, y, labels.combos, shown, accent);
     const mine = heads.filter((h) => h.classId === classId);
     const lines = mine.length === 0 ? [labels.noneGrown] : mine.map((h) => fillText(labels.headLine, { name: h.name, level: h.level, hp: Math.ceil(h.hp), maxHp: h.maxHp }));
+    for (const h of mine) {
+      const o = obsessions.find((x) => x.headId === h.id);
+      const words = o ? data.madness.obsessions[o.id] : undefined;
+      if (words) lines.push(fillText(data.madness.texts['headLine']!, { head: h.name, obsession: words.name, does: words.does }));
+    }
     if (scars > 0) lines.push(fillText(labels.stumps, { n: scars }));
     this.section(add, x1, y, labels.condition, lines, accent, mine.length > 0);
 

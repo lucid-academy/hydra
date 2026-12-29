@@ -29,6 +29,7 @@ interface ClusterHead {
 export class HeadCluster {
   private readonly heads: ClusterHead[] = [];
   private readonly hint: Phaser.GameObjects.Text;
+  private obsessed: ReadonlyArray<{ classId: string; obsession: string }> = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -54,7 +55,9 @@ export class HeadCluster {
       image.on('pointerover', () => {
         if (scene.input.activePointer.wasTouch) return;
         fit(image, this.shownSize(place.class) * 1.08);
-        this.hint.setText(name).setPosition(left + 4, top + cluster.height + 2).setVisible(true);
+        const o = this.obsessed.find((x) => x.classId === place.class);
+        const words = o ? data.madness.obsessions[o.obsession] : undefined;
+        this.hint.setText(words ? fillText(data.madness.texts['dotHint']!, { name, obsession: words.name }) : name).setPosition(left + 4, top + cluster.height + 2).setVisible(true);
       });
       image.on('pointerout', () => {
         fit(image, this.shownSize(place.class));
@@ -84,8 +87,9 @@ export class HeadCluster {
     return this.heads.find((h) => h.classId === classId)?.shown ?? 0;
   }
 
-  /** `obsessed`: classes of heads the song has settled on. */
-  show(heads: readonly HeadRecord[], obsessed: readonly string[] = []): void {
+  /** `obsessed`: heads the song has settled on, by class, with their obsession. */
+  show(heads: readonly HeadRecord[], obsessed: ReadonlyArray<{ classId: string; obsession: string }> = []): void {
+    this.obsessed = obsessed;
     const { labels } = this.data.headPages;
     for (const head of this.heads) {
       const n = heads.filter((h) => h.classId === head.classId).length;
@@ -95,7 +99,7 @@ export class HeadCluster {
       fit(head.image, head.shown);
       head.image.setAlpha(n > 0 ? 1 : 0.8);
       head.count.setText(n > 1 ? fillText(labels.count, { n }) : '').setVisible(n > 1);
-      head.obsessed.setVisible(n > 0 && obsessed.includes(head.classId));
+      head.obsessed.setVisible(n > 0 && obsessed.some((o) => o.classId === head.classId));
     }
   }
 }

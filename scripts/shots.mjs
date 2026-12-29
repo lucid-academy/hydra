@@ -402,6 +402,16 @@ const SHOTS = [
     await page.waitForTimeout(400);
   } },
   { name: 'stakes-mad-choice', query: '?seed=123&scene=map&event=titheBox&obsessions=countsThings&fraying=6', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'stakes-full', query: '?seed=123&scene=map&fraying=20', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.waitForTimeout(2600);
+  } },
+  { name: 'stakes-followed', query: '?seed=123&scene=map&fraying=20', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__hydra.readyScenes.includes('generation'), null, { timeout: 20_000 });
+    await page.waitForTimeout(800);
+  } },
   { name: 'stakes-chances', query: '?seed=123&scene=map&event=paleRing&relics=hushedBell', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-pedlar', query: '?seed=123&scene=map&event=pedlarOfWrongNotes', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-lead', query: '?seed=123&scene=map&event=knottedPrayers', viewport: DESKTOP, scene: 'map', act: async (page) => {
