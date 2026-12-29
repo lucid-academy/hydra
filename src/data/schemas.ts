@@ -1130,6 +1130,7 @@ export interface EventOutcomeData {
   newHead?: string;
   bore?: boolean;
   shaft?: boolean;
+  wakeSource?: boolean;
   mutation?: string;
   fraying?: number;
   relic?: string;
@@ -1178,6 +1179,8 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   bore: z.boolean().optional(),
   // A shaft straight down to the level below opens where the event is, sealed or not (the Cinderkin shortcut).
   shaft: z.boolean().optional(),
+  // The mist source the event is on wakes up (surface.json mistSources).
+  wakeSource: z.boolean().optional(),
   mutation: z.string().min(1).optional(),
   // The song in the heads (madness.json): the Fraying bar rises (or, negative, falls) by this much.
   fraying: z.number().optional(),
@@ -1461,6 +1464,7 @@ export const broodSchema = section({
 const turnsOfMist = z.number().min(0);
 const namedText = section({ name: text, text });
 export const SETTLEMENT_SITES = ['river', 'hill', 'field'] as const;
+export const MIST_SOURCE_SITES = ['river', 'hill', 'field', 'forest'] as const;
 export const surfaceSchema = section({
   generator: section({
     castle: section({ fromEdge: z.number().int().min(1), hillRadius: z.number().int().min(0) }),
@@ -1481,6 +1485,7 @@ export const surfaceSchema = section({
     settlements: z.array(section({ id: z.string().min(1), count: z.number().int().min(0), by: z.enum(SETTLEMENT_SITES) })),
     finds: section({ count: z.number().int().min(0), minFromPassage: z.number().int().min(0) }),
     eventSites: z.number().int().min(0),
+    mistSources: section({ count: z.number().int().min(0), minFromPassage: z.number().int().min(0) }),
     spacing: z.number().int().min(1),
   }),
   passageMovement: z.number().int().min(0),
@@ -1489,9 +1494,12 @@ export const surfaceSchema = section({
   mist: section({
     exhale: section({ moisture: z.number().int().min(0), radius: z.number().int().min(0), radiusByClass: z.record(z.string(), z.number().int().min(0)), turns: turnsOfMist }),
     breatheAhead: section({ moisture: z.number().int().min(0), turns: turnsOfMist }).nullable(),
+    offMistCost: z.number().min(1).nullable(),
     maxTurns: turnsOfMist,
     fade: section({ day: turnsOfMist, night: turnsOfMist, windExtra: turnsOfMist }),
     windChance: share,
+    windDrift: z.number().int().min(0),
+    riverAtNight: turnsOfMist,
     waterFade: z.number().min(0),
     censerClears: z.number().int().min(0),
     censerType: z.string().min(1),
@@ -1512,6 +1520,24 @@ export const surfaceSchema = section({
     // Flags (flags.json) set when one is put out.
     setFlags: z.array(z.string().min(1)).optional(),
     relight: section({ afterTurns: z.number().int().min(0), movement: z.number().int().min(1), group: z.string().min(1), alert: z.number() }),
+  }),
+  mistSources: section({
+    lastingRadius: z.number().int().min(0),
+    reach: section({ start: z.number().int().min(0), max: z.number().int().min(0), growsEachNight: z.number().int().min(0) }),
+    breathTurns: turnsOfMist,
+    spreadsOver: z.array(z.enum(['water', 'field', 'forest', 'hill'])),
+    alertWhenWoken: z.number(),
+    bogAfterTurns: z.number().int().min(1).nullable(),
+    kinds: entries(section({ by: z.enum(MIST_SOURCE_SITES), weight: z.number().min(0), event: z.string().min(1), name: text, text })),
+  }),
+  bellows: section({ afterTurns: z.number().int().min(0), movement: z.number().int().min(1), clears: z.number().int().min(0), alert: z.number(), group: z.string().min(1) }),
+  chimneys: section({
+    moisture: z.number().int().min(0),
+    turns: z.number().int().min(1),
+    // Biome id (biomes.json) → turns there.
+    fasterIn: z.record(z.string(), z.number().int().min(1)),
+    mistRadius: z.number().int().min(0),
+    maxGrowing: z.number().int().min(0),
   }),
   order: section({
     sightInMist: z.number().int().min(0),
@@ -1577,10 +1603,29 @@ export const surfaceSchema = section({
     inMist: text,
     exposedNow: text,
     windy: text,
+    offMist: text,
+    sourceWoken: text,
+    sourceAwake: text,
+    sourceDried: text,
+    bellowsSent: text,
+    becameBog: text,
+    plantSpores: text,
+    // {moisture}
+    plantSporesCost: text,
+    sporesPlanted: text,
+    sporesNoRoom: text,
+    sporesTooMany: text,
+    sporesNothingAbove: text,
+    chimneyGrown: text,
+    // {n}: turns left.
+    sporesGrowing: text,
+    // {dir}: one of windDirections.
+    windFrom: text,
+    windDirections: z.array(text).length(6),
   }),
 }).superRefine((s, ctx) => {
   const ids = s.generator.settlements.map((p) => p.id);
-  for (const id of ['castle', 'passage', 'camp', 'flameShrine', 'flameShrineOut', ...ids]) {
+  for (const id of ['castle', 'passage', 'camp', 'flameShrine', 'flameShrineOut', 'bog', 'chimney', ...ids]) {
     if (!(id in s.places)) ctx.addIssue({ code: 'custom', path: ['places'], message: `needs the name and text of "${id}"` });
   }
   if (ids.includes('camp')) ctx.addIssue({ code: 'custom', path: ['generator', 'settlements'], message: '"camp" is placed by generator.camps' });

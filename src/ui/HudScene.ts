@@ -24,6 +24,8 @@ import {
   canStormCastle,
   castlePanelOpen,
   canExhale,
+  canPlantSpores,
+  isWaiting,
   depthNow,
   lowestLevel,
   canMeditate,
@@ -222,7 +224,7 @@ export class HudScene extends Phaser.Scene {
       EXHALE_Y,
       words.exhaleMist,
       { width: 104, height: 24, brass: 'primary', fill: 0x101b1c, border: 0xa6804c, textColor: '#f6e6bd', fontSize: '10px' },
-      () => this.run.exhaleMist(),
+      () => (this.run.state.hydra.layer === 'surface' ? this.run.exhaleMist() : this.run.plantSpores()),
     );
     this.surfaceText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
@@ -261,6 +263,7 @@ export class HudScene extends Phaser.Scene {
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
       if (event.key === '-' || event.key === '_') this.mapView()?.zoomStep(-1);
       if ((event.key === 'm' || event.key === 'M') && this.run.state.hydra.layer === 'surface' && !this.placePanel.visible) this.run.exhaleMist();
+      if ((event.key === 'p' || event.key === 'P') && this.run.state.hydra.layer === 'underground' && !this.placePanel.visible) this.run.plantSpores();
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
     // The song in the heads, the prophecy and the relics (GAME_DESIGN.md §10.1, §10.2), below the top bar at the left.
@@ -695,6 +698,27 @@ export class HudScene extends Phaser.Scene {
       case 'shrineRelit':
         this.toast(words.shrineRelit, palette.order.orange);
         break;
+      case 'sourceWoken':
+        this.toast(words.sourceWoken, mist);
+        break;
+      case 'sourceDried':
+        this.toast(words.sourceDried, palette.order.orange);
+        break;
+      case 'bellowsSent':
+        this.toast(words.bellowsSent, palette.order.gold);
+        break;
+      case 'becameBog':
+        this.toast(words.becameBog, mist);
+        break;
+      case 'sporesPlanted':
+        this.toast(`${words.sporesPlanted} ${fill(words.sporesGrowing, { n: event.turns })}`, palette.underground.bioluminescence);
+        break;
+      case 'sporesFailed':
+        this.toast(words.sporesNothingAbove, '#d8d0c0');
+        break;
+      case 'chimneyGrown':
+        this.toast(words.chimneyGrown, palette.underground.bioluminescence);
+        break;
       case 'castleReached': {
         // At the walls its panel says it all; from afar, a word on it.
         const castle = surface.places['castle'];
@@ -1070,21 +1094,34 @@ export class HudScene extends Phaser.Scene {
     this.landText.setColor(hidden ? palette.underground.bioluminescence : '#e8e0c0');
   }
 
-  /** On the surface: Exhale Mist and its cost, and the line on day or night, the flames and the mist. */
+  /**
+   * On the surface: Exhale Mist and its cost, and the line on day or night, the flames and the mist. On level -1 the
+   * same button plants spores for a fungal chimney up to the surface.
+   */
   private refreshSurface(): void {
     const { state, rules } = this.run;
     const up = state.hydra.layer === 'surface';
-    this.exhaleButton.setVisible(up);
-    this.surfaceText.setVisible(up);
-    if (!up) return;
     const { texts } = getContext(this).data.surface;
     const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
+    const below = state.hydra.layer === 'underground';
+    this.exhaleButton.setVisible(up || below);
+    this.surfaceText.setVisible(up);
+    if (below) {
+      const spores = canPlantSpores(state, rules, isWaiting(state));
+      this.exhaleButton.setLabel(`${texts.plantSpores} (${rules.surface.chimneys.moisture})`);
+      this.exhaleButton.setEnabled(spores.can && !this.run.talking);
+      return;
+    }
+    if (!up) return;
     const check = canExhale(state, rules);
     this.exhaleButton.setLabel(`${texts.exhaleMist} (${rules.surface.mist.exhale.moisture})`);
     this.exhaleButton.setEnabled(check.can && !this.run.talking && state.pendingPlace === null);
     const { dayTurns, nightTurns } = rules.surface.dayNight;
     const day = Math.floor((state.turn - 1) / (dayTurns + nightTurns)) + 1;
-    const time = isNight(state.turn, rules) ? texts.night : `${texts.day} ${day}${state.surface.windy ? `, ${texts.windy}` : ''}`;
+    // A windy day says where the wind blows from (it drifts the mist the other way, GAME_DESIGN.md §5.6).
+    const direction = state.surface.windDirection ?? null;
+    const wind = state.surface.windy ? `, ${direction === null ? texts.windy : fill(texts.windFrom, { dir: texts.windDirections[direction] ?? '' })}` : '';
+    const time = isNight(state.turn, rules) ? texts.night : `${texts.day} ${day}${wind}`;
     const cover = hasMist(state, state.hydra.position) ? texts.inMist : texts.exposedNow;
     this.surfaceText.setText(`${time}  ·  ${fill(texts.shrinesBurning, { n: shrinesBurning(state) })}  ·  ${cover}`);
     this.surfaceText.setColor(hasMist(state, state.hydra.position) ? '#e8e0c0' : getContext(this).data.palette.order.orange);
@@ -1107,11 +1144,13 @@ export class HudScene extends Phaser.Scene {
   private passageView(): PlacePanelView {
     const { text, surface } = getContext(this).data;
     const { state, rules } = this.run;
-    const passage = surface.places['passage'];
+    // A bog or a fungal chimney is a Passage nobody dug (GAME_DESIGN.md §5.6).
+    const here = tileHere(state, state.hydra.position)?.object;
+    const passage = surface.places[here?.kind === 'passage' && here.made ? here.made : 'passage'] ?? surface.places['passage'];
     const check = canUsePassage(state, rules);
     const up = state.hydra.layer === 'underground';
     return {
-      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: up ? 'map_passage' : 'map_passage_down' },
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: here?.kind === 'passage' && here.made ? (here.made === 'bog' ? 'map_bog' : 'map_fungal_chimney') : up ? 'map_passage' : 'map_passage_down' },
       kind: up ? surface.texts.wayUp : surface.texts.wayDown,
       name: passage?.name ?? '',
       text: passage?.text ?? '',

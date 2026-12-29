@@ -859,8 +859,15 @@ export class MapScene extends Phaser.Scene {
         return hasPicture(this, getContext(this).data, sheet) ? `${sheet}:${curio.picture - 1}` : 'map_event';
       }
       case 'passage':
+        // A bog or a fungal chimney the hydra made (GAME_DESIGN.md §5.6) looks the same from both sides.
+        if (object.made === 'bog') return 'map_bog';
+        if (object.made === 'chimney') return 'map_fungal_chimney';
         // Up here a Passage is a crack in the ground; below, a shaft of light from one.
         return this.onSurface ? 'map_passage_down' : 'map_passage';
+      case 'mistSource':
+        return `map_mist_source_${object.sourceId}`;
+      case 'sporeBed':
+        return 'map_spore_bed';
       case 'castle':
         return this.run.state.surface.castle.opened ? 'map_castle_open' : 'map_castle';
       case 'stairs':
@@ -883,7 +890,7 @@ export class MapScene extends Phaser.Scene {
     const object = view.tile.object;
     const key = this.objectKey(object);
     // A shrine lit again may have a guard of another tier.
-    const drawn = object?.kind === 'flameShrine' && object.burning ? `${key}#${object.tier}` : key;
+    const drawn = object?.kind === 'flameShrine' && object.burning ? `${key}#${object.tier}` : object?.kind === 'mistSource' && object.awake ? `${key}#awake` : key;
     if (drawn === view.objectKey) return;
     view.object?.destroy();
     for (const shadow of view.objectShadows.splice(0)) shadow.destroy();
@@ -954,6 +961,9 @@ export class MapScene extends Phaser.Scene {
       view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width * mapObjectScale(guard.texture.key, 1)));
     }
     if (object.kind === 'castle') light(palette.order.fire, 0.8, 0.55, 46);
+    // An asleep mist source glows faintly, so it reads as something to wake; an awake one is lost in its own mist.
+    if (object.kind === 'mistSource' && !object.awake) light(palette.mist, 0.55, 0.4, 6);
+    if (object.kind === 'sporeBed' || (object.kind === 'passage' && object.made === 'chimney')) light(palette.underground.bioluminescence, 0.6, 0.4, 10);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
     this.growObject(view);
   }

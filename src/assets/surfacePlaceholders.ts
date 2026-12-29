@@ -247,6 +247,125 @@ const passageDown = drawer((g, cx, b) => {
   px(g, '#e4ece6', cx - 1, b - 19, 2, 2, 0.3);
 });
 
+// ---------------------------------------------------------------- mist sources, bogs, chimneys (2026-12-29)
+
+const WATER = '#2f5a5c';
+const WATER_LIGHT = '#4f8a86';
+const MIST = '#dfe8e2';
+const REED = '#6f7a3a';
+const FUNGUS = '#d8d0b8';
+const FUNGUS_DARK = '#9a9078';
+const GLOW = '#b8f0a0';
+
+/** A flat pool: an outline, water, a lighter rim of light on its far edge. */
+function pool(g: Graphics, cx: number, b: number, w: number, h: number, fill = WATER): void {
+  for (let y = 0; y < h; y++) {
+    const half = Math.round((w / 2) * Math.sin(((y + 0.5) / h) * Math.PI));
+    px(g, OUTLINE, cx - half - 1, b - h + y, half * 2 + 2, 1);
+    px(g, y < 2 ? WATER_LIGHT : fill, cx - half, b - h + y, half * 2, 1);
+  }
+}
+
+/** A wisp of mist rising from (x, y). */
+function wisp(g: Graphics, x: number, y: number): void {
+  px(g, MIST, x, y, 3, 2, 0.6);
+  px(g, MIST, x + 1, y - 3, 3, 2, 0.45);
+  px(g, MIST, x, y - 6, 2, 2, 0.3);
+}
+
+/** An oxbow pond: a curved pool with reeds at both ends. */
+const oxbowPond = drawer((g, cx, b) => {
+  pool(g, cx, b - 1, 24, 8);
+  for (const x of [-12, -10, 10, 12]) px(g, REED, cx + x, b - 12, 1, 6);
+  wisp(g, cx - 2, b - 10);
+});
+
+/** A mill dam: planks across a stream, water held high behind them. */
+const millDam = drawer((g, cx, b) => {
+  pool(g, cx, b - 5, 24, 7);
+  px(g, OUTLINE, cx - 13, b - 6, 26, 5);
+  for (let x = -12; x < 12; x += 3) px(g, WOOD, cx + x, b - 5, 2, 3);
+  px(g, '#8a7050', cx - 12, b - 6, 24, 1);
+  px(g, WATER_LIGHT, cx - 3, b - 1, 6, 1); // a trickle through
+});
+
+/** An old well: a stone ring under a little roof, no bucket. */
+const oldWell = drawer((g, cx, b) => {
+  px(g, OUTLINE, cx - 7, b - 7, 14, 7);
+  px(g, STONE, cx - 6, b - 6, 12, 5);
+  px(g, STONE_LIGHT, cx - 6, b - 6, 12, 1);
+  px(g, '#101818', cx - 4, b - 7, 8, 1); // the dark inside
+  px(g, WOOD, cx - 6, b - 18, 1, 11);
+  px(g, WOOD, cx + 5, b - 18, 1, 11);
+  for (let y = 0; y < 4; y++) px(g, ROOF, cx - 8 + y, b - 19 - y, 16 - y * 2, 1);
+  wisp(g, cx - 1, b - 9);
+});
+
+/** A sunken meadow: a dark hollow of wet grass with puddles. */
+const sunkenMeadow = drawer((g, cx, b) => {
+  pool(g, cx, b - 1, 26, 8, '#3c5a34');
+  px(g, WATER_LIGHT, cx - 6, b - 4, 4, 1);
+  px(g, WATER_LIGHT, cx + 3, b - 3, 5, 1);
+  for (const x of [-9, -2, 6]) px(g, '#5a7a40', cx + x, b - 9, 1, 3);
+});
+
+/** A woodland spring: a small pool under an old alder, a sign nailed to it. */
+const woodlandSpring = drawer((g, cx, b) => {
+  pool(g, cx + 3, b - 1, 14, 5);
+  px(g, OUTLINE, cx - 9, b - 24, 6, 22);
+  px(g, '#4a3a28', cx - 8, b - 24, 4, 21); // the trunk
+  for (const [x, y, w] of [[-14, -30, 16], [-12, -34, 12], [-10, -27, 14]] as const) px(g, '#2f4a2a', cx + x, b + y, w, 5);
+  px(g, '#c8b898', cx - 5, b - 16, 6, 3); // the sign: DO NOT
+  px(g, OUTLINE, cx - 4, b - 15, 4, 1);
+});
+
+/** A bog: a murky pool, bubbles, mist over it. */
+const bog = drawer((g, cx, b) => {
+  pool(g, cx, b - 1, 28, 9, '#2a3a26');
+  px(g, '#56704a', cx - 7, b - 6, 2, 1);
+  px(g, '#56704a', cx + 5, b - 4, 2, 1);
+  for (const x of [-12, 11]) px(g, REED, cx + x, b - 13, 1, 7);
+  wisp(g, cx - 6, b - 10);
+  wisp(g, cx + 4, b - 12);
+});
+
+/** A fungal chimney: a tall pale hollow stalk with a cap, glowing gills. */
+const fungalChimney = drawer((g, cx, b) => {
+  px(g, OUTLINE, cx - 5, b - 26, 10, 26);
+  px(g, FUNGUS, cx - 4, b - 25, 8, 24);
+  px(g, FUNGUS_DARK, cx + 1, b - 25, 3, 24);
+  px(g, '#1a1410', cx - 2, b - 27, 4, 2); // the hollow mouth
+  for (let y = 0; y < 4; y++) px(g, y === 3 ? GLOW : FUNGUS, cx - 9 + y, b - 31 + y, 18 - y * 2, 1); // the rim
+  px(g, OUTLINE, cx - 10, b - 32, 20, 1);
+  wisp(g, cx - 1, b - 33);
+});
+
+/** Spores planted: a mound with a few tiny pale caps. */
+const sporeBed = drawer((g, cx, b) => {
+  pool(g, cx, b - 1, 16, 4, '#3a2e22');
+  for (const x of [-4, 0, 4]) {
+    px(g, FUNGUS, cx + x, b - 7, 1, 3);
+    px(g, GLOW, cx + x - 1, b - 8, 3, 1);
+  }
+});
+
+/** Bellows Brothers: two soldiers, a little windmill on a pole, a great leather bellows. */
+const bellows = drawer((g, cx, b) => {
+  for (const x of [-5, 4]) {
+    px(g, '#2a2a2e', cx + x - 2, b - 4, 2, 4);
+    px(g, '#2a2a2e', cx + x + 1, b - 4, 2, 4);
+    px(g, OUTLINE, cx + x - 4, b - 13, 9, 10);
+    px(g, '#7a6a50', cx + x - 3, b - 12, 7, 8);
+    px(g, OUTLINE, cx + x - 3, b - 18, 7, 6);
+    px(g, '#c9a27a', cx + x - 2, b - 17, 5, 4);
+  }
+  px(g, WOOD, cx - 10, b - 28, 1, 22); // the pole
+  for (const [x, y] of [[-14, -31], [-9, -31], [-14, -26], [-9, -26]] as const) px(g, '#e0d6bc', cx + x, b + y, 4, 2); // the sails
+  px(g, OUTLINE, cx + 8, b - 12, 7, 6); // the bellows
+  px(g, '#8a5a30', cx + 9, b - 11, 5, 4);
+  px(g, WOOD, cx + 14, b - 10, 3, 1);
+});
+
 export const surfacePlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   map_passage_down: passageDown,
   map_stairs_down: passageDown,
@@ -261,4 +380,13 @@ export const surfacePlaceholderDrawers: Readonly<Record<string, PlaceholderDrawe
   map_settlement_watchtower: watchtower,
   map_find: find,
   map_tree: tree,
+  map_mist_source_oxbowPond: oxbowPond,
+  map_mist_source_millDam: millDam,
+  map_mist_source_oldWell: oldWell,
+  map_mist_source_sunkenMeadow: sunkenMeadow,
+  map_mist_source_woodlandSpring: woodlandSpring,
+  map_bog: bog,
+  map_fungal_chimney: fungalChimney,
+  map_spore_bed: sporeBed,
+  map_bellows: bellows,
 };
