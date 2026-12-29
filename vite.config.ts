@@ -6,6 +6,10 @@ export default defineConfig({
   build: {
     // Phaser alone is ~1.2 MB; don't warn about it.
     chunkSizeWarningLimit: 2000,
+    rollupOptions: {
+      // The game, and the city editor (city-editor/, src/editor/), a page of its own next to it.
+      input: { main: 'index.html', cityEditor: 'city-editor/index.html' },
+    },
   },
   test: {
     include: ['tests/**/*.test.ts'],
