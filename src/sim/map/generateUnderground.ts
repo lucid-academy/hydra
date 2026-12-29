@@ -11,6 +11,7 @@ import { hexKey } from '../hex';
 import { Rng } from '../rng';
 import { paintBiomes } from './generator/biomes';
 import { carveCaves } from './generator/caves';
+import { layCity } from './generator/city';
 import { placeContents } from './generator/contents';
 import { layFastLanes } from './generator/lanes';
 import { HexGrid, shuffled } from './generator/grid';
@@ -19,7 +20,7 @@ import { ZONE_BAND, ZONE_LAIR, ZONE_OUTSIDE, makeShape, ringWidths } from './gen
 import { CINDER_SCAR, ringConnectionProblems } from './rules';
 import type { HexMap, Region, TerrainTable, Tile, WorldLayout } from './types';
 
-export type { BiomeSettings, PlaceSettings, Range, RingSettings, UndergroundGeneratorSettings, Weighted } from './generator/settings';
+export type { BiomeSettings, CityPlan, PlaceSettings, Range, RingSettings, UndergroundGeneratorSettings, Weighted } from './generator/settings';
 export { DEAD_END_CONTENTS, PATCH_FINDS } from './generator/settings';
 
 const MAX_ATTEMPTS = 200;
@@ -56,7 +57,10 @@ function tryGenerate(rng: Rng, grid: HexGrid, s: UndergroundGeneratorSettings, t
   const shape = makeShape(rng, grid, s);
   if (!shape) return 'shape: no room for the rings';
   if (ringWidths(grid, shape.zone, rings).some((w, k) => k > 0 && w < s.minRingWidth)) return 'shape: a ring too narrow';
-  const caves = carveCaves(rng, grid, shape, s, { cinderScar: rare.includes(CINDER_SCAR), extras, oldWorkings: s.modifiers.includes('oldWorkings') });
+  const carved = carveCaves(rng, grid, shape, s, { cinderScar: rare.includes(CINDER_SCAR), extras, oldWorkings: s.modifiers.includes('oldWorkings') });
+  if (typeof carved === 'string') return carved;
+  // A city level keeps only the caves' gates and lays out streets instead (generator/city.ts).
+  const caves = s.city ? layCity(rng, grid, shape, carved, s, s.city) : carved;
   if (typeof caves === 'string') return caves;
   const painted = paintBiomes(rng, grid, shape, caves, s);
   if (typeof painted === 'string') return painted;

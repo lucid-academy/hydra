@@ -22,7 +22,7 @@ const VIEW_ROW = 24;
 const LEVELS_ROW = 12;
 /** The Full screen button adds a row (where the browser can do it). */
 const FULL_ROW = 24;
-const LEVEL_BUTTON = { width: 24, height: 18, gap: 3 } as const;
+const LEVEL_BUTTON = { width: 21, height: 18, gap: 3 } as const;
 /** The band of frets under the title. */
 const TITLE_BAND = 120;
 

@@ -252,6 +252,16 @@ export function runRulesFrom(data: GameData): RunRules {
         landingBiome: l.landingBiome,
         encounterTierBonus: l.encounterTierBonus,
         rings: l.rings.map((r) => ({ mainBiomes: r.mainBiomes, patchBiomes: weighted(r.patchBiomes) })),
+        cityPlans: (l.city?.versions ?? []).map((v) => ({
+          id: v.id,
+          turnFreely: v.turnFreely,
+          avenues: v.avenues,
+          ringRoads: v.ringRoads,
+          squares: v.squares,
+          lanes: { byRing: v.lanes },
+          rubbleShare: v.rubbleShare,
+          alleyLength: [Math.min(...v.alleyLength), Math.max(...v.alleyLength)] as const,
+        })),
       })),
     },
     castle: {

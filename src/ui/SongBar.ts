@@ -51,7 +51,8 @@ export class SongBar {
     zone.on('pointerover', () => this.hint.setText(this.hintText).setVisible(true));
     zone.on('pointerout', () => this.hint.setVisible(false));
     zone.on('pointerup', () => this.hint.setText(this.hintText).setVisible(!this.hint.visible));
-    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 400 } };
+    // Narrow enough to stay clear of the messages in the middle of the top (the Serpent's prophecy at the start of a life).
+    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 150 } };
     this.prophecy = scene.add.text(left, top + 13, '', { ...band, color: WORDS });
     this.relics = scene.add.text(left, top + 26, '', { ...band, color: '#e0c890' });
     this.full = scene.add.text(left, top + 13, '', { ...band, color: '#ff9ad8', fontStyle: 'bold' }).setVisible(false);

@@ -62,6 +62,10 @@ export interface SceneryKit {
   unit: number;
   /** Props that look good together (biomes.json propCombos): the first leads a group, the others go round it. */
   combos?: PropKind[][];
+  /** Hexes in a group, instead of the layout's (loose finds come in ones and twos). */
+  groupSize?: Range;
+  /** The leading prop stands once in a group, not in every core hex (made things, not growing ones). */
+  leaderOnce?: boolean;
 }
 
 /** Older single pictures by role, for a biome without its props sheet (they are drawn this much bigger). */
@@ -85,13 +89,15 @@ const DECORATION_UNIT = 1.5;
  * Everything a biome can lay out, with each picture's role, from biomes.json and the pictures that exist:
  * `frames(key)` is how many frames a sheet has (1 for a single picture), 0 while it has no picture.
  */
-export function kitFromData(data: GameData, biome: string, frames: (key: string) => number): SceneryKit {
+export function kitFromData(data: GameData, biome: string, frames: (key: string) => number, level = 1): SceneryKit {
   const def = data.biomes.biomes[biome];
   const s = def?.scenery;
+  // What this level lets the biome show (depths.json levels[].scenery): the Hushed come in pieces before they come whole.
+  const here = data.depths.levels.find((l) => l.level === level)?.scenery?.[biome];
   const sheet = frames(`map_props_${biome}`);
   const minus1 = (numbers: readonly number[] | undefined) => (numbers ?? []).map((n) => n - 1);
   const clumps = (s?.clumps ?? [])
-    .filter((name) => frames(`map_clump_${biome}_${name}`) > 0)
+    .filter((name) => frames(`map_clump_${biome}_${name}`) > 0 && (!here?.onlyClumps || here.onlyClumps.includes(name)))
     .map((name) => ({ image: `map_clump_${biome}_${name}`, wet: (s?.clumpsInWater ?? []).includes(name), size: s?.clumpScales?.[name] ?? 1 }));
   let props: PropKind[];
   let unit = 1;
@@ -107,7 +113,7 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
       wet: inWater!.includes(frame),
       glow: glowing!.includes(frame),
       size: s?.propScales?.[String(frame + 1)] ?? 1,
-    })).filter((kind) => kind.frame === undefined || (!curioFrames.has(kind.frame) && !unusedProps.includes(kind.frame)));
+    })).filter((kind) => kind.frame === undefined || (!curioFrames.has(kind.frame) && !unusedProps.includes(kind.frame) && (!here?.onlyProps || here.onlyProps.includes(kind.frame + 1))));
   } else {
     unit = DECORATION_UNIT;
     props = [...new Set(def?.decorations ?? [])].map((kind) => ({
@@ -134,7 +140,11 @@ export function kitFromData(data: GameData, biome: string, frames: (key: string)
     .map((numbers) => numbers.map((n) => props.find((k) => k.frame === n - 1)).filter((k): k is PropKind => k !== undefined && k.role !== 'story'))
     .filter((combo) => combo.length >= 2);
   const landmark = `map_landmark_${biome}`;
+  const groupSize = here?.groupSize ?? s?.groupSize;
+  const leaderOnce = here?.leaderOnce ?? s?.leaderOnce;
   return { props, patches, clumps, unit, combos,
+    ...(groupSize ? { groupSize } : {}),
+    ...(leaderOnce ? { leaderOnce } : {}),
     ...(biome === data.biomes.surfaceBiome && frames(landmark) > 0 ? { landmark } : {}) };
 }
 
@@ -404,7 +414,8 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
 
     // Grow along the wall or shore it starts by, else round it.
     const along = byShore(at) ? byShore : byWall(at) ? byWall : null;
-    const size = rng.int(layout.groupSize[0], layout.groupSize[1]);
+    const groupSize = kit.groupSize ?? layout.groupSize;
+    const size = rng.int(groupSize[0], groupSize[1]);
     const members: Hex[] = [at];
     while (members.length < size) {
       const next = members
@@ -449,7 +460,7 @@ export function planScenery(map: SceneryMap, seed: number, kitOf: (biome: string
       // the far members thin out to a second kind and a filler, so the group fades into the bare ground.
       // One lamp or haystack per group, with smaller details leading away from it.
       const core = i === 0 || (tile.region !== 'surface' && i <= 3 && (along?.(h) ?? i <= 2));
-      if (core) {
+      if (core && (i === 0 || !kit.leaderOnce)) {
         let leader = fits(lead, tile) ? lead : pick(kit.props.filter((k) => k.role === lead.role));
         if (leader?.role === 'tall' && (tallAt.length >= MAX_TALL_IN_GROUP || tallAt.some((t) => hexDistance(t, h) <= 1))) {
           leader = pick(kit.props.filter((k) => k.role === 'bush'));
