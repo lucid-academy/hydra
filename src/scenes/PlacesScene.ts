@@ -82,7 +82,8 @@ export class PlacesScene extends Phaser.Scene {
     this.page = 0;
     this.open = null;
     this.drawn = [];
-    this.facts = this.knownFacts();
+    const lookAll = new URLSearchParams(window.location.search);
+    this.facts = lookAll.get('book') !== null && lookAll.get('all') === '1' ? this.allKnown() : this.knownFacts();
 
     const look = { width: 44, height: 24, fill: 0x101618, border: 0x5a6a6a, textColor: '#e8e0d0', fontSize: '14px' };
     const tabLook = { ...look, width: 100, height: 18, fontSize: '10px' };
@@ -145,7 +146,7 @@ export class PlacesScene extends Phaser.Scene {
         .filter((event) => hasPicture(this, data, 'event_' + event.id))
         .map((event) => ({ key: 'event_' + event.id, title: event.title, caption: event.text, found: everything || met.has(event.id) }));
     }
-    const facts = everything ? this.allKnown() : this.facts;
+    const facts = this.facts;
     return codexBook(data)
       .entries.filter((entry) => entry.tab === tab)
       .map((entry) => {
