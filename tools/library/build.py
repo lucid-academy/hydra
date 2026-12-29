@@ -228,6 +228,20 @@ for k in order:
         im.save(dst, 'WEBP', quality=82, method=4, lossless=big <= 200)
     art.append({'n': n, 'key': k, 'cat': cat_of(k), 'w': w, 'h': h, 'frames': v.get('frames'), 'uses': uses.get(k, [])})
 
+# ---------- the game's own UI pictures, for the page's look ----------
+UI = {'seal_lore': 'ui_seal_meditate', 'seal_grafiki': 'ui_seal_zoomIn', 'seal_walka': 'ui_seal_find', 'seal_talenty': 'ui_seal_talents',
+      'seal_inne': 'ui_seal_menu', 'seal_pomysly': 'ui_seal_wait', 'seal_dziennik': 'ui_seal_lair', 'band': 'ui_band_greca', 'ring': 'ui_ring',
+      'hero_lore': 'title_illustration', 'hero_grafiki': 'discovery_hushedRuins', 'hero_walka': 'event_overzealousCamp',
+      'hero_talenty': 'ui_talents_song', 'hero_inne': 'discovery_fungalDeeps', 'hero_pomysly': 'codex_depthsMap', 'hero_dziennik': 'codex_orderSurveyMap'}
+os.makedirs(os.path.join(OUT, 'ui'), exist_ok=True)
+for name, key in UI.items():
+    if key not in ART: continue
+    src = os.path.join(ROOT, 'public', ART[key]['file']); dst = os.path.join(OUT, 'ui', name + '.webp')
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src): continue
+    im = Image.open(src).convert('RGBA')
+    if max(im.size) > 1600: im = im.resize((round(im.size[0] * 1600 / max(im.size)), round(im.size[1] * 1600 / max(im.size))), Image.LANCZOS)
+    im.save(dst, 'WEBP', quality=85, method=4, lossless=max(im.size) <= 240)
+
 out = {'built': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
        'cats': [{'id': c, 'label': l} for c, l, _ in CATS],
        'tabs': [{'id': 'lore', 'label': 'Lore'}, {'id': 'walka', 'label': 'Walka'}, {'id': 'talenty', 'label': 'Talenty'},

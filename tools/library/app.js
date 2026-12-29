@@ -5,7 +5,7 @@
 const $ = id => document.getElementById(id);
 const S = {data: null, db: null, edits: {}, ideas: {}, notes: {}, log: [], handoff: null, tab: 'lore', cat: 'all', q: '', loaded: false};
 const TABS = [['lore', 'Lore'], ['grafiki', 'Grafiki'], ['walka', 'Walka'], ['talenty', 'Talenty'], ['inne', 'Inne mechaniki'], ['pomysly', 'Pomysły'], ['dziennik', 'Dziennik i przekazanie']];
-const TABNAME = Object.fromEntries(TABS);
+const TABNAME = {...Object.fromEntries(TABS), ogolne: 'Inne'};
 const docId = s => String(s).replace(/[^A-Za-z0-9_.~:@+-]/g, c => '+' + c.charCodeAt(0).toString(16)).slice(0, 190);
 
 function h(tag, attrs, ...kids) {
@@ -43,13 +43,14 @@ function renderTabs() {
   const ideasN = Object.keys(S.ideas).length;
   for (const [id, label] of TABS) {
     const extra = id === 'pomysly' && ideasN ? h('span', {class: 'cnt'}, ideasN) : id === 'dziennik' && pendingCount() ? h('span', {class: 'cnt'}, pendingCount()) : null;
-    nav.append(h('a', {href: '#' + id, 'aria-current': S.tab === id ? 'page' : null}, label, extra));
+    nav.append(h('a', {href: '#' + id, 'aria-current': S.tab === id ? 'page' : null}, h('img', {class: 'seal', src: `ui/seal_${id}.webp`, alt: ''}), label, extra));
   }
 }
 function pendingCount() { return S.log.filter(l => !S.handoff || l.at > S.handoff).length; }
 
 function render() {
   renderTabs();
+  $('hero').style.setProperty('--hero', `url(ui/hero_${S.tab}.webp)`);
   const m = $('main'); m.replaceChildren();
   if (!S.data) { m.append(h('p', {class: 'empty'}, 'Wczytuję bibliotekę…')); return; }
   if (S.tab === 'grafiki') return renderGallery(m);
@@ -110,7 +111,7 @@ function renderGallery(m) {
 }
 
 function renderIdeas(m) {
-  m.append(h('div', {class: 'row'}, h('button', {class: 'primary', onclick: () => openIdea(null, 'lore')}, 'Nowy pomysł')));
+  m.append(h('div', {class: 'row'}, h('button', {class: 'primary', onclick: () => openIdea(null, 'ogolne')}, 'Nowy pomysł')));
   const list = Object.values(S.ideas).filter(i => !S.q || (i.title + i.text).toLowerCase().includes(S.q.toLowerCase())).sort((a, b) => b.at - a.at);
   if (!list.length) { m.append(h('p', {class: 'empty'}, 'Jeszcze nie ma pomysłów. Zapisuj tu wszystko, co przyjdzie do głowy: lore, mechaniki, grafiki.')); return; }
   for (const i of list) {
