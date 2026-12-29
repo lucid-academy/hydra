@@ -1535,6 +1535,11 @@ export class MapScene extends Phaser.Scene {
 
   /** Walks (or floats, carried by a current) the hydra along the path it took, then shows the new state. */
   private animate(events: RunEvent[]): void {
+    // She died on the map (she followed the song, GAME_DESIGN.md §10.1): the screen fades to the Book of Lineages.
+    if (events.some((e) => e.type === 'hydraDied') && this.run.state.over) {
+      this.toGeneration();
+      return;
+    }
     if (events.some((e) => e.type === 'climbed')) {
       this.changeLayer();
       return;
@@ -1692,6 +1697,22 @@ export class MapScene extends Phaser.Scene {
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
+  }
+
+  /** She died here on the map: a slow violet fade, then her heiress (the Book of Lineages first). */
+  private toGeneration(): void {
+    this.leaving = true;
+    this.animating = true;
+    this.run.animating = true;
+    this.time.delayedCall(1400, () => {
+      this.cameras.main.fadeOut(1800, 30, 8, 40);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.run.animating = false;
+        this.scene.stop(SceneKey.Hud);
+        this.scene.stop(SceneKey.Dialogue);
+        this.scene.start(SceneKey.Generation);
+      });
+    });
   }
 
   /** Up or down a Passage: the screen fades, and the scene starts again on the other map. */

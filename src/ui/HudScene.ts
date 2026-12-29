@@ -75,7 +75,7 @@ import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
-import { liveObsessions, verseReady } from '../sim/turn';
+import { SONG_DEATH, liveObsessions, verseReady } from '../sim/turn';
 import { exposeIllustratedEvent, exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
@@ -340,7 +340,7 @@ export class HudScene extends Phaser.Scene {
     this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
       playCue(this, 'ui', 'head');
-      this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars);
+      this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars, liveObsessions(this.run.state.hydra));
     });
 
     const onChanged = (): void => this.refresh();
@@ -621,6 +621,9 @@ export class HudScene extends Phaser.Scene {
         }
         case 'prophecyFulfilled':
           this.toast(fill(prophecies.texts['fulfilled']!, { mutation: mutationName(getContext(this).data, event.mutationId) }), '#f3d58e');
+          break;
+        case 'hydraDied':
+          if (this.run.state.deathCause?.groupId === SONG_DEATH) this.toast(madness.texts['followed']!, '#d06cff');
           break;
         case 'mutationGained': {
           const data = getContext(this).data;
@@ -1034,7 +1037,7 @@ export class HudScene extends Phaser.Scene {
     this.endTurnReady = pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over;
     this.actionBar.show(this.actionStates());
     this.songBar.show(this.run.state);
-    const obsessed = liveObsessions(hydra).flatMap((o) => hydra.heads.filter((h) => h.id === o.headId).map((h) => h.classId));
+    const obsessed = liveObsessions(hydra).flatMap((o) => hydra.heads.filter((h) => h.id === o.headId).map((h) => ({ classId: h.classId, obsession: o.id })));
     this.headCluster.show(hydra.heads, obsessed);
     this.refreshSurface();
     this.refreshLand();
