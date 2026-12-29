@@ -169,6 +169,10 @@ Piotr is designing two things in other threads: **mist on the surface** (the hyd
 
 **Surface mist**, for the map: `texture_mist_surface`, 96×67 layout units (192×134 px), seamless, **transparent background** (not magenta): pale green-grey, half-transparent, soft swirls, denser in patches; the hydra's mist (`GAME_DESIGN.md` §13: "blada, zielonkawoszara, półprzezroczysta"). And `map_mist_edge`, 48×24 (96×48 px), transparent: a tongue of the same mist curling at its edge, for the border of a misty area, facing right (the game rotates it).
 
+### 6.5 Mist sources on the surface (9 pictures, prompts elsewhere)
+
+The surface mist mechanic is in the game with code placeholders. Its nine prompts live in `docs/ART_PROMPTS.md`, section **"Mgła na powierzchni (2026-12-29)"**; sizes and anchors in `docs/ASSETS.md`. Keys: `map_mist_source_oxbowPond`, `map_mist_source_millDam`, `map_mist_source_oldWell`, `map_mist_source_sunkenMeadow`, `map_mist_source_woodlandSpring`, `map_bog`, `map_fungal_chimney`, `map_spore_bed`, `map_bellows`. Any order. Apply "Physical sense" here too: mist rises from cold water and wet ground, not from dry stone; the Order's lay brothers in `map_bellows` push mist away with a real leather bellows and a little wind wheel on a pole, both of a size two men can carry. If 6.4's `texture_mist_surface` and `map_mist_edge` and these pictures disagree in colour, match the mist in these.
+
 ## Po każdej paczce (dla Piotra)
 
 Zajrzyj do PR-a: Astra wypisze przy każdym obrazku „po co to jest i co by się naprawdę stało”. Jeśli coś dalej nie ma sensu, napisz który klucz, a dopiszę go do tabeli.
