@@ -91,9 +91,9 @@
     }
   },
   "bellows": {
-    "//": "TODO(design): working values by Claude, 2026-12-29 (Piotr: knights who blow the mist away with primitive windmills and tools). Once a mist source has been awake afterTurns world turns, Bellows Brothers set out from the nearest camp or the castle to dry it, walking movement points a turn. Wherever they walk they blow away the mist within clears hexes (mist that never fades too, except a Passage's or a bog's). At the source they dry it: it sleeps again, its mist starts to fade, and the Alert changes by alert. Beaten on the way, others come afterTurns later. A bog can't be dried. group: who they are (enemies.json).",
-    "afterTurns": 5,
-    "movement": 3,
+    "//": "TODO(design): working values by Claude, 2026-12-29 (Piotr: knights who blow the mist away with primitive windmills and tools). Once a mist source has been awake afterTurns world turns, Bellows Brothers set out from the nearest camp or the castle to dry it, walking movement points a turn. Wherever they walk they blow away the mist within clears hexes (mist that never fades too, except a Passage's or a bog's). At the source they dry it: it sleeps again, its mist starts to fade, and the Alert changes by alert. Beaten on the way, others come afterTurns later. A bog can't be dried. group: who they are (enemies.json). They start late and walk slowly on purpose (2026-12-29): a source far enough from the Order's camps becomes a bog without a fight; one close to a camp gets dried unless she stops them.",
+    "afterTurns": 6,
+    "movement": 2,
     "clears": 1,
     "alert": 2,
     "group": "bellowsBrothers"
