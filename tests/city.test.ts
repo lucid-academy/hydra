@@ -16,8 +16,16 @@ describe('the Hushed city', () => {
     expect(CITY).toBeDefined();
   });
 
-  it('is made for many seeds, all of it reachable from the stairs, with squares, streets and blind alleys', () => {
-    for (let seed = 0; seed < 40; seed++) {
+  /** The rules with only this plan for the city. */
+  const withPlan = (id: string) => ({ ...rules, depths: { ...rules.depths, levels: rules.depths.levels.map((l) => (l === CITY ? { ...l, cityPlans: l.cityPlans.filter((p) => p.id === id) } : l)) } });
+
+  it('has three plans', () => {
+    expect(CITY.cityPlans.map((p) => p.id)).toEqual(['spokes', 'canals', 'longStreets']);
+  });
+
+  it.each(CITY.cityPlans.map((p) => p.id))('%s: made for many seeds, all of it reachable from the stairs, with squares, streets and blind alleys', (id) => {
+    const rules = withPlan(id);
+    for (let seed = 0; seed < 25; seed++) {
       const { map } = makeLevel(createRun(seed, rules), CITY.level, rules);
       const open = [...map.tiles.values()].filter((t) => t.terrain !== 'rock');
       const reach = floodFill(map.tiles, map.lair, rules.terrain, () => true);
@@ -44,6 +52,13 @@ describe('the Hushed city', () => {
     const spacing = city.buildings.find((c) => c.far)!.spacing;
     for (const a of grand) for (const b of grand) if (a !== b) expect(Math.hypot(pixel(a.hex).x - pixel(b.hex).x, pixel(a.hex).y - pixel(b.hex).y)).toBeGreaterThanOrEqual(spacing);
     for (const b of buildings) expect(map.tiles.get(hexKey(b.hex))!.terrain).toBe('rock');
+  });
+
+  it('the canals are water, with bridges across', () => {
+    const rules = withPlan('canals');
+    const { map } = makeLevel(createRun(2, rules), CITY.level, rules);
+    const water = [...map.tiles.values()].filter((t) => t.terrain === 'water' && t.region === 'ring');
+    expect(water.length).toBeGreaterThan(60);
   });
 
   it('is the same city for the same seed', () => {

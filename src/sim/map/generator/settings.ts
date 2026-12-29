@@ -166,8 +166,13 @@ export interface CityPlan {
   ringRoads: ReadonlyArray<{ ring: number; at: number; width: number }>;
   /** Open squares. */
   squares: ReadonlyArray<{ ring: number; at: number; angle: number; radius: number }>;
-  /** Lanes between the blocks, per ring from the first out (null: none): a lane every `spacing` hexes. */
-  lanes: { byRing: ReadonlyArray<{ spacing: number } | null> };
+  /**
+   * Lanes between the blocks, per ring from the first out (null: none): lines along hex axes (q, r or s), one every
+   * `spacing` hexes. Two axes make rhombus blocks, one axis long terraces.
+   */
+  lanes: { byRing: ReadonlyArray<ReadonlyArray<{ axis: 'q' | 'r' | 's'; spacing: number }> | null> };
+  /** Canals straight across the whole city through its middle (water), with a bridge every `bridgeEvery` hexes. */
+  canals: ReadonlyArray<{ angle: number; width: number; bridgeEvery: number }>;
   /** Share of the lanes' hexes that fell in. */
   rubbleShare: number;
   /** Hexes in a blind alley (from, to). */

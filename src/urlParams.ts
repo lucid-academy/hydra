@@ -112,6 +112,8 @@ export interface UrlParams {
   surface: boolean;
   /** Start on this depth level (2 to 7), or null for level -1. */
   depth: number | null;
+  /** The Hushed city is laid out from this plan (depths.json city.versions id), not one picked by the seed. */
+  city: string | null;
   /** Start at nightfall. */
   night: boolean;
   /** On the surface, with no mist under her. */
@@ -168,6 +170,7 @@ export function parseUrlParams(search: string): UrlParams {
     ults: params.get('ults') === '1' || params.get('ults') === 'true',
     surface: params.get('surface') === '1' || params.get('surface') === 'true',
     depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 7 ? Number(params.get('depth')) : null,
+    city: (params.get('city') ?? '').trim() || null,
     night: params.get('night') === '1' || params.get('night') === 'true',
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
@@ -210,6 +213,7 @@ export function testUrl(params: UrlParams): boolean {
     params.ults ||
     params.surface ||
     params.depth !== null ||
+    params.city !== null ||
     params.night ||
     params.exposed ||
     params.castle !== null

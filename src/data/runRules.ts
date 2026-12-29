@@ -259,6 +259,7 @@ export function runRulesFrom(data: GameData): RunRules {
           ringRoads: v.ringRoads,
           squares: v.squares,
           lanes: { byRing: v.lanes },
+          canals: v.canals ?? [],
           rubbleShare: v.rubbleShare,
           alleyLength: [Math.min(...v.alleyLength), Math.max(...v.alleyLength)] as const,
         })),

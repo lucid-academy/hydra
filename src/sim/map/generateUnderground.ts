@@ -64,6 +64,7 @@ function tryGenerate(rng: Rng, grid: HexGrid, s: UndergroundGeneratorSettings, t
   if (typeof caves === 'string') return caves;
   const painted = paintBiomes(rng, grid, shape, caves, s);
   if (typeof painted === 'string') return painted;
+  if (s.city) settleCityWater(grid, caves, painted.terrainOf);
   const contents = placeContents(rng, grid, shape, caves, painted, s, { rare });
   if (typeof contents === 'string') return contents;
 
@@ -98,4 +99,16 @@ function tryGenerate(rng: Rng, grid: HexGrid, s: UndergroundGeneratorSettings, t
   // Lanes last: they only change what steps cost, never where she can go.
   layFastLanes(map, rng.int(0, 0x7fffffff), s.fastLanes);
   return map;
+}
+
+/**
+ * In a city the canals are water, and the squares and avenues paved and dry: painted water on open ground with four
+ * or more open neighbours turns to mud. Standing water stays only in the narrow lanes.
+ */
+function settleCityWater(grid: HexGrid, caves: { open: Uint8Array; water?: Uint8Array }, terrainOf: Tile['terrain'][]): void {
+  for (let i = 0; i < grid.size; i++) {
+    if (!caves.open[i]) continue;
+    if (caves.water?.[i]) terrainOf[i] = 'water';
+    else if (terrainOf[i] === 'water' && grid.neighbors[i]!.filter((j) => caves.open[j]).length >= 4) terrainOf[i] = 'mud';
+  }
 }

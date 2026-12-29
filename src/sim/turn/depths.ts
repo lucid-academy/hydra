@@ -73,8 +73,6 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
   // The Passages lead to the surface, which lies only over level -1. The Order does not come down here (Piotr,
   // 2026-12-22): no groups wait on the deeper levels, and a hoard keeps no guard.
   for (const tile of map.tiles.values()) if (tile.object?.kind === 'passage' || tile.object?.kind === 'encounter') tile.object = null;
-  // In the city the squares and avenues are paved and dry: standing water stays only in the narrow lanes.
-  if (depth.cityPlans.length > 0) drainCity(map);
   // The stairs up stand against the rock by the landing, not in the middle of it (Piotr, 2026-12-23).
   const landing = map.tiles.get(hexKey(map.lair))!;
   if (landing.object?.kind === 'lair') landing.object = null;
@@ -292,9 +290,3 @@ export function jumpToLevelForTest(state: RunState, level: number, rules: RunRul
   return [{ type: 'climbed', layer: hydra.layer, at: hydra.position, level: to, down: to >= from }];
 }
 
-/** A city's open ground with four or more open neighbours (a square, an avenue) turns from water to mud. */
-function drainCity(map: HexMap): void {
-  const open = (h: Hex) => (map.tiles.get(hexKey(h))?.terrain ?? 'rock') !== 'rock';
-  const wide = [...map.tiles.values()].filter((t) => t.terrain === 'water' && hexNeighbors(t.hex).filter(open).length >= 4);
-  for (const tile of wide) tile.terrain = 'mud';
-}
