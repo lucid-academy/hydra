@@ -3,7 +3,7 @@
 // artifact's database (collections edits, ideas, artnotes, log, meta).
 {
 const $ = id => document.getElementById(id);
-const S = {data: null, db: null, edits: {}, ideas: {}, notes: {}, log: [], handoff: null, tab: 'lore', cat: 'all', q: '', loaded: false};
+const S = {data: null, db: null, edits: {}, ideas: {}, notes: {}, log: [], handoff: null, tab: 'lore', cat: 'all', q: '', loaded: false, open: {}};
 const TABS = [['lore', 'Lore'], ['grafiki', 'Grafiki'], ['walka', 'Walka'], ['talenty', 'Talenty'], ['inne', 'Inne mechaniki'], ['pomysly', 'Pomysły'], ['dziennik', 'Dziennik i przekazanie']];
 const TABNAME = {...Object.fromEntries(TABS), ogolne: 'Inne'};
 const docId = s => String(s).replace(/[^A-Za-z0-9_.~:@+-]/g, c => '+' + c.charCodeAt(0).toString(16)).slice(0, 190);
@@ -66,10 +66,14 @@ function matches(e) {
   return (e.title + '\n' + textOf(e) + '\n' + e.section).toLowerCase().includes(q);
 }
 
+// The whole picture inside its box: small pixel art stays sharp when enlarged, big pictures are shrunk smoothly.
+function pic(a, box) {
+  return h('span', {class: 'pic'}, h('img', {class: Math.max(a.w, a.h) < box * (window.devicePixelRatio || 1) ? 'px' : null, src: `img/${a.n}.webp`, alt: a.key, loading: 'lazy'}));
+}
 function thumb(p, size) {
   const a = artByN[p.n];
-  return h('button', {class: 'thumb', style: size ? `width:${size}px;height:${size}px` : null, title: a ? a.key : '', onclick: ev => { ev.stopPropagation(); openArt(p.n); }},
-    a ? h('img', {src: `img/${p.n}.webp`, alt: a.key, loading: 'lazy'}) : '?', h('span', {class: 'num'}, '#' + p.n + (p.frame != null ? '/' + p.frame : '')));
+  return h('button', {class: 'thumb', style: size ? `width:${size}px` : null, title: a ? a.key : '', onclick: ev => { ev.stopPropagation(); openArt(p.n); }},
+    a ? pic(a, size || 64) : '?', h('span', {class: 'num'}, '#' + p.n + (p.frame != null ? '/' + p.frame : '')));
 }
 
 function renderEntries(m, tab) {
@@ -81,7 +85,8 @@ function renderEntries(m, tab) {
   for (const e of list) { let s = secs.find(x => x.name === e.section); if (!s) secs.push(s = {name: e.section, items: []}); s.items.push(e); }
   secs.forEach((s, i) => {
     const edited = s.items.filter(e => S.edits[e.id]).length;
-    m.append(h('details', {class: 'sec', open: S.q || i === 0 ? true : null},
+    const key = tab + '|' + s.name;
+    m.append(h('details', {class: 'sec', open: S.q || (S.open[key] ?? i === 0) ? true : null, ontoggle: ev => { if (!S.q) S.open[key] = ev.target.open; }},
       h('summary', null, h('h3', null, s.name), h('small', null, `${s.items.length} wpisów` + (edited ? `, ${edited} zmienionych` : ''))),
       h('div', {class: 'cards'}, s.items.map(card))));
   });
@@ -90,7 +95,7 @@ function card(e) {
   return h('div', {class: 'card', role: 'button', tabindex: 0, onclick: () => openEntry(e.id), onkeydown: ev => ev.key === 'Enter' && openEntry(e.id)},
     h('h4', null, e.title, S.edits[e.id] ? h('span', {class: 'badge'}, 'twoja wersja') : null),
     e.pics.length ? h('div', {class: 'thumbs'}, e.pics.slice(0, 5).map(p => thumb(p))) : null,
-    h('p', null, textOf(e).slice(0, 400)));
+    h('p', null, textOf(e).slice(0, 400).replaceAll('**', '')));
 }
 
 function renderGallery(m) {
@@ -106,8 +111,8 @@ function renderGallery(m) {
     && (!q || String(a.n) === q || a.key.toLowerCase().includes(q)));
   if (!arts.length) { m.append(h('p', {class: 'empty'}, 'Brak grafik.')); return; }
   m.append(h('div', {class: 'gallery'}, arts.map(a => h('button', {class: 'tile' + (S.notes[a.n] ? ' noted' : ''), onclick: () => openArt(a.n), title: a.key},
-    h('img', {src: `img/${a.n}.webp`, alt: a.key, loading: 'lazy'}), h('span', {class: 'num'}, '#' + a.n),
-    S.notes[a.n] ? h('span', {class: 'dot'}) : null, h('span', {class: 'key'}, a.key)))));
+    pic(a, 150), h('span', {class: 'cap'}, h('span', {class: 'num'}, '#' + a.n), h('span', {class: 'key'}, a.key),
+      S.notes[a.n] ? h('span', {class: 'dot'}) : null)))));
 }
 
 function renderIdeas(m) {
@@ -246,7 +251,7 @@ function openArt(n) {
   const cat = S.data.cats.find(c => c.id === a.cat);
   $('aWhere').textContent = cat ? cat.label : '';
   $('aTitle').textContent = `#${a.n} · ${a.key}`;
-  $('aImg').src = `img/${a.n}.webp`; $('aImg').alt = a.key;
+  $('aImg').className = Math.max(a.w, a.h) <= 256 ? 'px' : ''; $('aImg').src = `img/${a.n}.webp`; $('aImg').alt = a.key;
   $('aInfo').textContent = `${a.w}×${a.h} px` + (a.frames ? ` · arkusz, ${a.frames} klatek (klatki liczone od 0)` : '');
   const uses = a.uses.map(id => entryById[id]).filter(Boolean);
   $('aUses').replaceChildren(...(uses.length ? [h('span', {class: 'where'}, 'Używana we wpisach: ')].concat(uses.map(e => h('a', {class: 'ref', onclick: () => { $('artDlg').close(); openEntry(e.id); }}, e.title))) : []));
