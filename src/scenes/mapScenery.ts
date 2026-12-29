@@ -80,8 +80,8 @@ export function biomeScenery(scene: Phaser.Scene, data: GameData, biome: string)
 }
 
 /** Everything a biome can lay out on the map, with each picture's role (for sceneryPlan.ts). */
-export function sceneryKit(scene: Phaser.Scene, data: GameData, biome: string): SceneryKit {
-  return kitFromData(data, biome, (key) => (key.startsWith('map_props_') || key.startsWith('map_patches_') ? framesOf(scene, data, key) : hasPicture(scene, data, key) ? 1 : 0));
+export function sceneryKit(scene: Phaser.Scene, data: GameData, biome: string, level = 1): SceneryKit {
+  return kitFromData(data, biome, (key) => (key.startsWith('map_props_') || key.startsWith('map_patches_') ? framesOf(scene, data, key) : hasPicture(scene, data, key) ? 1 : 0), level);
 }
 
 /** Key of the soft-edged copy of a patch sheet (featherEdges.ts), made at boot by makeSoftPatches; the sheet itself while there is none. */

@@ -130,7 +130,7 @@
       "discoveryLine": "Streets. Doors at the wrong height. Nobody home for a very long time.",
       "decorations": ["pebbles", "bones"],
       "ground": { "mud": 0.5, "salt": 0.3, "water": 0.2 },
-      "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42 },
+      "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42, "groupSize": [2, 4], "leaderOnce": true },
       "colors": { "ground": "#2d3230", "detail": "#4c5550", "water": "#163033", "rock": "#262b2a", "glow": "#4bc8bb" }
     },
     "songChannels": {

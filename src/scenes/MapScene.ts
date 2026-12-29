@@ -545,7 +545,7 @@ export class MapScene extends Phaser.Scene {
     const { data } = getContext(this);
     const kits = new Map<string, SceneryKit>();
     const kitOf = (biome: string): SceneryKit => {
-      if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome));
+      if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome, this.onSurface ? 1 : depthNow(this.run.state)));
       return kits.get(biome)!;
     };
     const map = this.level.map;

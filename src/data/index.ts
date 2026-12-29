@@ -515,6 +515,11 @@ function depthProblems(balance: Balance, biomes: BiomesData, depths: DepthsData,
       ring.mainBiomes.forEach((id, b) => check(`levels.${i}.rings.${k}.mainBiomes.${b}`, id));
       for (const id of Object.keys(ring.patchBiomes)) check(`levels.${i}.rings.${k}.patchBiomes`, id);
     });
+    for (const [id, shows] of Object.entries(level.scenery ?? {})) {
+      check(`levels.${i}.scenery`, id);
+      const clumps = biomes.biomes[id]?.scenery?.clumps ?? [];
+      for (const name of shows.onlyClumps ?? []) if (!clumps.includes(name)) where(`levels.${i}.scenery.${id}.onlyClumps`, `"${name}" is none of ${id}'s clumps (biomes.json): ${clumps.join(', ')}`);
+    }
   });
   return problems;
 }

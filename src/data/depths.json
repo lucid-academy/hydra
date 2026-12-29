@@ -1,5 +1,5 @@
 {
-  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level (the Order does not come below -1, so there are no encounters there now). sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). name: what the game calls the level (never its number, Piotr 2026-12-29); shortName: the same in a word or two, for tight spots such as the rows of the Song tree (at most 12 letters). levelOne: the names of level -1, the one with the lair. Seven levels from 2026-12-29 (Piotr; six from 2026-12-22): -2 the Discordant's workings, -3 Cinderkin traces and the first loose pieces of the Hushed (pipes, tubes, bits of machines), -4 the song channels (shafts and cliffs the song rose by, the first broken or buried Hushed buildings, no way down to what is seen below), -5 the Hushed quarters (pieces of the city, buildings closer together, something huge seen from afar), -6 the Hushed city (the whole level is one ruined city), -7 the Cinderkin's main cities nearest the core.",
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level (the Order does not come below -1, so there are no encounters there now). sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). name: what the game calls the level (never its number, Piotr 2026-12-29); shortName: the same in a word or two, for tight spots such as the rows of the Song tree (at most 12 letters). levelOne: the names of level -1, the one with the lair. scenery: what a biome's pictures may show on the level (GAME_DESIGN.md §5.1, the descent to the Hushed city, Piotr 2026-12-29): onlyProps (numbers of map_props_<biome>) and onlyClumps (names of its map_clump_ pictures) keep just those, groupSize (hexes in a group, from-to) and leaderOnce (a group's leading prop stands once, so five valves never stand in a row) replace the biome's own. Hushed Ruins: -3 loose bits only (horn pipe, gauge, jar, gears), -4 more bits, a statue, a valve and the broken aqueduct, -5 houses and aqueducts, -6 everything; no Hushed pipes on -2 (Ash Veins there without its buried pipes). Working values by Claude, TODO(design). Seven levels from 2026-12-29 (Piotr; six from 2026-12-22): -2 the Discordant's workings, -3 Cinderkin traces and the first loose pieces of the Hushed (pipes, tubes, bits of machines), -4 the song channels (shafts and cliffs the song rose by, the first broken or buried Hushed buildings, no way down to what is seen below), -5 the Hushed quarters (pieces of the city, buildings closer together, something huge seen from afar), -6 the Hushed city (the whole level is one ruined city), -7 the Cinderkin's main cities nearest the core.",
   "stairsDownRing": 3,
   "stairsMovement": 2,
   "levelOne": { "name": "The Upper Dark", "shortName": "Upper Dark" },
@@ -15,6 +15,9 @@
       "opensWith": "greatBurning",
       "landingBiome": "cultMines",
       "encounterTierBonus": 0,
+      "scenery": {
+        "ashVeins": { "onlyClumps": ["spires", "vents"] }
+      },
       "rings": [
         { "mainBiomes": ["cultMines"], "patchBiomes": { "saltMines": 50, "fungalDeeps": 50 } },
         { "mainBiomes": ["saltMines", "fungalDeeps"], "patchBiomes": { "cultMines": 100 } },
@@ -36,6 +39,9 @@
       "opensWithFlag": "discordantKey",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
+      "scenery": {
+        "hushedRuins": { "onlyProps": [1, 3, 7, 8], "onlyClumps": [], "groupSize": [1, 2], "leaderOnce": true }
+      },
       "rings": [
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "cultMines": 60, "fungalDeeps": 40 } },
         { "mainBiomes": ["ashVeins", "cultMines"], "patchBiomes": { "fungalDeeps": 100 } },
@@ -58,6 +64,9 @@
       "opensWith": "always",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
+      "scenery": {
+        "hushedRuins": { "onlyProps": [1, 2, 3, 4, 6, 7, 8], "onlyClumps": ["aqueduct"], "groupSize": [1, 3], "leaderOnce": true }
+      },
       "rings": [
         { "mainBiomes": ["ashVeins"], "patchBiomes": { "songChannels": 100 } },
         { "mainBiomes": ["songChannels", "ashVeins"], "patchBiomes": { "hushedRuins": 100 } },
@@ -76,6 +85,9 @@
       "opensWith": "always",
       "landingBiome": "songChannels",
       "encounterTierBonus": 0,
+      "scenery": {
+        "hushedRuins": { "onlyClumps": ["houses", "aqueduct"], "groupSize": [2, 4], "leaderOnce": true }
+      },
       "rings": [
         { "mainBiomes": ["songChannels", "hushedRuins"], "patchBiomes": { "ashVeins": 100 } },
         { "mainBiomes": ["hushedRuins"], "patchBiomes": { "songChannels": 100 } },

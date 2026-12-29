@@ -421,6 +421,10 @@ export const biomesSchema = section({
         propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
         // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
         chamberLight: z.number().min(0).max(2).optional(),
+        // Hexes in one of its groups (from, to), instead of sceneryLayout.groupSize: smaller for loose finds.
+        groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+        // Its leading prop stands once in a group, not in every core hex (things that were made, not things that grow).
+        leaderOnce: z.boolean().optional(),
       }).optional(),
       // Its ground textures made darker or greyer on the map, by kind (mud, salt, water, roots, rock): brightness 1 and
       // saturation 1 = as drawn. For art brighter or more colourful than the rest of the underground.
@@ -1763,6 +1767,20 @@ export const depthsSchema = section({
         rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
         sites: z.array(depthSiteSchema).optional(),
         randomEventSites: z.number().int().min(0).optional(),
+        // What a biome's scenery may show on this level, by biome (GAME_DESIGN.md §5.1, the descent to the Hushed city):
+        // onlyProps / onlyClumps keep just these pictures (numbers / names as in biomes.json), groupSize and leaderOnce
+        // replace the biome's own. A biome not named here shows all it has.
+        scenery: z
+          .record(
+            z.string(),
+            section({
+              onlyProps: z.array(z.number().int().min(1).max(12)).optional(),
+              onlyClumps: z.array(z.string()).optional(),
+              groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+              leaderOnce: z.boolean().optional(),
+            }),
+          )
+          .optional(),
       }),
     )
     .min(1),
