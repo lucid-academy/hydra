@@ -131,9 +131,9 @@ Mines here use what a medieval mine had: wooden wheelbarrows, sledges, hand cart
 
 | Key | What is wrong | Subject now |
 |---|---|---|
-| `map_props_cultMines` 3rd frame from the left | A piece of rail track. | A wooden sledge for hauling rock, a rope tied to its front. |
-| `map_patches_cultMines` 1st and 2nd frame from the left | Rails in rubble. | 1st: a plank walkway half sunk in mud. 2nd: two ruts of a wheelbarrow through spilled rubble. |
-| `discovery_cultMines` | A rail track in the foreground. | Same picture, the track replaced by a plank walkway with a tipped wooden wheelbarrow beside it. Everything else unchanged. |
+| `map_props_cultMines` 3rd frame from the left | A piece of rail track (switched off in the game for now). | A one-wheeled wooden wheelbarrow. |
+| `map_patches_cultMines` 2nd frame from the left | Old rail ties half buried (switched off in the game for now). | A heap of spoil with a woven basket beside it. |
+| `discovery_cultMines` | A rail track in the foreground. | Same picture, the track replaced by a trodden path rutted by wheelbarrows, a tipped wooden wheelbarrow beside it. Everything else unchanged. (The prompt in `docs/ART_PROMPTS_DEPTHS.md` is already corrected.) |
 
 Check every other picture you have drawn for rails and list in the pull request any you found and fixed.
 
@@ -143,9 +143,11 @@ A ground texture repeats across the whole map, so anything drawn in it repeats i
 
 | Key | What is wrong | Subject now |
 |---|---|---|
-| `texture_ground_cultMines_mud` | Pickaxes and planks in the texture, much too big, repeating. | Dark trampled mud with small stones and boot-churned ridges only. Same size, seamless. |
+| `texture_ground_cultMines_mud` | Pickaxes and planks in the texture, much too big, repeating (the game has painted them out for now). | Dark trampled mud with small stones and boot-churned ridges only. Same size, seamless. |
 | `texture_ground_cultMines_water` | Planks floating in the texture, repeating. | Dark still water with a faint rust sheen only. Same size, seamless. |
 | `texture_ground_cultMines_salt` | Wood splinters in the texture. | Grey salt crust on dark rock only. |
+| `texture_ground_hushedRuins_mud` | A large spiral drawn in the texture: it repeats in a grid. | Worn mud and cracked paving fragments only; spirals belong in patches. |
+| `texture_ground_hushedRuins_salt` | Fallen columns in the texture: they repeat in a grid. | Salt-crusted paving and grit only; columns belong in props. |
 
 Look through all other `texture_*` files and list any with objects in them; redraw those the same way.
 
