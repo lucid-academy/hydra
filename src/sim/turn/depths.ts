@@ -14,8 +14,8 @@ import type { LevelChasmRules, DepthLevelRules, DepthSite, DepthsState, RunEvent
 import { tileHere, visibilityOf } from './world';
 import { wormsArrive } from './worms';
 
-/** The deepest level (-6). */
-export const DEEPEST_LEVEL = 6;
+/** The deepest level (-7). */
+export const DEEPEST_LEVEL = 7;
 
 export function newDepths(): DepthsState {
   return { level: 1, levels: {}, deepest: 1 };
@@ -66,6 +66,7 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
       maxRarePlaces: 0,
       modifiers: [],
       placesSeen: [],
+      ...(depth.cityPlans.length > 0 ? { city: new Rng(levelSeed(state.seed, level) ^ 0xc17).pick(depth.cityPlans) } : {}),
     },
     rules.terrain,
   );

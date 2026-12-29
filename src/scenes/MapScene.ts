@@ -38,6 +38,7 @@ import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
 import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit, softPatchesKey } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
+import { planCityBuildings } from './cityBuildings';
 import { planScenery, planSurfaceScenery } from './sceneryPlan';
 import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
@@ -90,6 +91,9 @@ const FAR_VIEW_LEEWAY = 1.25;
 let playerZoom: number | null = null;
 /** Hexes seen before but out of sight now are drawn this much darker. */
 const REMEMBERED_TINT = 0x808080;
+/** A grand building of the city not yet reached: a dark outline against the dark (GAME_DESIGN.md §5.1). */
+const FAR_TINT = 0x1c2a2e;
+const FAR_ALPHA = 0.85;
 /** A shrine that has given its blessing, remains already searched. */
 const SPENT_TINT = 0x5a5a5a;
 /** Size of a curio's picture on the map unless curios.json says (like a story prop among the scenery). */
@@ -310,6 +314,8 @@ interface HexView {
   clump?: Phaser.GameObjects.Image;
   /** An encounter out of sight that the mycelium tells about. */
   whispered: boolean;
+  /** A grand building of the Hushed city, seen from afar as a dark outline before she has been there. */
+  far?: Phaser.GameObjects.Image;
 }
 
 export class MapScene extends Phaser.Scene {
@@ -598,6 +604,26 @@ export class MapScene extends Phaser.Scene {
       }
       this.views.set(hexKey(tile.hex), view);
       this.syncObject(view);
+    }
+    if (!this.onSurface) this.drawCityBuildings();
+  }
+
+  /** On a city level (depths.json levels[].city), a building on each block between the streets (cityBuildings.ts). */
+  private drawCityBuildings(): void {
+    const { data } = getContext(this);
+    const city = data.depths.levels.find((l) => l.level === depthNow(this.run.state))?.city;
+    if (!city || this.layer !== 'deep') return;
+    const classes = city.buildings.map((b) => ({ ...b, images: b.images.filter((key) => hasPicture(this, data, key)) }));
+    const widthOf = (key: string) => (data.manifest.images[key] as { width?: number } | undefined)?.width ?? 64;
+    const buildings = planCityBuildings(this.level.map.tiles, this.run.state.seed, { classes }, (h) => hexToPixel(LAYOUT, h), widthOf);
+    for (const b of buildings) {
+      const view = this.views.get(hexKey(b.hex));
+      if (!view) continue;
+      const { x, y } = hexToPixel(LAYOUT, b.hex);
+      const feet = y + MAP_FEET_BELOW_HEX_CENTER;
+      const image = this.add.image(x + b.dx, feet, b.image).setOrigin(0.5, 1).setScale(b.scale).setFlipX(b.flip).setDepth(this.standingDepth(feet));
+      if (b.far) view.far = image;
+      else view.props.push(image);
     }
   }
 
@@ -1014,6 +1040,8 @@ export class MapScene extends Phaser.Scene {
       view.groundKey = this.groundKey(view.tile);
       this.syncObject(view);
       for (const image of view.props) image.setVisible(known).setTint(tint);
+      // Seen from afar: an outline until she has seen it, then the building itself.
+      view.far?.setVisible(true).setTint(known ? tint : FAR_TINT).setAlpha(known ? 1 : FAR_ALPHA);
       for (const shadow of view.shadows) shadow.setVisible(known);
       for (const glow of view.propGlows) glow.image.setVisible(known && lightProps).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
 
