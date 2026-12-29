@@ -55,14 +55,20 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .talent-icons .plate { justify-content: start; text-wrap: balance; gap: 8px; font-size: clamp(16px, 1.5vw, 18px); }
 .talent-icons img { width: 64px; aspect-ratio: 1; }
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 2vw; margin-top: 20px; }
+.event-grid + .intro { margin-top: 28px; border-top: 1px solid var(--line); }
 .event-grid figure { margin: 0; }
+.event-grid figure:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .event-grid figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
 .event-grid h3 { display: block; margin: 0; color: inherit; font-size: clamp(20px, 2.1vw, 26px); text-wrap: balance; }
 .event-grid a { padding: 12px 0; color: var(--gold); white-space: nowrap; }
 .event-grid a:hover { color: #fff3cc; }
 .vista .event-art, #large.event-art { height: auto; aspect-ratio: 3/1; }
+.vista .generation-art, #large.generation-art { height: auto; aspect-ratio: 16/5; }
 .image-viewport { overflow-x: auto; overscroll-behavior-x: contain; }
 #large.event-art { min-width: min(672px, 180dvh); max-height: calc(90dvh - 60px); }
+/* The eggs and the castle light sit at opposite ends of this painting. */
+#large.generation-art { min-width: min(110%, 672px); max-height: calc(90dvh - 60px); }
+dialog:has(.generation-art) #close { left: 0; right: auto; }
 .life-intro button { min-width: 164px; }
 .life-row figure { margin: 0; min-width: 0; text-align: center; }
 .life-row canvas {

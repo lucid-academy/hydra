@@ -2,6 +2,8 @@
 
 ## Graphics
 
+- The [seven places, six moments in the depths and three views of the lair](art/raw/v2/scenes/) were created in Codex with OpenAI ImageGen for [Scenes, pack 5](docs/ART_PROMPTS_SCENES.md), using the existing Hushed Footnote panorama as a style reference. Light, water, airborne dust and heat effects are drawn in the game.
+
 - Seven revised talent icons, all seven branch paintings, the Hushed workshop and the Ninefold notebook page were made with OpenAI ImageGen in Codex from [Scenes, pack 4](docs/ART_PROMPTS_SCENES.md). The [archive](art/archive/2026-12-29-sense/) contains the previous versions.
 
 - The 33 talent icons and seven branch paintings were made with the built-in OpenAI ImageGen tool in Codex from the [December 28 talent brief](docs/ART_PROMPTS_UI.md). The [original sheets and panoramas](art/raw/v2/) use the existing Flesh and Song nodes and map hydra as references.

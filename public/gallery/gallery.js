@@ -73,6 +73,7 @@ function plate(key, name, layout = '', description = '') {
   image.alt = description || (layout === 'vista' ? name : '');
   if (!/^(dialogue|codex)_/.test(key)) image.className = 'pixel';
   if (key.startsWith('event_')) image.classList.add('event-art');
+  if (key.startsWith('scene_generationEnd')) image.classList.add('generation-art');
   if (layout === 'talent-icon') image.classList.add('talent-icon');
   button.append(image);
   if (layout !== 'vista') button.append(name);
@@ -88,8 +89,68 @@ function plate(key, name, layout = '', description = '') {
   return button;
 }
 
+function sceneGroup(heading, hint, cards) {
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.innerHTML = `<h2>${heading}</h2><p>${hint}</p>`;
+  const gallery = document.createElement('div');
+  gallery.className = 'event-grid';
+  for (const { key, title, description, label, action, query } of cards) {
+    const figure = document.createElement('figure');
+    const info = document.createElement('figcaption');
+    info.innerHTML = `<div><span class="depth">${label}</span><h3>${title}</h3></div>
+      <a href="../?${query}" aria-label="${action} for ${title}">${action} ↗</a>`;
+    figure.append(plate(key, title, 'vista', description), info);
+    gallery.append(figure);
+  }
+  main.append(intro, gallery);
+}
+
 function showEvents() {
-  const events = [
+  // TODO(design): gallery headings, notes and descriptions. Event titles follow events.json.
+  function onMap(heading, rows) {
+    sceneGroup(heading, 'Open a map and step onto the event marker.', rows.map(([level, id, title, description]) => ({
+      key: 'event_' + id, title, description, label: 'Level −' + level, action: 'Open map',
+      query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
+    })));
+  }
+
+  onMap('Places', [
+    [1, 'visitDrownedChapel', 'The Drowned Chapel', 'A bell tower rises from black water. The rest of the chapel is below.'],
+    [1, 'visitSunkenOak', 'The Sunken Oak', 'An oak hangs by its roots from a hole in the cave roof. Its crown has taken to the mud.'],
+    [1, 'visitOssuaryCathedral', 'The Ossuary Cathedral', 'One candle burns in a cathedral with skulls for bricks and thighbones for arches.'],
+    [1, 'visitSaltSaint', 'The Salt Saint', 'A miner of pink salt holds his pick aloft. Someone has left him a smaller one.'],
+    [1, 'visitMotherCap', 'The Mother Cap', 'Violet light and pale spores fall from the gills of a mushroom the size of a tower.'],
+    [1, 'visitSilentBell', 'The Silent Bell', 'A great bronze bell hangs between pillars covered in fungus. It has no clapper. The dust stirs anyway.'],
+    [1, 'visitHushedStair', 'The Hushed Stair', 'Turquoise steps descend beyond a stone door. Someone left a chalk mark and a candle stub.'],
+  ]);
+  onMap('Moments in the Depths', [
+    [2, 'threeNotes', 'Three Notes', 'Three chalk notes on a mine wall, corrected several times. There is very little candle left.'],
+    [3, 'hushedCarving', 'A Carving in the Rock', 'Water runs over a carving of tall figures around a coil. The chalk mark beside them is newer.'],
+    [3, 'coldMachine', 'The Cold Machine', 'Brass pipes run from stone bellows into the rock. A little pool waits under the tap.'],
+    [3, 'lastNote', 'The Last Note', 'A bronze mask lies face up in the dust. Its eyes are closed. There is no mouth.'],
+    [3, 'shedCarapace', 'A Shed Shell', 'The split edges of a Cinderkin shell still glow. Its owner has left.'],
+    [4, 'risingDraught', 'The Draught Upwards', 'A red ribbon tied to a stake at the brink of a shaft points straight up.'],
+  ]);
+  const generation = 'seed=123&scene=generation&ancestors=3&eggs=';
+  sceneGroup('From the Book of Lineages', 'The lair after a mother dies.', [
+    {
+      key: 'scene_generationEnd', title: 'The Last Clutch', label: 'In the lair',
+      description: 'Two green eggs cast a reflection in the still water beside an empty nest.',
+      action: 'Open page', query: generation + '2',
+    },
+    {
+      key: 'scene_generationEnd_castle', title: 'The Flame Above', label: 'After the assault',
+      description: 'Light from the Eternal Flame reaches the far end of the pool. The eggs are still here.',
+      action: 'Open page', query: generation + '2&castle=2',
+    },
+    {
+      key: 'scene_generationEnd_empty', title: 'The Empty Nest', label: 'No eggs left',
+      description: 'A nest of reeds stands at the water’s edge. Nothing lights the water beneath it.',
+      action: 'Open page', query: generation + '0',
+    },
+  ]);
+  onMap('Other Events', [
     [1, 'discordantOutskirts', 'The Edge of a Camp', 'A lantern lights a cluster of robed figures among tents.'],
     [2, 'overzealousCamp', 'The Overzealous', 'The Ninefold greet their guest with offerings and a many-headed banner.'],
     [2, 'oneCoilCheckpoint', 'The One Coil', 'Men with coiled ropes guard a barricade of salt blocks.'],
@@ -104,22 +165,7 @@ function showEvents() {
     [5, 'streetOfInstruments', 'A Street of Instruments', 'A half-filed tuning fork still stands in the vice of an abandoned workshop.'],
     [6, 'firstHiveCity', 'The Hive', 'Countless Cinderkin cross the glowing vaults of their city.'],
     [6, 'hiveBuilders', 'Builders', 'Each worker carries a drop of molten rock up the wall in its jaws.'],
-  ];
-  const intro = document.createElement('div');
-  intro.className = 'intro';
-  intro.innerHTML = '<h2>Events</h2><p>Open a map and step onto the event marker.</p>';
-  const gallery = document.createElement('div');
-  gallery.className = 'event-grid';
-  for (const [level, id, title, description] of events) {
-    const figure = document.createElement('figure');
-    const info = document.createElement('figcaption');
-    const depth = level === 1 ? '' : '&depth=' + level;
-    info.innerHTML = `<div><span class="depth">Level −${level}</span><h3>${title}</h3></div>
-      <a href="../?scene=map&seed=123${depth}&event=${id}" aria-label="Open map for ${title}">Open map ↗</a>`;
-    figure.append(plate('event_' + id, title, 'vista', description), info);
-    gallery.append(figure);
-  }
-  main.append(intro, gallery);
+  ]);
 }
 
 function section(title, pictures, columns, layout = '') {

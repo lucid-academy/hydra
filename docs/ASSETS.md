@@ -803,4 +803,16 @@ For a redraw of one cell, keep the shared sheet intact for its other icons. An i
 
 ## Event scenes and the Book of Places (2026-12-29)
 
+[Scenes, pack 5](ART_PROMPTS_SCENES.md) adds the following opaque, centre-cropped images. The [originals](../art/raw/v2/scenes/) keep the subject and light source near the middle of the event strip. The nest and ceiling fissure sit on opposite sides of the lineage heading.
+
+| Manifest keys | Layout | File | Frames |
+|---|---|---|---|
+| `event_visitDrownedChapel`, `event_visitSunkenOak`, `event_visitOssuaryCathedral`, `event_visitSaltSaint` | 336×112 | 672×224 | 1 |
+| `event_visitMotherCap`, `event_visitSilentBell`, `event_visitHushedStair` | 336×112 | 672×224 | 1 |
+| `event_coldMachine`, `event_lastNote`, `event_hushedCarving` | 336×112 | 672×224 | 1 |
+| `event_threeNotes`, `event_shedCarapace`, `event_risingDraught` | 336×112 | 672×224 | 1 |
+| `scene_generationEnd`, `scene_generationEnd_castle`, `scene_generationEnd_empty` | 640×200 | 1280×400 | 1 |
+
+Use `?scene=generation&seed=123&ancestors=3&eggs=2` to see the lair. Set `eggs=0` for the empty nest and add `&castle=2` for the light from the Eternal Flame. In a normal game the last run determines where the mother died. Missing artwork falls back to the ordinary lair or the original dark screen. The paintings are atmospheric. The cards below them show the actual egg count and inheritance.
+
 Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full screen before its event page (`src/ui/eventScene.ts`), with living light from `src/data/eventScenes.json`: effects in **pixels of the file** (672×224), the same kinds as `mapEffects.json` plus `beam` (a shaft of light from x,y to toX,toY) and `motes` (dust in a box). A new or redrawn picture needs only new numbers there. The Book of Places (`src/scenes/PlacesScene.ts`, from the Book of Lineages) shows every event picture and `codex_*` page the player has found; codex pages load only when the book opens. Brief for new pictures: `docs/ART_PROMPTS_SCENES.md`.

@@ -1898,6 +1898,8 @@ export const mapEffectSchema = z.discriminatedUnion('effect', [
   section({ effect: z.literal('draught'), ...fxBase, radius: z.number().positive() }),
   section({ effect: z.literal('signal'), ...fxBase, radius: z.number().positive() }),
   section({ effect: z.literal('drip'), ...fxBase, drop: z.number().positive() }),
+  section({ effect: z.literal('waterDrop'), ...fxBase, drop: z.number().positive() }),
+  section({ effect: z.literal('heatHaze'), ...fxBase, reach: z.number().positive() }),
   section({ effect: z.literal('shimmer'), ...fxBase, bars: z.number().int().positive(), gap: z.number(), width: z.number().positive(), sway: z.number() }),
   section({ effect: z.literal('glyphRing'), ...fxBase, radiusX: z.number().positive(), radiusY: z.number().positive() }),
   section({ effect: z.literal('beam'), ...fxBase, toX: pixel, toY: pixel, width: z.number().positive(), colour: fxColour, strength: z.number().min(0), pulse: z.number().optional(), speed: z.number().optional() }),

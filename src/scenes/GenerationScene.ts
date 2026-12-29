@@ -7,6 +7,7 @@
 import * as Phaser from 'phaser';
 import { color, getContext } from './context';
 import { lineages } from './LineageKeeper';
+import { hasPicture } from './mapScenery';
 import { SceneKey } from './sceneKeys';
 import { fitScreenCamera } from './view';
 import { SCREEN } from '../scaling';
@@ -29,7 +30,7 @@ export class GenerationScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { data } = getContext(this);
+    const { data, params } = getContext(this);
     const { palette, text, world } = data;
     const words = text.lineages;
     setAmbience(this, null);
@@ -44,14 +45,41 @@ export class GenerationScene extends Phaser.Scene {
       return;
     }
 
-    this.cameras.main.setBackgroundColor(color(palette.underground.black));
-    this.add.image(0, 0, 'title_background').setOrigin(0, 0).setAlpha(0.18).setDepth(-2);
+    const night = color(palette.underground.black);
+    this.cameras.main.setBackgroundColor(night);
+    const castle = (params.scene === 'generation' && params.castle !== null) || keeper.diedAtCastle(lineage);
+    const flame = castle && hasPicture(this, data, 'scene_generationEnd_castle');
+    const empty = lineage.eggs?.length === 0;
+    const key = empty ? 'scene_generationEnd_empty' : flame ? 'scene_generationEnd_castle' : 'scene_generationEnd';
+    if (hasPicture(this, data, key)) {
+      const lair = this.add.image(0, 0, key).setOrigin(0).setDepth(-2);
+      // With no clutch, keep the empty nest on the left and borrow just the lit fissure on the right.
+      if (empty && flame) {
+        const castleArt = this.textures.get('scene_generationEnd_castle');
+        if (!castleArt.has('fissure')) {
+          // Frame cuts use file pixels. setCrop mixes those with the 2× texture's logical dimensions.
+          const { cutWidth, cutHeight } = castleArt.get();
+          const right = castleArt.add('fissure', 0, cutWidth / 2, 0, cutWidth / 2, cutHeight);
+          right?.setTrim(width / 2, lair.displayHeight, 0, 0, width / 2, lair.displayHeight);
+        }
+        this.add.image(width / 2, 0, castleArt, 'fissure').setOrigin(0).setDepth(-2);
+      }
+      const fade = this.add.graphics().setDepth(-1);
+      fade.fillLinearGradient(0, 0, 0, lair.displayHeight, [
+        { color: night, alpha: 0.1 }, { color: night, alpha: 0.12, offset: 0.52 }, night,
+      ]).fillRect(0, 0, width, lair.displayHeight);
+    } else {
+      this.add.image(0, 0, 'title_background').setOrigin(0, 0).setAlpha(0.18).setDepth(-2);
+    }
 
     // Everything is laid out top to bottom, then centred in the space above the bottom button.
     const items: Array<Phaser.GameObjects.Components.Transform> = [];
     let y = 0;
     const put = (content: string, style: Phaser.Types.GameObjects.Text.TextStyle, gapAfter: number): Phaser.GameObjects.Text => {
-      const t = this.add.text(width / 2, y, content, { align: 'center', wordWrap: { width: TEXT_WIDTH }, ...style }).setOrigin(0.5, 0);
+      const t = this.add.text(width / 2, y, content, {
+        align: 'center', wordWrap: { width: TEXT_WIDTH },
+        shadow: { color: palette.underground.black, offsetY: 1, blur: 3, fill: true }, ...style,
+      }).setOrigin(0.5, 0);
       items.push(t);
       y += t.height + gapAfter;
       return t;

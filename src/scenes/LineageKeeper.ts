@@ -9,6 +9,7 @@ import { battleRulesFrom } from '../data/battleRules';
 import { lineageRulesFrom, runRulesFrom } from '../data/runRules';
 import { SAVE_KEYS, readProfile, readRun, readSaved, writeProfile, writeRun, writeSaved } from '../save';
 import type { BattleRules } from '../sim/battle';
+import { hexEquals } from '../sim/hex';
 import {
   checkUnlocks,
   chooseEgg,
@@ -198,7 +199,15 @@ export class LineageKeeper {
     return picked ? [picked] : [];
   }
 
-  /** The run of a lineage's living hydra: the one in play, or the saved one. */
+  /** The last run still holds the site of death after the book advances to the heiress. */
+  diedAtCastle(lineage: Lineage): boolean {
+    const state = this.runOf(lineage);
+    if (!state?.over || state.generation !== lineage.generation - 1 || !state.deathCause) return false;
+    const { at, groupId } = state.deathCause;
+    return hexEquals(at, state.surface.map.castle) && this.runRules.castle.parts.some(part => part.groupId === groupId);
+  }
+
+  /** The most recent run of a lineage, in play or saved. */
   private runOf(lineage: Lineage): RunState | null {
     if (this.run && this.runLineage === lineage.number) return this.run.state;
     const saved = this.persist ? readRun(readSaved(SAVE_KEYS.run)) : null;

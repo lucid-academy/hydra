@@ -57,7 +57,7 @@ export function ruleFor(key: string): ImportRule {
   if (key.startsWith('texture_')) return { fit: 'texture', grey: false, parts: [{ key, align: 'center' }] };
   if (key.startsWith('discovery_') || key.startsWith('event_') || key.startsWith('talent_branch_')) return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
   if (SET.test(key)) return { fit: 'sprite', grey: false, set: true, parts: [{ key, align: STANDING.test(key) ? 'bottom' : 'center' }] };
-  if (key === 'title_background') return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
+  if (key === 'title_background' || key.startsWith('scene_generationEnd')) return { fit: 'cover', grey: false, parts: [{ key, align: 'center' }] };
   if (key === 'battle_head') {
     // The head and its lower jaw side by side; the jaw hangs under the head in the game (docs/ASSETS.md).
     return { fit: 'sprite', grey: true, parts: [{ key: 'battle_head', align: 'bottom' }, { key: 'battle_head_jaw', align: 'top-right' }] };

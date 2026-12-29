@@ -352,7 +352,12 @@ const SHOTS = [
     query: '?scene=map&seed=123&event=' + event + (depth > 1 ? '&depth=' + depth : ''),
   })),
   // An illustrated event opens full screen with living light before its page (eventScenes.json).
-  ...[['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5]].map(([event, depth]) => ({
+  ...[
+    ['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5],
+    ['visitDrownedChapel', 1], ['visitSunkenOak', 1], ['visitOssuaryCathedral', 1], ['visitSaltSaint', 1],
+    ['visitMotherCap', 1], ['visitSilentBell', 1], ['visitHushedStair', 1], ['coldMachine', 3],
+    ['lastNote', 3], ['hushedCarving', 3], ['threeNotes', 2], ['shedCarapace', 3], ['risingDraught', 4],
+  ].map(([event, depth]) => ({
     name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
     query: '?scene=map&seed=123&eventScene=1&event=' + event + '&depth=' + depth,
     act: async (page) => {
@@ -360,10 +365,9 @@ const SHOTS = [
       const target = points.find((p) => p.object === 'event');
       if (!target) throw new Error('No event site next to the hydra');
       await goTo(page, target);
-      // A new land's vista comes first: close it, then let the event's scene play a moment.
-      await page.waitForTimeout(1500);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(2200);
+      // Some events start immediately, others wait for the first vista of a land.
+      await page.waitForFunction(id => window.__hydra.illustratedEvent() === id, event, { timeout: 30000 });
+      await page.waitForTimeout(1400);
     },
   })),
   { name: 'book-places', query: '?scene=places&book=places&all=1', viewport: DESKTOP, scene: 'places' },
@@ -496,6 +500,8 @@ const SHOTS = [
     await page.waitForTimeout(500);
   } },
   { name: 'generation', query: '?seed=123&scene=generation&ancestors=3&eggs=3', viewport: DESKTOP, scene: 'generation' },
+  { name: 'generation-castle', query: '?seed=123&scene=generation&ancestors=3&eggs=2&castle=2', viewport: DESKTOP, scene: 'generation' },
+  { name: 'generation-castle-empty', query: '?seed=123&scene=generation&ancestors=3&eggs=0&castle=2', viewport: DESKTOP, scene: 'generation' },
   { name: 'generation-phone', query: '?seed=123&scene=generation&ancestors=3&eggs=3', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'generation' },
   { name: 'generation-extinct', query: '?seed=123&scene=generation&ancestors=2&eggs=0&hidden=1', viewport: DESKTOP, scene: 'generation' },
   { name: 'book', query: '?seed=123&scene=book&ancestors=6', viewport: DESKTOP, scene: 'book' },

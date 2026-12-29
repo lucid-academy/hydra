@@ -6,12 +6,19 @@ import { optionalPicture } from '../src/assets/placeholders';
 import { loadGameData } from '../src/data';
 import { EVENT_HEIGHT, EVENT_WIDTH, eventArt } from '../src/ui/locationArt';
 
-const { events, manifest } = loadGameData();
+const { eventScenes, events, manifest, world } = loadGameData();
+const sites = ['drownedChapel', 'sunkenOak', 'ossuaryCathedral', 'saltSaint', 'motherCap', 'silentBell', 'hushedStair'];
+const visitId = (site: string) => 'visit' + site.charAt(0).toUpperCase() + site.slice(1);
+const animatedScenes = [
+  ...sites.map(visitId),
+  'coldMachine', 'lastNote', 'hushedCarving', 'threeNotes', 'shedCarapace', 'risingDraught',
+];
 const panoramas = [
   'discordantOutskirts', 'overzealousCamp', 'oneCoilCheckpoint', 'deafBrother',
   'lonelyCinderkin', 'cinderEggs', 'meltedTunnel', 'hushedFootnote',
   'channelEdge', 'hushedBalcony', 'firstHushedCity', 'streetOfInstruments',
   'firstHiveCity', 'hiveBuilders',
+  ...animatedScenes,
 ];
 const pages = [
   'songChannelSection', 'tuningForks', 'hushedCityPlan', 'cinderkinLifecycle', 'hiveVault', 'orderSurveyMap',
@@ -21,16 +28,41 @@ async function checkImage(key: string, width: number, height: number) {
   const file = 'images/' + key + '.png';
   expect(manifest.images[key]).toMatchObject({ file, width, height });
   expect(artDensity(key)).toBe(2);
-  expect(await sharp('public/' + file).metadata()).toMatchObject({ width: width * 2, height: height * 2 });
+  const image = sharp('public/' + file);
+  expect(await image.metadata()).toMatchObject({ width: width * 2, height: height * 2 });
+  return image;
 }
+
+function checkCover(key: string, width: number, height: number) {
+  expect(optionalPicture(key)).toBe(true);
+  expect(ruleFor(key)).toEqual({ fit: 'cover', grey: false, parts: [{ key, align: 'center' }] });
+  return checkImage(key, width, height);
+}
+
+it.each(sites)('opens the illustrated visit on arrival at %s', site => {
+  expect(world.places[site]?.visitEvent).toBe(visitId(site));
+});
 
 it.each(panoramas)('links the %s event to its full-width panorama', async id => {
   const key = 'event_' + id;
   expect(events.events.some(event => event.id === id)).toBe(true);
   expect(eventArt(id, 'cultMines')).toMatchObject({ biome: 'cultMines', panorama: key });
-  expect(optionalPicture(key)).toBe(true);
-  expect(ruleFor(key)).toEqual({ fit: 'cover', grey: false, parts: [{ key, align: 'center' }] });
-  await checkImage(key, 336, 112);
+  await checkCover(key, 336, 112);
+});
+
+it.each(animatedScenes)('sets up motion for the %s scene', id => {
+  expect(eventScenes.scenes['event_' + id]?.length).toBeGreaterThan(0);
+});
+
+it.each(['scene_generationEnd', 'scene_generationEnd_castle', 'scene_generationEnd_empty'])('ships %s edge to edge', async key => {
+  const image = await checkCover(key, 640, 200);
+  expect((await image.stats()).isOpaque).toBe(true);
+  // The lair fades into the dark background. A white margin on any edge would show up as a seam.
+  const { data, info: { width, height } } = await image.removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
+  const whiteEdge = data.some((value: number, i: number) => value >= 240 && (
+    i < width || i >= (height - 1) * width || i % width === 0 || i % width === width - 1
+  ));
+  expect(whiteEdge).toBe(false);
 });
 
 it.each(pages)('ships the %s codex page at portrait resolution', async id => {

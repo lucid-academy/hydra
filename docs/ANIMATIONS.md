@@ -19,6 +19,14 @@ Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowe
 | Obraz | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | `event_streetOfInstruments` | kod, światło i kurz w warsztacie Hushed | 1 | 336×112 | 10 | otwór nad imadłem | światło w dół w prawo, kurz opada | jest |
+| `event_visitDrownedChapel`, `event_visitSunkenOak` | kod, snop światła, odbicia w wodzie, pył | 1 | 336×112 | 10 | strop, tafla przy wieży, korzenie | promień z góry, odblaski na boki | jest |
+| `event_visitOssuaryCathedral`, `event_visitSaltSaint`, `event_threeNotes` | kod, migotanie świecy i odbita poświata | 1 | 336×112 | 10 | knot | płomień w górę | jest |
+| `event_visitMotherCap` | kod, światło pod kapeluszem i zarodniki | 1 | 336×112 | 10 | blaszki po obu stronach trzonu | w dół | jest |
+| `event_visitSilentBell`, `event_visitHushedStair` | kod, drobiny pyłu i światło | 1 | 336×112 | 10 | posadzka pod dzwonem, krawędzie stopni | nad podłogą, w głąb schodów | jest |
+| `event_coldMachine`, `event_hushedCarving` | kod, kropla wody, kręgi i światło | 1 | 336×112 | 10 | wylot zaworu lub struga na ścianie | w dół, potem na boki | jest |
+| `event_lastNote` | kod, pył i refleks na masce | 1 | 336×112 | 10 | snop światła, czoło maski | w dół | jest |
+| `event_shedCarapace` | kod, żar i drżenie rozgrzanego powietrza | 1 | 336×112 | 10 | rozcięta krawędź pancerza | w górę | jest |
+| `event_risingDraught` | kod, pył niesiony przez ciąg powietrza | 1 | 336×112 | 10 | krawędź szybu | w górę wzdłuż wstążki | jest |
 
 ## Tułów hydry: battle_body
 

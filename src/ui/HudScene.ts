@@ -72,7 +72,7 @@ import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
 import { liveObsessions, verseReady } from '../sim/turn';
-import { exposePlacePanel } from '../testHooks';
+import { exposeIllustratedEvent, exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
 const BAR_HEIGHT = 16;
@@ -216,7 +216,8 @@ export class HudScene extends Phaser.Scene {
     this.surfaceText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     onKeyDown(this, (event) => {
-      if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista) return;
+      // The illustration handles its own dismissal. Escape must not also open the menu behind it.
+      if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista || this.eventScene) return;
       // The talent trees take the keys while they are open: Esc or T closes them.
       if (this.talents.visible) {
         if (event.key === 'Escape' || event.key === 't' || event.key === 'T') this.talents.close();
@@ -281,6 +282,7 @@ export class HudScene extends Phaser.Scene {
     this.toasts = [];
     this.placeResult = null;
     // A queued panel isn't clickable while a discovery or a dialogue covers the map.
+    exposeIllustratedEvent(() => this.eventScene ? this.run.state.pendingEvent?.eventId ?? null : null);
     exposePlacePanel(() => (this.input.enabled && !this.run.talking && !this.mapView()?.showingVista && !this.eventScene && this.placePanel.visible ? this.placePanel.buttons : null));
     this.menu = new GameMenu(this, MENU_DEPTH, {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,

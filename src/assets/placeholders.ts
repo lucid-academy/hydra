@@ -512,7 +512,7 @@ function darker(hex: string): string {
 
 /** These pictures have alternatives on the map. A blank sheet must not count as real scenery. */
 export function optionalPicture(key: string): boolean {
-  if (key.startsWith('event_')) return true;
+  if (key.startsWith('event_') || key.startsWith('scene_generationEnd')) return true;
   // Keep the original stills and procedural movement if a life strip is missing.
   if (isLifeStrip(key)) return true;
   // MapScene uses each event marker's fallback from events.json if its PNG is unavailable.
