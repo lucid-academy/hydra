@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="robots" content="noindex" />
+    <title>Hydra: edytor miast</title>
+    <link rel="icon" type="image/png" href="../images/map_hydra.png" />
+    <!-- The city editor (src/editor/): Piotr lays out a Hushed city by hand and sends the file to Claude as a sample of the style. -->
+    <style>
+      @font-face { font-family: 'Alegreya Sans'; src: url(../fonts/AlegreyaSans-Regular.ttf); }
+      @font-face { font-family: 'IM Fell'; src: url(../fonts/IMFellEnglishSC-Regular.ttf); }
+      :root { --ink: #efe2c2; --dim: #a99d84; --gold: #dab475; --bg: #0b1211; --panel: #121c1a; --line: #2c3d38; --hi: #4bc8bb; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px 'Alegreya Sans', system-ui, sans-serif; overflow: hidden; }
+      button, select, input, textarea { font: inherit; color: var(--ink); background: #1a2724; border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+      button { cursor: pointer; white-space: nowrap; }
+      button:hover { border-color: var(--gold); }
+      button.on { background: #3a3220; border-color: var(--gold); color: #fff3d4; }
+      button:disabled { opacity: .4; cursor: default; }
+      #app { display: grid; grid-template-columns: 290px 1fr; grid-template-rows: auto 1fr; height: 100%; }
+      header { grid-column: 1 / 3; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+      header h1 { font: 20px 'IM Fell', Georgia, serif; color: var(--gold); margin: 0 8px 0 2px; letter-spacing: .06em; }
+      header .grow { flex: 1; }
+      #side { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+      #side h2 { font: 15px 'IM Fell', Georgia, serif; color: var(--gold); margin: 4px 0 2px; letter-spacing: .05em; }
+      .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+      .hint { color: var(--dim); font-size: 13px; line-height: 1.3; }
+      #stage { position: relative; overflow: hidden; touch-action: none; }
+      #view { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+      #status { position: absolute; left: 8px; bottom: 8px; background: #0b1211cc; padding: 3px 8px; border-radius: 6px; font-size: 13px; color: var(--dim); pointer-events: none; }
+      #zoom { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+      #zoom button { width: 40px; height: 40px; font-size: 20px; padding: 0; }
+      #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 5px; }
+      #palette button { padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 84px; white-space: normal; }
+      #palette canvas { width: 70px; height: 56px; image-rendering: pixelated; }
+      #palette span { font-size: 11px; color: var(--dim); line-height: 1.1; word-break: break-word; text-align: center; }
+      .kinds button { display: inline-flex; align-items: center; gap: 5px; }
+      .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid #0008; }
+      #selected[hidden], .hidden { display: none !important; }
+      dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--gold); border-radius: 10px; max-width: min(560px, 94vw); width: 100%; }
+      dialog::backdrop { background: #000a; }
+      dialog textarea { width: 100%; min-height: 120px; }
+      dialog input[type=text] { width: 100%; }
+      #toggle-side { display: none; }
+      @media (max-width: 760px) {
+        #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+        header { grid-column: 1; }
+        header h1 { font-size: 16px; }
+        #side { grid-row: 3; border-right: 0; border-top: 1px solid var(--line); max-height: 42vh; }
+        #side.folded { max-height: 0; padding: 0; overflow: hidden; }
+        #toggle-side { display: inline-block; }
+        .wide-only { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>Edytor miast</h1>
+        <select id="template" title="Szablon"></select>
+        <input id="seed" type="number" value="1" style="width: 80px" title="Ziarno: inne ziarno, inne miasto z tego samego szablonu" />
+        <button id="new">Nowe z szablonu</button>
+        <button id="undo" title="Cofnij (Ctrl+Z)">↶</button>
+        <button id="redo" title="Ponów (Ctrl+Y)">↷</button>
+        <span class="grow"></span>
+        <button id="saves">Moje miasta</button>
+        <button id="import" class="wide-only">Wczytaj plik</button>
+        <button id="send">Wyślij Claude'owi</button>
+        <button id="toggle-side">Narzędzia</button>
+      </header>
+      <aside id="side">
+        <div>
+          <h2>Narzędzie</h2>
+          <div class="row">
+            <button id="tool-move" class="on">Przesuwaj</button>
+            <button id="tool-paint">Maluj teren</button>
+            <button id="show-kinds" title="Pokaż kolorami, co jest ulicą, placem, blokiem i murem">Pokaż rodzaje</button>
+          </div>
+        </div>
+        <div id="paint-box" class="hidden">
+          <h2>Teren</h2>
+          <div class="row kinds" id="kinds"></div>
+          <div class="row" style="margin-top: 6px">Pędzel <button data-size="1" class="on">1</button><button data-size="2">2</button><button data-size="3">3</button></div>
+          <p class="hint">Blok to miejsce pod budynki (w grze skała między ulicami). Mur to pas skały między pierścieniami miasta.</p>
+        </div>
+        <div id="selected" hidden>
+          <h2>Zaznaczony</h2>
+          <div class="hint" id="selected-name"></div>
+          <div class="row" style="margin-top: 5px">
+            <button id="smaller" title="Mniejszy (-)">−</button>
+            <button id="bigger" title="Większy (+)">+</button>
+            <button id="flip" title="Odbij w lustrze (F)">Lustro</button>
+            <button id="duplicate" title="Kopia (Ctrl+D)">Kopia</button>
+            <button id="delete" title="Usuń (Delete)">Usuń</button>
+          </div>
+          <label class="row hint" style="margin-top: 5px"><input type="checkbox" id="far" /> widoczny z daleka (wielkie budowle)</label>
+        </div>
+        <div>
+          <h2>Budynki i elementy</h2>
+          <input id="search" type="search" placeholder="Szukaj…" style="width: 100%; margin-bottom: 6px" />
+          <div class="row" style="margin-bottom: 6px">
+            <button id="group-city" class="on">Miasto Hushed</button>
+            <button id="group-all">Wszystkie</button>
+          </div>
+          <p class="hint" id="palette-hint">Wybierz grafikę, potem stukaj w mapę, żeby ją stawiać.</p>
+          <div id="palette"></div>
+        </div>
+      </aside>
+      <main id="stage">
+        <canvas id="view"></canvas>
+        <div id="status">Ładuję…</div>
+        <div id="zoom"><button id="zoom-in">+</button><button id="zoom-out">−</button></div>
+      </main>
+    </div>
+
+    <dialog id="send-dialog">
+      <h2 style="font: 20px 'IM Fell', Georgia, serif; color: var(--gold); margin-top: 0">Wyślij Claude'owi</h2>
+      <p class="hint">Nazwij miasto i napisz kilka zdań o stylu: co tu jest ważne, co ma się powtarzać w innych miastach, czego unikać. Potem pobierz plik i wrzuć go w czacie (albo skopiuj tekst i wklej).</p>
+      <label>Nazwa<br /><input id="name" type="text" /></label>
+      <p><label>Opis stylu<br /><textarea id="notes"></textarea></label></p>
+      <div class="row"><button id="download">Pobierz plik</button><button id="copy">Kopiuj tekst</button><span class="grow"></span><button id="close-send">Zamknij</button></div>
+      <p class="hint" id="send-status"></p>
+    </dialog>
+
+    <dialog id="saves-dialog">
+      <h2 style="font: 20px 'IM Fell', Georgia, serif; color: var(--gold); margin-top: 0">Moje miasta</h2>
+      <p class="hint">Zapisane w tej przeglądarce. Bieżące miasto zapisuje się samo.</p>
+      <div class="row"><input id="save-name" type="text" placeholder="Nazwa" style="flex: 1" /><button id="save-as">Zapisz</button></div>
+      <div id="save-list" style="margin: 10px 0; display: flex; flex-direction: column; gap: 5px"></div>
+      <div class="row"><button id="import2">Wczytaj plik</button><button id="blank">Puste miasto</button><span class="grow"></span><button id="close-saves">Zamknij</button></div>
+    </dialog>
+    <input id="file" type="file" accept=".json,application/json,text/plain" hidden />
+    <script type="module" src="../src/editor/main.ts"></script>
+  </body>
+</html>
