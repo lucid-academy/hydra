@@ -1767,6 +1767,36 @@ export const depthsSchema = section({
         rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
         sites: z.array(depthSiteSchema).optional(),
         randomEventSites: z.number().int().min(0).optional(),
+        // A city instead of caves (GAME_DESIGN.md §5.1, the Hushed city): one of these plans, picked by the run's seed.
+        city: section({
+          versions: z
+            .array(
+              section({
+                id: z.string().min(1),
+                name: z.string().min(1),
+                turnFreely: z.boolean(),
+                avenues: section({ count: z.number().int().min(0).max(12), offset: z.number(), width: z.number().positive() }),
+                ringRoads: z.array(section({ ring: z.number().int().min(1), at: z.number().min(0).max(1), width: z.number().positive() })),
+                squares: z.array(section({ ring: z.number().int().min(0), at: z.number().min(0).max(1), angle: z.number(), radius: z.number().positive() })),
+                lanes: z.array(section({ spacing: z.number().int().min(2) }).nullable()),
+                rubbleShare: z.number().min(0).max(0.6),
+                alleyLength: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+              }),
+            )
+            .min(1),
+          buildings: z
+            .array(
+              section({
+                minHexes: z.number().int().min(1),
+                images: z.array(z.string().min(1)).min(1),
+                far: z.boolean(),
+                spacing: z.number().min(0),
+                scale: z.number().positive(),
+                maxScale: z.number().positive(),
+              }),
+            )
+            .min(1),
+        }).optional(),
         // What a biome's scenery may show on this level, by biome (GAME_DESIGN.md §5.1, the descent to the Hushed city):
         // onlyProps / onlyClumps keep just these pictures (numbers / names as in biomes.json), groupSize and leaderOnce
         // replace the biome's own. A biome not named here shows all it has.

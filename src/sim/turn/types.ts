@@ -1,5 +1,6 @@
 // Shapes of a run on the strategic map: the rules it is played by (from the data files), its state, and its events.
 
+import type { CityPlan } from '../map';
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
 import type { ChasmSettings, HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
@@ -710,6 +711,8 @@ export interface DepthLevelRules {
   rings: ReadonlyArray<{ mainBiomes: readonly string[]; patchBiomes: ReadonlyArray<{ id: string; weight: number }> }>;
   /** Added to every encounter's tier on this level (the deeper, the stranger). */
   encounterTierBonus: number;
+  /** Plans for a city instead of caves (the Hushed city): one is picked by the run's seed. Empty: caves. */
+  cityPlans: readonly CityPlan[];
 }
 
 /** An event put on a level by name: on `count` of its event sites in these rings (1 = the first). */
