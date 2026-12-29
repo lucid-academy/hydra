@@ -255,7 +255,7 @@
     "//": "The action bar at the bottom right of the map (GAME_DESIGN.md §5, Claude's first proposal 2026-12-23). label: under the button. hint: shown on hover, with the key in brackets. why: said when a button that can't be used now is pressed. {turn}: the turn it can be used again. heads: the head counter's words on hover or tap ({name}, {class}, {level}, {hp}, {maxHp}).",
     "goOn": {
       "label": "Go on",
-      "hint": "Go on along the marked way (Space)"
+      "hint": "Go on along the marked way, or use the stairs or place you stand on (Space)"
     },
     "wait": {
       "label": "Wait",
