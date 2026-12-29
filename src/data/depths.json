@@ -106,7 +106,7 @@
       "landingBiome": "hushedRuins",
       "encounterTierBonus": 0,
       "city": {
-        "//": "The Hushed city is laid out from a plan instead of caves (GAME_DESIGN.md §5.1, Piotr 2026-12-29: the whole level is one ruined city; 3-5 versions, one so far). The rock bands between the rings are its walls, the gates through them its thresholds. Each world picks one version by the run's seed. Places are measured from the city's middle: ring (1 the first, 0 the middle itself), at (share of the way across the ring, 0 its inner wall, 1 its outer), angle (degrees, 0 to the right, turning clockwise on screen). avenues: count straight streets out from the middle, the first at offset degrees, width hexes wide. ringRoads: a road round the middle in a ring. squares: open squares, radius in hexes. lanes: per ring from the first out, a narrow lane every spacing hexes between the blocks (null: none). rubbleShare: share of the lanes' hexes that fell in (never cutting the city in two). alleyLength: hexes in a blind alley (as many alleys per ring as balance.json deadEnds). turnFreely: the whole plan turned by a random angle every world. buildings: what stands on the blocks between the streets (the rock of the rings, not the walls): each block gets one picture from the first class whose minHexes it reaches, as wide as the block times scale, but never above maxScale of its own size; far: seen from afar. Random on top: rubble, alleys, which gate is where, what stands in each street. Working values by Claude (2026-12-29), TODO(design).",
+        "//": "The Hushed city is laid out from a plan instead of caves (GAME_DESIGN.md §5.1, Piotr 2026-12-29: the whole level is one ruined city; 3-5 versions: The Spoked City, The City of Canals, The City of Long Streets; test one with ?depth=6&city=<id>). The rock bands between the rings are its walls, the gates through them its thresholds. Each world picks one version by the run's seed. Places are measured from the city's middle: ring (1 the first, 0 the middle itself), at (share of the way across the ring, 0 its inner wall, 1 its outer), angle (degrees, 0 to the right, turning clockwise on screen). avenues: count straight streets out from the middle, the first at offset degrees, width hexes wide. ringRoads: a road round the middle in a ring. squares: open squares, radius in hexes. lanes: per ring from the first out, narrow lanes between the blocks along hex axes (q, r or s), one every spacing hexes (two axes: rhombus blocks; one axis with a wide second: long terraces; null: none). canals: water straight across the whole city through its middle, width hexes wide, a bridge every bridgeEvery hexes. rubbleShare: share of the lanes' hexes that fell in (never cutting the city in two). alleyLength: hexes in a blind alley (as many alleys per ring as balance.json deadEnds). turnFreely: the whole plan turned by a random angle every world. buildings: what stands on the blocks between the streets (the rock of the rings, not the walls): each block gets one picture from the first class whose minHexes it reaches, as wide as the block times scale, but never above maxScale of its own size; far: seen from afar. Random on top: rubble, alleys, which gate is where, what stands in each street. Working values by Claude (2026-12-29), TODO(design).",
         "versions": [
           {
             "id": "spokes",
@@ -129,8 +129,57 @@
               { "ring": 3, "at": 0.5, "angle": 15, "radius": 2 },
               { "ring": 3, "at": 0.5, "angle": 195, "radius": 2 }
             ],
-            "lanes": [{ "spacing": 4 }, { "spacing": 4 }, { "spacing": 4 }],
+            "lanes": [
+              [{ "axis": "q", "spacing": 4 }, { "axis": "r", "spacing": 4 }],
+              [{ "axis": "q", "spacing": 4 }, { "axis": "r", "spacing": 4 }],
+              [{ "axis": "q", "spacing": 4 }, { "axis": "r", "spacing": 4 }]
+            ],
             "rubbleShare": 0.12,
+            "alleyLength": [2, 4]
+          },
+          {
+            "id": "canals",
+            "name": "The City of Canals",
+            "turnFreely": true,
+            "avenues": { "count": 2, "offset": 90, "width": 2 },
+            "ringRoads": [
+              { "ring": 3, "at": 0.5, "width": 1.5 }
+            ],
+            "canals": [
+              { "angle": 0, "width": 3, "bridgeEvery": 7 }
+            ],
+            "squares": [
+              { "ring": 0, "at": 0, "angle": 0, "radius": 3 },
+              { "ring": 1, "at": 0.5, "angle": 90, "radius": 3 },
+              { "ring": 1, "at": 0.5, "angle": 270, "radius": 3 },
+              { "ring": 2, "at": 0.5, "angle": 45, "radius": 2.5 },
+              { "ring": 2, "at": 0.5, "angle": 225, "radius": 2.5 }
+            ],
+            "lanes": [
+              [{ "axis": "q", "spacing": 5 }, { "axis": "s", "spacing": 5 }],
+              [{ "axis": "q", "spacing": 5 }, { "axis": "s", "spacing": 5 }],
+              [{ "axis": "q", "spacing": 4 }, { "axis": "s", "spacing": 4 }]
+            ],
+            "rubbleShare": 0.1,
+            "alleyLength": [2, 4]
+          },
+          {
+            "id": "longStreets",
+            "name": "The City of Long Streets",
+            "turnFreely": false,
+            "avenues": { "count": 2, "offset": 30, "width": 3 },
+            "ringRoads": [],
+            "squares": [
+              { "ring": 0, "at": 0, "angle": 0, "radius": 3.5 },
+              { "ring": 2, "at": 0.5, "angle": 30, "radius": 3 },
+              { "ring": 2, "at": 0.5, "angle": 210, "radius": 3 }
+            ],
+            "lanes": [
+              [{ "axis": "r", "spacing": 3 }, { "axis": "q", "spacing": 11 }],
+              [{ "axis": "r", "spacing": 3 }, { "axis": "q", "spacing": 11 }],
+              [{ "axis": "r", "spacing": 3 }, { "axis": "q", "spacing": 9 }]
+            ],
+            "rubbleShare": 0.14,
             "alleyLength": [2, 4]
           }
         ],

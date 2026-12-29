@@ -60,7 +60,7 @@ export class LineageKeeper {
   ) {
     const { data, params, seed } = context;
     this.rules = lineageRulesFrom(data);
-    this.runRules = runRulesFrom(data);
+    this.runRules = cityForTest(runRulesFrom(data), params.city);
     this.battleRules = battleRulesFrom(data);
     this.persist = !testUrl(params);
     this.profile = (this.persist ? readProfile(readSaved(SAVE_KEYS.profile)) : null) ?? newProfile();
@@ -355,4 +355,14 @@ export function lineages(scene: Phaser.Scene): LineageKeeper {
     scene.registry.set(REGISTRY_KEY, keeper);
   }
   return keeper;
+}
+
+/** Test URLs (?city=canals): every city level is laid out from that plan, when one has that id. */
+function cityForTest(rules: RunRules, city: string | null): RunRules {
+  if (!city) return rules;
+  const levels = rules.depths.levels.map((l) => {
+    const chosen = l.cityPlans.filter((p) => p.id === city);
+    return chosen.length > 0 ? { ...l, cityPlans: chosen } : l;
+  });
+  return { ...rules, depths: { ...rules.depths, levels } };
 }

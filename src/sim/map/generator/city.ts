@@ -16,11 +16,12 @@ import type { CityPlan, UndergroundGeneratorSettings } from './settings';
 import { ZONE_LAIR } from './shape';
 import type { WorldShape } from './shape';
 
-/** Lanes run along two of the three hex axes, so the blocks between them are rhombi. */
-const LANE_AXES = [
-  (q: number, _r: number) => q,
-  (_q: number, r: number) => r,
-] as const;
+/** The three hex axes lanes can run along. */
+const LANE_AXES = {
+  q: (q: number, _r: number) => q,
+  r: (_q: number, r: number) => r,
+  s: (q: number, r: number) => -q - r,
+} as const;
 
 export function layCity(rng: Rng, grid: HexGrid, shape: WorldShape, caves: Caves, s: UndergroundGeneratorSettings, plan: CityPlan): Caves | string {
   const n = grid.size;
@@ -60,6 +61,7 @@ export function layCity(rng: Rng, grid: HexGrid, shape: WorldShape, caves: Caves
   const rad = (degrees: number) => (degrees * Math.PI) / 180 + turn;
   const angleGap = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   const street = new Uint8Array(n);
+  const water = new Uint8Array(n);
   const square = new Int32Array(n).fill(-1);
   const squareCenters: number[] = [];
 
@@ -90,11 +92,21 @@ export function layCity(rng: Rng, grid: HexGrid, shape: WorldShape, caves: Caves
     const lanes = plan.lanes.byRing[k - 1];
     if (lanes) {
       const h = grid.hexes[i]!;
-      if (LANE_AXES.some((axis) => (((axis(h.q, h.r) % lanes.spacing) + lanes.spacing) % lanes.spacing) === 0)) street[i] = 2;
+      if (lanes.some((line) => (((LANE_AXES[line.axis](h.q, h.r) % line.spacing) + line.spacing) % line.spacing) === 0)) street[i] = 2;
+    }
+    // Canals straight across the city, crossed by bridges.
+    for (const canal of plan.canals) {
+      const dir = rad(canal.angle);
+      if (Math.abs(Math.sin(angle - dir) * rho) > canal.width / 2) continue;
+      const along = Math.cos(angle - dir) * rho;
+      const bridge = (((Math.floor(along) % canal.bridgeEvery) + canal.bridgeEvery) % canal.bridgeEvery) < 2;
+      street[i] = 1;
+      if (!bridge) water[i] = 1;
     }
     if (square[i] !== -1) street[i] = 1;
   }
   for (let i = 0; i < n; i++) if (street[i] && !forbidden[i] && !kept[i]) open[i] = 1;
+  for (let i = 0; i < n; i++) if (!open[i]) water[i] = 0;
 
   // ---- Lanes that fell in: a hex of a lane goes back to rubble, as long as what was on either side stays joined.
   const ringNeighbours = (i: number) => grid.neighbors[i]!;
@@ -108,7 +120,7 @@ export function layCity(rng: Rng, grid: HexGrid, shape: WorldShape, caves: Caves
     return arcs === 1;
   };
   for (const i of shuffled(rng, Array.from({ length: n }, (_, i) => i))) {
-    if (street[i] !== 2 || square[i] !== -1 || keptOpen[i] || !open[i]) continue;
+    if (street[i] !== 2 || square[i] !== -1 || keptOpen[i] || !open[i] || water[i]) continue;
     if (rng.chance(plan.rubbleShare) && staysJoined(i)) open[i] = 0;
   }
 
@@ -199,5 +211,5 @@ export function layCity(rng: Rng, grid: HexGrid, shape: WorldShape, caves: Caves
     c.links = others.size;
   });
 
-  return { open, chamberOf, narrow: new Uint8Array(n), deadEndOf, kept, chambers, thresholds: caves.thresholds, deadEnds, shaft: [] };
+  return { open, chamberOf, narrow: new Uint8Array(n), deadEndOf, kept, chambers, thresholds: caves.thresholds, deadEnds, shaft: [], water };
 }
