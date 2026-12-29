@@ -255,17 +255,26 @@ export function takeStairs(state: RunState, rules: RunRules): RunEvent[] {
 }
 
 /**
- * Testing only (the menu's test row and ?depth=N): the hydra is put on depth level `level` (1 = level -1 with the
+ * Testing only (the menu's test row and ?depth=N): the hydra is put on depth level `level` (0 = the surface, 1 = level -1 with the
  * lair), at its landing (the lair on -1, the stairs up below), with every level above made on the way. Returns a
  * `climbed` event so the map redraws as after real stairs, or nothing while a battle, a shrine or an event waits.
  */
 export function jumpToLevelForTest(state: RunState, level: number, rules: RunRules): RunEvent[] {
   if (state.over || state.pendingBattle !== null || state.pendingShrine !== null || state.pendingEvent !== null) return [];
-  const to = Math.max(1, Math.min(level, lowestLevel(rules)));
-  const from = depthNow(state);
+  const to = Math.max(0, Math.min(level, lowestLevel(rules)));
+  const from = state.hydra.layer === 'surface' ? 0 : depthNow(state);
   state.pendingPlace = null;
   updateVisibility(visibilityOf(state), new Set());
   const { hydra, depths } = state;
+  // Level 0 is the surface (Piotr 2026-12-29): she comes up on the first Passage, as if she had climbed it.
+  if (to === 0) {
+    const passage = state.surface.map.passages[0];
+    if (!passage) return [];
+    hydra.layer = 'surface';
+    hydra.position = passage;
+    state.surface.nextPatrolTurn ??= state.turn + rules.surface.order.patrols.firstOnTurn;
+    return [{ type: 'climbed', layer: 'surface', at: passage, level: 0, down: false }];
+  }
   if (to <= 1) {
     hydra.layer = 'underground';
   } else {

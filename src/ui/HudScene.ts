@@ -307,7 +307,7 @@ export class HudScene extends Phaser.Scene {
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
       codex: { label: getContext(this).data.codex.texts.button, open: () => this.openCodex() },
       levels: getContext(this).data.balance.testTools.levelJumpInMenu
-        ? { count: lowestLevel(this.run.rules), now: () => depthNow(this.run.state), jump: (level) => this.run.jumpToLevel(level) }
+        ? { count: lowestLevel(this.run.rules), now: () => (this.run.state.hydra.layer === 'surface' ? 0 : depthNow(this.run.state)), jump: (level) => this.run.jumpToLevel(level) }
         : undefined,
       onQuit: () => {
         this.scene.stop(SceneKey.Dialogue);
