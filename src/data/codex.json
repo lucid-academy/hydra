@@ -122,7 +122,11 @@
         { "flag": "cinderkinMet", "rename": "The Cinderkin", "text": "The Cinderkin eat heat. Where they pass, the rock goes cold and glassy behind them. They melt their way from one level to the next." },
         { "flag": "cinderkinTraced", "text": "Their tunnels run down, always down, towards the warm heart of the world." },
         { "event": "cinderEggs", "text": "Egg, mite, drone. Each stage hotter than the last, and less interested in you." },
-        { "flag": "hiveCityFound", "text": "At the bottom of everything, they build hives like cathedrals, out of cooled lava, round a queen." }
+        { "flag": "hiveCityFound", "text": "At the bottom of everything, they build hives like cathedrals, out of cooled lava, round a queen." },
+        { "event": "cinderkinInPipe", "text": "They sleep in the old pipes, as if the pipes had been made for them." },
+        { "event": "cinderkinForge", "text": "They have moved into the empty workshops of the cities, and keep everything just where it was." },
+        { "event": "nurseryVault", "text": "Their young are eggs in hot soft rock, turned all day by small drones, like bread." },
+        { "event": "shedRibs", "text": "Some of them grow by shedding, and shed ribs as long as bridges." }
       ],
       "chorus": ["It's warm. I like it.", "Don't touch it. I said don't.", "It looked at me. Did it look at me?"]
     },
@@ -132,7 +136,8 @@
       "picture": "dialogue_cinderkinQueen",
       "on": [],
       "lines": [
-        { "event": "firstHiveCity", "text": "Somewhere in every hive sits a queen, hotter than a forge. The drones build round her, ring after ring, as if she might get cold." }
+        { "event": "firstHiveCity", "text": "Somewhere in every hive sits a queen, hotter than a forge. The drones build round her, ring after ring, as if she might get cold." },
+        { "event": "queenGlimpse", "text": "The queen burns too bright to look at. The drones press round her in rings, and the light dims, sometimes, as if she listened." }
       ],
       "chorus": []
     },
@@ -146,7 +151,21 @@
         { "flag": "hushedTraced", "rename": "The Hushed", "text": "The Hushed. A people who built for sound: shafts, forks, rooms that hum. They kept the Serpent's song in tune, or tried to. Then they were gone." },
         { "event": "hushedBalcony", "text": "Their steps fit feet that were not quite feet. Long, narrow, careful." },
         { "flag": "sawTheCity", "text": "Their cities stand further down, whole and empty, as if everyone stepped out at once and forgot to come back." },
-        { "event": "streetOfInstruments", "text": "Every street is an instrument. Every instrument is tuned to the same note. Nobody wrote down why." }
+        { "event": "streetOfInstruments", "text": "Every street is an instrument. Every instrument is tuned to the same note. Nobody wrote down why." },
+        { "event": "channelMouth", "text": "They cut the channels to carry the song up, all the way, and shaped their mouths like throats." },
+        { "event": "buriedFront", "text": "They lived on the cliffs of the channels, in round rooms with no corners, built so nobody would ever need to shout." },
+        { "event": "fallenSpan", "text": "Their bridges carried sound across, in grooves cut true as rulers, and their keystones were made to be lifted." },
+        { "event": "pipeReeds", "text": "Some of their pipes play by themselves when the wind passes, a chord that changes like weather." },
+        { "event": "gateWithBell", "text": "Their gates were bells. Nobody went in or out without everyone hearing." },
+        { "event": "roundHouse", "text": "They slept in long shallow troughs, curved, and rocked their young in cradles shaped like a coil." },
+        { "event": "weighingSquare", "text": "They weighed by pitch, not by heavy and light. What they traded was sold by how it sounded." },
+        { "event": "slowFountain", "text": "Their fountains were clocks, and some of them are still keeping time." },
+        { "event": "groovedPlates", "text": "They wrote for the ear: spiral grooves in metal plates that speak when a claw runs along them." },
+        { "event": "listeningHall", "text": "They gathered in round halls to sit together and listen downward, towards something very large that breathes." },
+        { "event": "tableLaid", "text": "They left in the middle of a meal, all at once, all turning towards the middle of the city." },
+        { "event": "greatPipe", "text": "Great pipes run from the walls of their city to its middle, still carrying one note." },
+        { "event": "smoothedStatue", "text": "They did not keep faces on their statues. Only the shape: long, leaning forward, listening." },
+        { "event": "pipeInTheHive", "text": "Below their city, the Cinderkin have built a vault round one of their pipes, and hum in its key." }
       ],
       "chorus": []
     },
