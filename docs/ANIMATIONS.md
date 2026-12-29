@@ -12,6 +12,14 @@ Jak czytać tabele:
 
 Klatki jednej animacji: osobne pliki `art/raw/<klucz>_frame1.png`, `_frame2.png`... albo kilka figur obok siebie na jednym obrazku. Skrypt `npm run art` przycina wszystkie klatki jednym wspólnym prostokątem, żeby postać nie skakała, i składa je w jeden pasek.
 
+## Sceny wydarzeń
+
+Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowego pliku 672×224. Współrzędne liczymy od lewego górnego rogu.
+
+| Obraz | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
+|---|---|---|---|---|---|---|---|
+| `event_streetOfInstruments` | kod, światło i kurz w warsztacie Hushed | 1 | 336×112 | 10 | otwór nad imadłem | światło w dół w prawo, kurz opada | jest |
+
 ## Tułów hydry: battle_body
 
 | Animacja | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |

@@ -352,7 +352,7 @@ const SHOTS = [
     query: '?scene=map&seed=123&event=' + event + (depth > 1 ? '&depth=' + depth : ''),
   })),
   // An illustrated event opens full screen with living light before its page (eventScenes.json).
-  ...[['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3]].map(([event, depth]) => ({
+  ...[['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5]].map(([event, depth]) => ({
     name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
     query: '?scene=map&seed=123&eventScene=1&event=' + event + '&depth=' + depth,
     act: async (page) => {
@@ -368,6 +368,10 @@ const SHOTS = [
   })),
   { name: 'book-places', query: '?scene=places&book=places&all=1', viewport: DESKTOP, scene: 'places' },
   { name: 'book-codex', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places' },
+  { name: 'book-ninefold', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places', act: async (page) => {
+    await tapGame(page, { x: 104 + 3 * 108, y: 116 + 140 });
+    await page.waitForTimeout(400);
+  } },
   { name: 'book-codex-open', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places', act: async (page) => {
     const box = await page.locator('canvas').boundingBox();
     const s = box.width / 640;

@@ -38,6 +38,10 @@
     "event_meltedTunnel": [
       {"effect": "glow", "x": 332, "y": 136, "radius": 46, "colour": "#ff7a22", "strength": 0.4, "pulse": 0.3, "speed": 0.06}
     ],
+    "event_streetOfInstruments": [
+      {"effect": "beam", "x": 229, "y": 0, "toX": 317, "toY": 82, "width": 39, "colour": "#89f5ec", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
+      {"effect": "motes", "x": 224, "y": 3, "width": 90, "height": 68, "count": 14, "colour": "#c0fff8", "rise": -15}
+    ],
     "event_hiveBuilders": [
       {"effect": "glow", "x": 488, "y": 60, "radius": 40, "colour": "#ff8a2a", "strength": 0.4, "pulse": 0.3, "speed": 0.1},
       {"effect": "sparks", "x": 340, "y": 130, "height": 70, "count": 5}
