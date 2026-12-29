@@ -96,6 +96,8 @@ const WHISPERED_ALPHA = 0.55;
 const BIOME_LABEL_MS = 2600;
 /** A land an earlier hydra found gets the same full-screen card, held this share of the time of a new one's. */
 const BIOME_KNOWN_SHARE = 1.25;
+/** Going back into a land this hydra has already been in: the same card, held this long (a tap skips it). */
+const BIOME_RETURN_MS = 1700;
 /** A land with its own rule (GAME_DESIGN.md §9.2) keeps its card up this much longer, to read the rule. */
 const BIOME_RULE_EXTRA_MS = 1600;
 /**
@@ -351,7 +353,11 @@ export class MapScene extends Phaser.Scene {
   /** Catches presses on the map: it covers the whole screen, which depends on the camera's zoom. */
   private inputZone!: Phaser.GameObjects.Zone;
   /** Biome names waiting to be shown, one after another (two at once would overlap). */
-  private biomeNames: string[] = [];
+  private biomeNames: { biome: string; returning: boolean }[] = [];
+  /** The land the hydra stood in at the last look, to show the land's card whenever she crosses into another. */
+  private lastBiome: string | null = null;
+  /** The land whose card is on screen now. */
+  private cardBiome: string | null = null;
   private card: ReturnType<typeof landCard> | null = null;
 
   /** The HUD and its controls step aside for the full illustration. */
@@ -432,8 +438,10 @@ export class MapScene extends Phaser.Scene {
     this.chosenView = null;
     this.press = null;
     this.biomeNames = [];
+    this.lastBiome = null;
+    this.cardBiome = null;
     // Preview only the artwork. Never record the land in the hydra's story or her Book.
-    if (firstTime && vista && getContext(this).data.biomes.biomes[vista]) this.biomeNames.push(vista);
+    if (firstTime && vista && getContext(this).data.biomes.biomes[vista]) this.biomeNames.push({ biome: vista, returning: false });
     this.card = null;
     this.endBiomeName = null;
     this.leaving = false;
@@ -1364,34 +1372,47 @@ export class MapScene extends Phaser.Scene {
 
   /**
    * The first step into a biome this hydra has not been in comes up as the title of a new land (GAME_DESIGN.md §9.2):
-   * its name and line over its vista (discovery_<biome>, once drawn), bigger and with a chord when no hydra of the
-   * account has found it before. Only lands of this map (the surface has its own).
+   * its name and line over its vista (discovery_<biome>, once drawn), with a chord when no hydra of the account has
+   * found it before. Every other crossing into another land (back home too) brings a shorter card of the same land.
+   * Only lands of this map (the surface has its own).
    */
   private announceNewBiomes(): void {
     const { biomes } = getContext(this).data;
     const here = new Set([...this.shown.tiles.values()].map((t) => t.biome));
+    const fresh: string[] = [];
     for (const biomeId of this.run.state.story.biomesEntered) {
       if (this.run.knownBiomes.has(biomeId) || !here.has(biomeId)) continue;
       this.run.knownBiomes.add(biomeId);
-      if (biomes.biomes[biomeId] && biomeId !== biomes.lairBiome) this.biomeNames.push(biomeId);
+      if (biomeId !== biomes.lairBiome) fresh.push(biomeId);
     }
+    const standing = this.shown.tiles.get(hexKey(this.run.state.hydra.position))?.biome ?? null;
+    const before = this.lastBiome;
+    if (standing !== null) this.lastBiome = standing;
+    const queue = (biome: string, returning: boolean): void => {
+      if (!biomes.biomes[biome] || this.cardBiome === biome || this.biomeNames.some((n) => n.biome === biome)) return;
+      this.biomeNames.push({ biome, returning });
+    };
+    for (const biome of fresh) queue(biome, false);
+    if (before !== null && standing !== null && standing !== before && !fresh.includes(standing)) queue(standing, true);
     this.showNextBiomeName();
   }
 
   private showNextBiomeName(): void {
-    const biomeId = this.biomeNames.shift();
-    if (biomeId === undefined || this.card || this.run.talking) {
-      if (biomeId !== undefined) this.biomeNames.unshift(biomeId);
+    const next = this.biomeNames.shift();
+    if (next === undefined || this.card || this.run.talking) {
+      if (next !== undefined) this.biomeNames.unshift(next);
       return;
     }
+    const { biome: biomeId, returning } = next;
     const biome = getContext(this).data.biomes.biomes[biomeId];
     if (!biome) return;
     const keeper = lineages(this);
-    const firstEver = !(keeper.profile.knowledge.landsFound ?? []).some((l) => l.biome === biomeId);
+    const firstEver = !returning && !(keeper.profile.knowledge.landsFound ?? []).some((l) => l.biome === biomeId);
     playCue(this, 'map', firstEver ? 'newLand' : 'landEntered');
     const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const card = landCard(this, biomeId, firstEver, motion);
+    const card = landCard(this, biomeId, returning ? 'return' : firstEver ? 'new' : 'known', motion);
     this.card = card;
+    this.cardBiome = biomeId;
     this.press = null;
     this.pinch = null;
     this.zoomGoal = null;
@@ -1403,7 +1424,11 @@ export class MapScene extends Phaser.Scene {
     }
     const rule = biome.mapRule?.text;
     const queued = this.biomeNames.length > 0 ? BIOME_LABEL_QUEUED_SHARE : 1;
-    const hold = (BIOME_LABEL_MS * (firstEver ? 1.6 : BIOME_KNOWN_SHARE) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
+    const hold = returning
+      ? BIOME_RETURN_MS * queued
+      : (BIOME_LABEL_MS * (firstEver ? 1.6 : BIOME_KNOWN_SHARE) + (rule ? BIOME_RULE_EXTRA_MS : 0)) * queued;
+    const fadeIn = returning ? 400 : 700;
+    const fadeOut = returning ? 500 : 800;
     let ended = false;
     const end = (): void => {
       if (ended) return;
@@ -1412,6 +1437,7 @@ export class MapScene extends Phaser.Scene {
       card.layer.destroy();
       this.press = null;
       this.card = null;
+      this.cardBiome = null;
       this.endBiomeName = null;
       this.showNextBiomeName();
       this.continueStory();
@@ -1419,9 +1445,9 @@ export class MapScene extends Phaser.Scene {
     const chain = this.tweens.chain({
       targets: card.layer,
       tweens: [
-        { alpha: 1, duration: 700 },
-        { alpha: 1, duration: hold - 900 },
-        { alpha: 0, duration: 800 },
+        { alpha: 1, duration: fadeIn },
+        { alpha: 1, duration: Math.max(300, hold - fadeIn - 200) },
+        { alpha: 0, duration: fadeOut },
       ],
       onComplete: end,
     });

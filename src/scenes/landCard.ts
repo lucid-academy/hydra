@@ -1,6 +1,6 @@
 // Every first step of this hydra into a land is a full-screen moment: the land's vista (or, until it is drawn,
 // a painting of its light), its name drawing itself together, its line and rule. A land no hydra has found yet
-// adds the Book's promise; a land the Book already knows says so instead.
+// adds the Book's promise; a land the Book already knows says so instead. Coming back into a land shows it again, briefly.
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { FONT } from '../ui/fonts';
@@ -104,7 +104,10 @@ function lightPicture(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, 
   }
 }
 
-export function landCard(scene: Phaser.Scene, biomeId: string, firstEver: boolean, motion: boolean) {
+/** new: no hydra has found the land yet; known: an earlier hydra did; return: this hydra comes back into it. */
+export type LandEntry = 'new' | 'known' | 'return';
+
+export function landCard(scene: Phaser.Scene, biomeId: string, entry: LandEntry, motion: boolean) {
   const data = getContext(scene).data;
   const biome = data.biomes.biomes[biomeId]!;
   const vista = `discovery_${biomeId}`;
@@ -136,8 +139,8 @@ export function landCard(scene: Phaser.Scene, biomeId: string, firstEver: boolea
     // Balance long rules over two lines, keeping short ones intact.
     if (caption.width > 440) caption.setWordWrapWidth(Math.ceil(caption.width * 0.58));
   }
-  label(firstEver ? data.text.lineages.landDiscovered : data.text.lineages.landKnown, 327, {
-    fontFamily: FONT.text, fontSize: '9px', color: firstEver ? '#e3b763' : '#b9c4b4', shadow,
+  if (entry !== 'return') label(entry === 'new' ? data.text.lineages.landDiscovered : data.text.lineages.landKnown, 327, {
+    fontFamily: FONT.text, fontSize: '9px', color: entry === 'new' ? '#e3b763' : '#b9c4b4', shadow,
   });
   return { full: true, layer, title };
 }
