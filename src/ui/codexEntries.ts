@@ -37,3 +37,9 @@ export function codexBook(data: GameData): CodexBook {
   built.set(data, book);
   return book;
 }
+
+/** A picture key that may name one frame of a sheet (`sheet:frame`). */
+export function pictureRef(ref: string): [string, number | undefined] {
+  const at = ref.indexOf(':');
+  return at < 0 ? [ref, undefined] : [ref.slice(0, at), Number(ref.slice(at + 1))];
+}

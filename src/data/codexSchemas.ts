@@ -40,6 +40,7 @@ export const codexSchema = section({
     unknown: name,
     newEntry: name,
     moreKnown: name,
+    moreToLearn: name,
     nothingMore: name,
     close: name,
     hint: name,

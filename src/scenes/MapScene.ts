@@ -47,6 +47,8 @@ import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
 import { SceneKey } from './sceneKeys';
 import { MapInterest } from './mapInterest';
+import { subjectKeys } from '../sim/codex';
+import { wormAt } from '../sim/turn/worms';
 import { HD_DENSITY, pageScale, pinnedToScreen, useDensity, viewScale } from './view';
 import { FONT } from '../ui/fonts';
 import { playCue, setAmbience, soundBoard } from '../audio/SoundBoard';
@@ -57,6 +59,8 @@ const LAYOUT: HexLayout = { columnWidth: MAP_COLUMN_WIDTH, rowHeight: MAP_ROW_HE
 const WORLD_MARGIN = 60;
 /** Pointer must move this far (in screen units) before a press counts as a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
+/** A finger held this long without moving looks closer at what is under it (the Codex), as a right click does. */
+const LOOK_CLOSER_MS = 450;
 /**
  * The walk is one smooth curve through the hexes, not a line from hex to hex: it speeds up over the first steps' time
  * and slows down over the last ones (how fast and how heavy: src/data/hydraWalk.json). While it walks, the camera
@@ -1984,10 +1988,26 @@ export class MapScene extends Phaser.Scene {
     onKeyDown(this, (event) => {
       if (this.showingVista && !event.repeat && [' ', 'Enter', 'Escape'].includes(event.key)) this.endBiomeName?.();
     });
+    // The right button looks closer at a hex (the Codex), so the browser's own menu stays shut.
+    this.input.mouse?.disableContextMenu();
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.rightButtonDown()) {
+        this.press = null;
+        if (!this.showingVista && !this.storyWaits()) this.lookCloser(pointer);
+        return;
+      }
       // A second finger coming down starts a pinch, never a tap.
       const twoFingers = Boolean(this.input.pointer1?.isDown && this.input.pointer2?.isDown);
-      this.press = { x: pointer.x, y: pointer.y, dragging: twoFingers };
+      const press = { x: pointer.x, y: pointer.y, dragging: twoFingers };
+      this.press = press;
+      // A finger held still looks closer instead of tapping.
+      if (pointer.wasTouch) {
+        this.time.delayedCall(LOOK_CLOSER_MS, () => {
+          if (this.press !== press || press.dragging || !pointer.isDown || this.showingVista || this.storyWaits()) return;
+          this.press = null;
+          this.lookCloser(pointer);
+        });
+      }
     });
 
     // Two fingers pinch the map in and out; the mouse wheel does the same.
@@ -2054,6 +2074,38 @@ export class MapScene extends Phaser.Scene {
       else this.planJourney(aimed);
     });
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.path.clear());
+  }
+
+  /**
+   * A closer look at what stands on the hex under the pointer (the Codex, GAME_DESIGN.md §12): the HUD hears which
+   * things it holds (sim/codex.ts subjectKeys), shows its card and notes the look. Only hexes the hydra knows; an
+   * object counts while it is drawn there. A tall object stands on the hex just in front, as in pointedHex.
+   */
+  private lookCloser(pointer: Phaser.Input.Pointer): void {
+    const map = this.shown;
+    const visibility = this.known;
+    const { state } = this.run;
+    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const tapped = pixelToHex(LAYOUT, world.x, world.y);
+    const keysOf = (h: Hex): string[] | null => {
+      const key = hexKey(h);
+      const tile = map.tiles.get(key);
+      if (!tile || !visibility.has(key)) return null;
+      const view = this.views.get(key);
+      const drawn = Boolean(view?.object?.visible) || (tile.object?.kind === 'encounter' && visibility.get(key) === 'visible');
+      const eventId = tile.object?.kind === 'event' ? tile.object.eventId : null;
+      const figure = eventId ? this.run.rules.story.events.find((e) => e.id === eventId)?.mapFigure : null;
+      const shownTile = drawn ? tile : { ...tile, object: null };
+      return subjectKeys(shownTile, {
+        hydra: this.layer === state.hydra.layer && hexEquals(h, state.hydra.position),
+        cinderkin: this.layer === 'deep' && visibility.get(key) === 'visible' && Boolean(wormAt(state, h)),
+        figure: figure ?? null,
+      });
+    };
+    const candidates = [tapped, hex(tapped.q, tapped.r + 1), hex(tapped.q - 1, tapped.r + 1)];
+    const rich = candidates.map(keysOf).find((keys) => keys && keys.length > 1);
+    const keys = rich ?? keysOf(tapped);
+    if (keys) this.events.emit('lookCloser', keys);
   }
 
   /** The travel plan changes; the HUD hears it (its Go on button). */

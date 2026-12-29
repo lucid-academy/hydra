@@ -67,6 +67,10 @@ import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
 import { playEventScene } from './eventScene';
 import { meetEvent } from './placesStore';
+import { LookCard } from './LookCard';
+import { codexBook } from './codexEntries';
+import { loreFacts, noteInspected, rememberFlags } from './loreStore';
+import { entriesFor, knownLines, knownName, newlyLearned, type LoreFacts } from '../sim/codex';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
@@ -158,6 +162,12 @@ export class HudScene extends Phaser.Scene {
   private eventScene: (() => void) | null = null;
   private eventScenesShown = new Set<string>();
   private menu!: GameMenu;
+  /** A closer look at a hex (right click, or a finger held): the Codex's card. */
+  private lookCard!: LookCard;
+  /** What the Codex knew at the last check, to tell the player when an event or a flag taught it more. */
+  private loreKnown: LoreFacts | null = null;
+  /** The entry on the card of the last closer look. */
+  private lookedAt: string | null = null;
   private conditionsText!: Phaser.GameObjects.Text;
   private resourceTexts!: Record<'muck' | 'moisture' | 'bones', Phaser.GameObjects.Text>;
   /** Messages on screen now, top to bottom, so new ones go below. */
@@ -223,6 +233,11 @@ export class HudScene extends Phaser.Scene {
         if (event.key === 'Escape' || event.key === 't' || event.key === 'T') this.talents.close();
         return;
       }
+      // The card of a closer look closes on any key.
+      if (this.lookCard.visible) {
+        this.lookCard.close();
+        if (event.key === 'Escape') return;
+      }
       // A head's page takes the keys while it is open: Esc closes it.
       if (this.headPage.visible) {
         if (event.key === 'Escape') this.headPage.close();
@@ -239,6 +254,7 @@ export class HudScene extends Phaser.Scene {
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
       if ((event.key === 't' || event.key === 'T') && !this.placePanel.visible) this.openTalents();
+      if (event.key === 'k' || event.key === 'K') this.openCodex();
       if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
@@ -288,6 +304,7 @@ export class HudScene extends Phaser.Scene {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
       inBattle: false,
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
+      codex: { label: getContext(this).data.codex.texts.button, open: () => this.openCodex() },
       levels: getContext(this).data.balance.testTools.levelJumpInMenu
         ? { count: lowestLevel(this.run.rules), now: () => depthNow(this.run.state), jump: (level) => this.run.jumpToLevel(level) }
         : undefined,
@@ -304,6 +321,12 @@ export class HudScene extends Phaser.Scene {
       .text(0, 0, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
       .setVisible(false);
 
+    this.lookCard = new LookCard(this, MENU_DEPTH - 1, () => this.openCodex(this.lookedAt ?? undefined));
+    // Until any hydra has looked closer at anything, say how.
+    if (loreFacts().inspected.size === 0) {
+      const words = getContext(this).data.codex.texts;
+      this.time.delayedCall(2500, () => this.toast(this.sys.game.device.input.touch && !this.sys.game.device.os.desktop ? words.hintTouch : words.hint, '#9fe8d8'));
+    }
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
     this.talents = new TalentScreen(this, getContext(this).data, this.run, MENU_DEPTH - 3);
@@ -327,7 +350,10 @@ export class HudScene extends Phaser.Scene {
     mapEvents.on('journey', onChanged);
     const reportBreach = (message: string): void => this.toast(message, palette.order.orange);
     mapEvents.on('cinderBreakthrough', reportBreach);
+    const onLook = (keys: string[]): void => this.lookCloser(keys);
+    mapEvents.on('lookCloser', onLook);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      mapEvents.off('lookCloser', onLook);
       mapEvents.off('zoomed', onZoomed);
       mapEvents.off('journey', onChanged);
       mapEvents.off('cinderBreakthrough', reportBreach);
@@ -756,6 +782,77 @@ export class HudScene extends Phaser.Scene {
       .join(', ');
   }
 
+  // ------------------------------------------------------------ the Codex
+
+  /** Flags known now: the world's, and the running life's story. */
+  private flagsNow(): string[] {
+    return [...lineages(this).profile.knowledge.flags, ...this.run.state.story.flags];
+  }
+
+  /** After a change: keeps flags that teach the Codex, and says when an event or a flag taught it something. */
+  private checkLore(): void {
+    const book = codexBook(getContext(this).data);
+    rememberFlags(this.run.state.story.flags, book.flags);
+    const now = loreFacts(this.flagsNow());
+    const before = this.loreKnown;
+    this.loreKnown = now;
+    if (!before) return;
+    const learned = newlyLearned(book.entries, before, now);
+    if (learned.length === 0) return;
+    const words = getContext(this).data.codex.texts;
+    this.toast(words.learnedToast.replace('{name}', learned.map((e) => knownName(e, now)).join(', ')), '#9fe8d8');
+  }
+
+  /** A closer look at what a hex holds (MapScene lookCloser): note it in the Codex and show its card. */
+  private lookCloser(keys: string[]): void {
+    if (this.menu.visible || this.talents.visible || this.headPage.visible || this.eventScene || this.run.talking) return;
+    const data = getContext(this).data;
+    const book = codexBook(data);
+    const found = entriesFor(keys, book.byKey);
+    const main = found[0];
+    if (!main) return;
+    const { state } = this.run;
+    const level = state.hydra.layer === 'surface' ? 0 : depthNow(state);
+    const before = loreFacts(this.flagsNow());
+    const fresh = noteInspected(found.map((e) => e.id), level);
+    const after = loreFacts(this.flagsNow());
+    this.loreKnown = after;
+    const words = data.codex.texts;
+    const lines = knownLines(main, after).map((l) => l.text);
+    const more = main.lines.length - lines.length;
+    // A head says something the first time any hydra looks at it.
+    const heads = state.hydra.heads;
+    let chorus: { head: string; line: string } | null = null;
+    if (fresh.includes(main.id) && main.chorus.length > 0 && heads.length > 0) {
+      const pick = [...main.id].reduce((sum, c) => sum + c.charCodeAt(0), state.turn);
+      chorus = { head: heads[pick % heads.length]!.name, line: main.chorus[pick % main.chorus.length]! };
+    }
+    const others = found.slice(1).filter((e) => knownLines(e, after).length > 0 && !e.id.startsWith('biome.') && e.id !== 'hydra');
+    this.lookedAt = main.id;
+    this.lookCard.show({
+      name: knownName(main, after),
+      picture: main.picture && this.textures.exists(main.picture.split(':')[0]!) ? main.picture : null,
+      lines,
+      news: newlyLearned([main], before, after).length > 0 ? words.newEntry : null,
+      also: others.length > 0 ? others.map((e) => knownName(e, after)).join(' · ') : null,
+      chorus,
+      more: more > 0 ? words.moreToLearn.replace('{n}', String(more)) : null,
+      codexLabel: words.button,
+      closeHint: words.close,
+    });
+  }
+
+  /** The Codex over the paused map; Back (or Esc, or K) comes back to it. */
+  private openCodex(entry?: string): void {
+    if (this.run.talking || this.eventScene || this.mapView()?.showingVista) return;
+    this.lookCard.close();
+    const data = getContext(this).data;
+    const tab = entry ? codexBook(data).entries.find((e) => e.id === entry)?.tab : undefined;
+    this.scene.pause(SceneKey.Map);
+    this.scene.pause();
+    this.scene.launch(SceneKey.Places, { from: 'run', tab, entry });
+  }
+
   private toast(message: string, textColor: string): void {
     const { width } = SCREEN;
     const last = this.toasts[this.toasts.length - 1];
@@ -893,6 +990,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private refresh(): void {
+    this.checkLore();
     const { text, balance, world } = getContext(this).data;
     const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over } = this.run.state;
     this.info.setText(

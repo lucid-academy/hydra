@@ -7,6 +7,7 @@
     "unknown": "Not yet known",
     "newEntry": "New in the Codex",
     "moreKnown": "The Codex knows more",
+    "moreToLearn": "{n} more to learn.",
     "nothingMore": "That is all you know.",
     "close": "tap to close",
     "hint": "Right-click to look closer",

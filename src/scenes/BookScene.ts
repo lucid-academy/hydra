@@ -53,8 +53,8 @@ export class BookScene extends Phaser.Scene {
       this.scene.start(SceneKey.Title);
     };
     new Button(this, width / 2, BUTTONS_Y, words.backButton, { ...look, width: 120, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), fontSize: '11px' }, back);
-    // The Book of Places sits beside the lineages: pictures and codex pages every hydra has found.
-    new Button(this, width / 2 + 150, BUTTONS_Y, getContext(this).data.eventScenes.texts.bookButton, { ...look, width: 120, fontSize: '11px' }, () => this.scene.start(SceneKey.Places));
+    // The Codex sits beside the lineages: who is who, the lands and things, pictures and pages every hydra has found.
+    new Button(this, width / 2 + 150, BUTTONS_Y, getContext(this).data.codex.texts.button, { ...look, width: 120, fontSize: '11px' }, () => this.scene.start(SceneKey.Places, { from: 'book' }));
     onKeyDown(this, (event) => {
       if (event.key === 'ArrowLeft') this.turn(-1);
       if (event.key === 'ArrowRight') this.turn(1);
