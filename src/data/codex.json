@@ -50,6 +50,7 @@
     },
     "order": {
       "tab": "who",
+      "seal": "codex_seal_order",
       "name": "Men with Fire",
       "picture": "dialogue_grandMaster",
       "on": ["encounter", "flameShrine", "castle", "settlement"],
@@ -63,6 +64,7 @@
     },
     "discordant": {
       "tab": "who",
+      "seal": "codex_seal_discordant",
       "name": "Cultists",
       "picture": "map_cultists",
       "on": ["figure:map_cultists", "group:discordantMob", "event:discordantOutskirts", "event:scaleTailors", "event:discordantPreacher"],
@@ -76,6 +78,7 @@
     },
     "ninefold": {
       "tab": "who",
+      "seal": "codex_seal_ninefold",
       "name": "Kneeling Cultists",
       "picture": "dialogue_ninefold",
       "on": ["figure:map_cultists_ninefold", "event:ninefoldPilgrims", "event:overzealousCamp", "event:ninefoldGardener"],
@@ -89,6 +92,7 @@
     },
     "wakers": {
       "tab": "who",
+      "seal": "codex_seal_wakers",
       "name": "Cultists with Bells",
       "picture": "dialogue_waker",
       "on": ["figure:map_cultists_wakers", "event:deafBrother"],
@@ -100,6 +104,7 @@
     },
     "oneCoil": {
       "tab": "who",
+      "seal": "codex_seal_oneCoil",
       "name": "Cultists Who Glare",
       "picture": "dialogue_oneCoil",
       "on": ["figure:map_cultists_oneCoil", "group:oneCoilWardens", "group:oneCoilReliquary", "event:oneCoilCheckpoint", "event:oneCoilReliquary"],
@@ -113,6 +118,7 @@
     },
     "cinderkin": {
       "tab": "who",
+      "seal": "codex_seal_cinderkin",
       "name": "Things That Eat Warmth",
       "picture": "map_cinderkin_wanderer",
       "on": ["cinderkin", "figure:map_cinderkin", "group:cinderSwarmAngry", "group:cinderDroneAlone", "event:lonelyCinderkin"],
@@ -143,6 +149,7 @@
     },
     "hushed": {
       "tab": "who",
+      "seal": "codex_seal_hushed",
       "name": "The Builders Below",
       "on": [],
       "lines": [

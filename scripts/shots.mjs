@@ -376,6 +376,12 @@ const SHOTS = [
     await tapGame(page, { x: 104 + 3 * 108, y: 116 + 140 });
     await page.waitForTimeout(400);
   } },
+  { name: 'book-who', query: '?scene=places&book=who&all=1', viewport: DESKTOP, scene: 'places' },
+  // The Order's entry, with its seal under the portrait.
+  { name: 'book-who-order', query: '?scene=places&book=who&all=1', viewport: DESKTOP, scene: 'places', act: async (page) => {
+    await tapGame(page, { x: 366, y: 93 });
+    await page.waitForTimeout(400);
+  } },
   { name: 'book-codex-open', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places', act: async (page) => {
     const box = await page.locator('canvas').boundingBox();
     const s = box.width / 640;

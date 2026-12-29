@@ -660,6 +660,7 @@ function codexProblems(data: Partial<GameData>): string[] {
   const groups = data.enemies ? new Set(data.enemies.encounterGroups.map((g) => g.id)) : null;
   for (const [id, entry] of Object.entries(data.codex!.entries)) {
     if (entry.picture && data.manifest && !(entry.picture.split(':')[0]! in data.manifest.images)) problems.push(`${where(id)}.picture: no image "${entry.picture}" in src/assets/manifest.json`);
+    if (entry.seal && data.manifest && !(entry.seal in data.manifest.images)) problems.push(`${where(id)}.seal: no image "${entry.seal}" in src/assets/manifest.json`);
     entry.lines.forEach((line, i) => {
       if (line.event && events && !events.has(line.event)) problems.push(`${where(id)}.lines.${i}.event: no event "${line.event}" in events.json`);
       if (line.flag && flags && !flags.has(line.flag)) problems.push(`${where(id)}.lines.${i}.flag: no flag "${line.flag}" in flags.json`);
