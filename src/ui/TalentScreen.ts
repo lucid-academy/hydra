@@ -7,6 +7,7 @@
 // Serpent's coiled body behind the rows). The Flesh columns below
 // follow the necks in that picture. Without the art the backgrounds and nodes are painted in code (docs/ART_PROMPTS_UI.md).
 
+import { levelName, levelShortName } from './levelNames';
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
 import type { RunController } from '../scenes/RunController';
@@ -316,7 +317,7 @@ export class TalentScreen {
       g.fillStyle(reached ? 0x3a2f66 : 0x15112a, reached ? 0.55 : 0.5).fillRoundedRect(left, y - 24, right - left, 48, 8);
       g.lineStyle(1, reached ? 0x8a76c8 : 0x2e2650, 0.8).strokeRoundedRect(left, y - 24, right - left, 48, 8);
       const cost = data.talents.song.ringCosts[i] ?? 0;
-      this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y - 6, `-${i + 1}`, { fontFamily: FONT.title, fontSize: '15px', color: reached ? '#e3dbff' : '#8f86b0', ...EDGE.song }).setOrigin(0.5));
+      this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y - 6, levelShortName(data.depths, i + 1), { fontFamily: FONT.title, fontSize: '10px', color: reached ? '#e3dbff' : '#8f86b0', ...EDGE.song }).setOrigin(0.5));
       this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y + 11, fillText(words['ringCost']!, { cost }), { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#7d7499', ...EDGE.song }).setOrigin(0.5));
     });
 
@@ -527,7 +528,7 @@ export class TalentScreen {
       });
       y += 26;
     }
-    if (!check.can) line(this.whyNot(check.why, { level: check.level ?? 0 }), { fontFamily: FONT.text, fontSize: '9px', color: palette.dim });
+    if (!check.can) line(this.whyNot(check.why, { name: levelName(this.data.depths, check.level ?? 1) }), { fontFamily: FONT.text, fontSize: '9px', color: palette.dim });
   }
 
   private whyNot(why: string, values: Record<string, string | number>): string {

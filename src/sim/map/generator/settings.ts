@@ -139,6 +139,8 @@ export interface UndergroundGeneratorSettings {
    * before comes up with `seenRarePlaceChance` of its chance.
    */
   placesSeen: readonly string[];
+  /** Lay the rings out as a city from this plan instead of caves (the Hushed city, depths.json levels[].city). */
+  city?: CityPlan;
   seenRarePlaceChance: number;
   /** Run modifiers in play (ids from world.json runModifiers), and what the generator does with each. */
   modifiers: readonly string[];
@@ -147,4 +149,32 @@ export interface UndergroundGeneratorSettings {
     myceliumBloom: { extraFungalPatches: Range; fungalBiome: string };
     oldWorkings: { extraEncounters: number };
   };
+}
+
+/**
+ * A city's plan (depths.json levels[].city.versions, GAME_DESIGN.md §5.1). Places are measured from the rings' middle:
+ * ring 1 is the first ring (0: the middle itself), at the share of the way across it (0 inner wall, 1 outer wall).
+ * Angles in degrees, 0 pointing right, turning clockwise on screen. Widths and radii in hexes.
+ */
+export interface CityPlan {
+  id: string;
+  /** Turn the whole plan by a random angle every world. */
+  turnFreely: boolean;
+  /** Avenues straight out from the middle: how many, evenly round, the first at `offset` degrees. */
+  avenues: { count: number; offset: number; width: number };
+  /** Roads round the middle, one ring each. */
+  ringRoads: ReadonlyArray<{ ring: number; at: number; width: number }>;
+  /** Open squares. */
+  squares: ReadonlyArray<{ ring: number; at: number; angle: number; radius: number }>;
+  /**
+   * Lanes between the blocks, per ring from the first out (null: none): lines along hex axes (q, r or s), one every
+   * `spacing` hexes. Two axes make rhombus blocks, one axis long terraces.
+   */
+  lanes: { byRing: ReadonlyArray<ReadonlyArray<{ axis: 'q' | 'r' | 's'; spacing: number }> | null> };
+  /** Canals straight across the whole city through its middle (water), with a bridge every `bridgeEvery` hexes. */
+  canals: ReadonlyArray<{ angle: number; width: number; bridgeEvery: number }>;
+  /** Share of the lanes' hexes that fell in. */
+  rubbleShare: number;
+  /** Hexes in a blind alley (from, to). */
+  alleyLength: Range;
 }

@@ -4,6 +4,7 @@
 // Flame Shrines still burning, whether she is in mist, and the Exhale Mist button. When the hydra dies the map hands
 // over to the generation screen.
 
+import { levelName } from './levelNames';
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { color, getContext } from '../scenes/context';
@@ -23,6 +24,8 @@ import {
   canStormCastle,
   castlePanelOpen,
   canExhale,
+  canPlantSpores,
+  isWaiting,
   depthNow,
   lowestLevel,
   canMeditate,
@@ -67,11 +70,15 @@ import { PlacePanel } from './PlacePanel';
 import { eventArt } from './locationArt';
 import { playEventScene } from './eventScene';
 import { meetEvent } from './placesStore';
+import { LookCard } from './LookCard';
+import { codexBook } from './codexEntries';
+import { loreFacts, noteInspected, rememberFlags } from './loreStore';
+import { entriesFor, knownLines, knownName, newlyLearned, type LoreFacts } from '../sim/codex';
 import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
-import { liveObsessions, verseReady } from '../sim/turn';
+import { SONG_DEATH, liveObsessions, verseReady } from '../sim/turn';
 import { exposeIllustratedEvent, exposePlacePanel } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
@@ -158,6 +165,12 @@ export class HudScene extends Phaser.Scene {
   private eventScene: (() => void) | null = null;
   private eventScenesShown = new Set<string>();
   private menu!: GameMenu;
+  /** A closer look at a hex (right click, or a finger held): the Codex's card. */
+  private lookCard!: LookCard;
+  /** What the Codex knew at the last check, to tell the player when an event or a flag taught it more. */
+  private loreKnown: LoreFacts | null = null;
+  /** The entry on the card of the last closer look. */
+  private lookedAt: string | null = null;
   private conditionsText!: Phaser.GameObjects.Text;
   private resourceTexts!: Record<'muck' | 'moisture' | 'bones', Phaser.GameObjects.Text>;
   /** Messages on screen now, top to bottom, so new ones go below. */
@@ -211,7 +224,7 @@ export class HudScene extends Phaser.Scene {
       EXHALE_Y,
       words.exhaleMist,
       { width: 104, height: 24, brass: 'primary', fill: 0x101b1c, border: 0xa6804c, textColor: '#f6e6bd', fontSize: '10px' },
-      () => this.run.exhaleMist(),
+      () => (this.run.state.hydra.layer === 'surface' ? this.run.exhaleMist() : this.run.plantSpores()),
     );
     this.surfaceText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
@@ -222,6 +235,11 @@ export class HudScene extends Phaser.Scene {
       if (this.talents.visible) {
         if (event.key === 'Escape' || event.key === 't' || event.key === 'T') this.talents.close();
         return;
+      }
+      // The card of a closer look closes on any key.
+      if (this.lookCard.visible) {
+        this.lookCard.close();
+        if (event.key === 'Escape') return;
       }
       // A head's page takes the keys while it is open: Esc closes it.
       if (this.headPage.visible) {
@@ -239,11 +257,13 @@ export class HudScene extends Phaser.Scene {
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
       if ((event.key === 't' || event.key === 'T') && !this.placePanel.visible) this.openTalents();
+      if (event.key === 'k' || event.key === 'K') this.openCodex();
       if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
       if (event.key === '-' || event.key === '_') this.mapView()?.zoomStep(-1);
       if ((event.key === 'm' || event.key === 'M') && this.run.state.hydra.layer === 'surface' && !this.placePanel.visible) this.run.exhaleMist();
+      if ((event.key === 'p' || event.key === 'P') && this.run.state.hydra.layer === 'underground' && !this.placePanel.visible) this.run.plantSpores();
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
     // The song in the heads, the prophecy and the relics (GAME_DESIGN.md §10.1, §10.2), below the top bar at the left.
@@ -288,8 +308,9 @@ export class HudScene extends Phaser.Scene {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
       inBattle: false,
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
+      codex: { label: getContext(this).data.codex.texts.button, open: () => this.openCodex() },
       levels: getContext(this).data.balance.testTools.levelJumpInMenu
-        ? { count: lowestLevel(this.run.rules), now: () => depthNow(this.run.state), jump: (level) => this.run.jumpToLevel(level) }
+        ? { count: lowestLevel(this.run.rules), now: () => (this.run.state.hydra.layer === 'surface' ? 0 : depthNow(this.run.state)), jump: (level) => this.run.jumpToLevel(level) }
         : undefined,
       onQuit: () => {
         this.scene.stop(SceneKey.Dialogue);
@@ -304,6 +325,12 @@ export class HudScene extends Phaser.Scene {
       .text(0, 0, '', { fontFamily: FONT.text, fontSize: '9px', color: '#efe0c2', backgroundColor: '#05090add', padding: { x: 4, y: 2 } })
       .setVisible(false);
 
+    this.lookCard = new LookCard(this, MENU_DEPTH - 1, () => this.openCodex(this.lookedAt ?? undefined));
+    // Until any hydra has looked closer at anything, say how.
+    if (loreFacts().inspected.size === 0) {
+      const words = getContext(this).data.codex.texts;
+      this.time.delayedCall(2500, () => this.toast(this.sys.game.device.input.touch && !this.sys.game.device.os.desktop ? words.hintTouch : words.hint, '#9fe8d8'));
+    }
     this.actionBar = new ActionBar(this, text.actions, (id, state) => this.pressAction(id, state));
     this.headPage = new HeadPage(this, getContext(this).data, MENU_DEPTH - 2);
     this.talents = new TalentScreen(this, getContext(this).data, this.run, MENU_DEPTH - 3);
@@ -317,7 +344,7 @@ export class HudScene extends Phaser.Scene {
     this.headCluster = new HeadCluster(this, getContext(this).data, headsCentre, (classId) => {
       if (this.menu.visible || this.run.talking) return;
       playCue(this, 'ui', 'head');
-      this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars);
+      this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars, liveObsessions(this.run.state.hydra));
     });
 
     const onChanged = (): void => this.refresh();
@@ -327,7 +354,10 @@ export class HudScene extends Phaser.Scene {
     mapEvents.on('journey', onChanged);
     const reportBreach = (message: string): void => this.toast(message, palette.order.orange);
     mapEvents.on('cinderBreakthrough', reportBreach);
+    const onLook = (keys: string[]): void => this.lookCloser(keys);
+    mapEvents.on('lookCloser', onLook);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      mapEvents.off('lookCloser', onLook);
       mapEvents.off('zoomed', onZoomed);
       mapEvents.off('journey', onChanged);
       mapEvents.off('cinderBreakthrough', reportBreach);
@@ -578,7 +608,13 @@ export class HudScene extends Phaser.Scene {
           this.toast(madness.texts['calmed']!, SONG_COLOR);
           break;
         case 'frayingFull':
-          this.toast(madness.texts['full']!, '#d06cff');
+          this.toast(fill(madness.texts['full']!, { name: madness.lost.name, does: madness.lost.does, turns: event.turnsLeft ?? '∞' }), '#d06cff');
+          break;
+        case 'songPulls':
+          this.toast(event.turnsLeft <= 1 ? madness.texts['lastTurn']! : fill(madness.texts['pulls']!, { turns: event.turnsLeft }), '#d06cff');
+          break;
+        case 'songLoosened':
+          this.toast(madness.texts['loosened']!, SONG_COLOR);
           break;
         case 'relicFound': {
           const r = relics.relics[event.relicId];
@@ -595,6 +631,9 @@ export class HudScene extends Phaser.Scene {
         }
         case 'prophecyFulfilled':
           this.toast(fill(prophecies.texts['fulfilled']!, { mutation: mutationName(getContext(this).data, event.mutationId) }), '#f3d58e');
+          break;
+        case 'hydraDied':
+          if (this.run.state.deathCause?.groupId === SONG_DEATH) this.toast(madness.texts['followed']!, '#d06cff');
           break;
         case 'mutationGained': {
           const data = getContext(this).data;
@@ -630,9 +669,8 @@ export class HudScene extends Phaser.Scene {
       case 'climbed':
         if (event.level !== undefined) {
           const { depths } = getContext(this).data;
-          const level = depths.levels.find((l) => l.level === event.level);
           const said = event.down ? depths.texts.wentDown : depths.texts.wentUp;
-          this.toast(fill(said, { level: event.level, name: level?.name ?? '' }), palette.underground.bioluminescence);
+          this.toast(fill(said, { name: levelName(depths, event.level) }), palette.underground.bioluminescence);
           break;
         }
         this.toast(event.layer === 'surface' ? words.climbedUp : words.wentDown, event.layer === 'surface' ? '#e8e0c0' : palette.underground.bioluminescence);
@@ -665,6 +703,27 @@ export class HudScene extends Phaser.Scene {
         break;
       case 'shrineRelit':
         this.toast(words.shrineRelit, palette.order.orange);
+        break;
+      case 'sourceWoken':
+        this.toast(words.sourceWoken, mist);
+        break;
+      case 'sourceDried':
+        this.toast(words.sourceDried, palette.order.orange);
+        break;
+      case 'bellowsSent':
+        this.toast(words.bellowsSent, palette.order.gold);
+        break;
+      case 'becameBog':
+        this.toast(words.becameBog, mist);
+        break;
+      case 'sporesPlanted':
+        this.toast(`${words.sporesPlanted} ${fill(words.sporesGrowing, { n: event.turns })}`, palette.underground.bioluminescence);
+        break;
+      case 'sporesFailed':
+        this.toast(words.sporesNothingAbove, '#d8d0c0');
+        break;
+      case 'chimneyGrown':
+        this.toast(words.chimneyGrown, palette.underground.bioluminescence);
         break;
       case 'castleReached': {
         // At the walls its panel says it all; from afar, a word on it.
@@ -754,6 +813,77 @@ export class HudScene extends Phaser.Scene {
       .filter((kind) => (loot[kind] ?? 0) > 0)
       .map((kind) => `+${loot[kind]} ${names[kind]}`)
       .join(', ');
+  }
+
+  // ------------------------------------------------------------ the Codex
+
+  /** Flags known now: the world's, and the running life's story. */
+  private flagsNow(): string[] {
+    return [...lineages(this).profile.knowledge.flags, ...this.run.state.story.flags];
+  }
+
+  /** After a change: keeps flags that teach the Codex, and says when an event or a flag taught it something. */
+  private checkLore(): void {
+    const book = codexBook(getContext(this).data);
+    rememberFlags(this.run.state.story.flags, book.flags);
+    const now = loreFacts(this.flagsNow());
+    const before = this.loreKnown;
+    this.loreKnown = now;
+    if (!before) return;
+    const learned = newlyLearned(book.entries, before, now);
+    if (learned.length === 0) return;
+    const words = getContext(this).data.codex.texts;
+    this.toast(words.learnedToast.replace('{name}', learned.map((e) => knownName(e, now)).join(', ')), '#9fe8d8');
+  }
+
+  /** A closer look at what a hex holds (MapScene lookCloser): note it in the Codex and show its card. */
+  private lookCloser(keys: string[]): void {
+    if (this.menu.visible || this.talents.visible || this.headPage.visible || this.eventScene || this.run.talking) return;
+    const data = getContext(this).data;
+    const book = codexBook(data);
+    const found = entriesFor(keys, book.byKey);
+    const main = found[0];
+    if (!main) return;
+    const { state } = this.run;
+    const level = state.hydra.layer === 'surface' ? 0 : depthNow(state);
+    const before = loreFacts(this.flagsNow());
+    const fresh = noteInspected(found.map((e) => e.id), level);
+    const after = loreFacts(this.flagsNow());
+    this.loreKnown = after;
+    const words = data.codex.texts;
+    const lines = knownLines(main, after).map((l) => l.text);
+    const more = main.lines.length - lines.length;
+    // A head says something the first time any hydra looks at it.
+    const heads = state.hydra.heads;
+    let chorus: { head: string; line: string } | null = null;
+    if (fresh.includes(main.id) && main.chorus.length > 0 && heads.length > 0) {
+      const pick = [...main.id].reduce((sum, c) => sum + c.charCodeAt(0), state.turn);
+      chorus = { head: heads[pick % heads.length]!.name, line: main.chorus[pick % main.chorus.length]! };
+    }
+    const others = found.slice(1).filter((e) => knownLines(e, after).length > 0 && !e.id.startsWith('biome.') && e.id !== 'hydra');
+    this.lookedAt = main.id;
+    this.lookCard.show({
+      name: knownName(main, after),
+      picture: main.picture && this.textures.exists(main.picture.split(':')[0]!) ? main.picture : null,
+      lines,
+      news: newlyLearned([main], before, after).length > 0 ? words.newEntry : null,
+      also: others.length > 0 ? others.map((e) => knownName(e, after)).join(' · ') : null,
+      chorus,
+      more: more > 0 ? words.moreToLearn.replace('{n}', String(more)) : null,
+      codexLabel: words.button,
+      closeHint: words.close,
+    });
+  }
+
+  /** The Codex over the paused map; Back (or Esc, or K) comes back to it. */
+  private openCodex(entry?: string): void {
+    if (this.run.talking || this.eventScene || this.mapView()?.showingVista) return;
+    this.lookCard.close();
+    const data = getContext(this).data;
+    const tab = entry ? codexBook(data).entries.find((e) => e.id === entry)?.tab : undefined;
+    this.scene.pause(SceneKey.Map);
+    this.scene.pause();
+    this.scene.launch(SceneKey.Places, { from: 'run', tab, entry });
   }
 
   private toast(message: string, textColor: string): void {
@@ -901,6 +1031,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private refresh(): void {
+    this.checkLore();
     const { text, balance, world } = getContext(this).data;
     const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over } = this.run.state;
     this.info.setText(
@@ -936,7 +1067,7 @@ export class HudScene extends Phaser.Scene {
     this.endTurnReady = pendingBattle === null && pendingShrine === null && (pendingPlace === null || restingPanel) && this.run.state.pendingEvent === null && !this.run.talking && !over;
     this.actionBar.show(this.actionStates());
     this.songBar.show(this.run.state);
-    const obsessed = liveObsessions(hydra).flatMap((o) => hydra.heads.filter((h) => h.id === o.headId).map((h) => h.classId));
+    const obsessed = liveObsessions(hydra).flatMap((o) => hydra.heads.filter((h) => h.id === o.headId).map((h) => ({ classId: h.classId, obsession: o.id })));
     this.headCluster.show(hydra.heads, obsessed);
     this.refreshSurface();
     this.refreshLand();
@@ -963,26 +1094,40 @@ export class HudScene extends Phaser.Scene {
     const within = hiddenUnlessWithin(state, rules);
     const hidden = Number.isFinite(within) ? (within <= 1 ? text.hud.hiddenNextTo : fillText(text.hud.hiddenWithin, { n: within })) : null;
     // Below level -1 the line starts with the level (GAME_DESIGN.md §5.1).
-    const level = state.hydra.layer === 'deep' ? fillText(getContext(this).data.depths.texts.levelLabel, { level: state.depths.level }) : null;
+    const { depths } = getContext(this).data;
+    const level = state.hydra.layer === 'deep' ? fillText(depths.texts.levelLabel, { name: levelName(depths, state.depths.level) }) : null;
     this.landText.setText([level, biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
     this.landText.setColor(hidden ? palette.underground.bioluminescence : '#e8e0c0');
   }
 
-  /** On the surface: Exhale Mist and its cost, and the line on day or night, the flames and the mist. */
+  /**
+   * On the surface: Exhale Mist and its cost, and the line on day or night, the flames and the mist. On level -1 the
+   * same button plants spores for a fungal chimney up to the surface.
+   */
   private refreshSurface(): void {
     const { state, rules } = this.run;
     const up = state.hydra.layer === 'surface';
-    this.exhaleButton.setVisible(up);
-    this.surfaceText.setVisible(up);
-    if (!up) return;
     const { texts } = getContext(this).data.surface;
     const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
+    const below = state.hydra.layer === 'underground';
+    this.exhaleButton.setVisible(up || below);
+    this.surfaceText.setVisible(up);
+    if (below) {
+      const spores = canPlantSpores(state, rules, isWaiting(state));
+      this.exhaleButton.setLabel(`${texts.plantSpores} (${rules.surface.chimneys.moisture})`);
+      this.exhaleButton.setEnabled(spores.can && !this.run.talking);
+      return;
+    }
+    if (!up) return;
     const check = canExhale(state, rules);
     this.exhaleButton.setLabel(`${texts.exhaleMist} (${rules.surface.mist.exhale.moisture})`);
     this.exhaleButton.setEnabled(check.can && !this.run.talking && state.pendingPlace === null);
     const { dayTurns, nightTurns } = rules.surface.dayNight;
     const day = Math.floor((state.turn - 1) / (dayTurns + nightTurns)) + 1;
-    const time = isNight(state.turn, rules) ? texts.night : `${texts.day} ${day}${state.surface.windy ? `, ${texts.windy}` : ''}`;
+    // A windy day says where the wind blows from (it drifts the mist the other way, GAME_DESIGN.md §5.6).
+    const direction = state.surface.windDirection ?? null;
+    const wind = state.surface.windy ? `, ${direction === null ? texts.windy : fill(texts.windFrom, { dir: texts.windDirections[direction] ?? '' })}` : '';
+    const time = isNight(state.turn, rules) ? texts.night : `${texts.day} ${day}${wind}`;
     const cover = hasMist(state, state.hydra.position) ? texts.inMist : texts.exposedNow;
     this.surfaceText.setText(`${time}  ·  ${fill(texts.shrinesBurning, { n: shrinesBurning(state) })}  ·  ${cover}`);
     this.surfaceText.setColor(hasMist(state, state.hydra.position) ? '#e8e0c0' : getContext(this).data.palette.order.orange);
@@ -1005,11 +1150,13 @@ export class HudScene extends Phaser.Scene {
   private passageView(): PlacePanelView {
     const { text, surface } = getContext(this).data;
     const { state, rules } = this.run;
-    const passage = surface.places['passage'];
+    // A bog or a fungal chimney is a Passage nobody dug (GAME_DESIGN.md §5.6).
+    const here = tileHere(state, state.hydra.position)?.object;
+    const passage = surface.places[here?.kind === 'passage' && here.made ? here.made : 'passage'] ?? surface.places['passage'];
     const check = canUsePassage(state, rules);
     const up = state.hydra.layer === 'underground';
     return {
-      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: up ? 'map_passage' : 'map_passage_down' },
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: here?.kind === 'passage' && here.made ? (here.made === 'bog' ? 'map_bog' : 'map_fungal_chimney') : up ? 'map_passage' : 'map_passage_down' },
       kind: up ? surface.texts.wayUp : surface.texts.wayDown,
       name: passage?.name ?? '',
       text: passage?.text ?? '',

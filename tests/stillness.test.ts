@@ -96,4 +96,17 @@ describe('the test jump between depth levels', () => {
     expect(state.hydra.layer).toBe('underground');
     expect(hexEquals(state.hydra.position, state.map.lair)).toBe(true);
   });
+
+  it('level 0 is the surface: she comes up on the first Passage, and can go back down', () => {
+    const state = createRun(11, rules);
+    jumpToLevelForTest(state, 3, rules);
+    const up = jumpToLevelForTest(state, 0, rules);
+    expect(up).toEqual([expect.objectContaining({ type: 'climbed', layer: 'surface', level: 0 })]);
+    expect(state.hydra.layer).toBe('surface');
+    expect(hexEquals(state.hydra.position, state.surface.map.passages[0]!)).toBe(true);
+    expect(state.surface.nextPatrolTurn).not.toBeNull();
+    jumpToLevelForTest(state, 2, rules);
+    expect(state.hydra.layer).toBe('deep');
+    expect(depthNow(state)).toBe(2);
+  });
 });

@@ -4,7 +4,7 @@
 
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
-import { carriedTotal, frayingNow, setsComplete } from '../sim/turn';
+import { carriedTotal, frayingNow, setsComplete, songTurnsLeft } from '../sim/turn';
 import type { RunRules, RunState } from '../sim/turn';
 import { FONT } from './fonts';
 import { alertTrack } from './metalwork';
@@ -22,6 +22,8 @@ export class SongBar {
   private readonly value: Phaser.GameObjects.Text;
   private readonly prophecy: Phaser.GameObjects.Text;
   private readonly relics: Phaser.GameObjects.Text;
+  /** The bar is full: what happens at the end of the turn. */
+  private readonly full: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
   private hintText = '';
 
@@ -49,9 +51,11 @@ export class SongBar {
     zone.on('pointerover', () => this.hint.setText(this.hintText).setVisible(true));
     zone.on('pointerout', () => this.hint.setVisible(false));
     zone.on('pointerup', () => this.hint.setText(this.hintText).setVisible(!this.hint.visible));
-    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 400 } };
+    // Narrow enough to stay clear of the messages in the middle of the top (the Serpent's prophecy at the start of a life).
+    const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 150 } };
     this.prophecy = scene.add.text(left, top + 13, '', { ...band, color: WORDS });
     this.relics = scene.add.text(left, top + 26, '', { ...band, color: '#e0c890' });
+    this.full = scene.add.text(left, top + 13, '', { ...band, color: '#ff9ad8', fontStyle: 'bold' }).setVisible(false);
   }
 
   show(state: RunState): void {
@@ -64,11 +68,17 @@ export class SongBar {
     const next = thresholds.find((t) => t > n);
     this.hintText = fillText(next !== undefined ? madness.texts['barHint']! : madness.texts['barHintNoNext']!, { n: Math.floor(n), max, next: next ?? max });
 
+    // Full: say plainly what the end of the turn brings, above everything else here.
+    const left = songTurnsLeft(state, this.rules);
+    const lostWords = { name: madness.lost.name, does: madness.lost.does, turns: left ?? '∞' };
+    this.full.setText(fillText(left === 1 ? madness.texts['fullHintLast']! : madness.texts['fullHint']!, lostWords)).setVisible(n >= max);
+    const shift = n >= max ? this.full.height + 1 : 0;
     const p = state.prophecy;
     const words = p ? prophecies.prophecies[p.id]?.words : undefined;
     this.prophecy
       .setText(words ? `${prophecies.texts['label']}: “${words}”${p!.fulfilled ? ` (${prophecies.texts['done']})` : ''}` : '')
       .setColor(p?.fulfilled ? DONE : WORDS)
+      .setY(this.top + 13 + shift)
       .setVisible(words !== undefined);
 
     const carried = state.hydra.relics ?? [];
@@ -78,7 +88,7 @@ export class SongBar {
     ];
     this.relics
       .setText(names.length > 0 ? `${relics.texts['label']} ${carried.length}/${relics.carryAtOnce}: ${names.join(' · ')}` : '')
-      .setY(this.prophecy.visible ? this.prophecy.y + this.prophecy.height + 1 : this.prophecy.y)
+      .setY(this.prophecy.visible ? this.prophecy.y + this.prophecy.height + 1 : this.top + 13 + shift)
       .setVisible(names.length > 0);
   }
 

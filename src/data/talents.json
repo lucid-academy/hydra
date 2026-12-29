@@ -110,7 +110,7 @@
     "needsLowerVerse": "Learn the verse below it first",
     "notInLair": "Only in the lair",
     "cantAfford": "Not enough",
-    "deeper": "Meditate at a resonant place on level -{level} or deeper",
+    "deeper": "Meditate at a resonant place in {name} or deeper",
     "resonance": "Resonance {n}",
     "fraying": "Fraying {n}",
     "bones": "Bones {n}",

@@ -70,6 +70,7 @@ export function ruleFor(key: string): ImportRule {
     return { fit: 'sprite', grey: false, parts: [{ key, align: 'bottom' }, { key: `${key}_jaw`, align: 'top-right' }] };
   }
   const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
+    || /^map_(mist_source_.+|bog|fungal_chimney|spore_bed|bellows)$/.test(key)
     || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };
 }
@@ -136,7 +137,7 @@ export function importArt(
     // The thin trails of mist above the event markers have the backing
     // colour mixed into them. Despill before shrinking, retaining the
     // red of the hot vent and the violet caps of the fairy ring.
-    if (key.startsWith('map_event_')) {
+    if (key.startsWith('map_event_') || key === 'map_mist_source_oldWell' || key === 'map_fungal_chimney') {
       const { data } = cutout;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i + 3]) continue;

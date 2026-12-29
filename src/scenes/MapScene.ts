@@ -38,6 +38,7 @@ import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
 import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit, softPatchesKey } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
+import { planCityBuildings } from './cityBuildings';
 import { planScenery, planSurfaceScenery } from './sceneryPlan';
 import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
@@ -47,6 +48,8 @@ import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
 import { SceneKey } from './sceneKeys';
 import { MapInterest } from './mapInterest';
+import { subjectKeys } from '../sim/codex';
+import { wormAt } from '../sim/turn/worms';
 import { HD_DENSITY, pageScale, pinnedToScreen, useDensity, viewScale } from './view';
 import { FONT } from '../ui/fonts';
 import { playCue, setAmbience, soundBoard } from '../audio/SoundBoard';
@@ -57,6 +60,8 @@ const LAYOUT: HexLayout = { columnWidth: MAP_COLUMN_WIDTH, rowHeight: MAP_ROW_HE
 const WORLD_MARGIN = 60;
 /** Pointer must move this far (in screen units) before a press counts as a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
+/** A finger held this long without moving looks closer at what is under it (the Codex), as a right click does. */
+const LOOK_CLOSER_MS = 450;
 /**
  * The walk is one smooth curve through the hexes, not a line from hex to hex: it speeds up over the first steps' time
  * and slows down over the last ones (how fast and how heavy: src/data/hydraWalk.json). While it walks, the camera
@@ -86,6 +91,9 @@ const FAR_VIEW_LEEWAY = 1.25;
 let playerZoom: number | null = null;
 /** Hexes seen before but out of sight now are drawn this much darker. */
 const REMEMBERED_TINT = 0x808080;
+/** A grand building of the city not yet reached: a dark outline against the dark (GAME_DESIGN.md §5.1). */
+const FAR_TINT = 0x1c2a2e;
+const FAR_ALPHA = 0.85;
 /** A shrine that has given its blessing, remains already searched. */
 const SPENT_TINT = 0x5a5a5a;
 /** Size of a curio's picture on the map unless curios.json says (like a story prop among the scenery). */
@@ -306,6 +314,8 @@ interface HexView {
   clump?: Phaser.GameObjects.Image;
   /** An encounter out of sight that the mycelium tells about. */
   whispered: boolean;
+  /** A grand building of the Hushed city, seen from afar as a dark outline before she has been there. */
+  far?: Phaser.GameObjects.Image;
 }
 
 export class MapScene extends Phaser.Scene {
@@ -541,7 +551,7 @@ export class MapScene extends Phaser.Scene {
     const { data } = getContext(this);
     const kits = new Map<string, SceneryKit>();
     const kitOf = (biome: string): SceneryKit => {
-      if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome));
+      if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome, this.onSurface ? 1 : depthNow(this.run.state)));
       return kits.get(biome)!;
     };
     const map = this.level.map;
@@ -594,6 +604,26 @@ export class MapScene extends Phaser.Scene {
       }
       this.views.set(hexKey(tile.hex), view);
       this.syncObject(view);
+    }
+    if (!this.onSurface) this.drawCityBuildings();
+  }
+
+  /** On a city level (depths.json levels[].city), a building on each block between the streets (cityBuildings.ts). */
+  private drawCityBuildings(): void {
+    const { data } = getContext(this);
+    const city = data.depths.levels.find((l) => l.level === depthNow(this.run.state))?.city;
+    if (!city || this.layer !== 'deep') return;
+    const classes = city.buildings.map((b) => ({ ...b, images: b.images.filter((key) => hasPicture(this, data, key)) }));
+    const widthOf = (key: string) => (data.manifest.images[key] as { width?: number } | undefined)?.width ?? 64;
+    const buildings = planCityBuildings(this.level.map.tiles, this.run.state.seed, { classes }, (h) => hexToPixel(LAYOUT, h), widthOf);
+    for (const b of buildings) {
+      const view = this.views.get(hexKey(b.hex));
+      if (!view) continue;
+      const { x, y } = hexToPixel(LAYOUT, b.hex);
+      const feet = y + MAP_FEET_BELOW_HEX_CENTER;
+      const image = this.add.image(x + b.dx, feet, b.image).setOrigin(0.5, 1).setScale(b.scale).setFlipX(b.flip).setDepth(this.standingDepth(feet));
+      if (b.far) view.far = image;
+      else view.props.push(image);
     }
   }
 
@@ -855,8 +885,15 @@ export class MapScene extends Phaser.Scene {
         return hasPicture(this, getContext(this).data, sheet) ? `${sheet}:${curio.picture - 1}` : 'map_event';
       }
       case 'passage':
+        // A bog or a fungal chimney the hydra made (GAME_DESIGN.md §5.6) looks the same from both sides.
+        if (object.made === 'bog') return 'map_bog';
+        if (object.made === 'chimney') return 'map_fungal_chimney';
         // Up here a Passage is a crack in the ground; below, a shaft of light from one.
         return this.onSurface ? 'map_passage_down' : 'map_passage';
+      case 'mistSource':
+        return `map_mist_source_${object.sourceId}`;
+      case 'sporeBed':
+        return 'map_spore_bed';
       case 'castle':
         return this.run.state.surface.castle.opened ? 'map_castle_open' : 'map_castle';
       case 'stairs':
@@ -879,7 +916,7 @@ export class MapScene extends Phaser.Scene {
     const object = view.tile.object;
     const key = this.objectKey(object);
     // A shrine lit again may have a guard of another tier.
-    const drawn = object?.kind === 'flameShrine' && object.burning ? `${key}#${object.tier}` : key;
+    const drawn = object?.kind === 'flameShrine' && object.burning ? `${key}#${object.tier}` : object?.kind === 'mistSource' && object.awake ? `${key}#awake` : key;
     if (drawn === view.objectKey) return;
     view.object?.destroy();
     for (const shadow of view.objectShadows.splice(0)) shadow.destroy();
@@ -950,6 +987,9 @@ export class MapScene extends Phaser.Scene {
       view.objectShadows.push(this.contactShadow(guard.x, guard.y, guard.width * mapObjectScale(guard.texture.key, 1)));
     }
     if (object.kind === 'castle') light(palette.order.fire, 0.8, 0.55, 46);
+    // An asleep mist source glows faintly, so it reads as something to wake; an awake one is lost in its own mist.
+    if (object.kind === 'mistSource' && !object.awake) light(palette.mist, 0.55, 0.4, 6);
+    if (object.kind === 'sporeBed' || (object.kind === 'passage' && object.made === 'chimney')) light(palette.underground.bioluminescence, 0.6, 0.4, 10);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
     this.growObject(view);
   }
@@ -1000,6 +1040,8 @@ export class MapScene extends Phaser.Scene {
       view.groundKey = this.groundKey(view.tile);
       this.syncObject(view);
       for (const image of view.props) image.setVisible(known).setTint(tint);
+      // Seen from afar: an outline until she has seen it, then the building itself.
+      view.far?.setVisible(true).setTint(known ? tint : FAR_TINT).setAlpha(known ? 1 : FAR_ALPHA);
       for (const shadow of view.shadows) shadow.setVisible(known);
       for (const glow of view.propGlows) glow.image.setVisible(known && lightProps).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
 
@@ -1531,6 +1573,11 @@ export class MapScene extends Phaser.Scene {
 
   /** Walks (or floats, carried by a current) the hydra along the path it took, then shows the new state. */
   private animate(events: RunEvent[]): void {
+    // She died on the map (she followed the song, GAME_DESIGN.md §10.1): the screen fades to the Book of Lineages.
+    if (events.some((e) => e.type === 'hydraDied') && this.run.state.over) {
+      this.toGeneration();
+      return;
+    }
     if (events.some((e) => e.type === 'climbed')) {
       this.changeLayer();
       return;
@@ -1688,6 +1735,22 @@ export class MapScene extends Phaser.Scene {
     this.path.clear();
     this.journeyDots.clear();
     this.journeyTurns.setVisible(false);
+  }
+
+  /** She died here on the map: a slow violet fade, then her heiress (the Book of Lineages first). */
+  private toGeneration(): void {
+    this.leaving = true;
+    this.animating = true;
+    this.run.animating = true;
+    this.time.delayedCall(1400, () => {
+      this.cameras.main.fadeOut(1800, 30, 8, 40);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.run.animating = false;
+        this.scene.stop(SceneKey.Hud);
+        this.scene.stop(SceneKey.Dialogue);
+        this.scene.start(SceneKey.Generation);
+      });
+    });
   }
 
   /** Up or down a Passage: the screen fades, and the scene starts again on the other map. */
@@ -2010,10 +2073,26 @@ export class MapScene extends Phaser.Scene {
     onKeyDown(this, (event) => {
       if (this.showingVista && !event.repeat && [' ', 'Enter', 'Escape'].includes(event.key)) this.endBiomeName?.();
     });
+    // The right button looks closer at a hex (the Codex), so the browser's own menu stays shut.
+    this.input.mouse?.disableContextMenu();
     zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (pointer.rightButtonDown()) {
+        this.press = null;
+        if (!this.showingVista && !this.storyWaits()) this.lookCloser(pointer);
+        return;
+      }
       // A second finger coming down starts a pinch, never a tap.
       const twoFingers = Boolean(this.input.pointer1?.isDown && this.input.pointer2?.isDown);
-      this.press = { x: pointer.x, y: pointer.y, dragging: twoFingers };
+      const press = { x: pointer.x, y: pointer.y, dragging: twoFingers };
+      this.press = press;
+      // A finger held still looks closer instead of tapping.
+      if (pointer.wasTouch) {
+        this.time.delayedCall(LOOK_CLOSER_MS, () => {
+          if (this.press !== press || press.dragging || !pointer.isDown || this.showingVista || this.storyWaits()) return;
+          this.press = null;
+          this.lookCloser(pointer);
+        });
+      }
     });
 
     // Two fingers pinch the map in and out; the mouse wheel does the same.
@@ -2080,6 +2159,38 @@ export class MapScene extends Phaser.Scene {
       else this.planJourney(aimed);
     });
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.path.clear());
+  }
+
+  /**
+   * A closer look at what stands on the hex under the pointer (the Codex, GAME_DESIGN.md §12): the HUD hears which
+   * things it holds (sim/codex.ts subjectKeys), shows its card and notes the look. Only hexes the hydra knows; an
+   * object counts while it is drawn there. A tall object stands on the hex just in front, as in pointedHex.
+   */
+  private lookCloser(pointer: Phaser.Input.Pointer): void {
+    const map = this.shown;
+    const visibility = this.known;
+    const { state } = this.run;
+    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const tapped = pixelToHex(LAYOUT, world.x, world.y);
+    const keysOf = (h: Hex): string[] | null => {
+      const key = hexKey(h);
+      const tile = map.tiles.get(key);
+      if (!tile || !visibility.has(key)) return null;
+      const view = this.views.get(key);
+      const drawn = Boolean(view?.object?.visible) || (tile.object?.kind === 'encounter' && visibility.get(key) === 'visible');
+      const eventId = tile.object?.kind === 'event' ? tile.object.eventId : null;
+      const figure = eventId ? this.run.rules.story.events.find((e) => e.id === eventId)?.mapFigure : null;
+      const shownTile = drawn ? tile : { ...tile, object: null };
+      return subjectKeys(shownTile, {
+        hydra: this.layer === state.hydra.layer && hexEquals(h, state.hydra.position),
+        cinderkin: this.layer === 'deep' && visibility.get(key) === 'visible' && Boolean(wormAt(state, h)),
+        figure: figure ?? null,
+      });
+    };
+    const candidates = [tapped, hex(tapped.q, tapped.r + 1), hex(tapped.q - 1, tapped.r + 1)];
+    const rich = candidates.map(keysOf).find((keys) => keys && keys.length > 1);
+    const keys = rich ?? keysOf(tapped);
+    if (keys) this.events.emit('lookCloser', keys);
   }
 
   /** The travel plan changes; the HUD hears it (its Go on button). */

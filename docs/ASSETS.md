@@ -470,6 +470,15 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 | map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
 | map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
 | map_relight | 26×30 | Torchbearers going to light a shrine again (§5.7): two lay brothers, a lit torch, a ladder. They walk the map like a patrol. |
+| map_bellows | 30×34 | Bellows Brothers (§5.6): two lay brothers of the Order, one with a little windmill wheel on a tall pole, one with a big leather bellows. They walk the map like a patrol, to dry a mist source. Bottom middle. |
+| map_mist_source_oxbowPond | 30×22 | Mist source (§5.6): a small crescent pond left by the river, reeds at both tips. Lies flat, bottom middle. Asleep it gets a faint mist-coloured glow from the game; awake it stands in its own mist. |
+| map_mist_source_millDam | 30×20 | Mist source: a small plank-and-clay dam across a stream, water higher behind it. Lies flat, bottom middle. |
+| map_mist_source_oldWell | 24×28 | Mist source: an old stone well with a little roof, no bucket. Stands, bottom middle. |
+| map_mist_source_sunkenMeadow | 30×20 | Mist source: a wet hollow in a meadow, puddles, a straight drainage ditch. Lies flat, bottom middle. |
+| map_mist_source_woodlandSpring | 32×40 | Mist source: an old alder with a spring between its roots and a blank sign nailed to the trunk. Stands, bottom middle. |
+| map_bog | 32×24 | A bog (§5.6): a source held long enough, now a way down and up. Murky water, reeds, thick mist. Lies flat, bottom middle; the same picture on the surface and underground. |
+| map_fungal_chimney | 24×40 | A fungal chimney (§5.6): a huge hollow pale mushroom stalk grown up from level -1, glowing rim. Stands, bottom middle; the same picture on both maps. |
+| map_spore_bed | 20×12 | Spores planted on level -1: a small mound with tiny glowing caps. Lies flat, bottom middle; underground colours. |
 | map_passage_down | 32×22 | A Passage seen from the surface: a dark crack in the ground between mossy stones, mist rising out of it. It lies flat; under the ground the same Passage is `map_passage`. |
 
 All: 1 frame, anchor at the feet (bottom middle), transparent background (magenta `#FF00FF` in the GPT image).
@@ -800,6 +809,28 @@ The [December 28 brief](ART_PROMPTS_UI.md) supplies the order of the icons. Keep
 Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_longBodied` for a single icon, or `npm run art -- talent_branch_body` for the painting. Archive existing artwork before a replacement. The 32-unit icons keep the original cocoon, disc and star as fallbacks. Select a node in `?scene=map&seed=123&talents=flesh` or `?scene=map&seed=123&talents=song` to see its branch painting.
 
 For a redraw of one cell, keep the shared sheet intact for its other icons. An individual `art/raw/v2/<key>.png` takes precedence over that cell on both sheet and single-key imports. [Scenes, pack 4](ART_PROMPTS_SCENES.md) uses this for Thick Hide, Adaptive Strain, Open Ear, Hum, Ear to the Stone, Many Choirs and Chrysalis. The [archive](../art/archive/2026-12-29-sense/) also holds copies of the five shared sheets.
+
+## Faction seals, materials and surface mist (Scenes 6)
+
+[Playtest gallery](../public/gallery/) (`#playtest`) and [archived originals](../art/archive/2026-12-29-play/). Sizes below are per frame.
+
+| Key | Layout | PNG |
+|---|---|---|
+| `codex_seal_order`, `codex_seal_wakers`, `codex_seal_ninefold`, `codex_seal_oneCoil`, `codex_seal_discordant`, `codex_seal_hushed`, `codex_seal_cinderkin` | 48×48 | 96×96 |
+| `texture_mist_surface` | 96×67 | 192×134 |
+| `map_mist_edge` | 48×24 | 96×48 |
+| `map_mist_source_oxbowPond` | 30×22 | 240×176 |
+| `map_mist_source_millDam`, `map_mist_source_sunkenMeadow` | 30×20 | 240×160 |
+| `map_mist_source_oldWell` | 24×28 | 192×224 |
+| `map_mist_source_woodlandSpring` | 32×40 | 256×320 |
+| `map_bog` | 32×24 | 256×192 |
+| `map_fungal_chimney` | 24×40 | 192×320 |
+| `map_spore_bed` | 20×12 | 160×96 |
+| `map_bellows` | 30×34 | 240×272 |
+
+Use the ordinary magenta cutout for bronze seals and the nine bottom-centred map objects. Only notebook illustrations listed in `eventScenes.codex` load as book pages. The two mist layers retain partial alpha. The edge points right. The gallery previews both over a field while the surface renderer retains its own drifting mist.
+
+Put tileable source images in [materials](../art/raw/v2/materials/). The importer joins matching edges across both axes for floors, roofs and mist, horizontally for walls. Keep individual objects on separate sprite sheets. To redraw one prop or patch, keep its original shared sheet and add an isolated magenta `<key>_frameN.png` under [scenes](../art/raw/v2/scenes/). Give `npm run art --` the base key. Frames start at 1. The importer fits each replacement to the old bounds after establishing the sheet scale.
 
 ## Event scenes and the Book of Places (2026-12-29)
 

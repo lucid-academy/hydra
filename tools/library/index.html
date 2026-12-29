@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteka Hydry</title>
+<meta name="claude:search" content="A private library for a dark-fantasy browser game: lore entries, codex texts, game mechanics and a numbered gallery of the game's pixel art. The author reads and edits texts, leaves notes on pictures, writes ideas, and copies a change log to hand over. Looks like an old swamp-green codex with bronze numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=IM+Fell+English+SC&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero" id="hero" aria-hidden="true"><div class="hero-pic" id="heroPic"></div></div>
+<header class="top">
+  <div class="brand">
+    <h1>Biblioteka Hydry</h1>
+    <p id="status" class="status">Wczytuję…</p>
+  </div>
+  <input id="search" type="search" placeholder="Szukaj: tekst, nazwa albo numer grafiki (np. 57)" aria-label="Szukaj">
+</header>
+<nav id="tabs" class="tabs scroll" aria-label="Zakładki"></nav>
+<div class="band" aria-hidden="true"></div>
+<main id="main"><p class="empty">Wczytuję bibliotekę…</p></main>
+
+<dialog id="entryDlg" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <div>
+      <p id="eWhere" class="where"></p>
+      <h2 id="eTitle"></h2>
+    </div>
+    <button class="icon" value="close" aria-label="Zamknij">✕</button>
+  </form>
+  <div id="ePics" class="pics"></div>
+  <p id="eFlag" class="flag" hidden></p>
+  <div id="eView" class="text"></div>
+  <textarea id="eText" class="editor" hidden aria-label="Tekst wpisu"></textarea>
+  <div class="row" id="eBtns">
+    <button id="eEdit" class="primary">Edytuj</button>
+    <button id="eSave" class="primary" hidden>Zapisz</button>
+    <button id="eCancel" hidden>Anuluj</button>
+    <button id="eOrig">Pokaż oryginał</button>
+    <button id="eRestore" hidden>Wróć do oryginału</button>
+    <button id="eIdea">Pomysł do tego wpisu</button>
+  </div>
+  <p id="eSource" class="where"></p>
+</dialog>
+
+<dialog id="artDlg" class="sheet wide">
+  <form method="dialog" class="sheet-head">
+    <div>
+      <p id="aWhere" class="where"></p>
+      <h2 id="aTitle"></h2>
+    </div>
+    <button class="icon" value="close" aria-label="Zamknij">✕</button>
+  </form>
+  <div class="artbig"><img id="aImg" alt=""></div>
+  <p id="aInfo" class="where"></p>
+  <div id="aUses" class="uses"></div>
+  <label for="aNote" class="lbl">Uwagi do tej grafiki (co zmienić, co jest źle)</label>
+  <textarea id="aNote" class="editor small"></textarea>
+  <div class="row">
+    <button id="aSave" class="primary">Zapisz uwagę</button>
+    <button id="aPrev">← Poprzednia</button>
+    <button id="aNext">Następna →</button>
+  </div>
+</dialog>
+
+<dialog id="ideaDlg" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h2 id="iHead">Nowy pomysł</h2>
+    <button class="icon" value="close" aria-label="Zamknij">✕</button>
+  </form>
+  <label class="lbl" for="iTitle">Tytuł</label>
+  <input id="iTitle" type="text">
+  <label class="lbl" for="iTab">Dział</label>
+  <select id="iTab">
+    <option value="lore">Lore</option>
+    <option value="walka">Walka</option>
+    <option value="talenty">Talenty</option>
+    <option value="inne">Inne mechaniki</option>
+    <option value="grafiki">Grafiki</option>
+    <option value="ogolne">Inne</option>
+  </select>
+  <p id="iAbout" class="where"></p>
+  <label class="lbl" for="iText">Treść (numer grafiki pisz z krzyżykiem, np. #57)</label>
+  <textarea id="iText" class="editor"></textarea>
+  <div class="row">
+    <button id="iSave" class="primary">Zapisz pomysł</button>
+    <button id="iDel" class="danger" hidden>Usuń pomysł</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -65,6 +65,8 @@ export interface Caves {
   deadEnds: CaveDeadEnd[];
   /** Hexes of the Old Workings shaft, if that modifier is on. */
   shaft: number[];
+  /** A city's canals (generator/city.ts): these hexes are water whatever the biome paints. */
+  water?: Uint8Array;
 }
 
 export interface CavePlan {

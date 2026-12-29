@@ -2,10 +2,22 @@ import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import { artDensity } from '../src/assets/density';
 import { loadGameData } from '../src/data';
+import { ruleFor } from '../scripts/artImport';
 
 const { images } = loadGameData().manifest;
 const archive = 'art/archive/2026-12-29-play/';
 const seals = ['order', 'wakers', 'ninefold', 'oneCoil', 'discordant', 'hushed', 'cinderkin'];
+
+it.each([
+  'map_mist_source_oxbowPond', 'map_mist_source_millDam', 'map_mist_source_oldWell',
+  'map_mist_source_sunkenMeadow', 'map_mist_source_woodlandSpring',
+  'map_bog', 'map_fungal_chimney', 'map_spore_bed', 'map_bellows',
+])('grounds %s on its original baseline', async key => {
+  const { data, width, height } = await pixels(key);
+  expect(ruleFor(key).parts[0]?.align).toBe('bottom');
+  expect(data.subarray((height - 2) * width * 4).some((v: number, i: number) => i % 4 === 3 && v > 0)).toBe(true);
+  expect(data[3]).toBe(0);
+});
 
 async function pixels(key: string, root = '') {
   const entry = images[key]!;

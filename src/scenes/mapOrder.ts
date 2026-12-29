@@ -45,6 +45,7 @@ function imageKey(kind: OrderUnit['kind'] | 'scout', tier: number): string {
   if (kind === 'expedition') return 'map_expedition';
   if (kind === 'greatBurning') return 'map_great_burning';
   if (kind === 'relight') return 'map_relight';
+  if (kind === 'bellows') return 'map_bellows';
   return `map_encounter_${Math.min(3, tier)}`;
 }
 

@@ -270,7 +270,7 @@
       "conditions": { "flags": ["hushedMaskTaken"] },
       "lines": [
         { "speaker": "toad", "text": "Where did you find that." },
-        { "speaker": "toad", "text": "It's theirs. The Hushed. I've only ever seen drawings of these." },
+        { "speaker": "toad", "text": "It's theirs. The ones who were here before. I've only ever seen drawings of these." },
         { "speaker": "head:any", "text": "Is it valuable?" },
         { "speaker": "toad", "text": "It's a face that never needed a mouth. Put it somewhere I can't see it." }
       ]
@@ -329,8 +329,8 @@
       "priority": 6,
       "conditions": { "flags": ["hushedCarving"] },
       "lines": [
-        { "speaker": "toad", "text": "Those carvings you saw. The Hushed made them." },
-        { "speaker": "head:any", "text": "Who were the Hushed?" },
+        { "speaker": "toad", "text": "Those carvings you saw. The ones before made them." },
+        { "speaker": "head:any", "text": "Who were they?" },
         { "speaker": "toad", "text": "Very quiet people. That is most of what anyone knows about them." },
         { "speaker": "toad", "text": "They kept his song in tune. Then they stopped. Nobody heard them leave. That was rather the point of them." }
       ]
@@ -563,7 +563,7 @@
       "lines": [
         { "speaker": "toad", "text": "You opened one of their doors." },
         { "speaker": "head:any", "text": "It wanted to be opened." },
-        { "speaker": "toad", "text": "Doors of the Hushed want to stay shut. Remember that, the next time one agrees with you." }
+        { "speaker": "toad", "text": "Their doors want to stay shut. Remember that, the next time one agrees with you." }
       ]
     },
     {

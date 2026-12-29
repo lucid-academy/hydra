@@ -252,6 +252,17 @@ export function runRulesFrom(data: GameData): RunRules {
         landingBiome: l.landingBiome,
         encounterTierBonus: l.encounterTierBonus,
         rings: l.rings.map((r) => ({ mainBiomes: r.mainBiomes, patchBiomes: weighted(r.patchBiomes) })),
+        cityPlans: (l.city?.versions ?? []).map((v) => ({
+          id: v.id,
+          turnFreely: v.turnFreely,
+          avenues: v.avenues,
+          ringRoads: v.ringRoads,
+          squares: v.squares,
+          lanes: { byRing: v.lanes },
+          canals: v.canals ?? [],
+          rubbleShare: v.rubbleShare,
+          alleyLength: [Math.min(...v.alleyLength), Math.max(...v.alleyLength)] as const,
+        })),
       })),
     },
     castle: {
@@ -275,6 +286,8 @@ export function stakesRulesFrom(data: GameData): Pick<RunRules, 'madness' | 'rel
     madness: {
       ...madness.fraying,
       ...madness.sources,
+      lostEffects: madness.lost.effects,
+      lostTurnsBeforeDeath: madness.lost.turnsBeforeDeath,
       obsessions: Object.fromEntries(Object.entries(madness.obsessions).map(([id, o]) => [id, o.effects])),
     },
     relics: {
@@ -332,6 +345,11 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
     settlements: gen.settlements.map((p) => ({ id: p.id, count: p.count, by: p.by })),
     finds: { count: gen.finds.count, minFromPassage: gen.finds.minFromPassage, pool: finds.filter(([, f]) => f.weight > 0).map(([id, f]) => ({ id, weight: f.weight, unique: f.unique === true })) },
     eventSites: gen.eventSites,
+    mistSources: {
+      count: gen.mistSources.count,
+      minFromPassage: gen.mistSources.minFromPassage,
+      pool: Object.entries(surface.mistSources.kinds).filter(([, k]) => k.weight > 0).map(([id, k]) => ({ id, weight: k.weight, by: k.by })),
+    },
     spacing: gen.spacing,
   };
   const { mist, dayNight, exposed, flameShrines, order } = surface;
@@ -343,6 +361,9 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
     mist: {
       exhale: { moisture: mist.exhale.moisture, radius: mist.exhale.radius, radiusByClass: mist.exhale.radiusByClass, turns: mist.exhale.turns },
       breatheAhead: mist.breatheAhead && { moisture: mist.breatheAhead.moisture, turns: mist.breatheAhead.turns },
+      offMistCost: mist.offMistCost,
+      windDrift: mist.windDrift,
+      riverAtNight: mist.riverAtNight,
       maxTurns: mist.maxTurns,
       fade: { day: mist.fade.day, night: mist.fade.night, windExtra: mist.fade.windExtra },
       windChance: mist.windChance,
@@ -363,6 +384,17 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
       setFlags: flameShrines.setFlags ?? [],
       relight: { afterTurns: flameShrines.relight.afterTurns, movement: flameShrines.relight.movement, groupId: flameShrines.relight.group, alert: flameShrines.relight.alert },
     },
+    mistSources: {
+      lastingRadius: surface.mistSources.lastingRadius,
+      reach: { ...surface.mistSources.reach },
+      breathTurns: surface.mistSources.breathTurns,
+      spreadsOver: surface.mistSources.spreadsOver,
+      alertWhenWoken: surface.mistSources.alertWhenWoken,
+      bogAfterTurns: surface.mistSources.bogAfterTurns,
+      kinds: Object.fromEntries(Object.entries(surface.mistSources.kinds).map(([id, k]) => [id, { eventId: k.event }])),
+    },
+    bellows: { ...surface.bellows, groupId: surface.bellows.group },
+    chimneys: { moisture: surface.chimneys.moisture, turns: surface.chimneys.turns, fasterIn: surface.chimneys.fasterIn, mistRadius: surface.chimneys.mistRadius, maxGrowing: surface.chimneys.maxGrowing },
     order: {
       sightInMist: order.sightInMist,
       sight: order.sight,
@@ -427,6 +459,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
       newHead: o.newHead ?? null,
       bore: o.bore === true,
       shaft: o.shaft === true,
+      wakeSource: o.wakeSource === true,
       mutation: o.mutation ?? null,
       fraying: o.fraying ?? 0,
       relic: o.relic ?? null,
@@ -450,6 +483,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
   const stage = (choices: readonly EventChoiceData[], drawChoices: number | undefined): EventStage => ({ choices: choices.map(choice), drawChoices: drawChoices ?? null });
   return {
     speakerNames: dialogues.speakers,
+    markerWhenEmpty: Object.fromEntries(Object.entries(events.markers ?? {}).flatMap(([id, m]) => (typeof m === 'string' || !m.whenEmpty ? [] : [[id, m.whenEmpty]]))),
     serpentVoice: dialogues.serpentVoice,
     ancestorVoiceChance: data.lineage.ancestorVoice.chance,
     dialogueIds: new Set(dialogues.dialogues.map((d) => d.id)),

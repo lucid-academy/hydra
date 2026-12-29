@@ -22,6 +22,8 @@ import {
   doPlaceAction,
   endTurn,
   exhaleMist,
+  plantSpores,
+  isWaiting,
   finishBattle,
   gainMutation,
   growHeads,
@@ -165,6 +167,11 @@ export class RunController extends Phaser.Events.EventEmitter {
   /** Exhale Mist, on the surface. */
   exhaleMist(): void {
     this.publish(exhaleMist(this.state, this.rules));
+  }
+
+  /** Spores into the ground on level -1: a fungal chimney up to the surface grows here in a while. */
+  plantSpores(): void {
+    this.publish(plantSpores(this.state, this.rules, isWaiting(this.state)));
   }
 
   layEgg(): void {

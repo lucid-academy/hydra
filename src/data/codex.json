@@ -1,0 +1,378 @@
+{
+  "//": "TODO(design): the Codex (working name, Piotr names it later), first draft by Claude 2026-12-29 (Piotr's points 5 and 9). Who is who in the world, and what the things on the map are. Knowledge grows line by line and stays with the account forever, like the Book of Places. Right-click a hex on the map (hold a finger on a phone) to look closer: that shows the entry of what stands there and counts as having looked at it. entries: tab = who (Who's Who) or things; name = what the hydra calls it at first; picture = a manifest key (sheet:frame for one picture of a sheet); on = what on the map this entry is about (keys below); lines = what the hydra can learn, each with how: inspected: true (by looking closer; fromLevel: only when looked at on that level or deeper, 1 = level -1), event: an event met (events.json), or flag: a story flag (flags.json). A line with rename gives the entry a new name once it is known (the newest known rename wins). chorus: one of these is said by a head the first time the hydra looks at it. Map keys (most exact first): event:<eventId>, figure:<mapFigure>, marker:<people|find|omen|wild|old|heat>, event, group:<encounter group>, encounter, curio:<id>, place:<id>, threshold:<id>, shrine, remains, muck, moisture, hoard, find, passage, lair, stairs:down, stairs:up, shaft, chasm, cinderkin, flameShrine, castle, settlement:<id>, settlement, hydra (her own hex), biome:<id> (any hex). Places, thresholds, curios and biomes get an entry of their own from world.json, curios.json and biomes.json (ids place.<id>, threshold.<id>, curio.<id>, biome.<id>); an entry here with the same id replaces it. RULE (Piotr): the Hushed are found slowly, first traces on level -3, so no line known on levels -1 and -2 may name them (tests/codex.test.ts checks every line that says 'Hushed').",
+  "texts": {
+    "button": "Codex",
+    "title": "The Codex",
+    "tabs": { "who": "Who's Who", "lands": "Lands", "things": "Things", "scenes": "Scenes", "pages": "Pages" },
+    "unknown": "Not yet known",
+    "newEntry": "New in the Codex",
+    "moreKnown": "The Codex knows more",
+    "moreToLearn": "{n} more to learn.",
+    "nothingMore": "That is all you know.",
+    "close": "tap to close",
+    "hint": "Right-click to look closer",
+    "hintTouch": "Hold a finger to look closer",
+    "learnedToast": "Codex: {name}",
+    "back": "Back"
+  },
+  "entries": {
+    "hydra": {
+      "tab": "who",
+      "name": "The Hydra",
+      "picture": "map_hydra",
+      "on": ["hydra"],
+      "lines": [
+        { "inspected": true, "text": "One body, several opinions. Born in the swamp under the Order's castle, and in no hurry to leave it except when hungry." },
+        { "flag": "heardSerpent", "text": "Something very large talks to her heads in their sleep. Each head hears it differently, and says so." }
+      ],
+      "chorus": ["That's us.", "Is this the good side?", "We look taller from up here."]
+    },
+    "greatSerpent": {
+      "tab": "who",
+      "name": "A Voice",
+      "on": [],
+      "lines": [
+        { "flag": "heardSerpent", "text": "A voice in the heads' sleep, slow as a tide. It does not say who it is. It does not need to." },
+        { "flag": "toadTold", "rename": "The Great Serpent", "text": "Old Mother Toad says it is the Great Serpent, coiled round the middle of the world, asleep. She says it used to talk to her." }
+      ],
+      "chorus": []
+    },
+    "oldMotherToad": {
+      "tab": "who",
+      "name": "A Toad in the Lair",
+      "picture": "dialogue_oldMotherToad",
+      "on": ["lair"],
+      "lines": [
+        { "inspected": true, "text": "A toad the size of a cart, older than the swamp. She has watched over every hydra of every lineage and remembers all their names, including the embarrassing ones." },
+        { "flag": "toadTold", "rename": "Old Mother Toad", "text": "Old Mother Toad. She explains what the Serpent means. The Serpent has not spoken to her in a long time, and she would like to know why." }
+      ],
+      "chorus": ["She's watching.", "Don't wake her. Too late."]
+    },
+    "order": {
+      "tab": "who",
+      "name": "Men with Fire",
+      "picture": "dialogue_grandMaster",
+      "on": ["encounter", "flameShrine", "castle", "settlement"],
+      "lines": [
+        { "inspected": true, "text": "Men in tabards, carrying torches into places torches have no business being. They want the swamp dry and the hydra ash." },
+        { "event": "noviceChecklist", "rename": "The Order of the Eternal Flame", "text": "The Order of the Eternal Flame. Everything they burn is written down first, in triplicate." },
+        { "flag": "putOutFlame", "text": "Their shrines on the surface feed the Eternal Flame in the castle. Put one out, and the whole Order takes it personally." },
+        { "flag": "eternalFlameOut", "text": "The Eternal Flame is out. The Order has formed a committee to establish whether it was ever lit." }
+      ],
+      "chorus": ["They smell of smoke and paperwork.", "Fire. Why is it always fire.", "I could take the small one."]
+    },
+    "discordant": {
+      "tab": "who",
+      "name": "Cultists",
+      "picture": "map_cultists",
+      "on": ["figure:map_cultists", "group:discordantMob", "event:discordantOutskirts", "event:scaleTailors", "event:discordantPreacher"],
+      "lines": [
+        { "inspected": true, "text": "Miners and gravediggers who stayed down here too long. Scales painted on their arms. They mutter to the rock, and the rock, apparently, mutters back." },
+        { "flag": "metDiscordant", "rename": "The Discordant", "text": "The Discordant hear the Serpent's song, or pieces of it, out of tune. They do not understand it. It is slowly driving them mad, and they would like it to stop, or to get louder; they disagree." },
+        { "event": "discordantPreacher", "text": "They are not one people. Each camp hears something different and goes its own way. Most of them think the hydra is an abomination." },
+        { "event": "scaleTailors", "text": "Some do not worship the Serpent at all. They only dress more and more like it, and cannot say why." }
+      ],
+      "chorus": ["They're humming. Make them stop.", "Painted scales. Amateurs.", "They're looking at us funny. Funnier."]
+    },
+    "ninefold": {
+      "tab": "who",
+      "name": "Kneeling Cultists",
+      "picture": "dialogue_ninefold",
+      "on": ["figure:map_cultists_ninefold", "event:ninefoldPilgrims", "event:overzealousCamp", "event:ninefoldGardener"],
+      "lines": [
+        { "inspected": true, "text": "Cultists who kneel at the sight of the hydra. Some keep kneeling as they back away." },
+        { "event": "ninefoldPilgrims", "rename": "The Ninefold", "text": "The Ninefold believe the hydra is the Great Serpent made flesh, nine heads at a time. Some are afraid of her. Some want to worship her. Some want both, on alternate days." },
+        { "event": "overzealousCamp", "text": "A camp of them can be very helpful. Too helpful. They have opinions about which head is holiest." },
+        { "flag": "ninefoldFriend", "text": "This lineage is welcome in their camps. They have started counting the heads, and keep getting different numbers." }
+      ],
+      "chorus": ["They like us.", "Finally, people with taste.", "Why is that one crying?"]
+    },
+    "wakers": {
+      "tab": "who",
+      "name": "Cultists with Bells",
+      "picture": "dialogue_waker",
+      "on": ["figure:map_cultists_wakers", "event:deafBrother"],
+      "lines": [
+        { "inspected": true, "text": "Cultists who shout down cracks in the floor. They are listening for an answer, and they are very patient." },
+        { "event": "deafBrother", "rename": "The Wakers", "text": "The Wakers worship the Serpent and want it awake. Nobody has asked what it will do when it wakes. The Wakers feel this is a detail." }
+      ],
+      "chorus": ["Shh. Shh. SHH.", "They want to wake something bigger than us.", "Let it sleep. I would."]
+    },
+    "oneCoil": {
+      "tab": "who",
+      "name": "Cultists Who Glare",
+      "picture": "dialogue_oneCoil",
+      "on": ["figure:map_cultists_oneCoil", "group:oneCoilWardens", "group:oneCoilReliquary", "event:oneCoilCheckpoint", "event:oneCoilReliquary"],
+      "lines": [
+        { "inspected": true, "text": "Cultists with a single coil painted over their hearts. They count the hydra's heads and look offended at every number." },
+        { "event": "oneCoilCheckpoint", "rename": "The One Coil", "text": "The One Coil hold that the serpent is one. One body, one head. Anything with more is an error, and errors are corrected." },
+        { "event": "oneCoilRegards", "text": "They do not hate the hydra. They are disappointed in her, which they feel is worse." },
+        { "flag": "angeredOneCoil", "text": "This lineage is on their list. The list is short, carefully kept, and has a coil drawn round it." }
+      ],
+      "chorus": ["They don't like me. Specifically me.", "One head. How do they decide anything?", "Correct this."]
+    },
+    "cinderkin": {
+      "tab": "who",
+      "name": "Things That Eat Warmth",
+      "picture": "map_cinderkin_wanderer",
+      "on": ["cinderkin", "figure:map_cinderkin", "group:cinderSwarmAngry", "group:cinderDroneAlone", "event:lonelyCinderkin"],
+      "lines": [
+        { "inspected": true, "text": "Black plates, a glow underneath, legs. It walks through rock as if the rock were a polite suggestion." },
+        { "event": "cinderSwarm", "text": "They come in swarms, and go wherever it is warm. Torches. Coals. Necks." },
+        { "flag": "cinderkinMet", "rename": "The Cinderkin", "text": "The Cinderkin eat heat. Where they pass, the rock goes cold and glassy behind them. They melt their way from one level to the next." },
+        { "flag": "cinderkinTraced", "text": "Their tunnels run down, always down, towards the warm heart of the world." },
+        { "event": "cinderEggs", "text": "Egg, mite, drone. Each stage hotter than the last, and less interested in you." },
+        { "flag": "hiveCityFound", "text": "At the bottom of everything, they build hives like cathedrals, out of cooled lava, round a queen." },
+        { "event": "cinderkinInPipe", "text": "They sleep in the old pipes, as if the pipes had been made for them." },
+        { "event": "cinderkinForge", "text": "They have moved into the empty workshops of the cities, and keep everything just where it was." },
+        { "event": "nurseryVault", "text": "Their young are eggs in hot soft rock, turned all day by small drones, like bread." },
+        { "event": "shedRibs", "text": "Some of them grow by shedding, and shed ribs as long as bridges." }
+      ],
+      "chorus": ["It's warm. I like it.", "Don't touch it. I said don't.", "It looked at me. Did it look at me?"]
+    },
+    "cinderkinQueen": {
+      "tab": "who",
+      "name": "A Queen of the Hive",
+      "picture": "dialogue_cinderkinQueen",
+      "on": [],
+      "lines": [
+        { "event": "firstHiveCity", "text": "Somewhere in every hive sits a queen, hotter than a forge. The drones build round her, ring after ring, as if she might get cold." },
+        { "event": "queenGlimpse", "text": "The queen burns too bright to look at. The drones press round her in rings, and the light dims, sometimes, as if she listened." }
+      ],
+      "chorus": []
+    },
+    "hushed": {
+      "tab": "who",
+      "name": "The Builders Below",
+      "on": [],
+      "lines": [
+        { "event": "hushedFootnote", "text": "Somebody built doors down here, careful square doors, at heights that suit no one alive. They wrote under them, and nobody can read it." },
+        { "event": "glassTracks", "text": "Whoever they were, they came this way often, and they did not come back up." },
+        { "flag": "hushedTraced", "rename": "The Hushed", "text": "The Hushed. A people who built for sound: shafts, forks, rooms that hum. They kept the Serpent's song in tune, or tried to. Then they were gone." },
+        { "event": "hushedBalcony", "text": "Their steps fit feet that were not quite feet. Long, narrow, careful." },
+        { "flag": "sawTheCity", "text": "Their cities stand further down, whole and empty, as if everyone stepped out at once and forgot to come back." },
+        { "event": "streetOfInstruments", "text": "Every street is an instrument. Every instrument is tuned to the same note. Nobody wrote down why." },
+        { "event": "channelMouth", "text": "They cut the channels to carry the song up, all the way, and shaped their mouths like throats." },
+        { "event": "buriedFront", "text": "They lived on the cliffs of the channels, in round rooms with no corners, built so nobody would ever need to shout." },
+        { "event": "fallenSpan", "text": "Their bridges carried sound across, in grooves cut true as rulers, and their keystones were made to be lifted." },
+        { "event": "pipeReeds", "text": "Some of their pipes play by themselves when the wind passes, a chord that changes like weather." },
+        { "event": "gateWithBell", "text": "Their gates were bells. Nobody went in or out without everyone hearing." },
+        { "event": "roundHouse", "text": "They slept in long shallow troughs, curved, and rocked their young in cradles shaped like a coil." },
+        { "event": "weighingSquare", "text": "They weighed by pitch, not by heavy and light. What they traded was sold by how it sounded." },
+        { "event": "slowFountain", "text": "Their fountains were clocks, and some of them are still keeping time." },
+        { "event": "groovedPlates", "text": "They wrote for the ear: spiral grooves in metal plates that speak when a claw runs along them." },
+        { "event": "listeningHall", "text": "They gathered in round halls to sit together and listen downward, towards something very large that breathes." },
+        { "event": "tableLaid", "text": "They left in the middle of a meal, all at once, all turning towards the middle of the city." },
+        { "event": "greatPipe", "text": "Great pipes run from the walls of their city to its middle, still carrying one note." },
+        { "event": "smoothedStatue", "text": "They did not keep faces on their statues. Only the shape: long, leaning forward, listening." },
+        { "event": "pipeInTheHive", "text": "Below their city, the Cinderkin have built a vault round one of their pipes, and hum in its key." }
+      ],
+      "chorus": []
+    },
+    "mycelium": {
+      "tab": "who",
+      "name": "The Pale Threads",
+      "picture": "map_place_myceliumWhisper",
+      "on": ["place:myceliumWhisper", "event:paleRing", "event:sporeCommunion"],
+      "lines": [
+        { "inspected": true, "text": "White threads under the floor, through the walls, round the roots. Wherever you look, there is more of it than you thought." },
+        { "flag": "heardMycelium", "rename": "The Mycelium", "text": "The mycelium listens, and sometimes it lets you listen too. Tuned right, the Serpent's song comes clear. Tuned wrong, other things come through." },
+        { "event": "sporeCommunion", "text": "Under its spores the heads feel, for a moment, like one body. Then they argue about who agreed first." }
+      ],
+      "chorus": ["It's talking. Is it talking?", "Don't eat it. Fine. Eat a little."]
+    },
+
+    "markerPeople": {
+      "tab": "things",
+      "name": "Somebody Waiting",
+      "picture": "map_event_people",
+      "on": ["marker:people"],
+      "lines": [{ "inspected": true, "text": "A light, a smell of people, a voice that stops when you come near. Somebody is here, and may want something." }],
+      "chorus": ["People. Good or bad people?", "Snack or conversation, I say snack."]
+    },
+    "markerFind": {
+      "tab": "things",
+      "name": "Something Left Behind",
+      "picture": "map_event_find",
+      "on": ["marker:find"],
+      "lines": [{ "inspected": true, "text": "Something lies here that somebody meant to come back for." }],
+      "chorus": ["Mine.", "Whose? Mine."]
+    },
+    "markerOmen": {
+      "tab": "things",
+      "name": "An Omen",
+      "picture": "map_event_omen",
+      "on": ["marker:omen"],
+      "lines": [{ "inspected": true, "text": "Something is wrong here in a way that feels deliberate. Candles, chalk, a pool too still." }],
+      "chorus": ["I don't like it.", "I like it. Is that worse?"]
+    },
+    "markerWild": {
+      "tab": "things",
+      "name": "Something Growing",
+      "picture": "map_event_wild",
+      "on": ["marker:wild"],
+      "lines": [{ "inspected": true, "text": "Something lives here that is not people and not the Order. It may be edible. It may disagree." }],
+      "chorus": ["Food?", "It moved."]
+    },
+    "markerOld": {
+      "tab": "things",
+      "name": "Something Old",
+      "picture": "map_event_old",
+      "on": ["marker:old"],
+      "lines": [
+        { "inspected": true, "text": "Worked stone, older than the Order and better made. Whoever made it took care to leave no name." },
+        { "inspected": true, "fromLevel": 3, "text": "Down here the same careful work turns up again and again, less broken. It has a name at this depth: the Hushed." }
+      ],
+      "chorus": ["Old. Older than Toad.", "Someone was tidy here."]
+    },
+    "markerHeat": {
+      "tab": "things",
+      "name": "A Warm Place",
+      "picture": "map_event_heat",
+      "on": ["marker:heat"],
+      "lines": [{ "inspected": true, "text": "The rock is warm here, warmer than it should be. Something has been, or is coming." }],
+      "chorus": ["Warm. Lie down.", "Warm means fire. Or worse."]
+    },
+    "serpentStone": {
+      "tab": "things",
+      "name": "A Serpent Stone",
+      "picture": "map_event",
+      "on": ["event"],
+      "lines": [{ "inspected": true, "text": "A standing stone with a spiral cut into it. Things happen near these. Nobody remembers putting them up." }],
+      "chorus": ["A spiral. Again.", "It's pointing somewhere."]
+    },
+    "shrine": {
+      "tab": "things",
+      "name": "A Shrine of the Serpent",
+      "picture": "map_shrine",
+      "on": ["shrine"],
+      "lines": [
+        { "inspected": true, "text": "A coil of stone, rubbed smooth by many hands and some tongues. Rest a head against it and the Serpent may give something." },
+        { "flag": "heardSerpent", "text": "The heads hear the song more clearly here. Not always pleasantly." }
+      ],
+      "chorus": ["Pray? We pray now?", "It hums."]
+    },
+    "remains": {
+      "tab": "things",
+      "name": "Remains",
+      "picture": "map_remains",
+      "on": ["remains"],
+      "lines": [{ "inspected": true, "text": "Somebody died here, at the end of a tunnel that went nowhere. They left a little behind, and one fact about themselves." }],
+      "chorus": ["Not us. Good.", "Bones. Lovely."]
+    },
+    "muck": {
+      "tab": "things",
+      "name": "Muck",
+      "picture": "map_muck",
+      "on": ["muck"],
+      "lines": [{ "inspected": true, "text": "Black, rich, rotten. To a hydra, the best thing in the world." }],
+      "chorus": ["Muck!", "Muck. Muck. Muck."]
+    },
+    "moisture": {
+      "tab": "things",
+      "name": "Moisture",
+      "picture": "map_moisture",
+      "on": ["moisture"],
+      "lines": [{ "inspected": true, "text": "Water that has soaked into the stone and stayed there. The swamp needs it more than the stone does." }],
+      "chorus": ["Drink it.", "It's dripping. Let it drip on me."]
+    },
+    "hoard": {
+      "tab": "things",
+      "name": "A Hoard",
+      "picture": "map_hoard",
+      "on": ["hoard"],
+      "lines": [{ "inspected": true, "text": "Somebody's careful savings. Somebody is usually standing next to them." }],
+      "chorus": ["Treasure.", "Guarded treasure. Worse treasure."]
+    },
+    "find": {
+      "tab": "things",
+      "name": "Something Dropped",
+      "picture": "map_find",
+      "on": ["find"],
+      "lines": [{ "inspected": true, "text": "Something lies in the grass, dropped by people who were in a hurry to be somewhere else." }],
+      "chorus": ["Shiny?"]
+    },
+    "passage": {
+      "tab": "things",
+      "name": "A Passage",
+      "picture": "map_passage",
+      "on": ["passage"],
+      "lines": [{ "inspected": true, "text": "A shaft between the underground and the surface. Daylight comes down it, and so, sometimes, does the Order." }],
+      "chorus": ["Up there it's bright.", "Up there they burn things."]
+    },
+    "stairsDown": {
+      "tab": "things",
+      "name": "Stairs Down",
+      "picture": "map_stairs_down",
+      "on": ["stairs:down"],
+      "lines": [
+        { "inspected": true, "text": "Steps cut into the rock, going down further than the lamp of any miner." },
+        { "event": "channelEdge", "text": "Level under level, down to the heart of the world, as far as anyone knows. The last one is mostly a guess and partly a serpent." }
+      ],
+      "chorus": ["Down?", "Down is where the warm is."]
+    },
+    "stairsUp": {
+      "tab": "things",
+      "name": "Stairs Up",
+      "picture": "map_stairs_up",
+      "on": ["stairs:up"],
+      "lines": [{ "inspected": true, "text": "The way back up, towards the swamp and the toad and the smell of home." }],
+      "chorus": ["Home is up there.", "Toad's up there."]
+    },
+    "shaft": {
+      "tab": "things",
+      "name": "A Melted Shaft",
+      "picture": "map_cinder_shaft",
+      "on": ["shaft"],
+      "lines": [
+        { "inspected": true, "text": "A round hole straight down, its walls turned to glass. Nothing seals it. Nothing could." },
+        { "flag": "cinderkinMet", "text": "The Cinderkin made it, eating their way down to the warmth." }
+      ],
+      "chorus": ["Smells of burnt.", "Jump? No. Yes?"]
+    },
+    "chasm": {
+      "tab": "things",
+      "name": "A Chasm",
+      "on": ["chasm"],
+      "lines": [
+        { "inspected": true, "text": "The floor stops. Below, very far below, something moves air up the walls." },
+        { "inspected": true, "fromLevel": 4, "text": "Not a crack: a channel, cut for sound to rise. The whole level is a throat." }
+      ],
+      "chorus": ["Don't look down. I looked down.", "Echo! ...Echo."]
+    },
+    "curio.hushedPipe": {
+      "tab": "things",
+      "name": "A Pipe in the Ash",
+      "picture": "map_props_ashVeins:5",
+      "on": ["curio:hushedPipe"],
+      "lines": [
+        { "inspected": true, "text": "A length of pipe in the ash, green with age, too fine for any human foundry." },
+        { "event": "curioHushedPipe", "text": "Along it, a row of small dials, each stopped at a different hour. Breathe near it and it gives a note." },
+        { "flag": "hushedTraced", "rename": "A Pipe of the Hushed", "text": "The Hushed made it, to carry a note from one place to another without anyone having to sing it twice." }
+      ],
+      "chorus": ["It's warm. Old warm."]
+    },
+    "silentBell": {
+      "tab": "things",
+      "name": "The Silent Bell",
+      "picture": "map_place_silentBell",
+      "on": ["place:silentBell"],
+      "lines": [
+        { "inspected": true, "text": "A bell of green metal, taller than the hydra, overgrown with fungus. It hums too low to hear. Nearby, fighting makes no sound." },
+        { "flag": "hushedTraced", "text": "Not a bell at all: an instrument of the Hushed, left to keep one note going after everyone who could hear it had left." }
+      ],
+      "chorus": ["It hums.", "I can't hear myself. Good."]
+    },
+    "hushedStair": {
+      "tab": "things",
+      "name": "A Stair Behind a Door",
+      "picture": "map_place_hushedStair",
+      "on": ["place:hushedStair"],
+      "lines": [
+        { "inspected": true, "text": "Stairs going down into the dark, behind a door with no handle on this side. The stone hums when the heads hum." },
+        { "flag": "hushedTraced", "rename": "The Hushed Stair", "text": "The Hushed built it. They left by it, or meant to." }
+      ],
+      "chorus": ["Hum at it. Hum!", "Someone's down there. Someone was."]
+    }
+  }
+}

@@ -26,8 +26,8 @@
     "angeredCinderkin": { "scope": "lineage", "about": "She bit a Cinderkin or ate their eggs." },
     "hushedTraced": { "scope": "world", "about": "The first word of the Hushed: a door at the wrong height, a tuning fork on a balcony." },
     "sawTheCity": { "scope": "world", "about": "From the edge of a song channel on -4 she saw lights of a city far below." },
-    "hushedCityFound": { "scope": "world", "about": "She walked into a Hushed city on -5." },
-    "hiveCityFound": { "scope": "world", "about": "She saw the Cinderkin's hive city on -6." },
+    "hushedCityFound": { "scope": "world", "about": "She walked into the Hushed city on -6." },
+    "hiveCityFound": { "scope": "world", "about": "She saw the Cinderkin's hive city on -7." },
     "putOutFlame": { "scope": "world", "about": "A Flame Shrine of the Order has been put out on the surface (unlocks the Drought)." },
     "eternalFlameOut": { "scope": "world", "about": "A hydra has put out the Eternal Flame in the castle's cathedral (castle.json victory; one of the endings, GAME_DESIGN.md §4)." }
   }

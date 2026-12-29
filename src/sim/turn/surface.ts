@@ -11,6 +11,7 @@ import { checkGate } from './castle';
 import { gainMutation, mutationTotal } from './mutations';
 import { setFlags, storyMoment } from './story';
 import type { OrderUnit, RunEvent, RunRules, RunState, SurfaceState } from './types';
+import { livingMistTurn, rollWind } from './mistSources';
 import { addLoot, isNight, isWaiting, lookAround, movementForTurn, raiseAlert, revealNearestHidden, tileOn } from './world';
 
 type ShrineObject = Extract<MapObject, { kind: 'flameShrine' }>;
@@ -182,17 +183,20 @@ export function surfaceTurn(state: RunState, rules: RunRules, events: RunEvent[]
   const wasNight = isNight(state.turn - 1, rules);
   // Underground nobody notices the sky.
   const up = state.hydra.layer === 'surface';
-  if (night && !wasNight) {
+  const nightfall = night && !wasNight;
+  if (nightfall) {
     surface.windy = false;
+    surface.windDirection = null;
     if (up) events.push({ type: 'nightFalls' });
   }
   if (!night && wasNight) {
     const rng = Rng.fromState(surface.rngState);
-    surface.windy = rng.chance(mist.windChance);
+    rollWind(state, rules, rng);
     surface.rngState = rng.getState();
     if (up) events.push({ type: 'dayBreaks', windy: surface.windy });
   }
   fadeMist(state, rules, night);
+  livingMistTurn(state, rules, events, nightfall);
   if (state.hydra.layer === 'surface' && !state.over && !hasMist(state, state.hydra.position)) exposeHydra(state, rules, events);
 }
 

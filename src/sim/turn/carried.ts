@@ -21,5 +21,6 @@ export function carriedTotal(hydra: Hydra, rules: RunRules, effect: keyof Carrie
   for (const id of hydra.relics ?? []) sum += rules.relics.relics[id]?.effects[effect] ?? 0;
   for (const set of rules.relics.sets) if (set.relics.every((r) => (hydra.relics ?? []).includes(r))) sum += set.effects[effect] ?? 0;
   for (const o of liveObsessions(hydra)) sum += rules.madness.obsessions[o.id]?.[effect] ?? 0;
+  if (hydra.lostInSong !== undefined) sum += rules.madness.lostEffects[effect] ?? 0;
   return sum;
 }

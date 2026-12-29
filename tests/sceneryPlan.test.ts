@@ -135,6 +135,32 @@ describe('scenery layout', () => {
     expect(lone / all).toBeLessThan(0.15);
   });
 
+  it('never stands the same tall picture in neighbouring hexes (no rows of identical timber props)', () => {
+    const problems: string[] = [];
+    for (let seed = 1; seed <= 150; seed++) {
+      const map = generateUnderground(seed, rules.generator, rules.terrain);
+      const tall = [...plan(map, seed).byHex.values()].flat().filter((p) => p.layer === 'prop' && p.role === 'tall');
+      for (const a of tall) {
+        if (tall.some((b) => b !== a && b.image === a.image && b.frame === a.frame && hexDistance(a.hex, b.hex) === 1)) problems.push(`${seed}: ${a.image}#${a.frame} at ${hexKey(a.hex)}`);
+      }
+    }
+    expect(problems.slice(0, 10)).toEqual([]);
+  });
+
+  it('allows the sledge and wheelbarrow ruts unless the biome marks them unused', () => {
+    const mine = kitFromData(data, 'cultMines', frames);
+    expect(mine.props.map(p => p.frame! + 1)).toContain(3);
+    expect(mine.patches.map(p => p.frame + 1)).toContain(2);
+    const hidden = loadGameData();
+    const scenery = hidden.biomes.biomes['cultMines']!.scenery!;
+    scenery.unusedProps = [3];
+    scenery.unusedPatches = [2];
+    const kit = kitFromData(hidden, 'cultMines', frames);
+    expect(kit.props.map((p) => p.frame! + 1)).not.toContain(3);
+    expect(kit.patches.map((p) => p.frame + 1)).not.toContain(2);
+    expect(kit.props.length).toBeGreaterThan(0);
+  });
+
   it('gives the same layout for the same seed, and another for another seed', () => {
     const map = generateUnderground(42, rules.generator, rules.terrain);
     const describe = (p: SceneryPlan) => JSON.stringify([...p.byHex.entries()].sort());
@@ -150,5 +176,22 @@ describe('scenery layout', () => {
       expect(valueNoise(7, x, y)).toBeGreaterThanOrEqual(0);
       expect(valueNoise(7, x, y)).toBeLessThan(1);
     }
+  });
+});
+
+describe('the Hushed come in pieces before they come whole (depths.json levels[].scenery)', () => {
+  const kitAt = (level: number) => kitFromData(data, 'hushedRuins', frames, level);
+  it('loose bits on -3, the broken aqueduct on -4, houses on -5, everything in the city', () => {
+    expect(kitAt(3).props.map((p) => p.frame! + 1).sort()).toEqual([1, 3, 7, 8].filter((n) => kitAt(6).props.some((p) => p.frame === n - 1)));
+    expect(kitAt(3).clumps).toEqual([]);
+    expect(kitAt(4).clumps.map((c) => c.image)).toEqual(['map_clump_hushedRuins_aqueduct']);
+    expect(kitAt(5).clumps.map((c) => c.image).sort()).toEqual(['map_clump_hushedRuins_aqueduct', 'map_clump_hushedRuins_houses']);
+    expect(kitAt(6).clumps.length).toBe(3);
+    expect(kitAt(3).groupSize).toEqual([1, 2]);
+    expect(kitAt(6).leaderOnce).toBe(true);
+  });
+  it('no Hushed pipes on -2', () => {
+    expect(kitFromData(data, 'ashVeins', frames, 2).clumps.map((c) => c.image)).not.toContain('map_clump_ashVeins_buriedPipes');
+    expect(kitFromData(data, 'ashVeins', frames, 3).clumps.map((c) => c.image)).toContain('map_clump_ashVeins_buriedPipes');
   });
 });

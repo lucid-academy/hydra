@@ -408,6 +408,9 @@ export const biomesSchema = section({
         patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
         // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
         storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
+        // Props and patches never laid out (2026-12-29, Piotr: no rail tracks, the world is roughly medieval).
+        unusedProps: z.array(z.number().int().min(1).max(12)).optional(),
+        unusedPatches: z.array(z.number().int().min(1).max(12)).optional(),
         // Size of each prop against its role's usual size, by prop number ("6": 0.45 draws the helmet at under half).
         propScales: z.record(z.string().regex(/^\d+$/, 'a prop number, like "6"'), z.number().positive()).optional(),
         // Size of each big clump against the usual, by its name.
@@ -418,6 +421,10 @@ export const biomesSchema = section({
         propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
         // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
         chamberLight: z.number().min(0).max(2).optional(),
+        // Hexes in one of its groups (from, to), instead of sceneryLayout.groupSize: smaller for loose finds.
+        groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+        // Its leading prop stands once in a group, not in every core hex (things that were made, not things that grow).
+        leaderOnce: z.boolean().optional(),
       }).optional(),
       // Its ground textures made darker or greyer on the map, by kind (mud, salt, water, roots, rock): brightness 1 and
       // saturation 1 = as drawn. For art brighter or more colourful than the rest of the underground.
@@ -1084,7 +1091,7 @@ const storyConditionsSchema = section({
   mutations: z.array(z.string().min(1)).optional(),
   inheritedAtLeast: z.number().int().min(0).optional(),
   motherKilledBy: z.array(z.string().min(1)).optional(),
-  levels: z.array(z.number().int().min(1).max(6)).optional(),
+  levels: z.array(z.number().int().min(1).max(7)).optional(),
 });
 const speakerSchema = z
   .string()
@@ -1127,6 +1134,7 @@ export interface EventOutcomeData {
   newHead?: string;
   bore?: boolean;
   shaft?: boolean;
+  wakeSource?: boolean;
   mutation?: string;
   fraying?: number;
   relic?: string;
@@ -1175,6 +1183,8 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   bore: z.boolean().optional(),
   // A shaft straight down to the level below opens where the event is, sealed or not (the Cinderkin shortcut).
   shaft: z.boolean().optional(),
+  // The mist source the event is on wakes up (surface.json mistSources).
+  wakeSource: z.boolean().optional(),
   mutation: z.string().min(1).optional(),
   // The song in the heads (madness.json): the Fraying bar rises (or, negative, falls) by this much.
   fraying: z.number().optional(),
@@ -1214,7 +1224,7 @@ const eventStageSchema: z.ZodType<EventStageData> = section({
 export const eventsSchema = section({
   // What an event site left to chance shows of the kind of thing waiting there (2026-12-23).
   // A note under "//", then each marker by name.
-  markers: z.record(z.string(), z.union([z.string(), section({ image: z.string().min(1), fallback: z.string().min(1) })])).optional(),
+  markers: z.record(z.string(), z.union([z.string(), section({ image: z.string().min(1), fallback: z.string().min(1), whenEmpty: z.string().min(1).optional() })])).optional(),
   events: z.array(
     section({
       id: z.string().min(1),
@@ -1458,6 +1468,7 @@ export const broodSchema = section({
 const turnsOfMist = z.number().min(0);
 const namedText = section({ name: text, text });
 export const SETTLEMENT_SITES = ['river', 'hill', 'field'] as const;
+export const MIST_SOURCE_SITES = ['river', 'hill', 'field', 'forest'] as const;
 export const surfaceSchema = section({
   generator: section({
     castle: section({ fromEdge: z.number().int().min(1), hillRadius: z.number().int().min(0) }),
@@ -1478,6 +1489,7 @@ export const surfaceSchema = section({
     settlements: z.array(section({ id: z.string().min(1), count: z.number().int().min(0), by: z.enum(SETTLEMENT_SITES) })),
     finds: section({ count: z.number().int().min(0), minFromPassage: z.number().int().min(0) }),
     eventSites: z.number().int().min(0),
+    mistSources: section({ count: z.number().int().min(0), minFromPassage: z.number().int().min(0) }),
     spacing: z.number().int().min(1),
   }),
   passageMovement: z.number().int().min(0),
@@ -1486,9 +1498,12 @@ export const surfaceSchema = section({
   mist: section({
     exhale: section({ moisture: z.number().int().min(0), radius: z.number().int().min(0), radiusByClass: z.record(z.string(), z.number().int().min(0)), turns: turnsOfMist }),
     breatheAhead: section({ moisture: z.number().int().min(0), turns: turnsOfMist }).nullable(),
+    offMistCost: z.number().min(1).nullable(),
     maxTurns: turnsOfMist,
     fade: section({ day: turnsOfMist, night: turnsOfMist, windExtra: turnsOfMist }),
     windChance: share,
+    windDrift: z.number().int().min(0),
+    riverAtNight: turnsOfMist,
     waterFade: z.number().min(0),
     censerClears: z.number().int().min(0),
     censerType: z.string().min(1),
@@ -1509,6 +1524,24 @@ export const surfaceSchema = section({
     // Flags (flags.json) set when one is put out.
     setFlags: z.array(z.string().min(1)).optional(),
     relight: section({ afterTurns: z.number().int().min(0), movement: z.number().int().min(1), group: z.string().min(1), alert: z.number() }),
+  }),
+  mistSources: section({
+    lastingRadius: z.number().int().min(0),
+    reach: section({ start: z.number().int().min(0), max: z.number().int().min(0), growsEachNight: z.number().int().min(0) }),
+    breathTurns: turnsOfMist,
+    spreadsOver: z.array(z.enum(['water', 'field', 'forest', 'hill'])),
+    alertWhenWoken: z.number(),
+    bogAfterTurns: z.number().int().min(1).nullable(),
+    kinds: entries(section({ by: z.enum(MIST_SOURCE_SITES), weight: z.number().min(0), event: z.string().min(1), name: text, text })),
+  }),
+  bellows: section({ afterTurns: z.number().int().min(0), movement: z.number().int().min(1), clears: z.number().int().min(0), alert: z.number(), group: z.string().min(1) }),
+  chimneys: section({
+    moisture: z.number().int().min(0),
+    turns: z.number().int().min(1),
+    // Biome id (biomes.json) → turns there.
+    fasterIn: z.record(z.string(), z.number().int().min(1)),
+    mistRadius: z.number().int().min(0),
+    maxGrowing: z.number().int().min(0),
   }),
   order: section({
     sightInMist: z.number().int().min(0),
@@ -1574,10 +1607,29 @@ export const surfaceSchema = section({
     inMist: text,
     exposedNow: text,
     windy: text,
+    offMist: text,
+    sourceWoken: text,
+    sourceAwake: text,
+    sourceDried: text,
+    bellowsSent: text,
+    becameBog: text,
+    plantSpores: text,
+    // {moisture}
+    plantSporesCost: text,
+    sporesPlanted: text,
+    sporesNoRoom: text,
+    sporesTooMany: text,
+    sporesNothingAbove: text,
+    chimneyGrown: text,
+    // {n}: turns left.
+    sporesGrowing: text,
+    // {dir}: one of windDirections.
+    windFrom: text,
+    windDirections: z.array(text).length(6),
   }),
 }).superRefine((s, ctx) => {
   const ids = s.generator.settlements.map((p) => p.id);
-  for (const id of ['castle', 'passage', 'camp', 'flameShrine', 'flameShrineOut', ...ids]) {
+  for (const id of ['castle', 'passage', 'camp', 'flameShrine', 'flameShrineOut', 'bog', 'chimney', ...ids]) {
     if (!(id in s.places)) ctx.addIssue({ code: 'custom', path: ['places'], message: `needs the name and text of "${id}"` });
   }
   if (ids.includes('camp')) ctx.addIssue({ code: 'custom', path: ['generator', 'settlements'], message: '"camp" is placed by generator.camps' });
@@ -1705,8 +1757,9 @@ export const depthsSchema = section({
   levels: z
     .array(
       section({
-        level: z.number().int().min(2).max(6),
+        level: z.number().int().min(2).max(7),
         name: z.string().min(1),
+        shortName: z.string().min(1).max(12),
         opensWith: z.enum(['greatBurning', 'always', 'flag']),
         opensWithFlag: z.string().min(1).optional(),
         landingBiome: z.string().min(1),
@@ -1714,17 +1767,63 @@ export const depthsSchema = section({
         rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
         sites: z.array(depthSiteSchema).optional(),
         randomEventSites: z.number().int().min(0).optional(),
+        // A city instead of caves (GAME_DESIGN.md §5.1, the Hushed city): one of these plans, picked by the run's seed.
+        city: section({
+          versions: z
+            .array(
+              section({
+                id: z.string().min(1),
+                name: z.string().min(1),
+                turnFreely: z.boolean(),
+                avenues: section({ count: z.number().int().min(0).max(12), offset: z.number(), width: z.number().positive() }),
+                ringRoads: z.array(section({ ring: z.number().int().min(1), at: z.number().min(0).max(1), width: z.number().positive() })),
+                squares: z.array(section({ ring: z.number().int().min(0), at: z.number().min(0).max(1), angle: z.number(), radius: z.number().positive() })),
+                lanes: z.array(z.array(section({ axis: z.enum(['q', 'r', 's']), spacing: z.number().int().min(2) })).nullable()),
+                canals: z.array(section({ angle: z.number(), width: z.number().positive(), bridgeEvery: z.number().int().min(3) })).optional(),
+                rubbleShare: z.number().min(0).max(0.6),
+                alleyLength: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+              }),
+            )
+            .min(1),
+          buildings: z
+            .array(
+              section({
+                minHexes: z.number().int().min(1),
+                images: z.array(z.string().min(1)).min(1),
+                far: z.boolean(),
+                spacing: z.number().min(0),
+                scale: z.number().positive(),
+                maxScale: z.number().positive(),
+              }),
+            )
+            .min(1),
+        }).optional(),
+        // What a biome's scenery may show on this level, by biome (GAME_DESIGN.md §5.1, the descent to the Hushed city):
+        // onlyProps / onlyClumps keep just these pictures (numbers / names as in biomes.json), groupSize and leaderOnce
+        // replace the biome's own. A biome not named here shows all it has.
+        scenery: z
+          .record(
+            z.string(),
+            section({
+              onlyProps: z.array(z.number().int().min(1).max(12)).optional(),
+              onlyClumps: z.array(z.string()).optional(),
+              groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+              leaderOnce: z.boolean().optional(),
+            }),
+          )
+          .optional(),
       }),
     )
     .min(1),
   levelOneSites: z.array(depthSiteSchema).optional(),
+  levelOne: section({ name: z.string().min(1), shortName: z.string().min(1).max(12) }),
   chasms: section({
     spacing: z.number().int().min(1),
     clearOfMiddle: z.number().int().min(0),
     rimSight: z.number().int().min(0),
     levels: z.array(
       section({
-        level: z.number().int().min(1).max(6),
+        level: z.number().int().min(1).max(7),
         count: z.number().int().min(0),
         length: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
         widen: z.number().min(0).max(1),
@@ -1742,7 +1841,7 @@ export const depthsSchema = section({
     returnAwayFrom: z.number().int().min(0),
     meetEvents: z.array(z.string().min(1)),
     letsYouBy: z.string().min(1),
-    levels: z.array(section({ level: z.number().int().min(2).max(6), count: z.number().int().min(0), shy: z.boolean() })),
+    levels: z.array(section({ level: z.number().int().min(2).max(7), count: z.number().int().min(0), shy: z.boolean() })),
   }),
   texts: section({
     stairsDownName: z.string().min(1),

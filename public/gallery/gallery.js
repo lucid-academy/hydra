@@ -208,9 +208,22 @@ function showPlaytest() {
     codex_seal_ninefold: 'Ninefold', codex_seal_oneCoil: 'One Coil',
     codex_seal_discordant: 'Discordant', codex_seal_hushed: 'Hushed', codex_seal_cinderkin: 'Cinderkin',
   }, 7, 'seal');
+  showMist();
   section('Mist over the fields', {
     texture_mist_surface: 'Mist bank', map_mist_edge: 'Trailing wisp',
   }, 2, 'mist');
+}
+
+function showMist() {
+  section('Sources of mist', {
+    map_mist_source_oxbowPond: 'Oxbow Pond', map_mist_source_millDam: 'Mill Dam',
+    map_mist_source_oldWell: 'Old Well', map_mist_source_sunkenMeadow: 'Sunken Meadow',
+    map_mist_source_woodlandSpring: 'Woodland Spring',
+  }, 5);
+  section('Through the mist', {
+    map_bog: 'Bog', map_spore_bed: 'Spore Bed', map_fungal_chimney: 'Fungal Chimney',
+    map_bellows: 'Bellows Brothers',
+  }, 4);
 }
 
 function landMap(land) {
@@ -251,6 +264,7 @@ function showSurface() {
       <a href="../?scene=battle&castle=2&seed=123&heads=biter,acidSpitter,mistBreather,screamer">Cathedral battle ↗</a>
     </div>`;
   main.append(plate('discovery_surface', 'The Surface', 'vista', 'A castle overlooks the valley beyond the cave mouth.'), intro);
+  showMist();
   section('Landmarks & scenery', {
     map_landmark_surface: 'The Charred Oak', map_clump_surface_orchard: 'Walled orchard',
     map_clump_surface_burnedFarm: 'Burned farm', map_clump_surface_standingStones: 'Standing stones',

@@ -3,7 +3,7 @@
   "lairBiome": "lairSwamp",
   "surfaceBiome": "surface",
   "sceneryLayout": {
-    "//": "TODO(design): working values (2026-12-22, Piotr's note that the map's pictures look too big, chaotic or copy-pasted). How the scenery is laid out on the underground map, the same for every biome. bareShare: this share of each chamber's floor stays bare (no props, fewer patches); which part differs every world. groupSpacing: props come in groups, their middles at least this many hexes apart; groupSize: hexes in a group (from, to). A group leans along a wall or a shore when it starts by one. storyChance: a group gets a story prop (rareProps: a cart, a helmet) with this chance, at most one per chamber, never closer than storySpacing hexes to the same picture. sameImageSpacing: a tall or bushy prop never stands this close to a copy of itself in another group. looseSmallChance: a lush hex outside the groups gets a small filler with this chance. patchChance: how often a hex gets a flat patch, in lush and bare parts; patchAlpha: how strong they show; patchSoftEdge: their edge fades over this share of the picture's height, so the floor painted round them melts into the map's ground (2026-12-23). scale: the size range of each kind of picture (1 = its own size; props: tall, bush, small, story, patch, clump; tall pictures are drawn smaller so they stay within a hex). propScales (per biome scenery): a prop's size against its role's, by number; clumpScales: the same for big clumps by name; propCombos: props that look good together, a group takes one, its first prop leading (2026-12-23, Piotr: judge sizes one by one, combine things that fit). clumps: big clumps against the back wall, one in a chamber of oneFrom hexes, two from twoFrom, never closer to the lair than awayFromLair, the same clump never closer than spacing hexes.",
+    "//": "TODO(design): working values (2026-12-22, Piotr's note that the map's pictures look too big, chaotic or copy-pasted). How the scenery is laid out on the underground map, the same for every biome. bareShare: this share of each chamber's floor stays bare (no props, fewer patches); which part differs every world. groupSpacing: props come in groups, their middles at least this many hexes apart; groupSize: hexes in a group (from, to). A group leans along a wall or a shore when it starts by one. storyChance: a group gets a story prop (rareProps: a cart, a helmet) with this chance, at most one per chamber, never closer than storySpacing hexes to the same picture. sameImageSpacing: a tall or bushy prop never stands this close to a copy of itself in another group. looseSmallChance: a lush hex outside the groups gets a small filler with this chance. patchChance: how often a hex gets a flat patch, in lush and bare parts; patchAlpha: how strong they show; patchSoftEdge: their edge fades over this share of the picture's height, so the floor painted round them melts into the map's ground (2026-12-23). scale: the size range of each kind of picture (1 = its own size; props: tall, bush, small, story, patch, clump; tall pictures are drawn smaller so they stay within a hex). propScales (per biome scenery): a prop's size against its role's, by number; clumpScales: the same for big clumps by name; propCombos: props that look good together, a group takes one, its first prop leading (2026-12-23, Piotr: judge sizes one by one, combine things that fit). unusedProps / unusedPatches: pictures never laid out (2026-12-29, Piotr: no rail tracks anywhere, the world is roughly medieval). clumps: big clumps against the back wall, one in a chamber of oneFrom hexes, two from twoFrom, never closer to the lair than awayFromLair, the same clump never closer than spacing hexes.",
     "bareShare": 0.3,
     "groupSpacing": 4,
     "groupSize": [3, 6],
@@ -106,7 +106,7 @@
       "discoveryLine": "Someone dug here for salt, then kept digging for a sound only they could hear.",
       "decorations": ["pebbles", "bones", "pebbles"],
       "ground": { "mud": 0.6, "salt": 0.25, "water": 0.15 },
-      "scenery": { "clumps": ["headframe", "scrawlwall", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [2, 4, 5, 6, 8], "chamberLight": 0.7 },
+      "scenery": { "clumps": ["headframe", "scrawlwall", "dormitory"], "clumpsInWater": [], "propsInWater": [], "glowingProps": [4], "rareProps": [3, 4, 8], "tallProps": [1, 5], "propScales": { "1": 0.85, "2": 0.8, "5": 0.85, "6": 0.8 }, "propCombos": [[1, 6], [5, 2], [2, 6]], "chamberLight": 0.7 },
       "colors": { "ground": "#3a302a", "detail": "#5a4636", "water": "#1d2a2c", "rock": "#2e2724", "glow": "#c6e04a" }
     },
     "ashVeins": {
@@ -130,7 +130,7 @@
       "discoveryLine": "Streets. Doors at the wrong height. Nobody home for a very long time.",
       "decorations": ["pebbles", "bones"],
       "ground": { "mud": 0.5, "salt": 0.3, "water": 0.2 },
-      "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42 },
+      "scenery": { "clumps": ["organ", "aqueduct", "houses"], "clumpsInWater": ["aqueduct"], "propsInWater": [], "glowingProps": [7], "rareProps": [2, 4, 5, 7], "chamberLight": 0.42, "groupSize": [2, 4], "leaderOnce": true },
       "colors": { "ground": "#2d3230", "detail": "#4c5550", "water": "#163033", "rock": "#262b2a", "glow": "#4bc8bb" }
     },
     "songChannels": {
@@ -138,7 +138,7 @@
       "discoveryLine": "Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.",
       "decorations": ["pebbles", "pebbles"],
       "ground": { "mud": 0.55, "salt": 0.35, "water": 0.1 },
-      "scenery": { "clumps": ["ledgeHouse", "brokenBridge", "mouth"], "clumpsInWater": ["brokenBridge"], "propsInWater": [], "glowingProps": [7], "rareProps": [1, 6, 7], "tallProps": [1], "smallProps": [8], "propScales": { "1": 1.25, "2": 1.7, "3": 1.6, "4": 1.4, "5": 1.4, "6": 1.7, "7": 1.2, "8": 1.3 }, "chamberLight": 0.5 },
+      "scenery": { "clumps": ["ledgeHouse", "brokenBridge", "mouth"], "clumpsInWater": ["brokenBridge"], "propsInWater": [], "glowingProps": [7], "rareProps": [1, 6, 7], "tallProps": [1], "smallProps": [8], "propScales": { "1": 1.25, "2": 1.7, "3": 1.6, "4": 1.4, "5": 1.4, "6": 1.7, "7": 1.2, "8": 1.3 }, "chamberLight": 0.5, "groupSize": [2, 4], "leaderOnce": true },
       "//": "2026-12-24, Piotr's ok: Astra's mud here is much lighter and bluer than the rest of the underground, and the water too blue; darkened and greyed on the map, the pictures stay as drawn. propScales: her props came out smaller than other biomes' (TODO(design): working values).",
       "textureTone": { "mud": { "brightness": 0.5, "saturation": 0.5 }, "water": { "brightness": 0.85, "saturation": 0.55 } },
       "colors": { "ground": "#2a2d33", "detail": "#454a55", "water": "#14202c", "rock": "#1c1f26", "glow": "#9ab8d8" }

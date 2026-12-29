@@ -1,8 +1,9 @@
 // Shapes of a run on the strategic map: the rules it is played by (from the data files), its state, and its events.
 
+import type { CityPlan } from '../map';
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
-import type { ChasmSettings, HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, UndergroundGeneratorSettings, Visibility } from '../map';
+import type { ChasmSettings, HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
 
 
 /** What a blessing of the Great Serpent changes (shrines.json). Missing = no change. */
@@ -277,6 +278,8 @@ export interface EventOutcome {
   bore: boolean;
   /** A shaft down to the level below opens where the event is: stairs down that no seal stops. */
   shaft?: boolean;
+  /** The mist source the event is on wakes up (surface.json mistSources). */
+  wakeSource?: boolean;
   /** The hydra gains this mutation (mutations.json), for herself and her heiresses. */
   mutation: string | null;
   /** The Fraying rises by this much (negative: falls). */
@@ -350,6 +353,8 @@ export interface StoryRules {
   speakerNames: Readonly<Record<string, string>>;
   dialogues: readonly DialogueRules[];
   events: readonly EventRules[];
+  /** For each marker (events.json markers): the event that opens on a site of that kind once nothing of its kind is left. */
+  markerWhenEmpty: Readonly<Record<string, string>>;
   /** The Serpent speaks on the way at most every so many turns, with this chance at the end of a turn. */
   serpentVoice: { minTurnsBetween: number; chancePerTurn: number; battleChance: number };
   /** The chance that an ancestress speaks through sleep when a new generation hatches. */
@@ -427,8 +432,8 @@ export interface OrderRules {
   siege: { perTurn: number };
 }
 
-/** relight: Torchbearers going to light a Flame Shrine again (GAME_DESIGN.md §5.7). */
-export type OrderUnitKind = 'patrol' | 'messenger' | 'expedition' | 'greatBurning' | 'relight';
+/** relight: Torchbearers going to light a Flame Shrine again (GAME_DESIGN.md §5.7). bellows: Bellows Brothers going to dry a mist source (§5.6). */
+export type OrderUnitKind = 'patrol' | 'messenger' | 'expedition' | 'greatBurning' | 'relight' | 'bellows';
 
 /** People of the Order walking the underground or the surface. */
 export interface OrderUnit {
@@ -544,6 +549,12 @@ export interface SurfaceRules {
     exhale: { moisture: number; radius: number; radiusByClass: Readonly<Record<string, number>>; turns: number };
     /** A step onto a hex without mist breathes mist onto it first, for `moisture`; null: she can't step there. */
     breatheAhead: { moisture: number; turns: number } | null;
+    /** A step onto a hex without mist costs this many times its movement; null: she can't step off the mist (or crawls). */
+    offMistCost: number | null;
+    /** On a windy day the loose mist drifts this many hexes downwind every world turn. */
+    windDrift: number;
+    /** At night every water hex gets this many turns of mist each world turn. */
+    riverAtNight: number;
     /** Mist lasts at most this many turns of daylight. */
     maxTurns: number;
     /** How much mist fades every world turn, by day and by night; a windy day fades it `windExtra` more. */
@@ -580,6 +591,21 @@ export interface SurfaceRules {
     /** Turns after a shrine goes out until Torchbearers set out to light it again; how fast they walk; who they are; the Alert when it burns again. */
     relight: { afterTurns: number; movement: number; groupId: string; alert: number };
   };
+  /** Mist sources (GAME_DESIGN.md §5.6, surface.json mistSources): woken by an event, they hold and spread mist. */
+  mistSources: {
+    lastingRadius: number;
+    reach: { start: number; max: number; growsEachNight: number };
+    breathTurns: number;
+    spreadsOver: readonly TerrainType[];
+    alertWhenWoken: number;
+    /** Held awake this many world turns, a source becomes a bog (a way down); null: never. */
+    bogAfterTurns: number | null;
+    kinds: Readonly<Record<string, { eventId: string }>>;
+  };
+  /** Bellows Brothers, who dry awake mist sources and blow mist away as they walk. */
+  bellows: { afterTurns: number; movement: number; clears: number; alert: number; groupId: string };
+  /** Spores planted on level -1 grow into fungal chimneys up to the surface. */
+  chimneys: { moisture: number; turns: number; fasterIn: Readonly<Record<string, number>>; mistRadius: number; maxGrowing: number };
   order: {
     /** How far the Order sees the hydra: in mist, and Exposed (shorter at night). */
     sightInMist: number;
@@ -619,6 +645,12 @@ export interface SurfaceState {
   exposed: boolean;
   /** Today is windy: mist fades faster (rolled at dawn). */
   windy: boolean;
+  /** Which way the loose mist drifts today (an index of HEX_DIRECTIONS), or null on a calm day. Missing in old saves. */
+  windDirection?: number | null;
+  /** Awake mist sources (hex key) → the world turn Bellows Brothers set out to dry it. Missing in old saves. */
+  dryings?: Record<string, number>;
+  /** How far each awake mist source (hex key) breathes its mist now. Missing in old saves. */
+  sourceReach?: Record<string, number>;
   /** Flame Shrines put out (hex key) → the world turn on which Torchbearers set out to light it again. */
   relights: Record<string, number>;
   /** The world turn on which the next patrol may set out on the surface; null until the hydra first climbs up. */
@@ -679,6 +711,8 @@ export interface DepthLevelRules {
   rings: ReadonlyArray<{ mainBiomes: readonly string[]; patchBiomes: ReadonlyArray<{ id: string; weight: number }> }>;
   /** Added to every encounter's tier on this level (the deeper, the stranger). */
   encounterTierBonus: number;
+  /** Plans for a city instead of caves (the Hushed city): one is picked by the run's seed. Empty: caves. */
+  cityPlans: readonly CityPlan[];
 }
 
 /** An event put on a level by name: on `count` of its event sites in these rings (1 = the first). */
@@ -800,8 +834,11 @@ export interface CarriedEffects {
 export interface MadnessRules {
   max: number;
   thresholds: readonly number[];
-  deathWhenFull: boolean;
   calmPerLairRest: number;
+  /** Lost in the Song: what a full bar changes while it stays full. */
+  lostEffects: CarriedEffects;
+  /** Turn ends she can spend with a full bar; at that one she follows the song (null = never). */
+  lostTurnsBeforeDeath: number | null;
   serpentLine: number;
   perTurnInBiome: Readonly<Record<string, number>>;
   /** By level: index 0 = level -1. */
@@ -917,6 +954,8 @@ export interface Hydra {
   relics?: string[];
   /** Heads the song has settled on (madness.json obsessions), by head id. Missing in saves from before them. */
   obsessions?: Array<{ headId: string; id: string }>;
+  /** Lost in the Song (the Fraying bar is full): turn ends spent so. Missing when the bar is not full. */
+  lostInSong?: number;
 }
 
 export interface Resources {
@@ -1038,8 +1077,8 @@ export interface RunState {
 export interface MadnessState {
   listened: Record<string, number>;
   passed: number;
-  /** The bar was full: she was told; a turn ending full kills her. */
-  warned: boolean;
+  /** Not used any more (a full bar is Hydra.lostInSong); kept for old saves. */
+  warned?: boolean;
   rngState: number;
 }
 
@@ -1165,7 +1204,9 @@ export type RunEvent =
   /** Resting in the lair took every obsession away. */
   | { type: 'obsessionsCalmed' }
   /** The bar is full: if it still is at the end of the turn, she follows the song. */
-  | { type: 'frayingFull' }
+  | { type: 'frayingFull'; turnsLeft: number | null }
+  | { type: 'songPulls'; turnsLeft: number }
+  | { type: 'songLoosened' }
   | { type: 'relicFound'; relicId: string }
   | { type: 'relicLeft'; relicId: string }
   | { type: 'relicSetComplete'; setId: string }
@@ -1193,6 +1234,16 @@ export type RunEvent =
   | { type: 'shrineOut'; at: Hex; alert: number; left: number }
   /** Torchbearers set out to light a Flame Shrine again. */
   | { type: 'relightSent'; unitId: string; at: Hex; shrine: Hex }
+  /** A mist source woke (an event's choice), or Bellows Brothers dried one, or one held long enough became a bog. */
+  | { type: 'sourceWoken'; at: Hex; sourceId: string }
+  | { type: 'sourceDried'; at: Hex }
+  | { type: 'becameBog'; at: Hex }
+  /** Bellows Brothers set out from `at` to dry the source at `source`. */
+  | { type: 'bellowsSent'; unitId: string; at: Hex; source: Hex }
+  /** Spores planted on level -1, a chimney in `turns` turns; they grew up into stone; a chimney has grown. */
+  | { type: 'sporesPlanted'; at: Hex; turns: number }
+  | { type: 'sporesFailed'; at: Hex }
+  | { type: 'chimneyGrown'; at: Hex }
   /** They lit it: it burns again, guarded by them, and its mist fades from now on. */
   | { type: 'shrineRelit'; at: Hex; alert: number }
   /** At the castle's walls: its panel opened (`open`: the gate is open). */

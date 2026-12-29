@@ -34,7 +34,7 @@ Decyzje Piotra z 2026-10-04. Gracz poznaje ten świat po kawałku, a części od
   - **Hydra:** dla większości to abominacja Wielkiego Węża. Nieliczni (the Ninefold) uważają ją za jego manifestację i podchodzą do niej pozytywnie: jedni się jej boją, inni chcą ją czcić. Daje to pole do eventów, np. nadgorliwy obóz Ninefold, który hydrę czci i bardzo jej pomaga. Poza Ninefold nikt hydry nie czci (decyzje Piotra z 2026-12-22).
   - Trzy odłamy (nazwy robocze): **Wakers** wyznają Węża i chcą go obudzić; **the Ninefold** to nieliczni, którzy widzą w hydrze manifestację Węża i są jej przychylni (część się jej boi, część chce ją czcić); **the One Coil** atakują ją jako aberrację, bo „wąż jest tylko jeden".
 - **Kultyści w grze: mała frakcja.** Są tylko w podziemiach, w małych grupach: jedni walczą z hydrą, inni jej pomagają. Nie mają Alertu ani wypraw, więc głównym wrogiem zostaje Zakon. Ich jednostki, spotkania i eventy: `TODO(design)`. Gracz poznaje ich na poziomie -1, a ich wątek rozwija się na -2 (§5.1, decyzja Piotra z 2026-12-22).
-- **The Cinderkin:** owady z gorącej skały, które jedzą ciepło. Żyją w ulach z królową, a ule to katedry z zastygłej lawy. Ciągnie je każdy ogień, także ogień Zakonu. Łatwo przechodzą między warstwami, bo je topią. Ich cel jest nieznany; zachowują się nieco irracjonalnie, ale jak rój. To „robale” z głębin (decyzja Piotra z 2026-12-22). Ciepło to dla nich życie, więc ich główne miasta (ule) leżą najbliżej jądra planety, niżej niż miasta Hushed. Pojedyncze robale i ich ślady bywają wyżej: tunele i ślady do zbadania od poziomu -3, kontakt od -4, ule na -6 (§5.1). Na razie kontakt tylko przez eventy i dialogi, bez bitew. Czy walczą w bitwach: `TODO(design)`.
+- **The Cinderkin:** owady z gorącej skały, które jedzą ciepło. Żyją w ulach z królową, a ule to katedry z zastygłej lawy. Ciągnie je każdy ogień, także ogień Zakonu. Łatwo przechodzą między warstwami, bo je topią. Ich cel jest nieznany; zachowują się nieco irracjonalnie, ale jak rój. To „robale” z głębin (decyzja Piotra z 2026-12-22). Ciepło to dla nich życie, więc ich główne miasta (ule) leżą najbliżej jądra planety, niżej niż miasta Hushed. Pojedyncze robale i ich ślady bywają wyżej: tunele i ślady do zbadania od poziomu -3, kontakt od -4, ule na -7 (§5.1; do 2026-12-29 na -6). Na razie kontakt tylko przez eventy i dialogi, bez bitew. Czy walczą w bitwach: `TODO(design)`.
 - **Grzybnia** (Mycelium): grzyby i grzybnia, lekka psychodelia, współistnienie wszystkich żywych istot, wielowymiarowość. To ścieżka obok Węża, nie bezpośrednio z nim związana, ale ważna. Grzybnia łączy tak wiele, że ma z tego moc i zrozumienie. To potężna siła, której nikt jeszcze nie okiełznał. Pisać o niej z nutką tajemnicy.
 - **Częstotliwości.** Grzybnia jest między innymi przewodnikiem po częstotliwościach. Odpowiednio zgrana pozwala wyraźniej słyszeć pieśń Węża, doznać błogości (bliss) i dostrzegać więcej niż zwykle. Częstotliwość Węża to jednak tylko jedna z wielu, więc czasem kakofonia innych wymiarów doprowadza do szaleństwa. Grzyby mogą więc być odpowiedzią, źródłem wiedzy, która wykracza poza świat Węża, ale dla wielu istot są też klątwą i szaleństwem. Inne wymiary i istoty z nich pojawiają się bardzo oszczędnie, jako ciekawostka.
 - **Grzybnia, dopiski Claude** (z wiedzy o grzybach i psychodelikach, na prośbę Piotra):
@@ -115,18 +115,18 @@ Trzy poziomy pętli:
 ## 5. Mapa heksagonalna (warstwa strategiczna)
 
 ### 5.1 Warstwy
-Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powierzchnia). Łączą je **Passages** (zapadliska, studnie, krypty), czyli heksy przejścia między warstwami. W podziemiach hydra porusza się swobodnie. Na powierzchnię wychodzi tylko przez Passage i tylko na heksy z Mist.
+Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powierzchnia). Łączą je **Passages** (zapadliska, studnie, krypty), czyli heksy przejścia między warstwami. W podziemiach hydra porusza się swobodnie. Na powierzchnię wychodzi przez Passage, a także przez bagno albo grzybowy komin, które może sama stworzyć (§5.6).
 
 **Podziemia aktu 1 to pierścienie** (decyzja Piotra z 2026-10-04): leże w środku i trzy **Rings** wokół niego (roboczo do 15, 28 i 40 heksów od leża; do 2026-11-07 było 8, 14 i 20), każdy groźniejszy od poprzedniego. Pierścienie są umowne: mają nierówny kształt i bywają przesunięte względem leża. Oddzielają je pasy litej skały, przez które prowadzi tylko kilka **Thresholds** (§9). Leże łączy się z pierścieniem 1 kilkoma szerokimi wyjściami. Głębsze warstwy przychodzą z kolejnymi aktami (§4).
 
-**Poziomy głębokości** (decyzja Piotra z 2026-12-22, wariant 1): podziemia mają sześć poziomów, od -1 do -6 (do 2026-12-22 wieczorem było pięć). Każdy poziom to osobna, wygenerowana mapa, a hydra schodzi na nią w trakcie runu przez Passage w dół (np. The Hushed Stair, §9.4). Obecna mapa z leżem i sześcioma biomami to poziom -1.
+**Poziomy głębokości** (decyzja Piotra z 2026-12-22, wariant 1): podziemia mają siedem poziomów, od -1 do -7 (do 2026-12-22 wieczorem było pięć, do 2026-12-29 sześć). Każdy poziom to osobna, wygenerowana mapa, a hydra schodzi na nią w trakcie runu przez Passage w dół (np. The Hushed Stair, §9.4). Obecna mapa z leżem i sześcioma biomami to poziom -1.
 - Leże zostaje na -1. Zakon słabnie z głębokością: im niżej, tym mniej go widać.
 - Każde pokolenie zaczyna od -1. Pamięć rodu (§12) odkrywa znane już przejścia w dół.
 - Głębsze mapy mają tę samą skalę co -1 (§5.1, „Skala”). Jeśli to będzie problem z wydajnością, poziomy wczytują się osobno.
 - Zejście nie jest dostępne od razu (§4). Zwykłą drogę na -2 otwiera przetrwany Great Burning; niższe poziomy otwierają klucze z questów na poziomie wyżej (decyzja Piotra z 2026-12-22). Szczegóły kluczy: `TODO(design)`.
 - **Skrót dla bystrego gracza:** Cinder Scar. Hydra zwabia Cinderkin czymś gorącym, a rój przetapia skałę w dół, z pominięciem zwykłej drogi (decyzja Piotra z 2026-12-22). Ile poziomów da się tak przeskoczyć i co jest „gorące”: `TODO(design)`.
 - **Powrót:** hydra może wracać na wyższy poziom tym samym przejściem, bo leże jest na -1 (decyzja Piotra z 2026-12-22).
-- **Biomy poziomów** (decyzja Piotra z 2026-12-22): każdy głębszy poziom ma swój główny biom: -2 kopalnie kultystów, -3 popielne żyły, -4 kanały pieśni, -5 ruiny miast The Hushed, -6 ule-katedry Cinderkin (układ sześciu poziomów: decyzja Piotra z 2026-12-22, wieczór). Biomy zazębiają się między sąsiednimi poziomami: Fungal Deeps bywa na -1 i -2, Salt Mines także na -2, bo łączą się z kultystami. Dzięki temu mapy są ciekawsze. Biomy nadal muszą być duże i spójne, a nie porozrywane na drobne kawałki. Nazwy angielskie nowych biomów: `TODO(design)`.
+- **Biomy poziomów** (decyzja Piotra z 2026-12-22): każdy głębszy poziom ma swój główny biom: -2 kopalnie kultystów, -3 popielne żyły, -4 kanały pieśni, -5 dzielnice The Hushed, -6 miasto The Hushed, -7 ule-katedry Cinderkin (układ siedmiu poziomów: decyzja Piotra z 2026-12-29; wcześniej sześć z 2026-12-22). Biomy zazębiają się między sąsiednimi poziomami: Fungal Deeps bywa na -1 i -2, Salt Mines także na -2, bo łączą się z kultystami. Dzięki temu mapy są ciekawsze. Biomy nadal muszą być duże i spójne, a nie porozrywane na drobne kawałki. Nazwy angielskie nowych biomów: `TODO(design)`.
 - Treść poziomów:
 
 | Poziom | Co gracz tu poznaje |
@@ -135,8 +135,12 @@ Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powier
 | -2 | wątek The Discordant |
 | -3 | wskazówki o The Hushed; pojedyncze Cinderkin i ich ślady bez kontaktu (tunele, zrzucony pancerz, jaja) |
 | -4 | kanały pieśni: ogromne szyby, urwiska i fragmenty budowli Hushed na zboczach; widać, że ktoś to zbudował, ale miast jeszcze nie ma; z krawędzi widać w dole coś wielkiego, do czego nie ma jak zejść; pojedyncze Cinderkin, kontakt z nimi (eventy i dialogi) |
-| -5 | fragmenty zaginionych miast The Hushed |
-| -6 | ule-katedry Cinderkin, najbliżej jądra planety |
+| -5 | dzielnice The Hushed: fragmenty miasta, budynki bliżej siebie, z daleka widać coś ogromnego |
+| -6 | miasto The Hushed: cały poziom jest jednym zniszczonym miastem |
+| -7 | ule-katedry Cinderkin, najbliżej jądra planety |
+
+- **Zejście do miasta Hushed** (decyzja Piotra z 2026-12-29): Hushed odkrywa się stopniowo, a gracz ma czuć, że odkrywa ogromną cywilizację, jej budowle i kulturę. Popielne żyły (-3): pierwsze pojedyncze elementy, rury, tuby, fragmenty mechanizmów; można w nie klikać i każdy dokłada coś do lore. Kanały pieśni (-4): więcej takich rzeczy i pierwsze fragmenty budowli, zniszczone albo zasypane. Dzielnice (-5): fragmenty miasta, budynki bliżej siebie, coś wielkiego widać z oddali. Miasto (-6): cały poziom jest miastem, zniszczonym. Co z Hushed może leżeć na danym poziomie i jak gęsto, zapisuje `depths.json` (`scenery`). Jak powstaje mapa miasta (ręcznie ułożone plany w kilku wersjach czy generator): `TODO(design)`.
+- **Nazwy zamiast numerów** (decyzja Piotra z 2026-12-29): poziomy będą jeszcze przebudowywane, więc teksty w grze nazywają poziom, nigdy nie podają jego numeru. Numery zostają tylko w tym dokumencie i w danych.
 
 - **Od jądra w górę** (decyzja Piotra z 2026-12-22): jądro planety (owinięte cielskiem Węża), miasta Cinderkin, miasta The Hushed, a wyżej wiedza o Hushed, pojedyncze robale i ślady po nich.
 - **Miasta to odległy endgame** (decyzja Piotra z 2026-12-22): jak w Morrowindzie, potężna cywilizacja odkryta za szybko traci mistycyzm. Gracz ma się trochę namęczyć i powoli odkrywać lore, zanim dotrze do miast, a samo zwiedzanie ma być ekscytujące: urwiska, fragmenty budowli na zboczach.
@@ -167,7 +171,7 @@ Zasięg wzroku zmieniają klasy głów, przypadłości, mutacje, kapliczki i noc
 
 ### 5.4 Zawartość heksów
 - **Encounter:** grupa ludzi, wejście oznacza bitwę.
-- **Event:** scena z wyborami. Losowe miejsce wydarzenia pokazuje rodzaj tego, co tam czeka (ludzie, znalezisko, znak, dzika natura, coś starego, ciepło z głębi), a dokładne wydarzenie losuje się na miejscu (po uwadze Piotra z 2026-12-23, rodzaje robocze `TODO(design)`).
+- **Event:** scena z wyborami. Losowe miejsce wydarzenia pokazuje rodzaj tego, co tam czeka (ludzie, znalezisko, znak, dzika natura, coś starego, ciepło z głębi), a dokładne wydarzenie losuje się na miejscu (po uwadze Piotra z 2026-12-23, rodzaje robocze `TODO(design)`). Obrazek zawsze zgadza się z treścią (uwaga Piotra z 2026-12-29): miejsce danego rodzaju daje tylko wydarzenie tego rodzaju, a gdy takich już nie ma, małe powtarzalne wydarzenie swojego rodzaju (`whenEmpty`); rodzaj pokazuje się najwyżej tyle razy, ile ma wydarzeń.
 - **Shrine:** podziemna kapliczka z błogosławieństwem, zwykle z haczykiem.
 - **Spell Cache:** zaklęcie, czyli umiejętność aktywna.
 - **Resource:** złoża Muck, źródła Moisture. W ślepych zaułkach bywa podwójne złoże (**Rich Deposit**).
@@ -191,10 +195,16 @@ Po bitwie posłaniec biegnie do zamku, czyli do najbliższego Passage; jeśli do
 Wyprawa, która dojdzie do leża, wywołuje bitwę obronną. Jeśli hydry nie ma w leżu, wyprawa zostaje w nim i co turę niszczy jedno jajo albo zabija jednego Broodlinga-obrońcę (obrońcy giną pierwsi), aż hydra wróci i stoczy z nią bitwę na arenie leża (decyzja Piotra z 2026-10-23).
 
 ### 5.6 Powierzchnia i Mist
-- Hydra może wejść tylko na heks z Mist.
-- Akcja **Exhale Mist** pokrywa mgłą sąsiednie heksy i kosztuje Moisture.
+Decyzja Piotra z 2026-12-29: na powierzchni hydra porusza się co do zasady we mgle. Czuje się w niej pewnie i jest niewidoczna, a walka z Zakonem to w dużej mierze mgła przeciw ogniowi. Bez mgły też może chodzić, ale wolniej i niebezpieczniej, więc gracz chce mgłę rozprzestrzeniać. Rozprzestrzenianie nie może być nudnym grindem. Mgła pochodzi głównie ze **źródeł mgły** (wariant A), do tego grzyby od dołu (motyw B) i pogoda, która mgłę przesuwa (motyw C).
+- Bez mgły hydra chodzi wolniej i Zakon widzi ją z daleka. Robocze liczby Claude: krok poza mgłą kosztuje 2× ruchu, Zakon widzi ją z 3 heksów zamiast z 1 (`surface.json`, `TODO(design)`). Wcześniejsze wydychanie mgły heks po heksie za Moisture jest wyłączone w danych.
+- Akcja **Exhale Mist** pokrywa mgłą heks hydry i sąsiednie i kosztuje Moisture. Nie wymaga żadnej głowy; Mist Breather poszerza chmurę.
+- **Źródła mgły** (decyzja Piotra): miejsca na powierzchni, które hydra budzi. Przebudzone trzymają mgłę na stałe i rozlewają ją dalej. Zakon wysyła rycerzy z prymitywnymi wiatrakami i narzędziami (roboczo **Bellows Brothers**), którzy rozwiewają mgłę i osuszają źródła. Robocze szczegóły Claude: pięć rodzajów (oxbow pond, mill dam, old well, sunken meadow, woodland spring), 10 na mapę; budzi się je eventem z wyborem zależnym od głów (zawsze jest też wybór bez specjalnej głowy); stała mgła w promieniu 1, oddech w promieniu 2, który rośnie o 1 z każdym zmrokiem do 4 i nie wchodzi na wzgórza; Bellows Brothers ruszają 6 tur po przebudzeniu z najbliższego obozu albo zamku, idą wolno (2 punkty ruchu) i po drodze zdmuchują luźną mgłę; źródło daleko od obozów zdąży więc stać się bagnem bez walki, a bliskie trzeba obronić.
+- **Bagno** (decyzja Piotra: długa wilgoć robi bagno, przez które hydra sama wychodzi na powierzchnię, bez Passage). Roboczo: źródło utrzymane 8 tur staje się bagnem, czyli przejściem w dół i w górę, którego nie da się osuszyć.
+- **Grzyby od dołu** (decyzja Piotra: gdy trudno gdzieś dojść górą, można dostać się od dołu przez grzyby). Roboczo: na poziomie -1 hydra sadzi zarodniki (4 Moisture i reszta tury), po 6 turach (3 w Fungal Deeps) wyrasta **grzybowy komin**, przejście na powierzchnię z mgłą wokół wylotu. Nad nim musi być wolny teren. Naraz rosną najwyżej 2.
+- **Pogoda** (decyzja Piotra: wiatr czasem przesuwa mgłę, mgła naturalnie płynie w niektórych miejscach; Claude polecił mechanikę zamiast eventu). Roboczo: o świcie losuje się wietrzny dzień (35%) i kierunek wiatru; w wietrzną turę luźna mgła przesuwa się o heks z wiatrem, a stała zostaje. Nocą mgła wstaje znad rzeki.
 - Mist zanika co turę: szybciej w dzień, wolniej w nocy. Wiatr i kapłani z kadzielnicami rozwiewają ją szybciej.
-- Jeśli mgła pod hydrą zniknie, hydra jest **Exposed**: traci HP co turę i ma kary w bitwie, dopóki nie wróci do mgły.
+- Jeśli pod hydrą nie ma mgły na koniec tury, hydra jest **Exposed**: traci HP co turę i ma kary w bitwie, dopóki nie wróci do mgły.
+- Później (pomysł Piotra, poza tym etapem): napotkani kultyści mogą pomagać w rozprzestrzenianiu mgły. Dziś to przeczy §1 (kultyści są tylko w podziemiach), więc wymaga osobnej decyzji.
 - Inne cele najazdów: wieże strażnicze, młyny, wsie, obozy Zakonu. Zniszczenie celu daje łupy albo jeńców.
 - Powierzchnia ma ten sam rozmiar co podziemia, więc rośnie razem z nimi (decyzja Piotra z 2026-11-07): więcej wsi i obozów, a kapliczek Płomienia dalej 5.
 
@@ -513,9 +523,9 @@ Decyzja Piotra z 2026-12-28 (wariant 1 z propozycji Claude o mechanikach bez wal
 - **Jeden pasek dla całej hydry** (decyzja Piotra z 2026-12-28, po uwadze, że dziewięć liczników przytłoczy gracza): to **Fraying** z drzewka The Song (§12.1). Rośnie od wersów Dissonance, głosu Węża, grzybni, ruin Hushed i głębszych poziomów (im niżej, tym szybciej). Spada przy *Bliss* i w niektórych eventach.
 - **Skutki trafiają w głowy.** Gdy pasek przekroczy próg, pieśń siada na jednej głowie, tej, która ostatnio najwięcej słuchała. Głowa dostaje obsesję (np. ciągnie hydrę w stronę jakiegoś miejsca, czegoś się boi), widoczną jako mała ikonka na portrecie. Obsesja daje też nowe, szalone wybory w eventach.
 - **Głowa nigdy nie przepada przez szaleństwo** i dalej otwiera eventy swojej klasy, więc żaden quest nie zamyka się przez obsesję (jak rasy załogi w FTL).
-- Obsesję zdejmuje odpoczynek w leżu albo Old Mother Toad.
-- **Pełny pasek kończy życie hydry:** hydra odchodzi za pieśnią. W trybie z małą liczbą walk to jest główna śmierć (§16).
-- `TODO(design)`: progi, liczby, lista obsesji, ile obsesji naraz.
+- Obsesję zdejmuje odpoczynek w leżu albo Old Mother Toad. Odpoczynek w leżu obniża też trochę pasek (decyzja Piotra z 2026-12-29).
+- **Pełny pasek najpierw osłabia, a dopiero później zabija** (decyzja Piotra z 2026-12-29, jak stres w Darkest Dungeon; zastępuje śmierć od razu przy pełnym pasku). Pełny pasek daje stan *Lost in the Song* (osłabienie, np. mniej ruchu i wzroku). Jeśli pasek jest pełny przez kilka tur z rzędu, hydra odchodzi za pieśnią. Gdy pasek spadnie poniżej pełnego (leże, Bliss, eventy), stan znika, a licznik tur liczy się od nowa. W trybie z małą liczbą walk to jest główna śmierć (§16).
+- `TODO(design)`: progi, liczby, lista obsesji, ile obsesji naraz, osłabienie przy pełnym pasku i liczba tur do śmierci, ile zdejmuje odpoczynek.
 
 ### 10.2 Relikty i proroctwo
 
@@ -661,20 +671,19 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 **Wielki świat** (decyzja Piotra z 2026-11-07, dokument Claude „Hydra: większy świat i eksploracja”; zgoda na wszystkie polecane odpowiedzi). Podziemia i powierzchnia o promieniu 40 (§5.1, §5.6, §9), duże biomy z momentem odkrycia (§9.2), wzrok 5 i ruch 8, szybkie szlaki i mutacje ruchu (§5.2, §5.3), widok Blisko / Daleko (§5.9), mapa bliżej Songs of Conquest (§13). Grafiki: najpierw próba Flooded Caves, pozostałe biomy po akceptacji. Pytania o bitwy z M3, M4 i M7 (§16) czekają; gra działa na polecanych odpowiedziach.
 
-**Głębiny** (decyzja Piotra z 2026-12-22). Poziomy -1 do -6 jako osobne mapy (§5.1, §4), wątek The Discordant, ślady The Hushed, Cinderkin, zaginione miasta. Przed budową plan i OK Piotra. Zanim się zacznie: praca GPT Astra nad grafiką (gałąź `astra-v2`, w tym szersze bagno wokół leża) wchodzi do podglądu v2, a potem do gry.
+**Głębiny** (decyzja Piotra z 2026-12-22). Poziomy -1 do -6 (od 2026-12-29 -7) jako osobne mapy (§5.1, §4), wątek The Discordant, ślady The Hushed, Cinderkin, zaginione miasta. Przed budową plan i OK Piotra. Zanim się zacznie: praca GPT Astra nad grafiką (gałąź `astra-v2`, w tym szersze bagno wokół leża) wchodzi do podglądu v2, a potem do gry.
 
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
-- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Hydrę zabija tam pełny pasek Fraying zamiast bitew (decyzja Piotra z 2026-12-28).
-- **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -6; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
+- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Hydrę zabija tam pełny pasek Fraying zamiast bitew (decyzja Piotra z 2026-12-28): najpierw osłabia, a zabija dopiero po kilku turach (2026-12-29).
+- **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -7; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
 - **Odrost (pomysł Piotra po playteście M1b):** nowe głowy są mniejsze i na początku zadają połowę obrażeń, żeby odrost nie dawał od razu siły. Głowy potem rosną, i dlatego z czasem hydra jest mocna. Do ustalenia: od czego rosną (doświadczenie z walk, błogosławieństwa, czas). Decyzja Piotra z 2026-10-23: jeszcze nie wprowadzamy; najpierw gra z pełnym składem klas.
 - **Zakończenia:** które i jak się do nich dochodzi? Propozycja Claude: obudzić Węża (z Wakers), nastroić pieśń na nowo i zająć miejsce Hushed, pójść za grzybnią poza świat Węża, zgasić Wieczny Płomień.
 - **Odblokowania klas głów:** na razie w puli są wszystkie dziewięć (§6.4, decyzja z 2026-10-23). Które klasy zamknąć za odblokowaniami konta (§12) i jak je zdobywać? Propozycja Claude: sześć pierwszych od startu, a Strangler, Tender i Lantern do odblokowania.
 - **M4, pytania A–F** (dokument „Hydra M4: powierzchnia”; gra działa na wariancie 1, do zmiany w danych):
-  - A. Ruch po powierzchni: krok na goły heks obok mgły za 2 Moisture, mgła „toczy się” przed hydrą (wariant 2: mgłę robi tylko Exhale Mist).
-  - B. Hydra bez mgły i Moisture: heks Passage zawsze ma mgłę, a utknięta hydra pełznie 1 heks na turę (wariant 2: bez ratunku).
+  - A i B rozstrzygnięte 2026-12-29 inaczej: ruch poza mgłą jest wolniejszy, źródła mgły, bagno, grzybowe kominy i wiatr (§5.6).
   - C. 5 kapliczek; zgaszenie daje Alert −10, trwałą mgłę w promieniu 2 i mutację z pierwszego płomienia, z kolejnych szansę 1 na 4; zamek zamknięty do M7 (wariant 2: 3 kapliczki, mutacja z każdej).
   - D. Zakon w podziemiach dalej przy Passages i szybie, jak w M3 (wariant 2: schodzi z powierzchni Passage'em).
   - E. Censer Priest i Brazier Bearer na powierzchni od początku, w podziemiach od progu Alertu 75 (wariant 2: tylko na powierzchni).
