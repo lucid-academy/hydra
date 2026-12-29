@@ -408,6 +408,9 @@ export const biomesSchema = section({
         patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
         // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
         storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
+        // Props and patches never laid out (2026-12-29, Piotr: no rail tracks, the world is roughly medieval).
+        unusedProps: z.array(z.number().int().min(1).max(12)).optional(),
+        unusedPatches: z.array(z.number().int().min(1).max(12)).optional(),
         // Size of each prop against its role's usual size, by prop number ("6": 0.45 draws the helmet at under half).
         propScales: z.record(z.string().regex(/^\d+$/, 'a prop number, like "6"'), z.number().positive()).optional(),
         // Size of each big clump against the usual, by its name.
