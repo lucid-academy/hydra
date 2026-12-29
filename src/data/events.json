@@ -235,7 +235,7 @@
         { "text": "Study the marks.", "outcome": { "text": "Each head reads the marks differently. One hears a lullaby, one a warning, one a shopping list. They agree it is important.", "setFlags": ["hushedCarving"] } },
         { "text": "Copy the marks onto a scale.", "needsHead": "acidSpitter", "outcome": { "text": "A precise copy, etched into a scale. A little itchy. The marks seem to point somewhere further in.", "reveal": 4, "setFlags": ["hushedCarving"] } },
         { "text": "Leave it.", "outcome": { "text": "Old scratches on an old wall. The underground is full of them." } },
-        {"text": "Read the measure, as the Hushed kept it.", "needsVerse": "hushedMeasure", "outcome": {"text": "Not notes. Not teeth. A count: how long to hold each breath so the coil stays wound. The marks point down, and further in.", "reveal": 8, "setFlags": ["hushedCarving"]}}
+        {"text": "Read the measure, as its makers kept it.", "needsVerse": "hushedMeasure", "outcome": {"text": "Not notes. Not teeth. A count: how long to hold each breath so the coil stays wound. The marks point down, and further in.", "reveal": 8, "setFlags": ["hushedCarving"]}}
       ]
     },
     {
@@ -1437,7 +1437,7 @@
 
     {
       "id": "curioHushedPipe",
-      "title": "A Pipe of the Hushed",
+      "title": "A Pipe That Listens",
       "text": "A length of pipe in the ash, green with age, too fine for any human foundry. Along it, a row of small dials, each stopped at a different hour. Breathe near it and it gives a note.",
       "byLeadOnly": true,
       "choices": [
@@ -1583,7 +1583,7 @@
     {
       "id": "visitSilentBell",
       "title": "The Silent Bell",
-      "text": "A resonator of the Hushed, overgrown with fungus, hanging from a frame no hand could lift. It hums too low to hear. Your teeth hear it. Anything that fights near it fights in silence, as far as the Order can tell.",
+      "text": "A bell of green metal, taller than you, overgrown with fungus, hanging from a frame no hand could lift. It hums too low to hear. Your teeth hear it. Anything that fights near it fights in silence, as far as the Order can tell.",
       "byLeadOnly": true,
       "choices": [
         {"text": "Strike it.", "outcome": {"text": "No sound. The fungus on it shivers, and for a heartbeat every head hears the same thing: the song, clear, a little out of tune.", "headsHp": 5}},
@@ -1594,7 +1594,7 @@
 
     {
       "id": "visitHushedStair",
-      "title": "The Hushed Stair",
+      "title": "A Stair Behind a Door",
       "text": "Stairs going down into the dark, behind a door with no handle on this side. The stone hums when the Serpent speaks. Somebody human was here before you: a candle stub, and a chalk line on the door where they measured how tall the builders were. The line is very high, or very low. You can't tell which.",
       "byLeadOnly": true,
       "choices": [
