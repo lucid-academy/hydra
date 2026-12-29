@@ -30,7 +30,7 @@ import {
   usePassage,
 } from '../src/sim/turn';
 import type { RunEvent, RunState } from '../src/sim/turn';
-import { flatMap, runOn, testRules } from './runHelpers';
+import { flatMap, m4SurfaceRules, runOn, testRules } from './runHelpers';
 
 const data = loadGameData();
 const rules = runRulesFrom(data);
@@ -162,7 +162,7 @@ function upThere(surface = fieldSurface(), movement = 5): RunState {
   return state;
 }
 
-const surfaceRules = { ...testRules, surface: rules.surface };
+const surfaceRules = { ...testRules, surface: m4SurfaceRules };
 
 describe('Passages', () => {
   it('a new run knows the castle and the burning shrines up there from afar, and nothing else', () => {
@@ -272,7 +272,7 @@ describe('mist', () => {
 
   it('she breathes mist ahead of her as she walks off it, for Moisture each bare hex', () => {
     const state = upThere();
-    const ahead = rules.surface.mist.breatheAhead!;
+    const ahead = m4SurfaceRules.mist.breatheAhead;
     const route = reachableHexes(state, surfaceRules).get('3,0')!;
     expect(route.cost).toBe(3);
     expect(route.moisture).toBe(3 * ahead.moisture);

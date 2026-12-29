@@ -21,11 +21,11 @@ import {
   stormCastle,
 } from '../src/sim/turn';
 import type { RunEvent, RunRules, RunState } from '../src/sim/turn';
-import { flatMap, runOn, testRules } from './runHelpers';
+import { flatMap, m4SurfaceRules, runOn, testRules } from './runHelpers';
 
 const data = loadGameData();
 const rules = runRulesFrom(data);
-const castleRules: RunRules = { ...testRules, surface: rules.surface, castle: rules.castle };
+const castleRules: RunRules = { ...testRules, surface: m4SurfaceRules, castle: rules.castle };
 
 const CASTLE = hex(-6, 0);
 const PASSAGE = hex(0, 0);

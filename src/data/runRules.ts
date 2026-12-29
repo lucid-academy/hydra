@@ -334,6 +334,11 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
     settlements: gen.settlements.map((p) => ({ id: p.id, count: p.count, by: p.by })),
     finds: { count: gen.finds.count, minFromPassage: gen.finds.minFromPassage, pool: finds.filter(([, f]) => f.weight > 0).map(([id, f]) => ({ id, weight: f.weight, unique: f.unique === true })) },
     eventSites: gen.eventSites,
+    mistSources: {
+      count: gen.mistSources.count,
+      minFromPassage: gen.mistSources.minFromPassage,
+      pool: Object.entries(surface.mistSources.kinds).filter(([, k]) => k.weight > 0).map(([id, k]) => ({ id, weight: k.weight, by: k.by })),
+    },
     spacing: gen.spacing,
   };
   const { mist, dayNight, exposed, flameShrines, order } = surface;
@@ -345,6 +350,9 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
     mist: {
       exhale: { moisture: mist.exhale.moisture, radius: mist.exhale.radius, radiusByClass: mist.exhale.radiusByClass, turns: mist.exhale.turns },
       breatheAhead: mist.breatheAhead && { moisture: mist.breatheAhead.moisture, turns: mist.breatheAhead.turns },
+      offMistCost: mist.offMistCost,
+      windDrift: mist.windDrift,
+      riverAtNight: mist.riverAtNight,
       maxTurns: mist.maxTurns,
       fade: { day: mist.fade.day, night: mist.fade.night, windExtra: mist.fade.windExtra },
       windChance: mist.windChance,
@@ -365,6 +373,17 @@ export function surfaceRulesFrom(data: GameData): SurfaceRules {
       setFlags: flameShrines.setFlags ?? [],
       relight: { afterTurns: flameShrines.relight.afterTurns, movement: flameShrines.relight.movement, groupId: flameShrines.relight.group, alert: flameShrines.relight.alert },
     },
+    mistSources: {
+      lastingRadius: surface.mistSources.lastingRadius,
+      reach: { ...surface.mistSources.reach },
+      breathTurns: surface.mistSources.breathTurns,
+      spreadsOver: surface.mistSources.spreadsOver,
+      alertWhenWoken: surface.mistSources.alertWhenWoken,
+      bogAfterTurns: surface.mistSources.bogAfterTurns,
+      kinds: Object.fromEntries(Object.entries(surface.mistSources.kinds).map(([id, k]) => [id, { eventId: k.event }])),
+    },
+    bellows: { ...surface.bellows, groupId: surface.bellows.group },
+    chimneys: { moisture: surface.chimneys.moisture, turns: surface.chimneys.turns, fasterIn: surface.chimneys.fasterIn, mistRadius: surface.chimneys.mistRadius, maxGrowing: surface.chimneys.maxGrowing },
     order: {
       sightInMist: order.sightInMist,
       sight: order.sight,
@@ -429,6 +448,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
       newHead: o.newHead ?? null,
       bore: o.bore === true,
       shaft: o.shaft === true,
+      wakeSource: o.wakeSource === true,
       mutation: o.mutation ?? null,
       fraying: o.fraying ?? 0,
       relic: o.relic ?? null,

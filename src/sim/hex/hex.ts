@@ -21,6 +21,12 @@ export function hexKey(h: Hex): string {
   return `${h.q},${h.r}`;
 }
 
+/** The hex of a key made by hexKey. */
+export function parseHexKey(key: string): Hex {
+  const [q, r] = key.split(',').map(Number);
+  return hex(q!, r!);
+}
+
 export function hexEquals(a: Hex, b: Hex): boolean {
   return a.q === b.q && a.r === b.r;
 }

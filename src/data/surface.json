@@ -1,7 +1,7 @@
 {
   "//": "TODO(design): the surface (GAME_DESIGN.md §5.6, §5.7; M4). Working values and texts by Claude; change them freely. The surface is a second map over the underground, the same size (it grew with it in the Big World, 2026-11-07: counts of crags, camps, settlements, finds and event sites about tripled, distances doubled, the Alert per hex discovered quartered; still 5 Flame Shrines); every Passage has its hex on both. Up there the hydra needs Mist: a turn ended without mist under her leaves her Exposed. The Order lives here, in its castle and camps, and keeps Flame Shrines burning; every shrine put out leaves mist that never fades.",
   "generator": {
-    "//": "How the surface is laid out. castle: this many hexes in from the edge, on the far side from the first Passage, on a hill this many hexes round. forest and hills: share of the land, and smoothing (more = bigger blobs). crags: clumps of bare rock nobody crosses ([from, to] clumps, [from, to] hexes each). river: crosses from edge to edge; winding: how much it wanders. flameShrines: how many, at least minApart steps from each other, minFromPassage from any Passage, minFromCastle from the castle; tierByCastleDistance: a shrine this many steps from the castle or closer is one tier stronger, for each number (so [14, 8]: tier 1 far out, tier 2 within 14, tier 3 within 8); groupsByTier: who guards a shrine of each tier (encounter groups from enemies.json, by weight). camps: where the Order sets out from on the surface, with the castle. settlements: by = what they like to stand next to (river, hill or field). finds: things lying about, from the list under finds below. eventSites: hexes where a surface event waits. spacing: objects keep at least this many steps apart.",
+    "//": "How the surface is laid out. castle: this many hexes in from the edge, on the far side from the first Passage, on a hill this many hexes round. forest and hills: share of the land, and smoothing (more = bigger blobs). crags: clumps of bare rock nobody crosses ([from, to] clumps, [from, to] hexes each). river: crosses from edge to edge; winding: how much it wanders. flameShrines: how many, at least minApart steps from each other, minFromPassage from any Passage, minFromCastle from the castle; tierByCastleDistance: a shrine this many steps from the castle or closer is one tier stronger, for each number (so [14, 8]: tier 1 far out, tier 2 within 14, tier 3 within 8); groupsByTier: who guards a shrine of each tier (encounter groups from enemies.json, by weight). camps: where the Order sets out from on the surface, with the castle. settlements: by = what they like to stand next to (river, hill or field). finds: things lying about, from the list under finds below. eventSites: hexes where a surface event waits. spacing: objects keep at least this many steps apart. mistSources (2026-12-29): how many mist sources, at least minFromPassage steps from any Passage; which kind stands where is in mistSources.kinds below (by).",
     "castle": { "fromEdge": 3, "hillRadius": 3 },
     "forest": { "share": 0.22, "smoothing": 3 },
     "hills": { "share": 0.08, "smoothing": 3 },
@@ -23,6 +23,7 @@
     ],
     "finds": { "count": 16, "minFromPassage": 2 },
     "eventSites": 6,
+    "mistSources": { "count": 10, "minFromPassage": 5 },
     "spacing": 3
   },
   "passageMovement": 1,
@@ -32,12 +33,15 @@
     "kinds": ["castle", "flameShrine"]
   },
   "mist": {
-    "//": "Mist on the map (GAME_DESIGN.md §5.6), counted in turns of daylight it has left. exhale: the Exhale Mist button, for moisture, covers her hex and those within radius (more with a head of a class in radiusByClass) for turns. breatheAhead: walking onto a hex without mist breathes mist onto it first, for moisture, lasting turns; null = no breathing on the way. maxTurns: mist never holds more than this. fade: turns of mist lost every world turn by day and by night; a windy day loses windExtra more (windChance: the chance of a windy day, rolled at dawn). waterFade: over the river mist fades this many times as fast. censerClears: a unit of the Order with a Censer Priest (censerType) clears mist this many hexes round it as it walks (0 = only its own hex). start: at the start, mist lies this far round every Passage for this many turns; the Passage's own hex always has mist. The Drought's faster fading is in world.json runModifiers.",
+    "//": "Mist on the map (GAME_DESIGN.md §5.6), counted in turns of daylight it has left. exhale: the Exhale Mist button, for moisture, covers her hex and those within radius (more with a head of a class in radiusByClass) for turns. breatheAhead: walking onto a hex without mist breathes mist onto it first, for moisture, lasting turns; null = no breathing on the way. maxTurns: mist never holds more than this. fade: turns of mist lost every world turn by day and by night; a windy day loses windExtra more (windChance: the chance of a windy day, rolled at dawn). waterFade: over the river mist fades this many times as fast. censerClears: a unit of the Order with a Censer Priest (censerType) clears mist this many hexes round it as it walks (0 = only its own hex). start: at the start, mist lies this far round every Passage for this many turns; the Passage's own hex always has mist. The Drought's faster fading is in world.json runModifiers. Since 2026-12-29 (Piotr: she walks the surface in mist; without it she can, but slower and seen from afar): offMistCost: a step onto a hex without mist costs this many times its movement (null = she can't step off the mist, as in M4), and breatheAhead is null (no more paying Moisture hex by hex). windDrift: on a windy day, every world turn the loose mist drifts this many hexes downwind (the day's wind direction is rolled at dawn); mist that never fades stays where it is. riverAtNight: at night mist rises off the river, this many turns of it on every water hex each night turn (0 = none). TODO(design): offMistCost, windChance, windDrift and riverAtNight are working values by Claude.",
     "exhale": { "moisture": 3, "radius": 1, "radiusByClass": { "mistBreather": 2 }, "turns": 3 },
-    "breatheAhead": { "moisture": 2, "turns": 2 },
+    "breatheAhead": null,
+    "offMistCost": 2,
     "maxTurns": 6,
     "fade": { "day": 1, "night": 0.5, "windExtra": 1 },
-    "windChance": 0.25,
+    "windChance": 0.35,
+    "windDrift": 1,
+    "riverAtNight": 2,
     "waterFade": 0.5,
     "censerClears": 1,
     "censerType": "censerPriest",
@@ -50,10 +54,10 @@
     "nightSight": 1
   },
   "exposed": {
-    "//": "A world turn ended without mist under her: she is Exposed. She loses bodyHp (never below 1 HP), the Alert rises by alert, and she doesn't heal that turn. crawl: an Exposed hydra (or one with no Moisture to breathe mist ahead) may still crawl one step a turn onto bare ground; false = she can't step off the mist at all. In a battle on the surface while Exposed, her heads deal battleDamagePercent more damage (negative: less).",
+    "//": "A world turn ended without mist under her: she is Exposed. She loses bodyHp (never below 1 HP), the Alert rises by alert, and she doesn't heal that turn. crawl: an Exposed hydra (or one with no Moisture to breathe mist ahead) may still crawl one step a turn onto bare ground; false = she can't step off the mist at all (or, since 2026-12-29, walks off it at mist.offMistCost, which makes crawling unneeded). In a battle on the surface while Exposed, her heads deal battleDamagePercent more damage (negative: less).",
     "bodyHp": 15,
     "alert": 2,
-    "crawl": true,
+    "crawl": false,
     "battleDamagePercent": -20
   },
   "battle": {
@@ -69,6 +73,38 @@
     "mutationChance": 0.25,
     "setFlags": ["putOutFlame"],
     "relight": { "afterTurns": 6, "movement": 3, "group": "relightDetail", "alert": 5 }
+  },
+  "mistSources": {
+    "//": "TODO(design): working values by Claude, 2026-12-29 (Piotr picked: mist comes mainly from sources the hydra wakes up there). A mist source sleeps until the hydra steps on it and picks a choice of its event (events.json, an outcome with wakeSource: true). Awake, it holds mist for good within lastingRadius, and every world turn breathes mist (breathTurns) onto the hexes within its reach; reach starts at reach.start and grows by reach.growsEachNight at every nightfall, up to reach.max. Mist from a source spreads only over the ground in spreadsOver (not up hills). alertWhenWoken: the Alert when one wakes. Held awake for bogAfterTurns world turns, it sinks into a bog: a way down and up that needs no Passage, and nobody can dry it any more. kinds: what sources there are; by = where they stand (river: next to water; field; hill; forest: in or next to woods); weight: how often; event: the event that opens when she steps on it asleep; name and text: its panel.",
+    "lastingRadius": 1,
+    "reach": { "start": 2, "max": 4, "growsEachNight": 1 },
+    "breathTurns": 2,
+    "spreadsOver": ["field", "water", "forest"],
+    "alertWhenWoken": 1,
+    "bogAfterTurns": 8,
+    "kinds": {
+      "oxbowPond": { "by": "river", "weight": 3, "event": "sourceOxbowPond", "name": "Oxbow Pond", "text": "A pond the river left behind and forgot. Reeds, frogs, and a cold breath with nowhere to go." },
+      "millDam": { "by": "river", "weight": 2, "event": "sourceMillDam", "name": "Mill Dam", "text": "Planks and clay holding the river back, so that a mill somewhere can turn. The water behind it is thinking." },
+      "oldWell": { "by": "field", "weight": 3, "event": "sourceOldWell", "name": "Old Well", "text": "A well with a roof and no bucket. Far down, something wet is breathing." },
+      "sunkenMeadow": { "by": "field", "weight": 2, "event": "sourceSunkenMeadow", "name": "Sunken Meadow", "text": "A meadow lower than the rest, where the grass grows in the shape of water." },
+      "woodlandSpring": { "by": "forest", "weight": 2, "event": "sourceWoodlandSpring", "name": "Woodland Spring", "text": "A spring under the roots of an old alder. The Order has nailed a sign to the tree: DO NOT." }
+    }
+  },
+  "bellows": {
+    "//": "TODO(design): working values by Claude, 2026-12-29 (Piotr: knights who blow the mist away with primitive windmills and tools). Once a mist source has been awake afterTurns world turns, Bellows Brothers set out from the nearest camp or the castle to dry it, walking movement points a turn. Wherever they walk they blow away the mist within clears hexes (mist that never fades too, except a Passage's or a bog's). At the source they dry it: it sleeps again, its mist starts to fade, and the Alert changes by alert. Beaten on the way, others come afterTurns later. A bog can't be dried. group: who they are (enemies.json). They start late and walk slowly on purpose (2026-12-29): a source far enough from the Order's camps becomes a bog without a fight; one close to a camp gets dried unless she stops them.",
+    "afterTurns": 6,
+    "movement": 2,
+    "clears": 1,
+    "alert": 2,
+    "group": "bellowsBrothers"
+  },
+  "chimneys": {
+    "//": "TODO(design): working values by Claude, 2026-12-29 (Piotr: mushrooms let her get from below to places hard to reach up there). On level -1 she can plant spores on the hex she stands on (open ground with nothing on it), for moisture Moisture and all the movement she has left. After turns world turns (fewer in a biome of fasterIn: biome id -> turns) a fungal chimney grows up through the earth: a way up and down on that hex, with mist round its mouth up there for good, mistRadius hexes round. Above it the ground must be open (no building, shrine or crag in the way), else nothing grows. At most maxGrowing spore beds at once.",
+    "moisture": 4,
+    "turns": 6,
+    "fasterIn": { "fungalDeeps": 3 },
+    "mistRadius": 1,
+    "maxGrowing": 2
   },
   "order": {
     "//": "The Order on the surface. sightInMist: how far it sees the hydra when she is in mist; sight: when she is not (shorter at night by dayNight.nightSight). patrols: they set out from the castle and the camps; at most maxByStage at once, by Alert stages reached (first number: none reached yet), the first firstOnTurn world turns after the hydra first climbs up, then a new one every everyTurns; movement in movement points; one that has seen her follows her for chaseTurns turns. groups: encounter groups from enemies.json, by weight; fromStage: only once this Alert stage is reached.",
@@ -113,10 +149,12 @@
     "watchtower": { "name": "Watchtower", "text": "A watchtower of the Order, on its hill. Empty. The ladder has been pulled up, from the inside, by someone who then left." },
     "camp": { "name": "Camp of the Order", "text": "A camp of the Order: tents, a flagpole, a duty roster. Patrols set out from here." },
     "flameShrine": { "name": "Flame Shrine", "text": "A Flame Shrine of the Order. It burns day and night, and is guarded with the same diligence." },
-    "flameShrineOut": { "name": "Flame Shrine (put out)", "text": "A cold shrine, full of mist. The Order will want to light it again." }
+    "flameShrineOut": { "name": "Flame Shrine (put out)", "text": "A cold shrine, full of mist. The Order will want to light it again." },
+    "bog": { "name": "Bog", "text": "A mist source sank into the ground and took the ground with it. A way down, and up, that the Order didn't build and can't close." },
+    "chimney": { "name": "Fungal Chimney", "text": "A pale stalk as wide as a well, grown up from below. It is hollow. It is warm. It smells of the deep." }
   },
   "texts": {
-    "//": "What the game says on the surface. {n}: a number; {left}: shrines still burning; {moisture}: Moisture it costs.",
+    "//": "What the game says on the surface. {n}: a number; {left}: shrines still burning; {moisture}: Moisture it costs; {dir}: one of windDirections, where the wind blows from (for each way the mist drifts: east, north-east, north-west, west, south-west, south-east).",
     "wayUp": "A way up",
     "wayDown": "A way down",
     "climbUp": "Climb up",
@@ -147,6 +185,22 @@
     "patrolOut": "A patrol of the Order sets out from {where}, to look for whatever is breathing all this fog.",
     "inMist": "In mist",
     "exposedNow": "Exposed",
-    "windy": "windy"
+    "windy": "windy",
+    "offMist": "No mist here: every step costs double, and the Order sees her from afar.",
+    "sourceWoken": "The source wakes. Mist comes up out of it like breath on a cold morning, and stays.",
+    "sourceAwake": "Awake. Mist rises from it day and night, and the Order will want it dry.",
+    "sourceDried": "Bellows Brothers have dried a mist source. Its mist starts to thin.",
+    "bellowsSent": "Bellows Brothers set out with a windmill on a pole and a great leather bellows, to dry a mist source.",
+    "becameBog": "A mist source has soaked the ground through. It is a bog now: a way down, and nobody can dry it.",
+    "plantSpores": "Plant spores",
+    "plantSporesCost": "{moisture} Moisture, the rest of the turn",
+    "sporesPlanted": "The heads bury the spores and pat the earth down. Something under it starts to listen.",
+    "sporesNoRoom": "Spores need open ground with nothing on it, on the level under the sky.",
+    "sporesTooMany": "Enough spores are growing already.",
+    "sporesNothingAbove": "The spores grew up and met stone. Nothing came of them.",
+    "chimneyGrown": "A fungal chimney has grown up to the sky. A new way up.",
+    "sporesGrowing": "Spores growing: {n} turns",
+    "windFrom": "wind from the {dir}",
+    "windDirections": ["west", "south-west", "south-east", "east", "north-east", "north-west"]
   }
 }

@@ -5,7 +5,7 @@
 // battle a messenger runs for the nearest way back to the Order: if he gets there, the Alert jumps; the hydra can eat
 // him. On the surface, Torchbearers go to light the Flame Shrines she put out.
 
-import { hasLineOfSight, hexDistance, hexEquals, hexKey, hexNeighbors, hexesInRange } from '../hex';
+import { hasLineOfSight, hexDistance, hexEquals, hexKey, hexNeighbors, hexesInRange, parseHexKey } from '../hex';
 import type { Hex } from '../hex';
 import type { Layer, Tile } from '../map';
 import { tileBlocksSight } from '../map';
@@ -14,6 +14,7 @@ import { biomeRuleHere, hiddenUnlessWithin, sightBlockedBy } from './biomeRules'
 import { gainMutation } from './mutations';
 import { bonesGained } from './talents';
 import { meetEnemies, storyMoment } from './story';
+import { drySource, sourceAt } from './mistSources';
 import { clearMist, hasMist, relightShrine } from './surface';
 import type { OrderGroupRules, OrderState, OrderUnit, OrderUnitKind, RunEvent, RunRules, RunState } from './types';
 import { hydraOn, isNight, mapOf, noteSightings, raiseAlert, tileOn, visibilityOf } from './world';
@@ -80,13 +81,17 @@ export function orderTurn(state: RunState, rules: RunRules, events: RunEvent[]):
   sendToTheLair(state, rules, rng, events);
   sendSurfacePatrol(state, rules, rng, events);
   sendRelights(state, rules, events);
+  sendBellows(state, rules, events);
   // Each unit in turn, the oldest first; the first to walk onto the hydra fights her, the rest wait.
   for (const unit of [...state.order.units]) {
     if (state.pendingBattle) break;
     if (unit.kind === 'messenger') runForIt(state, unit, rules, events);
     else if (unit.kind === 'patrol') patrol(state, unit, rules, rng, events);
     else if (unit.kind === 'relight') relight(state, unit, rules, events);
+    else if (unit.kind === 'bellows') dry(state, unit, rules, events);
     else march(state, unit, rules, events);
+    // Bellows Brothers blow the mist away round them with their windmills on poles (GAME_DESIGN.md §5.6).
+    if (unit.kind === 'bellows' && state.order.units.includes(unit)) clearMist(state, hexesInRange(unit.at, rules.surface.bellows.clears));
     // A Censer Priest's smoke clears the mist round him (GAME_DESIGN.md §5.6).
     if (unit.layer === 'surface' && state.order.units.includes(unit) && carriesCenser(unit, rules)) clearMist(state, hexesInRange(unit.at, rules.surface.mist.censerClears));
   }
@@ -192,6 +197,45 @@ function relight(state: RunState, unit: OrderUnit, rules: RunRules, events: RunE
   } else if (hexEquals(unit.at, shrine)) {
     removeUnit(state, unit);
     relightShrine(state, shrine, unit, rules, events);
+  }
+}
+
+/**
+ * Bellows Brothers set out to dry each mist source that has been awake long enough (surface.json bellows), from
+ * whichever home of the Order is nearest to it.
+ */
+function sendBellows(state: RunState, rules: RunRules, events: RunEvent[]): void {
+  for (const [key, onTurn] of Object.entries(state.surface.dryings ?? {})) {
+    if (onTurn > state.turn) continue;
+    const source = parseHexKey(key);
+    if (!sourceAt(state, source)?.awake || state.order.units.some((u) => u.kind === 'bellows' && u.goal && hexEquals(u.goal, source))) continue;
+    const homes = [...orderHomes(state)].sort((a, b) => hexDistance(a, source) - hexDistance(b, source));
+    const at = homes.map((h) => setOutSpot(state, h)).find((h): h is Hex => h !== null);
+    if (!at) continue;
+    const unit = addOrderUnit(state, 'bellows', at, rules.surface.bellows.groupId, rules, 'surface');
+    unit.goal = source;
+    events.push({ type: 'bellowsSent', unitId: unit.id, at, source });
+  }
+}
+
+/** Bellows Brothers walk to their source and dry it; on the way they fight the hydra if she stands in it. */
+function dry(state: RunState, unit: OrderUnit, rules: RunRules, events: RunEvent[]): void {
+  const source = unit.goal;
+  if (!source) return;
+  // Woken into a bog, or dried by others: nothing left for them to do but go home.
+  if (!sourceAt(state, source)?.awake) {
+    removeUnit(state, unit);
+    return;
+  }
+  const ways = waysFrom(state, rules, unit.at, unit, () => true, 'surface');
+  walk(state, unit, pathTo(ways, source), rules.surface.bellows.movement, rules, events);
+  const hydra = hydraOn(state, 'surface');
+  if (hydra && hexEquals(unit.at, hydra)) {
+    fight(state, unit);
+    events.push({ type: 'orderAttacked', unitId: unit.id, at: unit.at });
+  } else if (hexEquals(unit.at, source)) {
+    removeUnit(state, unit);
+    drySource(state, source, rules, events);
   }
 }
 
@@ -371,6 +415,7 @@ export function unitBeaten(state: RunState, unit: OrderUnit, rules: RunRules, ev
   if (unit.kind === 'expedition') order.nextExpeditionTurn = state.turn + rules.order.expeditions.everyTurns;
   // Torchbearers beaten on the way: others will try again, after a while.
   if (unit.kind === 'relight' && unit.goal) state.surface.relights[hexKey(unit.goal)] = state.turn + rules.surface.flameShrines.relight.afterTurns;
+  if (unit.kind === 'bellows' && unit.goal) (state.surface.dryings ??= {})[hexKey(unit.goal)] = state.turn + rules.surface.bellows.afterTurns;
   if (unit.kind === 'greatBurning') {
     // The beaten Master is eaten, and leaves her something of himself (GAME_DESIGN.md §12).
     const fresh = rules.order.greatBurning.mutations.filter((id) => !state.hydra.mutations.includes(id));

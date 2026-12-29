@@ -178,6 +178,7 @@ function stopsTheHydra(object: MapObject | null): boolean {
     (object?.kind === 'place' && !object.visited) ||
     (object?.kind === 'event' && !object.done) ||
     (object?.kind === 'curio' && !object.done) ||
+    (object?.kind === 'mistSource' && !object.awake) ||
     (object?.kind === 'flameShrine' && object.burning)
   );
 }
@@ -256,8 +257,12 @@ function cheapestPaths(state: RunState, rules: RunRules, limit: number): Map<str
       let moisture = here.moisture ?? 0;
       if (surface) {
         const breath = breathCost(state, next, rules);
+        // Off the mist on foot: its dearer cost is already counted in hydraStepCost.
+        const walksOff = breath === null && rules.surface.mist.offMistCost !== null;
         if (breath !== null && moisture + breath <= state.resources.moisture) moisture += breath;
-        else if (hexEquals(current, start) && canCrawl(state, rules)) cost = Math.max(cost, state.hydra.movementLeft);
+        else if (walksOff) {
+          // nothing more to pay
+        } else if (hexEquals(current, start) && canCrawl(state, rules)) cost = Math.max(cost, state.hydra.movementLeft);
         else continue;
       }
       if (cost > limit) continue;
@@ -289,7 +294,17 @@ export function hydraStepCost(state: RunState, from: Hex, to: Hex, rules: RunRul
   if (flow !== null && hexEquals(hexAdd(from, HEX_DIRECTIONS[flow]!), to)) return rules.fastLanes.currentCost;
   const change = tile.terrain === 'roots' ? mutationTotal(state.hydra, rules, 'rootsCost') : tile.terrain === 'salt' ? mutationTotal(state.hydra, rules, 'saltCost') : 0;
   const cost = change !== 0 ? Math.max(1, base + change) : base;
+  if (state.hydra.layer === 'surface') return cost * offMistFactor(state, to, rules);
   return tile.lane === 'corridor' ? cost * rules.fastLanes.corridorCostShare : cost;
+}
+
+/**
+ * On the surface, a step onto a hex without mist costs more (surface.json mist.offMistCost, GAME_DESIGN.md §5.6):
+ * she walks there slowly, low to the ground. 1 in mist, or where the rules have her breathe mist ahead or crawl instead.
+ */
+function offMistFactor(state: RunState, to: Hex, rules: RunRules): number {
+  const { offMistCost, breatheAhead } = rules.surface.mist;
+  return offMistCost === null || breatheAhead !== null || hasMist(state, to) ? 1 : offMistCost;
 }
 
 /** A way that takes less movement, or as much and less Moisture. */
@@ -325,7 +340,8 @@ export function moveHydra(state: RunState, target: Hex, rules: RunRules): RunEve
     walked.push(step);
     // On the surface, mist goes ahead of her: breathed onto the hex before she steps on it.
     const ahead = rules.surface.mist.breatheAhead;
-    if (surface && !hasMist(state, step) && (!ahead || state.resources.moisture < ahead.moisture)) {
+    const walksOff = !ahead && rules.surface.mist.offMistCost !== null;
+    if (surface && !hasMist(state, step) && !walksOff && (!ahead || state.resources.moisture < ahead.moisture)) {
       // Exposed with nothing to breathe: she crawls, and that takes the turn.
       state.hydra.movementLeft = 0;
     } else {

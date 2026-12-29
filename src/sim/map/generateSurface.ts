@@ -36,6 +36,8 @@ export interface SurfaceGeneratorSettings {
   /** Things lying about (surface.json finds); a unique one comes up at most once. */
   finds: { count: number; minFromPassage: number; pool: ReadonlyArray<{ id: string; weight: number; unique: boolean }> };
   eventSites: number;
+  /** Mist sources (surface.json mistSources): how many, how far from the Passages, and the kinds by weight and by what they stand on or next to. */
+  mistSources: { count: number; minFromPassage: number; pool: ReadonlyArray<{ id: string; weight: number; by: 'river' | 'hill' | 'field' | 'forest' }> };
   /** Objects keep at least this many steps from each other. */
   spacing: number;
 }
@@ -177,6 +179,19 @@ function tryGenerate(rng: Rng, grid: HexGrid, s: SurfaceGeneratorSettings, terra
   if (typeof finds === 'string') return finds;
   const events = place(findSpots.filter(land), s.eventSites, s.spacing, 'event sites', () => ({ kind: 'event', eventId: null, done: false }));
   if (typeof events === 'string') return events;
+
+  // ---- Mist sources: each kind where it belongs (a pond by the river, a well in a field, a hollow in the woods).
+  if (s.mistSources.count > 0 && s.mistSources.pool.length > 0) {
+    const fits = (by: string, i: number) =>
+      by === 'river' ? grid.neighbors[i]!.some((j) => terrain[j] === 'water') : by === 'forest' ? terrain[i] === 'forest' || grid.neighbors[i]!.some((j) => terrain[j] === 'forest') : terrain[i] === by;
+    const kinds = s.mistSources.pool;
+    const spots = all.filter((i) => land(i) && nearest(passages, i) >= s.mistSources.minFromPassage && kinds.some((k) => fits(k.by, i)));
+    const sources = place(spots, s.mistSources.count, s.spacing, 'mist sources', (i) => {
+      const here = kinds.filter((k) => fits(k.by, i));
+      return { kind: 'mistSource', sourceId: rng.weightedPick(here.length > 0 ? here : kinds).id, awake: false, awakeSince: null };
+    });
+    if (typeof sources === 'string') return sources;
+  }
 
   // ---- Every Passage reaches everything on foot (the Order walks round crags and over hills).
   const walkable = (i: number) => terrainRules[terrain[i]!].moveCost !== null;
