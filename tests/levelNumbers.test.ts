@@ -1,13 +1,12 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // The game's texts name the depth levels and never number them (Piotr, 2026-12-29): the levels will be rebuilt more
 // than once, and "level -4" would then lie. Notes for editors ("//", "about") and test-only buttons may number them.
+// A minus before a number elsewhere ("-1 sight") is a penalty, not a level, and passes.
 
-const DATA = join(__dirname, '..', 'src', 'data');
+const FILES = import.meta.glob<unknown>('../src/data/*.json', { eager: true, import: 'default' });
 const SKIP_KEYS = new Set(['//', 'about', 'testLevels']);
-const NUMBERED = /(^|[^\w#.])[-−–]\s?[1-9]\b|\blevel\s+[-−–]/i;
+const NUMBERED = /\b(?:level|on|to|from|below|above|at|reach)\s+[-−–]\s?[1-9]\b|\blevel\s+[-−–]|\([-−–][1-9]\)/i;
 
 function strings(value: unknown, path: string, out: { path: string; text: string }[]): void {
   if (typeof value === 'string') out.push({ path, text: value });
@@ -17,13 +16,20 @@ function strings(value: unknown, path: string, out: { path: string; text: string
 }
 
 describe('level names, not numbers', () => {
+  it('the pattern catches a numbered level and lets a penalty by', () => {
+    expect(NUMBERED.test('Level -{level}: {name}')).toBe(true);
+    expect(NUMBERED.test('Meditate at a resonant place on -4 or deeper')).toBe(true);
+    expect(NUMBERED.test('-1 sight')).toBe(false);
+  });
+
   it('no text the player reads numbers a depth level', () => {
     const found: string[] = [];
-    for (const file of readdirSync(DATA).filter((f) => f.endsWith('.json'))) {
+    for (const [file, json] of Object.entries(FILES)) {
       const all: { path: string; text: string }[] = [];
-      strings(JSON.parse(readFileSync(join(DATA, file), 'utf8')), file, all);
+      strings(json, file.replace('../src/data/', ''), all);
       for (const { path, text } of all) if (NUMBERED.test(text)) found.push(`${path}: ${text}`);
     }
+    expect(Object.keys(FILES).length).toBeGreaterThan(10);
     expect(found).toEqual([]);
   });
 });
