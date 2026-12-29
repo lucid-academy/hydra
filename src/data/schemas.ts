@@ -1710,6 +1710,7 @@ export const depthsSchema = section({
       section({
         level: z.number().int().min(2).max(6),
         name: z.string().min(1),
+        shortName: z.string().min(1).max(12),
         opensWith: z.enum(['greatBurning', 'always', 'flag']),
         opensWithFlag: z.string().min(1).optional(),
         landingBiome: z.string().min(1),
@@ -1721,6 +1722,7 @@ export const depthsSchema = section({
     )
     .min(1),
   levelOneSites: z.array(depthSiteSchema).optional(),
+  levelOne: section({ name: z.string().min(1), shortName: z.string().min(1).max(12) }),
   chasms: section({
     spacing: z.number().int().min(1),
     clearOfMiddle: z.number().int().min(0),

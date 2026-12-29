@@ -288,7 +288,7 @@
       "on": ["stairs:down"],
       "lines": [
         { "inspected": true, "text": "Steps cut into the rock, going down further than the lamp of any miner." },
-        { "event": "channelEdge", "text": "Six levels down to the heart of the world, as far as anyone knows. The last one is mostly a guess and partly a serpent." }
+        { "event": "channelEdge", "text": "Level under level, down to the heart of the world, as far as anyone knows. The last one is mostly a guess and partly a serpent." }
       ],
       "chorus": ["Down?", "Down is where the warm is."]
     },

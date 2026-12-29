@@ -1,7 +1,8 @@
 {
-  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level (the Order does not come below -1, so there are no encounters there now). sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). Six levels from 2026-12-22 (Piotr): -2 the Discordant's workings, -3 Cinderkin traces and the first word of the Hushed, -4 the song channels (shafts and cliffs the song rose by, built by somebody, no way down to what is seen below), -5 the Hushed cities, -6 the Cinderkin's main cities nearest the core.",
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level (the Order does not come below -1, so there are no encounters there now). sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). name: what the game calls the level (never its number, Piotr 2026-12-29); shortName: the same in a word or two, for tight spots such as the rows of the Song tree (at most 12 letters). levelOne: the names of level -1, the one with the lair. Six levels from 2026-12-22 (Piotr): -2 the Discordant's workings, -3 Cinderkin traces and the first word of the Hushed, -4 the song channels (shafts and cliffs the song rose by, built by somebody, no way down to what is seen below), -5 the Hushed cities, -6 the Cinderkin's main cities nearest the core.",
   "stairsDownRing": 3,
   "stairsMovement": 2,
+  "levelOne": { "name": "The Upper Dark", "shortName": "Upper Dark" },
   "levelOneSites": [
     { "event": "discordantOutskirts", "rings": [2] },
     { "event": "ninefoldPilgrims", "rings": [3] }
@@ -10,6 +11,7 @@
     {
       "level": 2,
       "name": "The Discordant Workings",
+      "shortName": "Workings",
       "opensWith": "greatBurning",
       "landingBiome": "cultMines",
       "encounterTierBonus": 0,
@@ -29,6 +31,7 @@
     {
       "level": 3,
       "name": "The Ash Veins",
+      "shortName": "Ash",
       "opensWith": "flag",
       "opensWithFlag": "discordantKey",
       "landingBiome": "ashVeins",
@@ -51,6 +54,7 @@
     {
       "level": 4,
       "name": "The Song Channels",
+      "shortName": "Channels",
       "opensWith": "always",
       "landingBiome": "ashVeins",
       "encounterTierBonus": 0,
@@ -68,6 +72,7 @@
     {
       "level": 5,
       "name": "The Hushed Cities",
+      "shortName": "Cities",
       "opensWith": "always",
       "landingBiome": "songChannels",
       "encounterTierBonus": 0,
@@ -84,6 +89,7 @@
     {
       "level": 6,
       "name": "The Hive Cathedrals",
+      "shortName": "Hives",
       "opensWith": "always",
       "landingBiome": "hushedRuins",
       "encounterTierBonus": 0,
@@ -141,7 +147,7 @@
     ]
   },
   "texts": {
-    "//": "What the stairs' panel and the messages say. {level} is the level's number (2 for -2), {name} its name.",
+    "//": "What the stairs' panel and the messages say. {name} is the level's name. No level numbers in the game's texts (Piotr, 2026-12-29: the levels will be rebuilt more than once): a level is called by its name.",
     "stairsDownName": "Stairs Down",
     "stairsDownText": "Steps cut by someone with very regular habits. They go down further than is polite.",
     "stairsUpName": "Stairs Up",
@@ -152,9 +158,9 @@
     "goUp": "Go up",
     "sealed": "Sealed. Something below is not ready for you, or someone up here has the key.",
     "noMovement": "Not enough movement left this turn",
-    "wentDown": "Level -{level}: {name}",
-    "wentUp": "Back up to level -{level}",
-    "levelLabel": "Level -{level}",
+    "wentDown": "Down: {name}",
+    "wentUp": "Back up: {name}",
+    "levelLabel": "{name}",
     "shaftName": "Cinder Shaft",
     "shaftText": "A hole melted straight down, its lip still glowing. It goes down whether or not anyone below has finished locking up.",
     "shaftOpened": "A Cinder Shaft opens beside you, straight down."
