@@ -11,3 +11,4 @@ playwright-report/
 *.key
 secrets/
 music-preview/
+library-dist/
