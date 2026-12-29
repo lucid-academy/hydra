@@ -131,15 +131,15 @@ export function breathCost(state: RunState, h: Hex, rules: RunRules): number | n
 }
 
 /**
- * Can an Exposed hydra crawl one step onto bare ground (surface.json exposed.crawl)? Only with no Moisture to breathe
- * mist ahead and a whole turn's movement, which the crawl takes.
+ * Can the hydra crawl one step onto bare ground (surface.json exposed.crawl)? Only with no Moisture to breathe mist
+ * ahead and a whole turn's movement, which the crawl takes. Also from a misty hex: otherwise a dry hydra standing in
+ * mist (on a Passage, whose mist never fades) could not leave it at all.
  */
 export function canCrawl(state: RunState, rules: RunRules): boolean {
   const ahead = rules.surface.mist.breatheAhead;
   return (
     rules.surface.exposed.crawl &&
     state.hydra.layer === 'surface' &&
-    !hasMist(state, state.hydra.position) &&
     (ahead === null || state.resources.moisture < ahead.moisture) &&
     state.hydra.movementLeft >= movementForTurn(state, rules)
   );

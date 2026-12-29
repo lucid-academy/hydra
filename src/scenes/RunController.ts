@@ -9,6 +9,9 @@ import { hexesSeenFrom, updateVisibility } from '../sim/map';
 import type { MapObject } from '../sim/map';
 import { Rng } from '../sim/rng';
 import {
+  canUsePassage,
+  canUseStairs,
+  tileHere,
   findRelic,
   fray,
   acceptBlessing,
@@ -122,6 +125,36 @@ export class RunController extends Phaser.Events.EventEmitter {
   /** Up or down the Passage whose panel is open. */
   usePassage(): void {
     this.publish(usePassage(this.state, this.rules));
+  }
+
+  /**
+   * What Space does with no way marked for today: the stairs or the Passage she stands on take her through (when
+   * she has the movement for it); any other place she stands on with something to do opens its panel. False when
+   * there is nothing here to use.
+   */
+  useHere(): boolean {
+    const here = this.state.hydra.position;
+    const kind = tileHere(this.state, here)?.object?.kind;
+    if (kind === 'stairs' && canUseStairs(this.state, this.rules).can) {
+      this.useStairs();
+      return true;
+    }
+    if (kind === 'passage' && canUsePassage(this.state, this.rules).can) {
+      this.usePassage();
+      return true;
+    }
+    if (!this.canUseHere()) return false;
+    const events = inspect(this.state, here, this.rules);
+    this.publish(events);
+    return events.length > 0;
+  }
+
+  /** Whether she stands on something Space can use (see useHere). */
+  canUseHere(): boolean {
+    const object = tileHere(this.state, this.state.hydra.position)?.object;
+    if (!object) return false;
+    if (object.kind === 'place') return (this.rules.places[object.placeId]?.actions.length ?? 0) > 0;
+    return object.kind === 'stairs' || object.kind === 'passage' || object.kind === 'lair';
   }
 
   /** Down or up the stairs whose panel is open (GAME_DESIGN.md §5.1). */

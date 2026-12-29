@@ -24,7 +24,7 @@
         { "event": "scaleTailors", "rings": [2] },
         { "event": "oneCoilReliquary", "rings": [3] }
       ],
-      "randomEventSites": 8
+      "randomEventSites": 18
     },
     {
       "level": 3,
@@ -46,7 +46,7 @@
         { "event": "lonelyCinderkin", "rings": [3] },
         { "event": "hushedFootnote", "rings": [3] }
       ],
-      "randomEventSites": 6
+      "randomEventSites": 14
     },
     {
       "level": 4,

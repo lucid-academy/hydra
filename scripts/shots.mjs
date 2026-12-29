@@ -530,6 +530,24 @@ const SHOTS = [
     await waitForPanel(page);
     await page.waitForTimeout(300);
   } },
+  // Space on the stairs she stands on, with their panel shut: she goes down without opening it again.
+  { name: 'depth-space-stairs', query: '?seed=123&scene=map&depth=2&near=stairs', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const target = (await page.evaluate(() => window.__hydra.reachableOnScreen())).find((p) => p.object === 'stairs');
+    if (!target) throw new Error('No stairs next to the hydra');
+    await goTo(page, target);
+    await waitForPanel(page);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    // Next turn, as when her movement ran out on the stairs.
+    await endTurn(page);
+    await readThrough(page);
+    const before = await page.evaluate(() => window.__hydra.readyScenes.filter((s) => s === 'map').length);
+    await page.keyboard.press(' ');
+    await page.waitForFunction((n) => window.__hydra.readyScenes.filter((s) => s === 'map').length > n, before, { timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    await readThrough(page);
+  } },
   { name: 'depth-landing', query: '?seed=123&scene=map&depth=2', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-world', query: '?seed=123&scene=map&depth=2&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-5-world', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },

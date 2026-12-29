@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-29:** paczki 4 i 5 są w v2 (PR 106 i 107). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-29:** paczki 4 i 5 są w v2 (PR 106 i 107). Czeka paczka 6 (poprawki po graniu Piotra, niżej). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -113,6 +113,61 @@ The screen after a hydra dies (`src/scenes/GenerationScene.ts`, heading "From th
 Wiring for 5.3: `GenerationScene.ts` shows the picture at the top behind the heading when the key exists, with a fade into the dark under it; without it, today's screen. Add a shot.
 
 ---
+
+## Paczka 6: poprawki po graniu Piotra (2026-12-29)
+
+Piotr played v2 and asked for these. Same rules as pack 4: archive first (`art/archive/2026-12-29-play/`), same keys, same sizes and frame counts, the three questions in the pull request. Positions of effects you move go into `src/data/eventScenes.json` / `src/data/mapEffects.json`.
+
+### 6.1 Two fixes from pack 5
+
+| Key | What is wrong | Subject now |
+|---|---|---|
+| `event_coldMachine` | A household kitchen tap with a cross handle on a Hushed machine. | Same machine; the dripping outlet is a short stone-and-brass spout with a plain wheel valve, worn smooth, shaped like the rest of the machine (no kitchen tap). Keep the drip at the same place, or move the `waterDrop` in `eventScenes.json`. |
+| `scene_generationEnd`, `scene_generationEnd_castle` | The eggs are green. **Piotr: the eggs are pale (white) everywhere**, like the egg cards on the same screen. | Same paintings; the eggs pale, cream-white with a faint warm glow from inside, not green. Their reflection in the water pale too. `scene_generationEnd_empty` stays. |
+
+### 6.2 No rails (Piotr: the world is roughly medieval, there were no railways)
+
+Mines here use what a medieval mine had: wooden wheelbarrows, sledges, hand carts on plank walkways, baskets on ropes, windlasses, ladders. **No rails, sleepers or rail tracks anywhere, wood or iron.** Add this line to the "Physical sense" section of `AGENTS.md`.
+
+| Key | What is wrong | Subject now |
+|---|---|---|
+| `map_props_cultMines` 3rd frame from the left | A piece of rail track (switched off in the game for now). | A one-wheeled wooden wheelbarrow. |
+| `map_patches_cultMines` 2nd frame from the left | Old rail ties half buried (switched off in the game for now). | A heap of spoil with a woven basket beside it. |
+| `discovery_cultMines` | A rail track in the foreground. | Same picture, the track replaced by a trodden path rutted by wheelbarrows, a tipped wooden wheelbarrow beside it. Everything else unchanged. (The prompt in `docs/ART_PROMPTS_DEPTHS.md` is already corrected.) |
+
+Check every other picture you have drawn for rails and list in the pull request any you found and fixed.
+
+### 6.3 Textures carry no objects (Piotr: hammers scattered, too large, the same layout repeating)
+
+A ground texture repeats across the whole map, so anything drawn in it repeats in the same pattern and at the wrong size. **Ground, rock and wall textures hold only material (mud, stone, salt, water, cracks, pebbles), never tools, planks, bones or other objects.** Objects belong in props and patches, which the game places one by one. Add this line to `AGENTS.md` too.
+
+| Key | What is wrong | Subject now |
+|---|---|---|
+| `texture_ground_cultMines_mud` | Pickaxes and planks in the texture, much too big, repeating (the game has painted them out for now). | Dark trampled mud with small stones and boot-churned ridges only. Same size, seamless. |
+| `texture_ground_cultMines_water` | Planks floating in the texture, repeating. | Dark still water with a faint rust sheen only. Same size, seamless. |
+| `texture_ground_cultMines_salt` | Wood splinters in the texture. | Grey salt crust on dark rock only. |
+| `texture_ground_hushedRuins_mud` | A large spiral drawn in the texture: it repeats in a grid. | Worn mud and cracked paving fragments only; spirals belong in patches. |
+| `texture_ground_hushedRuins_salt` | Fallen columns in the texture: they repeat in a grid. | Salt-crusted paving and grit only; columns belong in props. |
+
+Look through all other `texture_*` files and list any with objects in them; redraw those the same way.
+
+### 6.4 Art useful whatever the next designs are
+
+Piotr is designing two things in other threads: **mist on the surface** (the hydra moves hidden in her own mist; fire burns it away) and **a codex of who is who** (factions, what we know about the Hushed). These pictures fit any version of them. Import them under their keys; the game will use them later.
+
+**Faction seals** (for the codex), 48×48 layout units (96×96 px), on magenta, one per faction, in the style of the game's round UI seals (`ui_seal_*`): a disc of old bronze with a single emblem, no text.
+
+| Key | Emblem |
+|---|---|
+| `codex_seal_order` | The Order of the Eternal Flame: a flame in a square frame. |
+| `codex_seal_wakers` | The Wakers: an open eye over a coiled serpent. |
+| `codex_seal_ninefold` | The Ninefold: a rope with nine knots in a ring. |
+| `codex_seal_oneCoil` | The One Coil: a single rope coil, one knot. |
+| `codex_seal_discordant` | The Discordant (all cultists): a hand pressing an ear shut, spiral behind it. |
+| `codex_seal_hushed` | The Hushed: a long mask with closed eyes and no mouth. |
+| `codex_seal_cinderkin` | The Cinderkin: a basalt plate with a glowing crack. |
+
+**Surface mist**, for the map: `texture_mist_surface`, 96×67 layout units (192×134 px), seamless, **transparent background** (not magenta): pale green-grey, half-transparent, soft swirls, denser in patches; the hydra's mist (`GAME_DESIGN.md` §13: "blada, zielonkawoszara, półprzezroczysta"). And `map_mist_edge`, 48×24 (96×48 px), transparent: a tongue of the same mist curling at its edge, for the border of a misty area, facing right (the game rotates it).
 
 ## Po każdej paczce (dla Piotra)
 

@@ -450,6 +450,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
   const stage = (choices: readonly EventChoiceData[], drawChoices: number | undefined): EventStage => ({ choices: choices.map(choice), drawChoices: drawChoices ?? null });
   return {
     speakerNames: dialogues.speakers,
+    markerWhenEmpty: Object.fromEntries(Object.entries(events.markers ?? {}).flatMap(([id, m]) => (typeof m === 'string' || !m.whenEmpty ? [] : [[id, m.whenEmpty]]))),
     serpentVoice: dialogues.serpentVoice,
     ancestorVoiceChance: data.lineage.ancestorVoice.chance,
     dialogueIds: new Set(dialogues.dialogues.map((d) => d.id)),

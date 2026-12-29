@@ -59,21 +59,36 @@ export function placeCurios(map: HexMap, seed: number, rules: RunRules, skip: Re
   return placed;
 }
 
+/** How many sites of one map an event that can come again (once: false) is promised to, at most. */
+const REPEATS_PER_MAP = 2;
+
 /**
  * Gives every event site left to chance on a map of depth `level` its marker (events.json markers): the kind of event
- * waiting there, drawn by weight among the events that could come on that level and biome. Its own stream of numbers.
+ * waiting there, drawn by weight among the events that could come on that level and biome and are not yet promised to
+ * another site; a site with nothing left to promise is taken off the map. Its own stream of numbers.
  */
 export function markEventSites(map: HexMap, level: number, seed: number, rules: RunRules): void {
   const rng = new Rng(seed);
-  const random = rules.story.events.filter((e) => !e.byLeadOnly);
-  for (const tile of map.tiles.values()) {
-    const object = tile.object;
-    if (object?.kind !== 'event' || object.eventId !== null || object.done) continue;
-    const could = random.filter((e) => (e.conditions.levels ?? [1]).includes(level) && (!e.conditions.biomes || e.conditions.biomes.includes(tile.biome)));
-    const weights = new Map<string, number>();
-    for (const e of could) if (e.marker) weights.set(e.marker, (weights.get(e.marker) ?? 0) + e.weight);
-    if (weights.size === 0) continue;
-    object.marker = rng.weightedPick([...weights].map(([id, weight]) => ({ id, weight }))).id;
+  const random = rules.story.events.filter((e) => !e.byLeadOnly && e.marker && (e.conditions.levels ?? [1]).includes(level));
+  const sites = [...map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null && !t.object.done);
+  // Sites in a shuffled order, and each once-only event promised to one site at most (one that can come again, to a
+  // few): a kind is shown no more often than it has events to give, so a picture is not left with nothing behind it,
+  // and one repeatable event does not fill a whole level.
+  for (let i = sites.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [sites[i], sites[j]] = [sites[j]!, sites[i]!];
+  }
+  const promised = new Map<string, number>();
+  for (const tile of sites) {
+    const could = random.filter((e) => (promised.get(e.id) ?? 0) < (e.once ? 1 : REPEATS_PER_MAP) && (!e.conditions.biomes || e.conditions.biomes.includes(tile.biome)));
+    // Nothing left to promise here: no site, rather than a picture with nothing behind it.
+    if (could.length === 0) {
+      tile.object = null;
+      continue;
+    }
+    const picked = rng.weightedPick(could);
+    promised.set(picked.id, (promised.get(picked.id) ?? 0) + 1);
+    if (tile.object?.kind === 'event') tile.object.marker = picked.marker!;
   }
 }
 

@@ -940,7 +940,12 @@ export class HudScene extends Phaser.Scene {
     const journey = map?.journeyNow() ?? 'none';
     const atLair = state.hydra.layer === 'underground' && hexKey(state.hydra.position) === hexKey(state.map.lair);
     return {
-      goOn: busy ? no(why.busy) : journey === 'today' ? { can: true, call: true } : no(journey === 'later' ? why.journeyWaits : why.noJourney),
+      // With no way to go on today, Go on (Space) uses what she stands on: stairs, a Passage, a place.
+      goOn: busy
+        ? no(why.busy)
+        : journey === 'today' ? { can: true, call: true }
+        : this.run.canUseHere() ? { can: true, call: true }
+        : no(journey === 'later' ? why.journeyWaits : why.noJourney),
       wait: busy ? no(why.busy) : still(canWait(state, rules)),
       meditate: busy ? no(why.busy) : still(canMeditate(state, rules)),
       lair: busy ? no(why.busy) : state.hydra.layer !== 'underground' ? no(why.lairElsewhere) : atLair ? no(why.atLair) : { can: true },
@@ -958,7 +963,10 @@ export class HudScene extends Phaser.Scene {
       return;
     }
     const map = this.mapView();
-    if (id === 'goOn') map?.goOn();
+    if (id === 'goOn') {
+      if (map?.journeyNow() === 'today') map.goOn();
+      else this.run.useHere();
+    }
     else if (id === 'wait') this.run.waitTurn();
     else if (id === 'meditate') this.run.meditate();
     else if (id === 'lair') map?.markJourney(this.run.state.map.lair);
