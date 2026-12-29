@@ -32,9 +32,9 @@ export const madnessSchema = section({
   fraying: section({
     max: z.number().positive(),
     thresholds: z.array(z.number().positive()).min(1),
-    deathWhenFull: z.boolean(),
     calmPerLairRest: z.number().min(0),
   }),
+  lost: section({ name, does: name, effects: carriedEffectsSchema, turnsBeforeDeath: z.number().int().min(1).nullable() }),
   sources: section({
     serpentLine: z.number().min(0),
     perTurnInBiome: z.record(z.string(), z.number().min(0)),

@@ -4,7 +4,7 @@
 
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
-import { carriedTotal, frayingNow, setsComplete } from '../sim/turn';
+import { carriedTotal, frayingNow, setsComplete, songTurnsLeft } from '../sim/turn';
 import type { RunRules, RunState } from '../sim/turn';
 import { FONT } from './fonts';
 import { alertTrack } from './metalwork';
@@ -68,7 +68,9 @@ export class SongBar {
     this.hintText = fillText(next !== undefined ? madness.texts['barHint']! : madness.texts['barHintNoNext']!, { n: Math.floor(n), max, next: next ?? max });
 
     // Full: say plainly what the end of the turn brings, above everything else here.
-    this.full.setText(madness.texts['fullHint']!).setVisible(n >= max);
+    const left = songTurnsLeft(state, this.rules);
+    const lostWords = { name: madness.lost.name, does: madness.lost.does, turns: left ?? '∞' };
+    this.full.setText(fillText(left === 1 ? madness.texts['fullHintLast']! : madness.texts['fullHint']!, lostWords)).setVisible(n >= max);
     const shift = n >= max ? this.full.height + 1 : 0;
     const p = state.prophecy;
     const words = p ? prophecies.prophecies[p.id]?.words : undefined;

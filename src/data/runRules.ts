@@ -275,6 +275,8 @@ export function stakesRulesFrom(data: GameData): Pick<RunRules, 'madness' | 'rel
     madness: {
       ...madness.fraying,
       ...madness.sources,
+      lostEffects: madness.lost.effects,
+      lostTurnsBeforeDeath: madness.lost.turnsBeforeDeath,
       obsessions: Object.fromEntries(Object.entries(madness.obsessions).map(([id, o]) => [id, o.effects])),
     },
     relics: {
