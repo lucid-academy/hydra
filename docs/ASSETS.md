@@ -799,6 +799,8 @@ The [December 28 brief](ART_PROMPTS_UI.md) supplies the order of the icons. Keep
 
 Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_longBodied` for a single icon, or `npm run art -- talent_branch_body` for the painting. Archive existing artwork before a replacement. The 32-unit icons keep the original cocoon, disc and star as fallbacks. Select a node in `?scene=map&seed=123&talents=flesh` or `?scene=map&seed=123&talents=song` to see its branch painting.
 
+For a redraw of one cell, keep the shared sheet intact for its other icons. An individual `art/raw/v2/<key>.png` takes precedence over that cell on both sheet and single-key imports. [Scenes, pack 4](ART_PROMPTS_SCENES.md) uses this for Thick Hide, Adaptive Strain, Open Ear, Hum, Ear to the Stone, Many Choirs and Chrysalis. The [archive](../art/archive/2026-12-29-sense/) also holds copies of the five shared sheets.
+
 ## Event scenes and the Book of Places (2026-12-29)
 
 Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full screen before its event page (`src/ui/eventScene.ts`), with living light from `src/data/eventScenes.json`: effects in **pixels of the file** (672×224), the same kinds as `mapEffects.json` plus `beam` (a shaft of light from x,y to toX,toY) and `motes` (dust in a box). A new or redrawn picture needs only new numbers there. The Book of Places (`src/scenes/PlacesScene.ts`, from the Book of Lineages) shows every event picture and `codex_*` page the player has found; codex pages load only when the book opens. Brief for new pictures: `docs/ART_PROMPTS_SCENES.md`.

@@ -2,6 +2,8 @@
 
 ## Graphics
 
+- Seven revised talent icons, all seven branch paintings, the Hushed workshop and the Ninefold notebook page were made with OpenAI ImageGen in Codex from [Scenes, pack 4](docs/ART_PROMPTS_SCENES.md). The [archive](art/archive/2026-12-29-sense/) contains the previous versions.
+
 - The 33 talent icons and seven branch paintings were made with the built-in OpenAI ImageGen tool in Codex from the [December 28 talent brief](docs/ART_PROMPTS_UI.md). The [original sheets and panoramas](art/raw/v2/) use the existing Flesh and Song nodes and map hydra as references.
 
 - The [surface and castle art](art/raw/v2/life/) was created with OpenAI ImageGen in Codex from [Life, pack 3](docs/ART_PROMPTS_LIFE.md) in December 2026. It includes the countryside, the Charred Oak, both gates, the assault arenas, Ignatius Vell and the Eternal Flame. The [previous castle artwork](art/archive/2026-12-28-surface/) is preserved.

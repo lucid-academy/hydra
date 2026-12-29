@@ -101,7 +101,7 @@ function showEvents() {
     [4, 'channelEdge', 'The Edge', 'Steps descend into a vast shaft above rows of distant lights.'],
     [4, 'hushedBalcony', 'A Balcony Over Nothing', 'A tuning fork lies on a stone bench overlooking a chasm.'],
     [5, 'firstHushedCity', 'The Hushed City', 'Bridges and towers rise over the empty streets of the Hushed.'],
-    [5, 'streetOfInstruments', 'A Street of Instruments', 'Tuning forks stand in order of size beneath three brass horns.'],
+    [5, 'streetOfInstruments', 'A Street of Instruments', 'A half-filed tuning fork still stands in the vice of an abandoned workshop.'],
     [6, 'firstHiveCity', 'The Hive', 'Countless Cinderkin cross the glowing vaults of their city.'],
     [6, 'hiveBuilders', 'Builders', 'Each worker carries a drop of molten rock up the wall in its jaws.'],
   ];

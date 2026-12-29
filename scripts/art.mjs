@@ -66,8 +66,13 @@ mkdirSync(OUT, { recursive: true });
 const hdEntries = Object.fromEntries(
   Object.entries(manifest.images).map(([key, entry]) => [key, { ...entry, width: entry.width * artDensity(key), height: entry.height * artDensity(key) }]),
 );
-for (const [key, files] of groups) {
-  if (wanted.length > 0 && !wanted.includes(key) && !files.some((f) => wanted.includes(f.sheet))) continue;
+for (const [key, sources] of groups) {
+  if (wanted.length > 0 && !wanted.includes(key) && !sources.some((f) => wanted.includes(f.sheet))) continue;
+  // A single icon redrawn as <key>.png takes the place of its original cell,
+  // even when rebuilding the entire sheet. Keep checking for duplicate files.
+  const files = sources.some(f => !f.sheet && parse(f.name).name === key)
+    ? sources.filter(f => !f.sheet)
+    : sources;
   if (key.startsWith('key_art')) {
     console.log(`- ${key}: the cover, used for the palette, not imported`);
     continue;
