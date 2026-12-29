@@ -2,6 +2,68 @@
   "//": "Event pictures (event_<id>) open full screen for holdMs before the event page, with living light: the same effects as mapEffects.json (src/scenes/depthMotion.ts), in pixels of the picture file (672x224). A picture with no entry here still opens full screen, just still. Codex pages are found by meeting their event and kept in the Book of Places across lineages. TODO(design): which event finds which page, the titles and captions are Claude's drafts (2026-12-29).",
   "holdMs": 4200,
   "scenes": {
+    "event_visitDrownedChapel": [
+      {"effect": "beam", "x": 162, "y": 0, "toX": 260, "toY": 109, "width": 39, "colour": "#a4fff3", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
+      {"effect": "shimmer", "x": 236, "y": 160, "bars": 4, "gap": 5, "width": 13, "sway": 8},
+      {"effect": "glow", "x": 319, "y": 185, "radius": 16, "colour": "#ffb247", "strength": 0.18, "pulse": 0.13, "speed": 0.32}
+    ],
+    "event_visitSunkenOak": [
+      {"effect": "beam", "x": 238, "y": 31, "toX": 270, "toY": 116, "width": 40, "colour": "#ffedac", "strength": 0.16, "pulse": 0.055, "speed": 0.065},
+      {"effect": "motes", "x": 235, "y": 35, "width": 51, "height": 69, "count": 13, "colour": "#fff2ba", "rise": -21}
+    ],
+    "event_visitOssuaryCathedral": [
+      {"effect": "candles", "at": [[344,148]]},
+      {"effect": "glow", "x": 332, "y": 66, "radius": 29, "colour": "#ffc45c", "strength": 0.19, "pulse": 0.12, "speed": 0.43}
+    ],
+    "event_visitSaltSaint": [
+      {"effect": "candles", "at": [[385,162]]},
+      {"effect": "glow", "x": 427, "y": 137, "radius": 32, "colour": "#ff985d", "strength": 0.13, "pulse": 0.09, "speed": 0.37}
+    ],
+    "event_visitMotherCap": [
+      {"effect": "glow", "x": 335, "y": 75, "radius": 68, "colour": "#bb65ff", "strength": 0.24, "pulse": 0.13, "speed": 0.08},
+      {"effect": "motes", "x": 214, "y": 93, "width": 86, "height": 51, "count": 17, "colour": "#f2caff", "rise": -28},
+      {"effect": "motes", "x": 365, "y": 97, "width": 83, "height": 48, "count": 14, "colour": "#f2caff", "rise": -24, "delay": 8}
+    ],
+    "event_visitSilentBell": [
+      {"effect": "beam", "x": 135, "y": 0, "toX": 277, "toY": 125, "width": 39, "colour": "#89f5ec", "strength": 0.12, "pulse": 0.055, "speed": 0.065},
+      {"effect": "motes", "x": 278, "y": 191, "width": 125, "height": 8, "count": 23, "colour": "#f2c27d", "rise": 7}
+    ],
+    "event_visitHushedStair": [
+      {"effect": "glow", "x": 289, "y": 171, "radius": 42, "colour": "#45edeb", "strength": 0.21, "pulse": 0.17, "speed": 0.14},
+      {"effect": "glow", "x": 283, "y": 145, "radius": 31, "colour": "#45edeb", "strength": 0.21, "pulse": 0.17, "speed": 0.14, "phase": -0.95},
+      {"effect": "glow", "x": 279, "y": 125, "radius": 20, "colour": "#45edeb", "strength": 0.21, "pulse": 0.17, "speed": 0.14, "phase": -1.9},
+      {"effect": "motes", "x": 225, "y": 41, "width": 52, "height": 53, "count": 9, "colour": "#8bddd6", "rise": -18}
+    ],
+    "event_coldMachine": [
+      {"effect": "beam", "x": 162, "y": 0, "toX": 233, "toY": 50, "width": 51, "colour": "#acfff2", "strength": 0.14, "pulse": 0.045, "speed": 0.065},
+      {"effect": "motes", "x": 153, "y": 2, "width": 71, "height": 31, "count": 10, "colour": "#c0fff8", "rise": -12},
+      {"effect": "waterDrop", "x": 437, "y": 147, "drop": 56}
+    ],
+    "event_lastNote": [
+      {"effect": "beam", "x": 145, "y": 0, "toX": 246, "toY": 89, "width": 71, "colour": "#89f5ec", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
+      {"effect": "motes", "x": 155, "y": 5, "width": 78, "height": 50, "count": 12, "colour": "#c0fff8", "rise": -22},
+      {"effect": "glint", "x": 251, "y": 101, "width": 8, "height": 2, "colour": "#f7d58d", "strength": 0.43, "pulse": 0.4, "speed": 0.16}
+    ],
+    "event_hushedCarving": [
+      {"effect": "beam", "x": 170, "y": 0, "toX": 273, "toY": 83, "width": 40, "colour": "#89f5ec", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
+      {"effect": "motes", "x": 183, "y": 4, "width": 53, "height": 44, "count": 8, "colour": "#c0fff8", "rise": -20},
+      {"effect": "shimmer", "x": 391, "y": 198, "bars": 3, "gap": 6, "width": 12, "sway": 6},
+      {"effect": "waterDrop", "x": 416, "y": 136, "drop": 60}
+    ],
+    "event_threeNotes": [
+      {"effect": "candles", "at": [[393,179]]},
+      {"effect": "glow", "x": 392, "y": 173, "radius": 68, "colour": "#ff9821", "strength": 0.22, "pulse": 0.13, "speed": 0.54}
+    ],
+    "event_shedCarapace": [
+      {"effect": "glow", "x": 427, "y": 184, "radius": 47, "colour": "#ffa33b", "strength": 0.42, "pulse": 0.24, "speed": 0.14},
+      {"effect": "glow", "x": 457, "y": 145, "radius": 22, "colour": "#ff7b32", "strength": 0.27, "pulse": 0.18, "speed": 0.11, "phase": 1.7},
+      {"effect": "heatHaze", "x": 456, "y": 127, "reach": 95}
+    ],
+    "event_risingDraught": [
+      {"effect": "glow", "x": 353, "y": 163, "radius": 58, "colour": "#47f4e3", "strength": 0.21, "pulse": 0.14, "speed": 0.12},
+      {"effect": "motes", "x": 330, "y": 116, "width": 56, "height": 66, "count": 17, "colour": "#c0fff8", "rise": 95},
+      {"effect": "motes", "x": 280, "y": 116, "width": 31, "height": 45, "count": 10, "colour": "#acebe1", "rise": 110, "delay": 5}
+    ],
     "event_hushedFootnote": [
       {"effect": "beam", "x": 232, "y": 0, "toX": 292, "toY": 58, "width": 46, "colour": "#7ff5e8", "strength": 0.16, "pulse": 0.05, "speed": 0.06},
       {"effect": "motes", "x": 214, "y": 4, "width": 70, "height": 60, "count": 14, "colour": "#c0fff8", "rise": -14},

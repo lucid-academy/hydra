@@ -115,6 +115,34 @@ function drip(g: Ink, f: number, x: number, y: number, drop: number): void {
   }
 }
 
+// The valve weeps into a pool. A bead gathers, accelerates and breaks into a widening ripple.
+function waterDrop(g: Ink, f: number, x: number, y: number, drop: number): void {
+  const age = f % 19;
+  if (age < 7) {
+    g.fillStyle(0xbffffb, 0.9).fillRect(x - 1, y, 3, 1 + Math.floor(age / 2));
+  } else if (age < 13) {
+    const tip = Math.round(y + 4 + (drop - 4) * ((age - 6) / 7) ** 2);
+    g.fillStyle(0x71cacd, 0.75).fillRect(x - 1, tip - 4, 3, 5);
+    g.fillStyle(0xe5ffff).fillRect(x, tip - 2, 1, 3);
+  } else {
+    const r = 1 + (age - 13) * 3;
+    g.lineStyle(1, 0xaaffff, (19 - age) / 6).strokeEllipse(x, y + drop, r * 2, 1 + r / 3);
+  }
+}
+
+// Thin, broken highlights follow the hot air rising from the open shell.
+function heatHaze(g: Ink, f: number, x: number, y: number, reach: number): void {
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 20; j++) {
+      const age = ((j + f * 0.65 + i * 7) % 20) / 20;
+      const wave = Math.sin(age * 11 - f * 0.23 + i * 4);
+      const u = Math.round(x + (i - 1) * 8 + wave * (2 + 5 * age) - age * 10);
+      const v = Math.round(y - reach * age);
+      g.fillStyle(0xffbf79, 0.14 * Math.sin(age * Math.PI) * (1 + wave)).fillRect(u, v, 2, Math.ceil(reach / 20));
+    }
+  }
+}
+
 // Cold motes stretch as the updraft accelerates out of the shaft.
 function draught(g: Ink, f: number, x: number, y: number, r: number): void {
   glow(g, x, y, r, 0x54f0ec, 0.6 + 0.35 * Math.sin(f * 0.31));
@@ -232,6 +260,8 @@ function one(e: MapEffect): Detail {
     case 'draught': return (g, f) => draught(g, f + later, e.x, e.y, e.radius);
     case 'signal': return (g, f) => signal(g, f + later, e.x, e.y, e.radius);
     case 'drip': return (g, f) => drip(g, f + later, e.x, e.y, e.drop);
+    case 'waterDrop': return (g, f) => waterDrop(g, f + later, e.x, e.y, e.drop);
+    case 'heatHaze': return (g, f) => heatHaze(g, f + later, e.x, e.y, e.reach);
     case 'shimmer': return (g, f) => shimmer(g, f + later, e.x, e.y, e.bars, e.gap, e.width, e.sway);
     case 'glyphRing': return (g, f) => glyphRing(g, f + later, e.x, e.y, e.radiusX, e.radiusY);
     case 'lava': {

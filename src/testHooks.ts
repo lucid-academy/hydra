@@ -38,6 +38,8 @@ declare global {
       mapBusy?: () => boolean;
       /** How much the map scene draws: game objects in it, those shown, and those the camera skips as off screen. */
       mapLoad?: () => { objects: number; shown: number; offScreen: number };
+      /** The full-screen illustration currently playing, after any intervening biome vista. */
+      illustratedEvent?: () => string | null;
       /** The open place or threshold panel: where its buttons are (game pixels), or null when none is open. */
       placePanel?: () => { leave: { x: number; y: number } | null; actions: Array<{ id: string; x: number; y: number; enabled: boolean }> } | null;
       /** The dialogue on screen: its id, the line shown, and where its answers are (game pixels); null when none. */
@@ -146,6 +148,10 @@ export function exposeBattleSummary(summary: NonNullable<Window['__hydra']>['bat
 
 export function exposePlacePanel(probe: NonNullable<Window['__hydra']>['placePanel']): void {
   hooks().placePanel = probe;
+}
+
+export function exposeIllustratedEvent(probe: NonNullable<Window['__hydra']>['illustratedEvent']): void {
+  hooks().illustratedEvent = probe;
 }
 
 export function exposeDialogue(probe: NonNullable<Window['__hydra']>['dialogue']): void {
