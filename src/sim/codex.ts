@@ -20,6 +20,8 @@ export interface CodexEntry {
   tab: CodexTab;
   name: string;
   picture?: string;
+  /** A faction's seal picture (codex.json "seal"). */
+  seal?: string;
   /** Map keys (subjectKeys) this entry is about. */
   on: string[];
   lines: CodexLine[];

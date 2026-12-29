@@ -22,7 +22,7 @@ import { knownLines, knownName, type CodexEntry, type LoreFacts } from '../sim/c
 
 export type CodexTabId = 'who' | 'lands' | 'things' | 'scenes' | 'pages';
 const TABS: readonly CodexTabId[] = ['who', 'lands', 'things', 'scenes', 'pages'];
-interface Leaf { key: string | null; title: string; caption: string; found: boolean; entry?: CodexEntry }
+interface Leaf { key: string | null; title: string; caption: string; found: boolean; entry?: CodexEntry; seal?: string | null }
 
 /** How the leaves sit on a page, per kind of tab. */
 const GRID = {
@@ -67,6 +67,11 @@ export class PlacesScene extends Phaser.Scene {
     for (const key of Object.keys(eventScenes.codex)) {
       const file = manifest.images[key]?.file;
       if (file && !this.textures.exists(key)) this.load.image(key, file);
+    }
+    // The factions' seals (codex.json "seal") are codex_ pictures too, so BootScene skips them.
+    for (const entry of Object.values(getContext(this).data.codex.entries)) {
+      const file = entry.seal ? manifest.images[entry.seal]?.file : null;
+      if (entry.seal && file && !this.textures.exists(entry.seal)) this.load.image(entry.seal, file);
     }
   }
 
@@ -153,8 +158,9 @@ export class PlacesScene extends Phaser.Scene {
       .entries.filter((entry) => entry.tab === tab)
       .map((entry) => {
         const lines = knownLines(entry, facts);
-        const key = entry.picture && this.textures.exists(pictureRef(entry.picture)[0]) ? entry.picture : null;
-        return { key, title: knownName(entry, facts), caption: lines.map((l) => l.text).join('\n\n'), found: lines.length > 0, entry };
+        const seal = entry.seal && this.textures.exists(entry.seal) ? entry.seal : null;
+        const key = entry.picture && this.textures.exists(pictureRef(entry.picture)[0]) ? entry.picture : seal;
+        return { key, seal: key === seal ? null : seal, title: knownName(entry, facts), caption: lines.map((l) => l.text).join('\n\n'), found: lines.length > 0, entry };
       });
   }
 
@@ -207,7 +213,8 @@ export class PlacesScene extends Phaser.Scene {
       this.drawn.push(frame);
       if (leaf.found) {
         if (leaf.key) this.drawn.push(this.fitPicture(leaf.key, x + grid.width / 2, y + grid.height / 2, grid.width - 4, grid.height - 4));
-        else this.drawn.push(this.add.text(x + grid.width / 2, y + grid.height / 2, '§', { fontFamily: FONT.title, fontSize: '24px', color: '#917040' }).setOrigin(0.5));
+        if (leaf.key && leaf.seal) this.drawn.push(this.fitPicture(leaf.seal, x + 11, y + 11, 20, 20));
+        if (!leaf.key) this.drawn.push(this.add.text(x + grid.width / 2, y + grid.height / 2, '§', { fontFamily: FONT.title, fontSize: '24px', color: '#917040' }).setOrigin(0.5));
         frame.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.reveal(leaf));
       } else {
         this.drawn.push(this.add.text(x + grid.width / 2, y + grid.height / 2, '?', { fontFamily: FONT.title, fontSize: '18px', color: '#3c4848' }).setOrigin(0.5));
@@ -261,6 +268,8 @@ export class PlacesScene extends Phaser.Scene {
       // An entry: its picture on the left, what is known on the right, and how much is still to learn.
       const textX = leaf.key ? 260 : 80;
       if (leaf.key) layer.add(this.fitPicture(leaf.key, 140, 170, 200, 250));
+      // The faction's seal under its picture, like a stamp on the page.
+      if (leaf.key && leaf.seal) layer.add(this.fitPicture(leaf.seal, 140, 318, 40, 40));
       const known = leaf.entry ? knownLines(leaf.entry, this.facts).length : 0;
       const more = leaf.entry ? leaf.entry.lines.length - known : 0;
       const textWidth = width - textX - 40;

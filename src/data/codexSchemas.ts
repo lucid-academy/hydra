@@ -27,6 +27,8 @@ export const codexEntrySchema = section({
   tab: z.enum(['who', 'lands', 'things']),
   name,
   picture: name.optional(),
+  // A faction's seal (codex_seal_<faction>), shown beside its name in the book.
+  seal: name.optional(),
   on: z.array(name),
   lines: z.array(codexLineSchema).min(1),
   chorus: z.array(name).default([]),
