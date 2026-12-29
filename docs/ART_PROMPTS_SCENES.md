@@ -131,8 +131,8 @@ Mines here use what a medieval mine had: wooden wheelbarrows, sledges, hand cart
 
 | Key | What is wrong | Subject now |
 |---|---|---|
-| `map_props_cultMines` frame 3 (from 1) | A piece of rail track. | A wooden sledge for hauling rock, a rope tied to its front. |
-| `map_patches_cultMines` frames 1 and 2 | Rails in rubble. | Frame 1: a plank walkway half sunk in mud. Frame 2: two ruts of a wheelbarrow through spilled rubble. |
+| `map_props_cultMines` 3rd frame from the left | A piece of rail track. | A wooden sledge for hauling rock, a rope tied to its front. |
+| `map_patches_cultMines` 1st and 2nd frame from the left | Rails in rubble. | 1st: a plank walkway half sunk in mud. 2nd: two ruts of a wheelbarrow through spilled rubble. |
 | `discovery_cultMines` | A rail track in the foreground. | Same picture, the track replaced by a plank walkway with a tipped wooden wheelbarrow beside it. Everything else unchanged. |
 
 Check every other picture you have drawn for rails and list in the pull request any you found and fixed.
