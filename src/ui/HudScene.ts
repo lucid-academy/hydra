@@ -4,6 +4,7 @@
 // Flame Shrines still burning, whether she is in mist, and the Exhale Mist button. When the hydra dies the map hands
 // over to the generation screen.
 
+import { levelName } from './levelNames';
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { color, getContext } from '../scenes/context';
@@ -659,9 +660,8 @@ export class HudScene extends Phaser.Scene {
       case 'climbed':
         if (event.level !== undefined) {
           const { depths } = getContext(this).data;
-          const level = depths.levels.find((l) => l.level === event.level);
           const said = event.down ? depths.texts.wentDown : depths.texts.wentUp;
-          this.toast(fill(said, { level: event.level, name: level?.name ?? '' }), palette.underground.bioluminescence);
+          this.toast(fill(said, { name: levelName(depths, event.level) }), palette.underground.bioluminescence);
           break;
         }
         this.toast(event.layer === 'surface' ? words.climbedUp : words.wentDown, event.layer === 'surface' ? '#e8e0c0' : palette.underground.bioluminescence);
@@ -1064,7 +1064,8 @@ export class HudScene extends Phaser.Scene {
     const within = hiddenUnlessWithin(state, rules);
     const hidden = Number.isFinite(within) ? (within <= 1 ? text.hud.hiddenNextTo : fillText(text.hud.hiddenWithin, { n: within })) : null;
     // Below level -1 the line starts with the level (GAME_DESIGN.md §5.1).
-    const level = state.hydra.layer === 'deep' ? fillText(getContext(this).data.depths.texts.levelLabel, { level: state.depths.level }) : null;
+    const { depths } = getContext(this).data;
+    const level = state.hydra.layer === 'deep' ? fillText(depths.texts.levelLabel, { name: levelName(depths, state.depths.level) }) : null;
     this.landText.setText([level, biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
     this.landText.setColor(hidden ? palette.underground.bioluminescence : '#e8e0c0');
   }

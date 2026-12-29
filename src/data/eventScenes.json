@@ -120,7 +120,7 @@
     "codex_cinderTunnel": {"event": "meltedTunnel", "title": "On Tunnels Not Dug", "caption": "Round, glassed, straight as a ruler. No tool marks. No spoil heap. Something ate its way through."},
     "codex_cinderkinAnatomy": {"event": "lonelyCinderkin", "title": "Anatomy of a Cinderkin", "caption": "Plates of basalt, a belly of embers. It eats heat and leaves cold stone behind it."},
     "codex_cinderkinLifecycle": {"event": "cinderEggs", "title": "The Life of a Cinderkin", "caption": "Egg, mite, drone, queen. Each stage is hotter than the last, and less interested in you."},
-    "codex_depthsMap": {"event": "channelEdge", "title": "The Depths, as Far as Anyone Knows", "caption": "Six levels down to the core. The last one is mostly a guess and partly a serpent."},
+    "codex_depthsMap": {"event": "channelEdge", "title": "The Depths, as Far as Anyone Knows", "caption": "Level under level, down to the core. The last one is mostly a guess and partly a serpent."},
     "codex_discordantScrawl": {"event": "discordantOutskirts", "title": "Scrawl of the Discordant", "caption": "Spirals, coils, a hand pressing an ear shut. They hear something. They would rather not."},
     "codex_hiveVault": {"event": "firstHiveCity", "title": "The Vault of a Hive", "caption": "Ribs of cooled lava, laid in rings like a tree. They have been building since before the Order had a name."},
     "codex_hushedCityPlan": {"event": "firstHushedCity", "title": "Plan of a Hushed Quarter", "caption": "Streets in a spiral round a tower that is also an instrument. Half of it is crossed out."},
