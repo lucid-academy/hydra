@@ -8,7 +8,11 @@ h1{font-size:clamp(30px,6vw,46px);color:var(--bronze)}
 h2{font-size:28px}
 h3{font-size:22px}
 .scroll{overflow-x:auto}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;min-height:clamp(170px,26vw,260px);padding:22px clamp(16px,4vw,40px) 16px;background:linear-gradient(180deg,rgba(13,21,18,.15) 0%,rgba(13,21,18,.55) 55%,var(--bg) 100%),var(--hero,none) center 35%/cover no-repeat,var(--bg);image-rendering:pixelated}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:14px clamp(16px,4vw,40px) 14px}
+.hero{position:relative;overflow:hidden;height:clamp(150px,32vw,46vh);background:var(--bg)}
+.hero::before{content:"";position:absolute;inset:-30px;background:var(--hero,none) center/cover no-repeat;filter:blur(18px) brightness(.45)}
+.hero-pic{position:absolute;inset:0;background:var(--hero,none) center/contain no-repeat;image-rendering:pixelated}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:8%;background:linear-gradient(transparent,var(--bg))}
 h1{text-shadow:0 2px 0 #3a2208,0 0 18px rgba(0,0,0,.8)}
 .top .status{text-shadow:0 1px 3px #000}
 .band{height:12px;background:url(ui/band.webp) repeat-x left center/auto 12px;image-rendering:pixelated}
