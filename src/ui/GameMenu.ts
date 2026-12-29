@@ -34,6 +34,8 @@ export interface GameMenuOptions {
   view?: { now: () => MapView | null; toggle: () => void };
   /** Testing only: a row of depth levels (1 = level -1) that moves the hydra there at once. */
   levels?: { count: number; now: () => number; jump: (level: number) => void };
+  /** On the map: the Codex, beside Resume (who is who, the lands and things). */
+  codex?: { label: string; open: () => void };
   onOpen?: () => void;
   onQuit: () => void;
 }
@@ -77,9 +79,17 @@ export class GameMenu {
       fontSize: '11px',
       brass: 'primary' as const,
     };
-    const resume = new Button(scene, cx, top + 38, words.resume, style, () => this.close());
-    // Sound and Music share a row: the volume of everything, and the music on its own.
+    // Sound and Music share a row: the volume of everything, and the music on its own. So do Resume and the Codex.
     const half = { ...style, width: style.width / 2 - 2 };
+    const resume = options.codex
+      ? new Button(scene, cx - style.width / 4 - 1, top + 38, words.resume, half, () => this.close())
+      : new Button(scene, cx, top + 38, words.resume, style, () => this.close());
+    const codexButton = options.codex
+      ? new Button(scene, cx + style.width / 4 + 1, top + 38, options.codex.label, half, () => {
+          this.close();
+          options.codex?.open();
+        })
+      : null;
     this.soundButton = new Button(scene, cx - style.width / 4 - 1, top + 62, '', half, () => this.nextVolume());
     this.musicButton = new Button(scene, cx + style.width / 4 + 1, top + 62, '', half, () => {
       const board = this.board();
@@ -114,7 +124,7 @@ export class GameMenu {
         levelParts.push(button);
       }
     }
-    const parts = [dim, panel, title, band, resume, this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...levelParts];
+    const parts = [dim, panel, title, band, resume, ...(codexButton ? [codexButton] : []), this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...levelParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     if (this.fullButton) {
       const onChange = (): void => this.showFull();
