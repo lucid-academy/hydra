@@ -1048,7 +1048,7 @@ export class HudScene extends Phaser.Scene {
     const check = canUsePassage(state, rules);
     const up = state.hydra.layer === 'underground';
     return {
-      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: up ? 'map_passage' : 'map_passage_down' },
+      art: { biome: tileHere(state, state.hydra.position)!.biome, figure: here?.kind === 'passage' && here.made ? (here.made === 'bog' ? 'map_bog' : 'map_fungal_chimney') : up ? 'map_passage' : 'map_passage_down' },
       kind: up ? surface.texts.wayUp : surface.texts.wayDown,
       name: passage?.name ?? '',
       text: passage?.text ?? '',
