@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-29:** paczki 4 i 5 są w v2 (PR 106 i 107). Czeka paczka 6 (poprawki po graniu Piotra, niżej). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-29:** paczki 4 i 5 są w v2 (PR 106 i 107). Czeka paczka 6 (poprawki po graniu Piotra, z mgłą na powierzchni), potem paczka 7 (miasto Hushed). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -172,6 +172,71 @@ Piotr is designing two things in other threads: **mist on the surface** (the hyd
 ### 6.5 Mist sources on the surface (9 pictures, prompts elsewhere)
 
 The surface mist mechanic is in the game with code placeholders. Its nine prompts live in `docs/ART_PROMPTS.md`, section **"Mgła na powierzchni (2026-12-29)"**; sizes and anchors in `docs/ASSETS.md`. Keys: `map_mist_source_oxbowPond`, `map_mist_source_millDam`, `map_mist_source_oldWell`, `map_mist_source_sunkenMeadow`, `map_mist_source_woodlandSpring`, `map_bog`, `map_fungal_chimney`, `map_spore_bed`, `map_bellows`. Any order. Apply "Physical sense" here too: mist rises from cold water and wet ground, not from dry stone; the Order's lay brothers in `map_bellows` push mist away with a real leather bellows and a little wind wheel on a pole, both of a size two men can carry. If 6.4's `texture_mist_surface` and `map_mist_edge` and these pictures disagree in colour, match the mist in these.
+
+## Paczka 7: miasto Hushed i to, co z niego zostało wyżej (2026-12-29)
+
+**Order:** first finish pack 6 (it includes the 9 surface mist pictures, 6.5), then this pack.
+
+Piotr's picture of the descent: on the upper levels (Ash Veins, Song Channels) only **fragments** of the Hushed: pipes, bell-mouths, pieces of instruments. Lower, more of them, then **parts of buildings, broken and half buried**. Then **quarters**: buildings closer together, something huge glimpsed far off. The deepest Hushed level is **one whole city**, destroyed, the entire level a city. The player should feel they are uncovering a vast civilisation, its buildings and its culture. Today's map shows the same few pictures scattered without order; this pack gives the city its own building blocks.
+
+The city's plan is drawn by the game (streets, rings, squares, gates), so draw **pieces that fit any plan**, never a whole city in one picture.
+
+**The Hushed look, for every picture here** (with `AGENTS.md`): pale grey-green stone, fitted without mortar, edges worn round by time; bronze gone green; doors and windows **taller and narrower than human ones**, set a little too high; stairs with low, deep steps; ornament only coiled-serpent knots and spiral grooves; faint turquoise rune-light in a few cracks. **Every building was made for listening:** bell-mouths on roofs, resonating chambers, long pipes from house to house, no fireplaces, no chimneys. **Destroyed**: roofs fallen in, dust and rubble in doorways, a few walls melted and glassy where the Cinderkin came for the heat. **Silent and empty**: no figures, no bodies, no lights in windows. Physical sense: rubble lies where it fell (under the broken part), pipes connect to something, stairs lead to doors.
+
+Keys, sizes and how the game uses them come from the city's code (level "The Hushed City", `depths.json`; `hushedCity` becomes its own biome when this art arrives); widths in layout units, files at the density of `src/assets/density.ts`, magenta background unless said otherwise.
+
+### 7.1 Houses on the city blocks: `map_clump_hushedCity_<name>` (6 pictures)
+
+Each block of the city between streets gets one building, which the game scales to the block's width (about 1.4 to 2 times the box). **64 × 56 layout units**, the building's **base flat across the full width at the bottom** (its feet stand on the block's front edge), **no ground around it**, the game's three-quarter view from above. Six different houses of one street, so neighbours can stand side by side:
+
+1. `map_clump_hushedCity_tallHouse`: a narrow tall house with one tall door up three deep steps and a bell-mouth on the roof ridge.
+2. `map_clump_hushedCity_drumHouse`: a wide low house, roof half fallen in, a resonating chamber like a bronze drum in its side wall.
+3. `map_clump_hushedCity_bridgedHouses`: two houses joined by a covered bridge at the upper floor, a pipe running along it.
+4. `map_clump_hushedCity_workshop`: an open front with a stone bench inside, a bronze pipe leaving through the back wall.
+5. `map_clump_hushedCity_listeningDome`: a house with a round listening room on top (a dome with slits), one slit glowing faintly turquoise.
+6. `map_clump_hushedCity_meltedHouse`: a house half melted at one corner into black glass where the Cinderkin ate its heat, the rest intact.
+
+### 7.2 Grand buildings, seen from afar (3 pictures)
+
+The only buildings shown from far away as dark outlines, so **the silhouette must read at a glance**. Base flat across the full width, no ground.
+
+1. `map_landmark_hushedCity`, **88 × 96**: a tower-instrument, a tall spire of stacked resonating rings narrowing upwards, a great bell-mouth at the top turned down over the city.
+2. `map_clump_hushedCity_organHall`, **64 × 56**, as tall a silhouette as the box allows: a long hall whose roof is a row of upright pipes of different heights, the tallest in the middle, some broken off.
+3. `map_clump_hushedCity_amphitheatre`, **64 × 56**: tiered stone seats in a half-circle around a single tall stone fork in the middle, half of the tiers collapsed.
+
+### 7.3 City ground, roofs and facades (5 pictures, seamless squares)
+
+Same format as every `texture_*` (pack 6 rule: **material only, no objects**). Seamless on all four sides.
+
+| Key | Size | Subject |
+|---|---|---|
+| `texture_ground_hushedCity_mud` | 96 × 67 | Large worn flagstones of pale grey-green stone, fitted without mortar, dust in the joints. |
+| `texture_ground_hushedCity_salt` | 96 × 67 | Pale cut paving in squares, salt-white dust in the joints. |
+| `texture_ground_hushedCity_water` | 96 × 67 | Shallow still water over flagstones, the joints visible under it. |
+| `texture_rock_hushedCity` | 96 × 67 | Roofs seen from above: grey stone slabs and green-bronze ridges, here and there a hole fallen in to the dark. |
+| `texture_wall_hushedCity` | 96 × 32 | A strip of house fronts seen from the street, tiling left-right: tall narrow doors set a little high, slit windows, one bell-mouth, a pipe along the top. Dark doorways, no light. |
+
+### 7.4 Buried and broken buildings for the levels above (6 pictures)
+
+Ordinary scenery clumps, **64 × 56**, magenta, half sunk in rubble or rock, so the player meets the Hushed in pieces before the city.
+
+| Key | Level | Subject |
+|---|---|---|
+| `map_clump_songChannels_buriedHouse` | Song Channels | The top floor and roof of a Hushed house sticking out of the channel's rubble slope, one tall window just above the rubble. |
+| `map_clump_songChannels_pipeRun` | Song Channels | A long bronze pipe coming out of the rock, running a few steps and going back in, a small bell-mouth halfway along. |
+| `map_clump_songChannels_fallenDome` | Song Channels | A listening dome broken in half and lying on its side, its slits now facing the ground. |
+| `map_clump_hushedRuins_buriedStreet` | Hushed Quarters | Two facing house fronts with a strip of paving between them, the rest still under rock: a street half dug out by time. |
+| `map_clump_hushedRuins_brokenTower` | Hushed Quarters | The lower half of a tower-instrument, its rings cracked, the top lying beside it in pieces. |
+| `map_clump_hushedRuins_meltedCorner` | Hushed Quarters | A street corner where the Cinderkin came: walls slumped into black glass, a melted bell-mouth like wax. |
+
+### 7.6 Street things: `map_props_hushedCity` (8 frames, 24 × 28) and `map_patches_hushedCity` (6 frames, 40 × 20)
+
+Props, tallest to smallest: 1. a fallen bell-mouth on its side; 2. a street pipe standing up from the paving with a small valve wheel; 3. a stone bench facing a wall; 4. a broken stone fork the height of a door; 5. a dry basin on a plinth; 6. a pile of fallen roof slabs; 7. a bronze grille over a drain; 8. a single cracked tile (smallest).
+Patches: 1. rubble spilled from a fallen front; 2. a spiral groove worn into the paving; 3. a black glass puddle where stone melted; 4. dust drifted against a step; 5. a dark crack with faint turquoise light; 6. scattered green-bronze fragments.
+
+### 7.5 Optional, only if there is time
+
+`discovery_hushedCity` (640 × 360, 16:9, edge to edge): the first sight of the whole city from a high gate: streets in rings, dark towers, total silence, turquoise light in a few windows far away. Same style as the other discovery pictures.
 
 ## Po każdej paczce (dla Piotra)
 
