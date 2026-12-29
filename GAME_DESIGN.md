@@ -167,7 +167,7 @@ Zasięg wzroku zmieniają klasy głów, przypadłości, mutacje, kapliczki i noc
 
 ### 5.4 Zawartość heksów
 - **Encounter:** grupa ludzi, wejście oznacza bitwę.
-- **Event:** scena z wyborami. Losowe miejsce wydarzenia pokazuje rodzaj tego, co tam czeka (ludzie, znalezisko, znak, dzika natura, coś starego, ciepło z głębi), a dokładne wydarzenie losuje się na miejscu (po uwadze Piotra z 2026-12-23, rodzaje robocze `TODO(design)`).
+- **Event:** scena z wyborami. Losowe miejsce wydarzenia pokazuje rodzaj tego, co tam czeka (ludzie, znalezisko, znak, dzika natura, coś starego, ciepło z głębi), a dokładne wydarzenie losuje się na miejscu (po uwadze Piotra z 2026-12-23, rodzaje robocze `TODO(design)`). Obrazek zawsze zgadza się z treścią (uwaga Piotra z 2026-12-29): miejsce danego rodzaju daje tylko wydarzenie tego rodzaju, a gdy takich już nie ma, małe powtarzalne wydarzenie swojego rodzaju (`whenEmpty`); rodzaj pokazuje się najwyżej tyle razy, ile ma wydarzeń.
 - **Shrine:** podziemna kapliczka z błogosławieństwem, zwykle z haczykiem.
 - **Spell Cache:** zaklęcie, czyli umiejętność aktywna.
 - **Resource:** złoża Muck, źródła Moisture. W ślepych zaułkach bywa podwójne złoże (**Rich Deposit**).

@@ -184,16 +184,16 @@ Stare kopalnie, które kultyści zajęli, bo w głębi lepiej słychać pieśń,
 
 - `texture_ground_cultMines_mud.png` (60% podłoża): *packed dark grey-brown mine floor with old cart ruts, crushed stone, splinters of timber, a few dropped iron nails; low contrast.*
 - `texture_ground_cultMines_salt.png` (25%, ciężki teren): *loose dark grey spoil and slag from digging mixed with dirty salt crust, rough and uneven, a few rusty glints; should look slow to cross.*
-- `texture_ground_cultMines_water.png` (15%): *still, rust-brown mine water flooding old galleries, a faint oily sheen, a sunken rail tie or two.*
+- `texture_ground_cultMines_water.png` (15%): *still, rust-brown mine water flooding old galleries, a faint oily sheen, nothing lying in it (textures hold no objects).*
 - `texture_rock_cultMines.png`: *dark grey shale with pick marks in rows and thin rust-red seams, one solid mass.*
 - `texture_wall_cultMines.png`: *a mine face shored with old timber props and crossbeams every so often, pick-scarred shale between them, a rope and a hook here and there, a stripe of chalk spirals scrawled along it; repeats sideways.*
-- `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a short piece of rail track; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a timber post with an iron hook; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
-- `map_patches_cultMines.png`, six patches: *1. a spill of dark slag; 2. old rail ties half buried; 3. a pale crust of salt; 4. chalk spirals drawn on the floor; 5. a puddle of rusty water; 6. scattered candle stubs and wax drips.*
+- `map_props_cultMines.png`, eight props: *1. a mine timber prop with a crossbeam (tallest); 2. a tipped-over ore cart; 3. a one-wheeled wooden wheelbarrow; 4. a cultist's lantern on a hook with a yellow-green flame (#c6e04a); 5. a timber post with an iron hook; 6. a pick and shovel leaning together; 7. a pile of chalk-scribbled stones; 8. a single sleeping mat with a tin cup (smallest).*
+- `map_patches_cultMines.png`, six patches: *1. a spill of dark slag; 2. a heap of spoil with a woven basket; 3. a pale crust of salt; 4. chalk spirals drawn on the floor; 5. a puddle of rusty water; 6. scattered candle stubs and wax drips.*
 - `map_clump_cultMines_headframe.png`: *a timber mine headframe over a dark shaft, with a winch wheel, ropes and a hanging bucket, a lantern on a beam.*
 - `map_clump_cultMines_scrawlwall.png`: *a stretch of rough mine wall and fallen blocks covered floor to ceiling in scratched and painted spirals, serpent scales and tally marks in white and ochre, candles on every ledge, a rickety ladder, a cultist's handprints in paint. Obsessive and beautiful in its way.*
 - `map_clump_cultMines_dormitory.png`: *a cramped cultist camp in a side gallery: patched tents and hammocks strung between mine props, a cookpot over a small fire, laundry on a line, a hand-painted spiral banner.*
 - `map_landmark_cultMines.png`, **The Coil Pit**: *the cultists' great work: a huge open pit dug by hand in a widening spiral, its ramp winding down and down into darkness towards the Serpent they hear, timber props and ladders along the ramp, dozens of yellow-green lanterns marking the spiral, a winch tower of timber at the rim, the walls painted with serpent scales. Ambitious, ramshackle and obsessive. No horns or machines.*
-- `discovery_cultMines.png`: *a deep mine gallery receding into darkness, timber props in a long row, rails, hundreds of tiny yellow-green lanterns along ledges, walls painted with spirals and serpent scales, a spiral pit winding down in the distance, faint rings of sound-light rising from a crack in the floor. No horns, trumpets or machines.*
+- `discovery_cultMines.png`: *a deep mine gallery receding into darkness, timber props in a long row, a trodden path rutted by wheelbarrows, hundreds of tiny yellow-green lanterns along ledges, walls painted with spirals and serpent scales, a spiral pit winding down in the distance, faint rings of sound-light rising from a crack in the floor. No horns, trumpets or machines.*
 
 ---
 
@@ -326,7 +326,7 @@ Composition, as in the references: a landscape picture, 16:9, filled edge to edg
 ```text
 [wspólny początek]
 
-The Discordant Workings: old mines taken over by cultists who hear the Serpent's song and dig towards it. Foreground: heavy timber mine props and a winch on the left, a heap of spoil with a dropped pick and a guttering lantern on the right, mine rails leading in. Middle: a vast gallery whose walls are covered floor to ceiling in painted white and ochre spirals and serpent scales, patched tents and hammocks on ledges, hundreds of tiny sour yellow-green lanterns. Landmark: the Coil Pit, a huge spiral ramp dug by hand winding down into darkness, lanterns marking the turns. Background: pale salt seams and patches of purple glowing fungus where the mines meet older caves. Mood: human obsession, ramshackle and sad. No horns, trumpets or machines of any kind.
+The Discordant Workings: old mines taken over by cultists who hear the Serpent's song and dig towards it. Foreground: heavy timber mine props and a winch on the left, a heap of spoil with a dropped pick and a guttering lantern on the right, a trodden path rutted by wheelbarrows leading in. Middle: a vast gallery whose walls are covered floor to ceiling in painted white and ochre spirals and serpent scales, patched tents and hammocks on ledges, hundreds of tiny sour yellow-green lanterns. Landmark: the Coil Pit, a huge spiral ramp dug by hand winding down into darkness, lanterns marking the turns. Background: pale salt seams and patches of purple glowing fungus where the mines meet older caves. Mood: human obsession, ramshackle and sad. No horns, trumpets or machines of any kind.
 ```
 
 ### `discovery_ashVeins.png`: Ash Veins (-3)

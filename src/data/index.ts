@@ -29,6 +29,8 @@ import talentsJson from './talents.json';
 import madnessJson from './madness.json';
 import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
+import codexJson from './codex.json';
+import { codexSchema, type CodexData } from './codexSchemas';
 import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
@@ -96,6 +98,7 @@ export interface GameData {
   madness: MadnessData;
   relics: RelicsData;
   prophecies: PropheciesData;
+  codex: CodexData;
 }
 
 export function loadGameData(): GameData {
@@ -130,6 +133,7 @@ export function loadGameData(): GameData {
     madness: validateData('src/data/madness.json', madnessSchema, madnessJson),
     relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
     prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
+    codex: validateData('src/data/codex.json', codexSchema, codexJson),
   };
   checkCrossReferences(data);
   return data;
@@ -138,7 +142,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -238,6 +242,7 @@ export function checkCrossReferences(
   }
   if (data.talents && data.mutations) problems.push(...talentProblems(data.talents, data.mutations, data.biomes, data.events));
   if (data.madness || data.relics || data.prophecies) problems.push(...stakesProblems(data));
+  if (data.codex) problems.push(...codexProblems(data));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -282,6 +287,7 @@ function storyProblems(data: GameData): string[] {
     leadTargets.add(k.event);
     if (!eventIds.includes(k.event)) where('surface.json', `mistSources.kinds.${id}.event`, `no event "${k.event}" in events.json`);
   }
+  for (const m of Object.values(data.events.markers ?? {})) if (typeof m !== 'string' && m.whenEmpty) leadTargets.add(m.whenEmpty);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
@@ -308,6 +314,9 @@ function storyProblems(data: GameData): string[] {
   for (const [id, m] of Object.entries(data.events.markers ?? {})) {
     if (id === '//' || typeof m === 'string') continue;
     if (!data.manifest.images[m.fallback]?.file) where('events.json', `markers.${id}.fallback`, `"${m.fallback}" has no picture in src/assets/manifest.json`);
+    const quiet = m.whenEmpty ? data.events.events.find((e) => e.id === m.whenEmpty) : undefined;
+    if (m.whenEmpty && !quiet) where('events.json', `markers.${id}.whenEmpty`, `unknown event "${m.whenEmpty}"`);
+    if (quiet && (quiet.once !== false || !quiet.byLeadOnly)) where('events.json', `markers.${id}.whenEmpty`, `"${m.whenEmpty}" must have "once": false and "byLeadOnly": true (it can come on any site of its kind, any number of times)`);
   }
   for (const [id, p] of Object.entries(data.world.places)) {
     if (p.visitEvent && !eventIds.includes(p.visitEvent)) where('world.json', `places.${id}.visitEvent`, `unknown event "${p.visitEvent}" (events.json)`);
@@ -632,6 +641,35 @@ function stakesProblems(data: Partial<GameData>): string[] {
         for (const [n, o] of outcomes) if (o.relic && relicIds && !relicIds.includes(o.relic)) where('events.json', `events.${i} (${e.id}).${n}.relic`, `unknown relic "${o.relic}"; ${known(relicIds)}`);
       }),
     );
+  }
+  return problems;
+}
+
+/** The Codex names events, flags, pictures and map things that must exist. */
+function codexProblems(data: Partial<GameData>): string[] {
+  const problems: string[] = [];
+  const where = (id: string): string => `  - src/data/codex.json, entries.${id}`;
+  const events = data.events ? new Set(data.events.events.map((e) => e.id)) : null;
+  const flags = data.flags ? new Set(Object.keys(data.flags.flags)) : null;
+  const markers = data.events?.markers ? new Set(Object.keys(data.events.markers).filter((k) => k !== '//')) : null;
+  const groups = data.enemies ? new Set(data.enemies.encounterGroups.map((g) => g.id)) : null;
+  for (const [id, entry] of Object.entries(data.codex!.entries)) {
+    if (entry.picture && data.manifest && !(entry.picture.split(':')[0]! in data.manifest.images)) problems.push(`${where(id)}.picture: no image "${entry.picture}" in src/assets/manifest.json`);
+    entry.lines.forEach((line, i) => {
+      if (line.event && events && !events.has(line.event)) problems.push(`${where(id)}.lines.${i}.event: no event "${line.event}" in events.json`);
+      if (line.flag && flags && !flags.has(line.flag)) problems.push(`${where(id)}.lines.${i}.flag: no flag "${line.flag}" in flags.json`);
+    });
+    for (const key of entry.on) {
+      const [kind, name] = key.split(':') as [string, string | undefined];
+      const bad =
+        (kind === 'event' && name && events && !events.has(name)) ||
+        (kind === 'marker' && name && markers && !markers.has(name)) ||
+        (kind === 'group' && name && groups && !groups.has(name)) ||
+        (kind === 'place' && name && data.world && !(name in data.world.places)) ||
+        (kind === 'curio' && name && data.curios && !(name in data.curios.curios)) ||
+        (kind === 'figure' && name && data.manifest && !(name in data.manifest.images));
+      if (bad) problems.push(`${where(id)}.on: "${key}" names nothing that exists`);
+    }
   }
   return problems;
 }

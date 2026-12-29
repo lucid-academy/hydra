@@ -153,7 +153,7 @@
       "type": "location",
       "biome": "fungalDeeps",
       "name": "The Silent Bell",
-      "text": "A resonator of the Hushed, overgrown with fungus. It hums too low to hear. Nearby, fighting makes no sound the Order can hear.",
+      "text": "A bell of green metal, taller than the hydra, overgrown with fungus. It hums too low to hear. Nearby, fighting makes no sound the Order can hear.",
       "visitEvent": "visitSilentBell",
       "echo": "A hum, too low to hear. Your teeth hear it.",
       "silencesBattlesWithin": 3
@@ -174,7 +174,7 @@
       "chance": 0.12,
       "where": "chamber",
       "ring": 3,
-      "name": "The Hushed Stair",
+      "name": "A Stair Behind a Door",
       "text": "Stairs going down into the dark, behind a door with no handle on this side. The stone hums when the Serpent speaks.",
       "visitEvent": "visitHushedStair",
       "echo": "Below you, something like a staircase is breathing."
