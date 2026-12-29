@@ -350,6 +350,8 @@ export interface StoryRules {
   speakerNames: Readonly<Record<string, string>>;
   dialogues: readonly DialogueRules[];
   events: readonly EventRules[];
+  /** For each marker (events.json markers): the event that opens on a site of that kind once nothing of its kind is left. */
+  markerWhenEmpty: Readonly<Record<string, string>>;
   /** The Serpent speaks on the way at most every so many turns, with this chance at the end of a turn. */
   serpentVoice: { minTurnsBetween: number; chancePerTurn: number; battleChance: number };
   /** The chance that an ancestress speaks through sleep when a new generation hatches. */

@@ -125,4 +125,31 @@ describe('event site markers', () => {
     }
     expect(checked).toBeGreaterThan(5);
   });
+  it('a site whose kind has nothing left opens its quiet event, never an event of another kind', () => {
+    for (const marker of Object.keys(rules.story.markerWhenEmpty)) {
+      const map = flatMap(4, (tiles) => {
+        tiles.get(hexKey(hex(2, 0)))!.object = { kind: 'event', eventId: null, done: false, marker };
+      });
+      const run = runOn(map);
+      run.story.seen.push(...rules.story.events.filter((e) => e.marker === marker && e.once).map((e) => e.id));
+      // Repeatable events of the kind may still come; anything else must not.
+      moveHydra(run, hex(2, 0), rules);
+      const event = rules.story.events.find((e) => e.id === run.pendingEvent?.eventId);
+      expect(event?.marker).toBe(marker);
+      if (rules.story.events.every((e) => e.marker !== marker || e.once || e.byLeadOnly || (e.conditions.levels ?? [1]).every((l) => l !== 1)))
+        expect(event?.id).toBe(rules.story.markerWhenEmpty[marker]);
+    }
+  });
+
+  it('no kind is promised more often than it has events to give', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const state = createRun(seed, rules);
+      const count = new Map<string, number>();
+      for (const t of state.map.tiles.values()) if (t.object?.kind === 'event' && t.object.eventId === null && t.object.marker) count.set(t.object.marker, (count.get(t.object.marker) ?? 0) + 1);
+      for (const [marker, n] of count) {
+        const pool = rules.story.events.filter((e) => e.marker === marker && !e.byLeadOnly && (e.conditions.levels ?? [1]).includes(1));
+        if (pool.every((e) => e.once)) expect(n).toBeLessThanOrEqual(pool.length);
+      }
+    }
+  });
 });

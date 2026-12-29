@@ -2,13 +2,13 @@
   "//": "TODO(design): first batch of events, written by Claude for M5 (GAME_DESIGN.md §10, §14); texts and numbers are working values, change them freely. An event happens when the hydra steps on an event site on the map (balance.json undergroundGenerator.rings[].eventSites). Of the events that fit (conditions, as in dialogues.json), those with the highest priority are drawn by weight. once: happens at most once in a hydra's life (default true). A step of a mini quest also has notFlags with its own flags, so that a step done in an earlier generation doesn't come again (the quest's flags are world knowledge, flags.json). quest: the mini quest the event is a step of (steps are chained by flags: a step sets a flag, the next step needs it). A choice can need a head (needsHead: class id) or a condition on the hydra (needsCondition: world.json conditions, e.g. warmed), cost resources (cost), and either have one outcome, or be a gamble: chance (0–1) of success, otherwise failure. An outcome has a text and may: give or take muck, moisture, bones; change the alert; heal or hurt the body (bodyHp) and every head (headsHp, never below 1); put a condition on the hydra (condition, world.json); show the map around (reveal: hexes); start a battle (battle: an encounter group, enemies.json); set flags (setFlags); start a dialogue (dialogue: an id from dialogues.json); grow a head (newHead: class id); have the Cinderkin melt a tunnel through the rock nearby (bore: true; how, in world.json thresholds.cinderBore); give the hydra a mutation for her and her heiresses (mutation: an id from mutations.json). FTL-style (2026-11-16, TODO(design)). A number of muck, moisture, bones, alert, bodyHp or headsHp can be a range [min, max], rolled when it happens: \"muck\": [4, 9]. An outcome can go on: \"then\": { \"choices\": [...] } is a next scene of the same event, with the outcome's text above its choices (the event ends at an outcome without then). drawChoices: n on an event (or in a then) shows only n of its choices, drawn at random each time; a choice with \"always\": true is always among them (keep a free choice always shown). A lead: \"lead\": { \"event\": \"<event id>\", \"distance\": [12, 20] } puts a new event site with that event this many hexes away, marked on the map. byLeadOnly: true on an event means it only happens where a lead put it. Depth levels (2026-12-22): conditions.levels lists the levels where the event can happen (1 = level -1 with the lair, 2 = -2...); an event without it comes by chance only on level -1 (and the surface). byLeadOnly events can also be put on a level by name (depths.json sites). mapFigure: the picture of such a site on the map while it waits (a manifest key; default the serpent stone). An outcome with \"shaft\": true opens a Cinderkin shaft next to the hydra: a way down to the level below that no seal stops.",
 
   "markers": {
-    "//": "Markers (2026-12-23, Piotr: every event site looked like the same menhir and held something different each time): an event site left to chance shows what kind of thing waits there, before the hydra knows what exactly. When the map is made, each such site gets a marker, drawn by weight among the events that could happen on that level and biome; when she arrives, only events with that marker come (any fitting event if none of them can). image: the picture of that marker (a manifest key); while it has none, fallback. An event with no marker can come on any site. old: something ancient nobody explains (the upper levels must not give away who built it). TODO(design): kinds and pictures are working values; the pictures come from Astra (docs/ART_PROMPTS_DEPTHS.md).",
-    "people": { "image": "map_event_people", "fallback": "map_event" },
-    "find": { "image": "map_event_find", "fallback": "map_find" },
-    "omen": { "image": "map_event_omen", "fallback": "map_event" },
-    "wild": { "image": "map_event_wild", "fallback": "map_event" },
-    "old": { "image": "map_event_old", "fallback": "map_deco_brokenPillar" },
-    "heat": { "image": "map_event_heat", "fallback": "map_trace_shedCarapace" }
+    "//": "Markers (2026-12-23, Piotr: every event site looked like the same menhir and held something different each time): an event site left to chance shows what kind of thing waits there, before the hydra knows what exactly. When the map is made, each such site gets a marker, drawn by weight among the events that could happen on that level and biome; when she arrives, only events with that marker come; once none of them can, the marker's whenEmpty event (small, repeatable), never an event of another kind. Each once-only event is promised to one marked site at most, so a kind is not shown more often than it has events. image: the picture of that marker (a manifest key); while it has none, fallback. An event with no marker can come on any site. old: something ancient nobody explains (the upper levels must not give away who built it). TODO(design): kinds and pictures are working values; the pictures come from Astra (docs/ART_PROMPTS_DEPTHS.md).",
+    "people": { "image": "map_event_people", "fallback": "map_event", "whenEmpty": "quietPeople" },
+    "find": { "image": "map_event_find", "fallback": "map_find", "whenEmpty": "quietFind" },
+    "omen": { "image": "map_event_omen", "fallback": "map_event", "whenEmpty": "quietOmen" },
+    "wild": { "image": "map_event_wild", "fallback": "map_event", "whenEmpty": "quietWild" },
+    "old": { "image": "map_event_old", "fallback": "map_deco_brokenPillar", "whenEmpty": "quietOld" },
+    "heat": { "image": "map_event_heat", "fallback": "map_trace_shedCarapace", "whenEmpty": "quietHeat" }
   },
 
   "events": [
@@ -1600,6 +1600,84 @@
       "choices": [
         {"text": "Press an ear to the door.", "outcome": {"text": "Breathing, slow as a tide. It is the stair's, or the dark's, or the world's. Below you, a long way below, the song goes on.", "reveal": 8}},
         {"text": "Take the candle stub.", "outcome": {"text": "Order tallow, stamped with the Flame. They came down here, too, and turned back. It burns your tongue a little, satisfyingly.", "bones": 2, "muck": 4}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a people site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietPeople",
+      "title": "Someone Was Here",
+      "marker": "people",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "A cold fire, a bootprint, a cup left upside down so nothing crawls in. Whoever it was left in good order and in a hurry.",
+      "choices": [
+        {"text": "Lick the cup.", "outcome": {"text": "Weak tea and worse news. The heads agree it was a pilgrim. They agree on nothing else.", "moisture": [1, 2]}},
+        {"text": "Sniff out which way they went.", "outcome": {"text": "Up, and quickly. Sensible.", "reveal": 2}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a find site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietFind",
+      "title": "Already Looted",
+      "marker": "find",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "A bag, opened neatly with a knife. Whoever found it first took everything except the bag.",
+      "choices": [
+        {"text": "Take the bag.", "outcome": {"text": "It is a good bag. Nobody has a use for it. One head keeps it anyway.", "bones": 1}},
+        {"text": "Leave it.", "outcome": {"text": "You leave the bag for the next one. It is the only kindness anyone has shown it."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a omen site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietOmen",
+      "title": "A Stone That Says Nothing",
+      "marker": "omen",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "The mark on the stone is old, and whatever it meant has worn off. The heads wait for a sign. The stone waits for them to leave.",
+      "choices": [
+        {"text": "Wait anyway.", "outcome": {"text": "Nothing. The silence is very thorough. Somehow you feel rested.", "headsHp": 1}},
+        {"text": "Move on.", "outcome": {"text": "Behind you, the stone goes on saying nothing, with great authority."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a wild site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietWild",
+      "title": "Something Ate Here First",
+      "marker": "wild",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "A ring of bitten stalks, a trampled hollow, a smell you know. Some other hydra, some other year. Or you, last week.",
+      "choices": [
+        {"text": "Graze what is left.", "outcome": {"text": "Stalks. Mostly stalks.", "muck": [1, 2]}},
+        {"text": "Mark it as yours again.", "outcome": {"text": "Done. Nobody saw. It still counts."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a old site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietOld",
+      "title": "Old Metal",
+      "marker": "old",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "A bent sheet of green metal, older than the cave around it. Whoever shaped it left no name, no reason and no handle.",
+      "choices": [
+        {"text": "Turn it over.", "outcome": {"text": "The other side is also green. One head insists it is warm. It is not warm.", "bones": 1}},
+        {"text": "Leave it be.", "outcome": {"text": "It has waited this long. It can wait for someone who knows what it is for."}}
+      ]
+    },
+    {
+      "//": "TODO(design): Claude's draft. Opens on a heat site once nothing of its kind is left (markers whenEmpty); small and repeatable on purpose.",
+      "id": "quietHeat",
+      "title": "A Cold Crack",
+      "marker": "heat",
+      "once": false,
+      "byLeadOnly": true,
+      "text": "Something warm breathed through this crack once. Now there is only ash and the memory of an opinion.",
+      "choices": [
+        {"text": "Lie on the ash.", "outcome": {"text": "Faintly warm. The heads doze in a row like sausages.", "bodyHp": 1}},
+        {"text": "Move on.", "outcome": {"text": "Whatever was down there has gone further down."}}
       ]
     }
   ]

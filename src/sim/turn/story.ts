@@ -240,15 +240,16 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
     const fitsHere = (e: EventRules) =>
       state.hydra.layer === 'surface' ? (e.conditions.biomes ?? []).includes(tile!.biome) : (e.conditions.levels ?? [1]).includes(depthNow(state));
     const any = rules.story.events.filter((e) => !e.byLeadOnly && fitsHere(e) && !(e.once && story.seen.includes(e.id)) && conditionsHold(state, e.conditions));
-    // A marked site keeps its promise when it can (events.json markers); otherwise anything that fits.
-    const marked = object.marker ? any.filter((e) => e.marker === object.marker) : [];
-    const fitting = marked.length > 0 ? marked : any;
-    if (fitting.length === 0) {
+    // A marked site keeps its promise (events.json markers): only its kind comes, never something its picture doesn't show.
+    // With nothing of its kind left, the marker's quiet event (whenEmpty); a site without a marker takes anything that fits.
+    const fitting = object.marker ? any.filter((e) => e.marker === object.marker) : any;
+    const quiet = object.marker ? rules.story.markerWhenEmpty[object.marker] : undefined;
+    if (fitting.length > 0) object.eventId = withRng(story, (rng) => rng.weightedPick(best(fitting))).id;
+    else if (quiet && rules.story.events.some((e) => e.id === quiet)) object.eventId = quiet;
+    else {
       object.done = true;
       return false;
     }
-    const picked = withRng(story, (rng) => rng.weightedPick(best(fitting)));
-    object.eventId = picked.id;
   }
   openEvent(state, at, object.eventId, rules, events);
   return true;
