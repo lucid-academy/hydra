@@ -22,7 +22,7 @@ const VIEW_ROW = 24;
 const LEVELS_ROW = 12;
 /** The Full screen button adds a row (where the browser can do it). */
 const FULL_ROW = 24;
-const LEVEL_BUTTON = { width: 26, height: 18, gap: 4 } as const;
+const LEVEL_BUTTON = { width: 24, height: 18, gap: 3 } as const;
 /** The band of frets under the title. */
 const TITLE_BAND = 120;
 
@@ -32,7 +32,7 @@ export interface GameMenuOptions {
   inBattle: boolean;
   /** On the map: the view now and the switch between Near and Far. */
   view?: { now: () => MapView | null; toggle: () => void };
-  /** Testing only: a row of depth levels (1 = level -1) that moves the hydra there at once. */
+  /** Testing only: a row of levels (0 = the surface, 1 = level -1) that moves the hydra there at once. */
   levels?: { count: number; now: () => number; jump: (level: number) => void };
   /** On the map: the Codex, beside Resume (who is who, the lands and things). */
   codex?: { label: string; open: () => void };
@@ -113,10 +113,12 @@ export class GameMenu {
       const rowTop = top + 104 + extra + (options.inBattle ? 26 : 14);
       levelParts.push(scene.add.text(cx, rowTop, words.testLevels, { fontFamily: FONT.text, fontSize: '9px', color: '#c8b0f0' }).setOrigin(0.5, 0));
       const { count } = options.levels;
-      const rowWidth = count * LEVEL_BUTTON.width + (count - 1) * LEVEL_BUTTON.gap;
-      for (let level = 1; level <= count; level++) {
-        const x = cx - rowWidth / 2 + LEVEL_BUTTON.width / 2 + (level - 1) * (LEVEL_BUTTON.width + LEVEL_BUTTON.gap);
-        const button = new Button(scene, x, rowTop + 22, `-${level}`, { ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', brass: 'small', textColor: '#d8c4f4' }, () => {
+      // 0 is the surface, then the depth levels -1, -2, ...
+      const buttons = count + 1;
+      const rowWidth = buttons * LEVEL_BUTTON.width + (buttons - 1) * LEVEL_BUTTON.gap;
+      for (let level = 0; level <= count; level++) {
+        const x = cx - rowWidth / 2 + LEVEL_BUTTON.width / 2 + level * (LEVEL_BUTTON.width + LEVEL_BUTTON.gap);
+        const button = new Button(scene, x, rowTop + 22, level === 0 ? '0' : `-${level}`, { ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', brass: 'small', textColor: '#d8c4f4' }, () => {
           this.close();
           options.levels?.jump(level);
         });
@@ -144,7 +146,7 @@ export class GameMenu {
     this.showView();
     this.showFull();
     const level = this.options.levels?.now();
-    this.levelButtons.forEach((button, i) => button.setEnabled(i + 1 !== level));
+    this.levelButtons.forEach((button, i) => button.setEnabled(i !== level));
     this.layer.setVisible(true);
     playCue(this.scene, 'ui', 'menuOpen');
     this.options.onOpen?.();
