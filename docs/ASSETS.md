@@ -470,6 +470,15 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 | map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
 | map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
 | map_relight | 26×30 | Torchbearers going to light a shrine again (§5.7): two lay brothers, a lit torch, a ladder. They walk the map like a patrol. |
+| map_bellows | 30×34 | Bellows Brothers (§5.6): two lay brothers of the Order, one with a little windmill wheel on a tall pole, one with a big leather bellows. They walk the map like a patrol, to dry a mist source. Bottom middle. |
+| map_mist_source_oxbowPond | 30×22 | Mist source (§5.6): a small crescent pond left by the river, reeds at both tips. Lies flat, bottom middle. Asleep it gets a faint mist-coloured glow from the game; awake it stands in its own mist. |
+| map_mist_source_millDam | 30×20 | Mist source: a small plank-and-clay dam across a stream, water higher behind it. Lies flat, bottom middle. |
+| map_mist_source_oldWell | 24×28 | Mist source: an old stone well with a little roof, no bucket. Stands, bottom middle. |
+| map_mist_source_sunkenMeadow | 30×20 | Mist source: a wet hollow in a meadow, puddles, a straight drainage ditch. Lies flat, bottom middle. |
+| map_mist_source_woodlandSpring | 32×40 | Mist source: an old alder with a spring between its roots and a blank sign nailed to the trunk. Stands, bottom middle. |
+| map_bog | 32×24 | A bog (§5.6): a source held long enough, now a way down and up. Murky water, reeds, thick mist. Lies flat, bottom middle; the same picture on the surface and underground. |
+| map_fungal_chimney | 24×40 | A fungal chimney (§5.6): a huge hollow pale mushroom stalk grown up from level -1, glowing rim. Stands, bottom middle; the same picture on both maps. |
+| map_spore_bed | 20×12 | Spores planted on level -1: a small mound with tiny glowing caps. Lies flat, bottom middle; underground colours. |
 | map_passage_down | 32×22 | A Passage seen from the surface: a dark crack in the ground between mossy stones, mist rising out of it. It lies flat; under the ground the same Passage is `map_passage`. |
 
 All: 1 frame, anchor at the feet (bottom middle), transparent background (magenta `#FF00FF` in the GPT image).

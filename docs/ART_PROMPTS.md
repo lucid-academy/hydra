@@ -2565,3 +2565,124 @@ Request: a wide scene that fills the whole picture edge to edge (no magenta, no 
 Subject: a forest of giant mushrooms underground: towering stalks and wide caps glowing violet-pink from below (#c65bd6), drifting spores like slow snow, white mycelium covering the ground, one colossal mushroom in the far distance, deep violet and near-black.
 Size: shown about 1280 by 480 pixels in the game. Draw it as pixel art about 480 by 320 pixels scaled up, with big square pixels, dithering for the darkness, no smooth gradients.
 ```
+
+## Mgła na powierzchni (2026-12-29)
+
+Źródła mgły, bagno, grzybowy komin, zarodniki i Bellows Brothers (GAME_DESIGN §5.6). Wszystko jest już w grze jako grafika zastępcza rysowana w kodzie. Specyfikacja (rozmiary, punkt zaczepienia) jest w `docs/ASSETS.md`. Każdy obiekt ma mieć sens fizyczny: nic, czego tam nie powinno być, żadnych ust ani twarzy.
+
+### `map_mist_source_oxbowPond.png`: Oxbow Pond, źródło mgły (śpiące)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, lying flat on the ground (seen from the game's camera angle), touching the bottom edge of the picture. The game draws the ground under and around it, so draw no grass around its edge, no hexagon and no shadow: only the thing itself. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: a small curved pond left behind by a river: dark still water (#3a5a68) in a crescent shape, reeds and rushes at both tips, a few lily pads, a thin wisp of pale mist (#a9b8a8) lying low on the water.
+Size: in the game it is only 30 by 22 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_mist_source_millDam.png`: Mill Dam, źródło mgły (śpiące)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, lying flat on the ground (seen from the game's camera angle), touching the bottom edge of the picture. The game draws the ground under and around it, so draw no grass around its edge, no hexagon and no shadow: only the thing itself. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: a small wooden dam across a stream: a row of vertical planks packed with grey clay, held by two thick posts, water standing higher behind it (#3a5a68) and a thin trickle leaking through one crack; a small wooden board nailed to one post (no letters).
+Size: in the game it is only 30 by 20 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_mist_source_oldWell.png`: Old Well, źródło mgły (śpiące)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor tile, no hexagon and no shadow around it: its lowest pixels are where it stands. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: an old village well: a ring of grey fieldstones (#6a6258), two wooden posts holding a small pitched roof of dark shingles, a crank with no rope and no bucket, a faint wisp of pale mist (#a9b8a8) rising out of the dark opening.
+Size: in the game it is only 24 by 28 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_mist_source_sunkenMeadow.png`: Sunken Meadow, źródło mgły (śpiące)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, lying flat on the ground (seen from the game's camera angle), touching the bottom edge of the picture. The game draws the ground under and around it, so draw no grass around its edge, no hexagon and no shadow: only the thing itself. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: a hollow in a meadow lower than the grass around it: lush dark green wet grass, two or three small puddles shining grey-blue, a straight narrow drainage ditch cut across one side.
+Size: in the game it is only 30 by 20 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_mist_source_woodlandSpring.png`: Woodland Spring, źródło mgły (śpiące)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor tile, no hexagon and no shadow around it: its lowest pixels are where it stands. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: an old alder tree with a thick twisted trunk and exposed roots; between the roots a small clear spring pool; a plain wooden sign nailed to the trunk (a blank board, no letters).
+Size: in the game it is only 32 by 40 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_bog.png`: Bog: źródło, które stało się przejściem w dół
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, lying flat on the ground (seen from the game's camera angle), touching the bottom edge of the picture. The game draws the ground under and around it, so draw no grass around its edge, no hexagon and no shadow: only the thing itself. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: a dark, murky bog hole: black-green water (#2a3a26) with a few bubbles, sedge and reeds around its edge, sunken tussocks, mist (#a9b8a8) lying thick on top of it, and in the middle a darker spot where the water goes down deep.
+Size: in the game it is only 32 by 24 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_fungal_chimney.png`: Fungal Chimney: grzybowy komin z głębin
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor tile, no hexagon and no shadow around it: its lowest pixels are where it stands. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: one enormous pale mushroom stalk (#d8d0b8 with darker #9a9078 shading) as wide as a well, grown up out of the earth, hollow: its top is an open ring-shaped rim like a chimney, with faint yellow-green glowing gills (#c6e04a) just inside the rim and a wisp of warm mist rising out of it; torn soil and roots at its foot.
+Size: in the game it is only 24 by 40 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_spore_bed.png`: Spore Bed: zasiane zarodniki (poziom -1, podziemia)
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, lying flat on the ground (seen from the game's camera angle), touching the bottom edge of the picture. The game draws the ground under and around it, so draw no grass around its edge, no hexagon and no shadow: only the thing itself.
+Subject: a small mound of freshly turned dark cave soil with three or four tiny pale mushrooms just poking out, their caps glowing faintly yellow-green (#c6e04a). This one is underground, so it uses the dark cave colours above, not the daylight ones.
+Size: in the game it is only 20 by 12 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_bellows.png`: Bellows Brothers: rycerze Zakonu z miechem i wiatraczkiem
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor tile, no hexagon and no shadow around it: its lowest pixels are where it stands. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: two lay brothers of the Order of the Eternal Flame walking side by side, plain brown-grey habits with a small red flame mark (#9e2323) on the chest: one carries a tall wooden pole with a little four-sailed windmill wheel at its top (canvas sails, the kind turned by a hand crank on the pole); the other carries a big leather forge bellows in both arms, nozzle pointing forward. Seen from the game's camera, same scale as the Order's other map figures.
+Size: in the game it is only 30 by 34 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```

@@ -115,7 +115,7 @@ Trzy poziomy pętli:
 ## 5. Mapa heksagonalna (warstwa strategiczna)
 
 ### 5.1 Warstwy
-Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powierzchnia). Łączą je **Passages** (zapadliska, studnie, krypty), czyli heksy przejścia między warstwami. W podziemiach hydra porusza się swobodnie. Na powierzchnię wychodzi tylko przez Passage i tylko na heksy z Mist.
+Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powierzchnia). Łączą je **Passages** (zapadliska, studnie, krypty), czyli heksy przejścia między warstwami. W podziemiach hydra porusza się swobodnie. Na powierzchnię wychodzi przez Passage, a także przez bagno albo grzybowy komin, które może sama stworzyć (§5.6).
 
 **Podziemia aktu 1 to pierścienie** (decyzja Piotra z 2026-10-04): leże w środku i trzy **Rings** wokół niego (roboczo do 15, 28 i 40 heksów od leża; do 2026-11-07 było 8, 14 i 20), każdy groźniejszy od poprzedniego. Pierścienie są umowne: mają nierówny kształt i bywają przesunięte względem leża. Oddzielają je pasy litej skały, przez które prowadzi tylko kilka **Thresholds** (§9). Leże łączy się z pierścieniem 1 kilkoma szerokimi wyjściami. Głębsze warstwy przychodzą z kolejnymi aktami (§4).
 
@@ -191,10 +191,16 @@ Po bitwie posłaniec biegnie do zamku, czyli do najbliższego Passage; jeśli do
 Wyprawa, która dojdzie do leża, wywołuje bitwę obronną. Jeśli hydry nie ma w leżu, wyprawa zostaje w nim i co turę niszczy jedno jajo albo zabija jednego Broodlinga-obrońcę (obrońcy giną pierwsi), aż hydra wróci i stoczy z nią bitwę na arenie leża (decyzja Piotra z 2026-10-23).
 
 ### 5.6 Powierzchnia i Mist
-- Hydra może wejść tylko na heks z Mist.
-- Akcja **Exhale Mist** pokrywa mgłą sąsiednie heksy i kosztuje Moisture.
+Decyzja Piotra z 2026-12-29: na powierzchni hydra porusza się co do zasady we mgle. Czuje się w niej pewnie i jest niewidoczna, a walka z Zakonem to w dużej mierze mgła przeciw ogniowi. Bez mgły też może chodzić, ale wolniej i niebezpieczniej, więc gracz chce mgłę rozprzestrzeniać. Rozprzestrzenianie nie może być nudnym grindem. Mgła pochodzi głównie ze **źródeł mgły** (wariant A), do tego grzyby od dołu (motyw B) i pogoda, która mgłę przesuwa (motyw C).
+- Bez mgły hydra chodzi wolniej i Zakon widzi ją z daleka. Robocze liczby Claude: krok poza mgłą kosztuje 2× ruchu, Zakon widzi ją z 3 heksów zamiast z 1 (`surface.json`, `TODO(design)`). Wcześniejsze wydychanie mgły heks po heksie za Moisture jest wyłączone w danych.
+- Akcja **Exhale Mist** pokrywa mgłą heks hydry i sąsiednie i kosztuje Moisture. Nie wymaga żadnej głowy; Mist Breather poszerza chmurę.
+- **Źródła mgły** (decyzja Piotra): miejsca na powierzchni, które hydra budzi. Przebudzone trzymają mgłę na stałe i rozlewają ją dalej. Zakon wysyła rycerzy z prymitywnymi wiatrakami i narzędziami (roboczo **Bellows Brothers**), którzy rozwiewają mgłę i osuszają źródła. Robocze szczegóły Claude: pięć rodzajów (oxbow pond, mill dam, old well, sunken meadow, woodland spring), 10 na mapę; budzi się je eventem z wyborem zależnym od głów (zawsze jest też wybór bez specjalnej głowy); stała mgła w promieniu 1, oddech w promieniu 2, który rośnie o 1 z każdym zmrokiem do 4 i nie wchodzi na wzgórza; Bellows Brothers ruszają 5 tur po przebudzeniu z najbliższego obozu albo zamku i po drodze zdmuchują luźną mgłę.
+- **Bagno** (decyzja Piotra: długa wilgoć robi bagno, przez które hydra sama wychodzi na powierzchnię, bez Passage). Roboczo: źródło utrzymane 8 tur staje się bagnem, czyli przejściem w dół i w górę, którego nie da się osuszyć.
+- **Grzyby od dołu** (decyzja Piotra: gdy trudno gdzieś dojść górą, można dostać się od dołu przez grzyby). Roboczo: na poziomie -1 hydra sadzi zarodniki (4 Moisture i reszta tury), po 6 turach (3 w Fungal Deeps) wyrasta **grzybowy komin**, przejście na powierzchnię z mgłą wokół wylotu. Nad nim musi być wolny teren. Naraz rosną najwyżej 2.
+- **Pogoda** (decyzja Piotra: wiatr czasem przesuwa mgłę, mgła naturalnie płynie w niektórych miejscach; Claude polecił mechanikę zamiast eventu). Roboczo: o świcie losuje się wietrzny dzień (35%) i kierunek wiatru; w wietrzną turę luźna mgła przesuwa się o heks z wiatrem, a stała zostaje. Nocą mgła wstaje znad rzeki.
 - Mist zanika co turę: szybciej w dzień, wolniej w nocy. Wiatr i kapłani z kadzielnicami rozwiewają ją szybciej.
-- Jeśli mgła pod hydrą zniknie, hydra jest **Exposed**: traci HP co turę i ma kary w bitwie, dopóki nie wróci do mgły.
+- Jeśli pod hydrą nie ma mgły na koniec tury, hydra jest **Exposed**: traci HP co turę i ma kary w bitwie, dopóki nie wróci do mgły.
+- Później (pomysł Piotra, poza tym etapem): napotkani kultyści mogą pomagać w rozprzestrzenianiu mgły. Dziś to przeczy §1 (kultyści są tylko w podziemiach), więc wymaga osobnej decyzji.
 - Inne cele najazdów: wieże strażnicze, młyny, wsie, obozy Zakonu. Zniszczenie celu daje łupy albo jeńców.
 - Powierzchnia ma ten sam rozmiar co podziemia, więc rośnie razem z nimi (decyzja Piotra z 2026-11-07): więcej wsi i obozów, a kapliczek Płomienia dalej 5.
 
@@ -673,8 +679,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 - **Zakończenia:** które i jak się do nich dochodzi? Propozycja Claude: obudzić Węża (z Wakers), nastroić pieśń na nowo i zająć miejsce Hushed, pójść za grzybnią poza świat Węża, zgasić Wieczny Płomień.
 - **Odblokowania klas głów:** na razie w puli są wszystkie dziewięć (§6.4, decyzja z 2026-10-23). Które klasy zamknąć za odblokowaniami konta (§12) i jak je zdobywać? Propozycja Claude: sześć pierwszych od startu, a Strangler, Tender i Lantern do odblokowania.
 - **M4, pytania A–F** (dokument „Hydra M4: powierzchnia”; gra działa na wariancie 1, do zmiany w danych):
-  - A. Ruch po powierzchni: krok na goły heks obok mgły za 2 Moisture, mgła „toczy się” przed hydrą (wariant 2: mgłę robi tylko Exhale Mist).
-  - B. Hydra bez mgły i Moisture: heks Passage zawsze ma mgłę, a utknięta hydra pełznie 1 heks na turę (wariant 2: bez ratunku).
+  - A i B rozstrzygnięte 2026-12-29 inaczej: ruch poza mgłą jest wolniejszy, źródła mgły, bagno, grzybowe kominy i wiatr (§5.6).
   - C. 5 kapliczek; zgaszenie daje Alert −10, trwałą mgłę w promieniu 2 i mutację z pierwszego płomienia, z kolejnych szansę 1 na 4; zamek zamknięty do M7 (wariant 2: 3 kapliczki, mutacja z każdej).
   - D. Zakon w podziemiach dalej przy Passages i szybie, jak w M3 (wariant 2: schodzi z powierzchni Passage'em).
   - E. Censer Priest i Brazier Bearer na powierzchni od początku, w podziemiach od progu Alertu 75 (wariant 2: tylko na powierzchni).
