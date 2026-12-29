@@ -1,10 +1,16 @@
 {
-  "//": "TODO(design): the song in the heads (GAME_DESIGN.md §10.1, decided 2026-12-28), written by Claude; numbers and texts are working values, change them freely. One Fraying bar for the whole hydra (the same Fraying the Dissonance verses of talents.json give). fraying.max: a full bar. fraying.thresholds: each time the bar rises past one of these, the song settles on one head: the head that has listened most since its last obsession gets an obsession (below). A head is never lost to it, and still opens the events of its class. fraying.deathWhenFull: true = a hydra whose bar is still full at the end of a turn follows the song and dies (the one setting for this rule; false = the bar just stays full). fraying.calmPerLairRest: how much a rest in the lair takes off the bar (0 = nothing; the bar falls with Bliss and in some events, which have \"fraying\": -n in events.json). Resting in the lair takes every obsession away. sources: what fills the bar. serpentLine: each time the Serpent speaks to her (dialogues.json, speaker serpent). perTurnInBiome: at the end of each turn she ends in that land. perTurnOnLevel: at the end of each turn, by level (first number = level -1, second = -2...). Events add their own (\"fraying\": n). obsessions: what a head can catch. name, does (what it changes, in a few words, shown on the head's page), text (shown when it happens; {head} is the head's name). effects: what it changes while it lasts, the same words as relics.json effects. Events can have choices only an obsessed head can take (events.json needsObsession).",
+  "//": "TODO(design): the song in the heads (GAME_DESIGN.md §10.1, decided 2026-12-28), written by Claude; numbers and texts are working values, change them freely. One Fraying bar for the whole hydra (the same Fraying the Dissonance verses of talents.json give). fraying.max: a full bar. fraying.thresholds: each time the bar rises past one of these, the song settles on one head: the head that has listened most since its last obsession gets an obsession (below). A head is never lost to it, and still opens the events of its class. fraying.calmPerLairRest: how much each rest in the lair (a turn ended there) takes off the bar (the bar also falls with Bliss and in some events, which have \"fraying\": -n in events.json). lost: what a full bar does (below). Resting in the lair takes every obsession away. sources: what fills the bar. serpentLine: each time the Serpent speaks to her (dialogues.json, speaker serpent). perTurnInBiome: at the end of each turn she ends in that land. perTurnOnLevel: at the end of each turn, by level (first number = level -1, second = -2...). Events add their own (\"fraying\": n). obsessions: what a head can catch. name, does (what it changes, in a few words, shown on the head's page), text (shown when it happens; {head} is the head's name). effects: what it changes while it lasts, the same words as relics.json effects. Events can have choices only an obsessed head can take (events.json needsObsession).",
   "fraying": {
     "max": 20,
     "thresholds": [5, 10, 15],
-    "deathWhenFull": true,
-    "calmPerLairRest": 0
+    "calmPerLairRest": 4
+  },
+  "lost": {
+    "//": "TODO(design): a full bar (decided by Piotr 2026-12-29, like Darkest Dungeon: a full bar is a debuff first, deadly only later). She is Lost in the Song while the bar is full: effects apply (the same words as relics.json effects; does = the same in a few words, shown in the HUD). turnsBeforeDeath: how many turn ends she can spend full; at that one she follows the song and dies (null = never, the bar just stays full). The bar falling below full (the lair, Bliss, some events) ends it and starts the count again.",
+    "name": "Lost in the Song",
+    "does": "-2 move, -1 sight",
+    "effects": { "movement": -2, "sight": -1 },
+    "turnsBeforeDeath": 4
   },
   "sources": {
     "serpentLine": 0.5,
@@ -51,15 +57,19 @@
   },
   "texts": {
     "bar": "Fraying",
-    "barHint": "Fraying {n}/{max}: the song in the heads. At {next} it settles on a head. Full: she follows it.",
-    "barHintNoNext": "Fraying {n}/{max}: the song in the heads. Full: she follows it.",
+    "barHint": "Fraying {n}/{max}: the song in the heads. At {next} it settles on a head. Full: she is lost in it, and after a few turns she follows it. Rest in the lair to quiet it.",
+    "barHintNoNext": "Fraying {n}/{max}: the song in the heads. Full: she is lost in it, and after a few turns she follows it. Rest in the lair to quiet it.",
     "rose": "Fraying +{n}",
     "fell": "The song quiets. Fraying -{n}",
     "obsessed": "{obsession}. {text}",
     "calmed": "Old Mother Toad hums over the heads until they forget what they were listening to. Obsessions gone.",
-    "full": "The song is all she hears. If it is still all she hears at the end of the turn, she will follow it.",
+    "full": "{name}. The song is all the heads hear ({does}). If it is still all they hear in {turns} turns, she will follow it.",
+    "pulls": "The song pulls harder. {turns} turns before she follows it.",
+    "lastTurn": "The song is very close now. At the end of this turn she follows it.",
+    "loosened": "The song loosens its grip. The heads can hear the swamp again.",
     "followed": "The song is all she hears now. She follows it down.",
-    "fullHint": "FULL. At the end of this turn she follows the song, unless something quiets it first.",
+    "fullHint": "{name} ({does}). {turns} turns before she follows it. The lair quiets it.",
+    "fullHintLast": "{name} ({does}). She follows it at the end of THIS turn.",
     "headLine": "{head} is obsessed: {obsession} ({does}). Rest in the lair to quiet it.",
     "dotHint": "{name}: the song has settled on this head ({obsession}). Open it for more."
   }

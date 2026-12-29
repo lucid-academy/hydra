@@ -1,7 +1,8 @@
 // The song in the heads (GAME_DESIGN.md §10.1, madness.json): one Fraying bar for the whole hydra. The Serpent's
 // voice, Dissonance, the mycelium, the ruins and the deep fill it. Each threshold passed puts an obsession on the head
-// that has listened most; a head is never lost to it. Resting in the lair takes the obsessions away. A bar still full
-// at the end of a turn: she follows the song, and dies (madness.json fraying.deathWhenFull).
+// that has listened most; a head is never lost to it. Resting in the lair takes the obsessions away and lowers the bar.
+// A full bar (decided 2026-12-29, like Darkest Dungeon): she is Lost in the Song, a debuff (madness.json lost); only
+// after lost.turnsBeforeDeath turn ends spent full does she follow the song and die.
 
 import { Rng } from '../rng';
 import { carriedTotal, liveObsessions } from './carried';
@@ -14,7 +15,7 @@ import type { MadnessState, RunEvent, RunRules, RunState } from './types';
 export const SONG_DEATH = 'theSong';
 
 export function madnessOf(state: RunState): MadnessState {
-  state.madness ??= { listened: {}, passed: 0, warned: false, rngState: (state.seed ^ 0x50e6) >>> 0 };
+  state.madness ??= { listened: {}, passed: 0, rngState: (state.seed ^ 0x50e6) >>> 0 };
   return state.madness;
 }
 
@@ -55,8 +56,20 @@ export function fray(state: RunState, rules: RunRules, amount: number, events: R
   for (let i = madness.passed; i < reached; i++) catchObsession(state, rules, events);
   madness.passed = reached;
   const full = song.fraying >= m.max;
-  if (full && !madness.warned) events.push({ type: 'frayingFull' });
-  madness.warned = full;
+  if (full && state.hydra.lostInSong === undefined) {
+    state.hydra.lostInSong = 0;
+    events.push({ type: 'frayingFull', turnsLeft: m.lostTurnsBeforeDeath });
+  } else if (!full && state.hydra.lostInSong !== undefined) {
+    delete state.hydra.lostInSong;
+    events.push({ type: 'songLoosened' });
+  }
+}
+
+/** Turn ends left before she follows the song (null: not lost, or never). 1 = this one. */
+export function songTurnsLeft(state: RunState, rules: RunRules): number | null {
+  const lost = state.hydra.lostInSong;
+  const limit = rules.madness.lostTurnsBeforeDeath;
+  return lost === undefined || limit === null ? null : Math.max(1, limit - lost);
 }
 
 /** Bliss and the like: the bar is empty again (thresholds can be passed again). */
@@ -64,7 +77,7 @@ export function quietSong(state: RunState): void {
   talentsOf(state).fraying = 0;
   const madness = madnessOf(state);
   madness.passed = 0;
-  madness.warned = false;
+  delete state.hydra.lostInSong;
 }
 
 function withRng<T>(madness: MadnessState, use: (rng: Rng) => T): T {
@@ -104,16 +117,22 @@ export function calmInLair(state: RunState, rules: RunRules, events: RunEvent[])
 }
 
 /**
- * The end of a turn, before anything else: a bar still full means she follows the song (true: she died). Otherwise
- * the song where she is fills it a little: the land she is in and how deep she is.
+ * The end of a turn, before anything else: one more turn spent Lost in the Song; the last one and she follows it
+ * (true: she died). Then the song where she is fills the bar a little: the land she is in and how deep she is.
  */
 export function songTurn(state: RunState, rules: RunRules, events: RunEvent[]): boolean {
   const m = rules.madness;
-  if (m.deathWhenFull && frayingNow(state) >= m.max) {
-    state.over = true;
-    state.deathCause = { at: state.hydra.position, groupId: SONG_DEATH, enemyTypes: [] };
-    events.push({ type: 'hydraDied' });
-    return true;
+  const { hydra } = state;
+  if (hydra.lostInSong !== undefined) {
+    hydra.lostInSong += 1;
+    const limit = m.lostTurnsBeforeDeath;
+    if (limit !== null && hydra.lostInSong >= limit) {
+      state.over = true;
+      state.deathCause = { at: hydra.position, groupId: SONG_DEATH, enemyTypes: [] };
+      events.push({ type: 'hydraDied' });
+      return true;
+    }
+    if (limit !== null) events.push({ type: 'songPulls', turnsLeft: limit - hydra.lostInSong });
   }
   if (state.hydra.layer === 'surface') return false;
   const biome = tileHere(state, state.hydra.position)?.biome ?? '';

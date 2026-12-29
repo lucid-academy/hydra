@@ -519,9 +519,9 @@ Decyzja Piotra z 2026-12-28 (wariant 1 z propozycji Claude o mechanikach bez wal
 - **Jeden pasek dla całej hydry** (decyzja Piotra z 2026-12-28, po uwadze, że dziewięć liczników przytłoczy gracza): to **Fraying** z drzewka The Song (§12.1). Rośnie od wersów Dissonance, głosu Węża, grzybni, ruin Hushed i głębszych poziomów (im niżej, tym szybciej). Spada przy *Bliss* i w niektórych eventach.
 - **Skutki trafiają w głowy.** Gdy pasek przekroczy próg, pieśń siada na jednej głowie, tej, która ostatnio najwięcej słuchała. Głowa dostaje obsesję (np. ciągnie hydrę w stronę jakiegoś miejsca, czegoś się boi), widoczną jako mała ikonka na portrecie. Obsesja daje też nowe, szalone wybory w eventach.
 - **Głowa nigdy nie przepada przez szaleństwo** i dalej otwiera eventy swojej klasy, więc żaden quest nie zamyka się przez obsesję (jak rasy załogi w FTL).
-- Obsesję zdejmuje odpoczynek w leżu albo Old Mother Toad.
-- **Pełny pasek kończy życie hydry:** hydra odchodzi za pieśnią. W trybie z małą liczbą walk to jest główna śmierć (§16).
-- `TODO(design)`: progi, liczby, lista obsesji, ile obsesji naraz.
+- Obsesję zdejmuje odpoczynek w leżu albo Old Mother Toad. Odpoczynek w leżu obniża też trochę pasek (decyzja Piotra z 2026-12-29).
+- **Pełny pasek najpierw osłabia, a dopiero później zabija** (decyzja Piotra z 2026-12-29, jak stres w Darkest Dungeon; zastępuje śmierć od razu przy pełnym pasku). Pełny pasek daje stan *Lost in the Song* (osłabienie, np. mniej ruchu i wzroku). Jeśli pasek jest pełny przez kilka tur z rzędu, hydra odchodzi za pieśnią. Gdy pasek spadnie poniżej pełnego (leże, Bliss, eventy), stan znika, a licznik tur liczy się od nowa. W trybie z małą liczbą walk to jest główna śmierć (§16).
+- `TODO(design)`: progi, liczby, lista obsesji, ile obsesji naraz, osłabienie przy pełnym pasku i liczba tur do śmierci, ile zdejmuje odpoczynek.
 
 ### 10.2 Relikty i proroctwo
 
@@ -671,7 +671,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
-- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Hydrę zabija tam pełny pasek Fraying zamiast bitew (decyzja Piotra z 2026-12-28).
+- **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Hydrę zabija tam pełny pasek Fraying zamiast bitew (decyzja Piotra z 2026-12-28): najpierw osłabia, a zabija dopiero po kilku turach (2026-12-29).
 - **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -6; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).

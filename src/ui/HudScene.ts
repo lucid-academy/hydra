@@ -608,7 +608,13 @@ export class HudScene extends Phaser.Scene {
           this.toast(madness.texts['calmed']!, SONG_COLOR);
           break;
         case 'frayingFull':
-          this.toast(madness.texts['full']!, '#d06cff');
+          this.toast(fill(madness.texts['full']!, { name: madness.lost.name, does: madness.lost.does, turns: event.turnsLeft ?? '∞' }), '#d06cff');
+          break;
+        case 'songPulls':
+          this.toast(event.turnsLeft <= 1 ? madness.texts['lastTurn']! : fill(madness.texts['pulls']!, { turns: event.turnsLeft }), '#d06cff');
+          break;
+        case 'songLoosened':
+          this.toast(madness.texts['loosened']!, SONG_COLOR);
           break;
         case 'relicFound': {
           const r = relics.relics[event.relicId];
