@@ -28,6 +28,7 @@ import { checkProphecy } from './prophecy';
 import { bonesGained, knowsVerse, noteDiscovery } from './talents';
 import { openShaft } from './depths';
 import { depthNow } from './levels';
+import { wakeSource } from './mistSources';
 import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, startCondition, tileHere, visibilityOf } from './world';
 
 /** What happened just now, for the conditions of a dialogue (and the names in its lines). */
@@ -232,6 +233,7 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
   const tile = tileHere(state, at);
   const object = tile?.object;
   if (object?.kind === 'curio') return curioArrived(state, at, rules, events);
+  if (object?.kind === 'mistSource') return sourceArrived(state, at, rules, events);
   if (object?.kind !== 'event' || object.done) return false;
   const { story } = state;
   if (object.eventId === null) {
@@ -262,6 +264,16 @@ export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunR
   const shown = event ? drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null }) : [];
   state.pendingEvent = { at, eventId, path: [], shown, previous: null, result: null };
   events.push({ type: 'eventReached', at, eventId });
+}
+
+/** The hydra steps on a mist source asleep: its event opens (surface.json mistSources.kinds). */
+function sourceArrived(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): boolean {
+  const object = tileHere(state, at)?.object;
+  if (object?.kind !== 'mistSource' || object.awake) return false;
+  const eventId = rules.surface.mistSources.kinds[object.sourceId]?.eventId;
+  if (!eventId || !rules.story.events.some((e) => e.id === eventId)) return false;
+  openEvent(state, at, eventId, rules, events);
+  return true;
 }
 
 /** The hydra steps on a curio she hasn't looked into: its event opens (curios.json). */
@@ -457,6 +469,7 @@ function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex
     const tunnel = withRng(state.story, (rng) => boreTunnel(state, rules, at, rng));
     events.push(tunnel ? { type: 'tunnelBored', at: tunnel.at, path: tunnel.path } : { type: 'boreFailed' });
   }
+  if (o.wakeSource) wakeSource(state, at, rules, events);
   if (o.shaft) {
     const shaft = openShaft(state, rules, at);
     if (shaft) events.push({ type: 'shaftOpened', at: shaft });

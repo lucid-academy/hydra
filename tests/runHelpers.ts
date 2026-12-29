@@ -23,6 +23,16 @@ export const terrain: TerrainTable = {
 
 export const testRules = { ...rules, terrain, movementPointsPerTurn: 5, sightRangeHexes: 2 };
 
+/**
+ * The surface's rules as M4 had them (before 2026-12-29): mist breathed ahead for Moisture, and an Exposed hydra
+ * crawling. Tests of walking up there that were written for them run on these; the code still allows both.
+ */
+export const m4SurfaceRules = {
+  ...rules.surface,
+  mist: { ...rules.surface.mist, breatheAhead: { moisture: 2, turns: 2 }, offMistCost: null, windChance: 0, riverAtNight: 0 },
+  exposed: { ...rules.surface.exposed, crawl: true },
+};
+
 /** An all-mud map in ring 1, the lair in the middle. */
 export function flatMap(radius: number, edit: (tiles: Map<string, Tile>) => void = () => {}): HexMap {
   const tiles = new Map<string, Tile>();

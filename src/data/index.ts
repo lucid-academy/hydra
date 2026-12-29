@@ -277,6 +277,11 @@ function storyProblems(data: GameData): string[] {
   // So do the events of curios (curios.json) and of places on the first visit (world.json visitEvent).
   for (const c of Object.values(data.curios?.curios ?? {})) leadTargets.add(c.event);
   for (const p of Object.values(data.world.places)) if (p.visitEvent) leadTargets.add(p.visitEvent);
+  // And the events of the surface's mist sources (surface.json mistSources.kinds), which must exist.
+  for (const [id, k] of Object.entries(data.surface.mistSources.kinds)) {
+    leadTargets.add(k.event);
+    if (!eventIds.includes(k.event)) where('surface.json', `mistSources.kinds.${id}.event`, `no event "${k.event}" in events.json`);
+  }
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;

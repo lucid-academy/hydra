@@ -180,6 +180,7 @@
     { "id": "shrineVigil", "tier": 2, "weight": 1, "orderOnly": true, "members": ["manAtArms", "headhunter", "torchbearer", "censerPriest", "brazierBearer"] },
     { "id": "shrineBastion", "tier": 3, "weight": 1, "orderOnly": true, "members": ["knight", "manAtArms", "crossbowman", "censerPriest", "brazierBearer"] },
     { "id": "relightDetail", "tier": 1, "weight": 1, "orderOnly": true, "members": ["torchbearer", "torchbearer", "manAtArms", "censerPriest"] },
+    { "id": "bellowsBrothers", "tier": 1, "weight": 1, "orderOnly": true, "members": ["manAtArms", "manAtArms", "brazierBearer"] },
     { "id": "censerProcession", "tier": 2, "weight": 1, "orderOnly": true, "members": ["censerPriest", "manAtArms", "manAtArms", "torchbearer"] },
     { "id": "castleGate", "tier": 3, "weight": 1, "orderOnly": true, "members": ["knight", "manAtArms", "manAtArms", "crossbowman", "crossbowman", "brazierBearer"] },
     { "id": "castleCloister", "tier": 3, "weight": 1, "orderOnly": true, "members": ["censerPriest", "censerPriest", "headhunter", "torchbearer", "torchbearer", "titheCollector"] },

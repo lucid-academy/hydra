@@ -32,7 +32,11 @@ export type MapObject =
    */
   | { kind: 'shrine'; blessingId: string; used: boolean; mark?: string }
   /** A way between the underground and the surface: on both maps, at the same hex (GAME_DESIGN.md §5.1). */
-  | { kind: 'passage' }
+  | {
+      kind: 'passage';
+      /** Not there from the start: a bog that a mist source held long enough became, or a fungal chimney grown from spores. */
+      made?: 'bog' | 'chimney';
+    }
   /**
    * A crossing between two rings, on a hex of the rock band between them (thresholds in world.json).
    * The hex is rock until the threshold opens; then its ground is `floor`.
@@ -72,6 +76,14 @@ export type MapObject =
   | { kind: 'castle' }
   /** A village, a mill, a watchtower or a camp of the Order (surface.json settlements). Camps send the Order out. */
   | { kind: 'settlement'; settlementId: string }
+  /**
+   * A mist source on the surface (surface.json mistSources): a pond, a mill dam, a well... Stepping on one asleep opens
+   * its event; a choice there wakes it, and from then on mist lies round it for good and spreads at night, until the
+   * Order dries it. awakeSince: the world turn it woke (held long enough, it becomes a bog), or null while asleep.
+   */
+  | { kind: 'mistSource'; sourceId: string; awake: boolean; awakeSince: number | null }
+  /** Spores planted on level -1 (surface.json chimneys): on `readyOnTurn` a fungal chimney grows up to the surface here. */
+  | { kind: 'sporeBed'; readyOnTurn: number }
   /** Something lying on the surface (surface.json finds): picked up by walking over it. */
   | { kind: 'find'; findId: string; looted: boolean }
   /**
