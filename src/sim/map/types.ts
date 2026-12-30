@@ -61,12 +61,14 @@ export type MapObject =
       done: boolean;
       /** For a site left to chance: the kind of event waiting there (events.json markers), shown on the map. */
       marker?: string;
+      /** Unfinished: choices of its first scene she could not take yet (a head, a cost...). Coming back offers them. */
+      waiting?: number[];
     }
   /**
    * A curio (curios.json): one of a biome's pictures that is more than scenery, a helmet or an urn the hydra can look
    * into. Stepping on it opens its event; done = she has, and it stays on the map, marked as visited.
    */
-  | { kind: 'curio'; curioId: string; done: boolean }
+  | { kind: 'curio'; curioId: string; done: boolean; /** Unfinished, as an event site's waiting. */ waiting?: number[] }
   /**
    * A Flame Shrine on the surface (GAME_DESIGN.md §5.7): while it burns, its guard (an encounter group, and the group's
    * tier) stands on it, and walking onto it is a battle. Put out, it holds nothing.

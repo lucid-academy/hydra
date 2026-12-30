@@ -884,6 +884,8 @@ export const textSchema = z
         needsHead: z.string().min(1),
         // {condition}: the condition's name (world.json conditions).
         needsCondition: z.string().min(1),
+        // {count}: how many living heads it takes.
+        needsHeads: z.string().min(1),
         noMovement: z.string().min(1),
         // {turn}: the turn when it can be done again.
         notYet: z.string().min(1),
@@ -899,6 +901,8 @@ export const textSchema = z
       // {cost}: e.g. "6 Muck".
       cost: z.string().min(1),
       gamble: z.string().min(1),
+      // {count}: living heads a choice needs (events.json needsHeads).
+      headsTag: z.string().min(1),
       cantAfford: z.string().min(1),
       // {n}: the amount, with its sign. {name}: the head class.
       effects: section({ alert: z.string().min(1), bodyHp: z.string().min(1), headsHp: z.string().min(1), reveal: z.string().min(1), battle: z.string().min(1), newHead: z.string().min(1), mutation: z.string().min(1), lead: z.string().min(1) }),
@@ -1206,6 +1210,7 @@ export interface EventChoiceData {
   needsCondition?: string;
   needsVerse?: string;
   needsObsession?: string;
+  needsHeads?: number;
   cost?: { '//'?: string; muck?: number; moisture?: number; bones?: number };
   outcome?: EventOutcomeData;
   chance?: number;
@@ -1263,6 +1268,8 @@ const eventChoiceSchema: z.ZodType<EventChoiceData> = section({
   always: z.boolean().optional(),
   needsHead: z.string().min(1).optional(),
   needsCondition: z.string().min(1).optional(),
+  // Needs at least this many living heads (shown locked until she has them; the site waits for her to come back).
+  needsHeads: z.number().int().min(1).max(9).optional(),
   // Only for a hydra who knows this verse of the Song (talents.json); hidden from the others.
   needsVerse: z.string().min(1).optional(),
   // Only while a head has this obsession (madness.json); hidden otherwise.

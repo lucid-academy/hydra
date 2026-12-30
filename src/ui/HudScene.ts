@@ -1504,6 +1504,7 @@ export class HudScene extends Phaser.Scene {
                 obsession ? `[${obsession}]` : '',
                 choice.needsHead ? `[${className(choice.needsHead)}]` : '',
                 choice.needsCondition ? `[${conditionName(choice.needsCondition)}]` : '',
+                choice.needsHeads ? fill(words.headsTag, { count: choice.needsHeads }) : '',
                 choice.text,
                 cost ? fill(words.cost, { cost }) : '',
                 choice.chance !== null ? words.gamble : '',
@@ -1520,7 +1521,7 @@ export class HudScene extends Phaser.Scene {
                   ? null
                   : check.why === 'cost'
                     ? words.cantAfford
-                    : why(check.why, { class: className(choice.needsHead ?? ''), condition: conditionName(choice.needsCondition ?? '') }),
+                    : why(check.why, { class: className(choice.needsHead ?? ''), condition: conditionName(choice.needsCondition ?? ''), count: choice.needsHeads ?? 0 }),
               };
             }),
       };

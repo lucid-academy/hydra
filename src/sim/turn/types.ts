@@ -318,6 +318,8 @@ export interface EventChoiceRules {
   needsHead: string | null;
   /** Needs this condition on the hydra (world.json conditions), e.g. Warm. */
   needsCondition: string | null;
+  /** Needs at least this many living heads (0: any). */
+  needsHeads?: number;
   /** Only for a hydra who knows this verse; hidden from the others. */
   needsVerse?: string | null;
   /** Only while one of her heads has this obsession (madness.json); hidden otherwise. */
@@ -1130,6 +1132,8 @@ export interface PendingEvent {
   shown: number[];
   /** What came of the last scene, as rolled (shown above the choices of the next one); null in the first scene. */
   previous: EventOutcome | null;
+  /** Choices of its first scene shown but locked when it opened (a head, a cost...): the site waits for them. */
+  locked?: number[];
   /** The end of the event: what came of the last choice, as rolled. */
   result: { text: string; choice: number; success: boolean; outcome: EventOutcome } | null;
 }

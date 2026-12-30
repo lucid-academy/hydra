@@ -25,7 +25,8 @@
           "chance": 0.5,
           "success": { "text": "He ticks 'cave: damp' and leaves, satisfied with a job well done.", "alert": -3 },
           "failure": { "text": "He ticks 'hydra: yes' and blows a whistle. Two more novices arrive, both with torches.", "battle": "lostNovices" }
-        }
+        },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -52,7 +53,8 @@
           "failure": { "text": "A boulder lands on the body. The heads argue about whose idea it was to hurry.", "bodyHp": -30 }
         },
         { "text": "Prop it up with muck.", "cost": { "muck": 6 }, "outcome": { "text": "The ceiling settles. From the steady ledge you can see a good way down the tunnels.", "reveal": 5 } },
-        { "text": "Go down with it.", "needsObsession": "drawnBelow", "outcome": { "text": "The head wanted to. The ceiling comes down, the floor goes with it, and for one long moment you are going exactly where it wanted. It is very calm afterwards. The body is not.", "bodyHp": -12, "reveal": 7, "fraying": -3 } }
+        { "text": "Go down with it.", "needsObsession": "drawnBelow", "outcome": { "text": "The head wanted to. The ceiling comes down, the floor goes with it, and for one long moment you are going exactly where it wanted. It is very calm afterwards. The body is not.", "bodyHp": -12, "reveal": 7, "fraying": -3 } },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -81,7 +83,9 @@
       "choices": [
         { "text": "Eat the fish heads.", "outcome": { "text": "The heads count the candles, then each other. They arrive at different numbers.", "bodyHp": 15, "moisture": 4 } },
         { "text": "Leave the offering.", "outcome": { "mercy": "cultists", "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } },
-        { "text": "Make sure they never light.", "needsObsession": "fearsLight", "outcome": { "text": "Every wick bitten off, every candle eaten, the bowl turned face down. The head sleeps well for the first time in days. Someone will come back and not know what to think.", "alert": -3, "fraying": -2 } }
+        { "text": "Make sure they never light.", "needsObsession": "fearsLight", "outcome": { "text": "Every wick bitten off, every candle eaten, the bowl turned face down. The head sleeps well for the first time in days. Someone will come back and not know what to think.", "alert": -3, "fraying": -2 } },
+        {"text": "Light all nine.", "needsHeads": 9, "outcome": {"text": "Nine heads, nine candles, one each. Nobody tells you how to light them; you just know. The flames lean towards you, all together. Somewhere far off, someone patient stops waiting.", "headsHp": 10, "setFlags": ["ninefoldFriend"]}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -128,7 +132,8 @@
       "choices": [
         { "text": "Break it open.", "outcome": { "text": "Inside: a small fortune in muck and a receipt book. The Order will want the book back.", "muck": 12, "alert": 4 } },
         { "text": "Pay the tithe.", "cost": { "muck": 3 }, "outcome": { "text": "A receipt slides out of a slot. It thanks you for your contribution to the burning of your swamp. You keep it. It is very official.", "alert": -6, "relic": "titheReceipt" } },
-        { "text": "Count what is in it.", "needsObsession": "countsThings", "outcome": { "text": "Four hundred and twelve pieces, three buttons and a tooth. The head takes exactly ten parts in a hundred, as stated on the lid. The Order cannot fault the arithmetic.", "muck": 6 } }
+        { "text": "Count what is in it.", "needsObsession": "countsThings", "outcome": { "text": "Four hundred and twelve pieces, three buttons and a tooth. The head takes exactly ten parts in a hundred, as stated on the lid. The Order cannot fault the arithmetic.", "muck": 6 } },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -255,7 +260,8 @@
           "failure": { "harm": "hushed", "fraying": -1, "text": "A pipe bursts. Scalding steam, and an echo that carries a long way.", "bodyHp": -20, "alert": 3, "setFlags": ["hushedMachine"] }
         },
         { "text": "Strip it for brass.", "outcome": { "harm": "hushed", "fraying": -1, "text": "Good metal. The machine lets out a long, thin whistle as it comes apart, like someone remembering a tune too late.", "muck": 15, "setFlags": ["hushedMachine"] } },
-        {"text": "Hum the machine its measure.", "needsVerse": "hushedMeasure", "outcome": {"mercy": "hushed", "text": "The bellows fill on their own. The pipes find the note at once, and hold it properly, as they were built to. Far below, something settles more comfortably.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs", "bodyHp": 30}}
+        {"text": "Hum the machine its measure.", "needsVerse": "hushedMeasure", "outcome": {"mercy": "hushed", "text": "The bellows fill on their own. The pipes find the note at once, and hold it properly, as they were built to. Far below, something settles more comfortably.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs", "bodyHp": 30}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -269,7 +275,8 @@
       "choices": [
         { "text": "Listen.", "outcome": { "mercy": "hushed", "text": "The note opens like a door. For one heartbeat you understand the song. Then the heartbeat ends, but the tunnels around stay clear in your mind.", "reveal": 7, "setFlags": ["hushedSongHeard"], "dialogue": "lastNoteHeard" } },
         { "text": "Take the mask to Old Mother Toad.", "outcome": { "text": "It weighs nothing. The heads take turns carrying it, and none of them wants a turn.", "setFlags": ["hushedMaskTaken"] } },
-        { "text": "Eat the mask.", "needsHead": "biter", "outcome": { "harm": "hushed", "fraying": -1, "text": "It tastes of nothing at all. The humming stops. Everyone pretends not to be relieved.", "bodyHp": 40, "headsHp": 10 } }
+        { "text": "Eat the mask.", "needsHead": "biter", "outcome": { "harm": "hushed", "fraying": -1, "text": "It tastes of nothing at all. The humming stops. Everyone pretends not to be relieved.", "bodyHp": 40, "headsHp": 10 } },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
 
@@ -303,7 +310,8 @@
           "success": { "text": "They measure every neck, twice. The report will call you 'a large damp nuisance, not a priority'.", "alert": -6, "setFlags": ["surveyDone"] },
           "failure": { "text": "They measure every neck, twice, and then they count the necks. They count again. One of them runs.", "alert": 8, "setFlags": ["surveyDone"] }
         },
-        { "text": "Correct their map.", "needsHead": "acidSpitter", "outcome": { "text": "The Acid Spitter cannot bear an upside-down map. It turns it the right way up, then makes a few improvements. The surveyors leave to chart a lake that is not there.", "alert": -8, "setFlags": ["surveyDone"] } }
+        { "text": "Correct their map.", "needsHead": "acidSpitter", "outcome": { "text": "The Acid Spitter cannot bear an upside-down map. It turns it the right way up, then makes a few improvements. The surveyors leave to chart a lake that is not there.", "alert": -8, "setFlags": ["surveyDone"] } },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -357,7 +365,8 @@
           "chance": 0.5,
           "success": { "text": "The heads hum the tune. The pilgrims hurry on, and swear afterwards that the hills were singing.", "alert": -3 },
           "failure": { "text": "One head sings the words. The pilgrims drop their lanterns and run for the castle.", "alert": 8 }
-        }
+        },
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -576,7 +585,8 @@
         { "text": "Buy 'SHE WENT DEEPER'.", "cost": { "bones": 3 }, "outcome": { "text": "On the back of the stone is a map, scratched in by someone who did.", "reveal": 10, "setFlags": ["metDiscordant"] } },
         { "text": "Buy 'SHE KEPT HER HEADS'.", "cost": { "bones": 5 }, "outcome": { "text": "The heads read it to each other several times. They feel better about everything.", "headsHp": [8, 14], "setFlags": ["metDiscordant"] } },
         { "text": "Buy 'SHE TOOK WHAT WAS OWED'.", "cost": { "bones": 2 }, "outcome": { "text": "He winks, and lifts the corner of the stone. Muck, a great deal of it, owed to somebody.", "muck": [8, 14], "setFlags": ["metDiscordant"] } },
-        { "text": "Not today.", "always": true, "outcome": { "text": "'They all say that,' he says, and goes back to chiselling. You glimpse your name on the next stone.", "setFlags": ["metDiscordant"] } }
+        { "text": "Not today.", "always": true, "outcome": { "text": "'They all say that,' he says, and goes back to chiselling. You glimpse your name on the next stone.", "setFlags": ["metDiscordant"] } },
+        {"text": "Leave it for now.", "always": true, "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -788,7 +798,8 @@
         { "text": "Buy a rumour.", "cost": { "bones": 2 }, "outcome": { "text": "He leans in. 'A hoard,' he whispers, 'a real one, and nobody guarding it but a hole.' He points. You are fairly sure he points.", "lead": { "event": "pedlarsHoard", "distance": [12, 22] }, "setFlags": ["metDiscordant"] } },
         { "text": "Sell him your shed skin.", "outcome": { "text": "He pays in muck, and wears the skin as a hat at once.", "muck": [3, 6], "bodyHp": -5, "setFlags": ["metDiscordant"] } },
         { "text": "Buy something old.", "cost": { "muck": 10 }, "outcome": { "text": "From the bottom of the cart, wrapped in a sermon: something he swears is very old and very lucky, and is at least one of those.", "relic": "any", "setFlags": ["metDiscordant"] } },
-        { "text": "Move on.", "always": true, "outcome": { "text": "His bell rings off-key behind you for a long time.", "setFlags": ["metDiscordant"] } }
+        { "text": "Move on.", "always": true, "outcome": { "text": "His bell rings off-key behind you for a long time.", "setFlags": ["metDiscordant"] } },
+        {"text": "Leave it for now.", "always": true, "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
@@ -920,7 +931,8 @@
       "choices": [
         {"text": "Lift the key with one careful tooth.", "chance": 0.6, "success": {"text": "He does not notice. He will notice later, and then he will not hear himself complaining. The key is cold, and heavier than a key should be. The stairs down will open to it.", "setFlags": ["discordantKey"]}, "failure": {"text": "He notices. He cannot hear himself shouting, so he shouts very loudly indeed. Brothers come running. The key is yours, if you can keep it.", "battle": "discordantMob", "setFlags": ["discordantKey"]}},
         {"text": "Scratch him a note on a bone.", "cost": {"bones": 3}, "outcome": {"text": "WE WOULD LIKE THE KEY. He reads it twice, nods, hands it over, and gives you the bone back with the spelling corrected.", "setFlags": ["discordantKey"]}},
-        {"text": "Pull the wax out.", "outcome": {"mercy": "cultists", "text": "He hears the song for the first time in eleven years. He weeps, presses the key on you, and walks off towards the music, which is down, which is now your way too.", "setFlags": ["discordantKey"]}}
+        {"text": "Pull the wax out.", "outcome": {"mercy": "cultists", "text": "He hears the song for the first time in eleven years. He weeps, presses the key on you, and walks off towards the music, which is down, which is now your way too.", "setFlags": ["discordantKey"]}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
 
@@ -1062,7 +1074,8 @@
         {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"mercy": "cinderkin", "text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
         {"text": "Heap up Muck for it.", "cost": {"muck": 20}, "outcome": {"text": "It eats the Muck, which is not heat. It looks at you with something like pity, and melts you a way down anyway.", "shaft": true, "setFlags": ["cinderkinMet"]}},
         {"text": "Bite it.", "outcome": {"harm": "cinderkin", "text": "It was not looking for a fight. It is now.", "battle": "cinderDroneAlone", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
-        {"text": "Watch it eat.", "outcome": {"text": "It eats, rests, eats. Somewhere below, others like it are doing the same, in numbers you would rather not count.", "reveal": 6, "setFlags": ["cinderkinMet"]}}
+        {"text": "Watch it eat.", "outcome": {"text": "It eats, rests, eats. Somewhere below, others like it are doing the same, in numbers you would rather not count.", "reveal": 6, "setFlags": ["cinderkinMet"]}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
 
@@ -1249,7 +1262,8 @@
       "choices": [
         {"text": "Look inside properly.", "outcome": {"text": "Brother Odo is still in there, in a sense. So is his lunch, in a worse sense.", "bones": [4, 6]}},
         {"text": "Wear it, briefly.", "needsHead": "biter", "outcome": {"text": "The Biter puts it on. It fits like a thimble. The other heads say nothing, which is worse than laughing. He keeps it on for the rest of the afternoon, out of principle.", "headsHp": 6, "alert": -2}},
-        {"text": "Return it to the Castle, as asked.", "outcome": {"text": "You push it further into the water. It is going in the direction of the Castle. Eventually.", "alert": -4}}
+        {"text": "Return it to the Castle, as asked.", "outcome": {"text": "You push it further into the water. It is going in the direction of the Castle. Eventually.", "alert": -4}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
 
@@ -1565,7 +1579,8 @@
       "choices": [
         {"text": "Take the offerings.", "outcome": {"text": "Bread, salt, a candle stub, a small tin of tobacco and a note: 'Please'. You leave the note.", "muck": [6, 9], "moisture": [3, 5]}},
         {"text": "Ask him for a vein.", "outcome": {"text": "His eyes do not move. But the salt by his foot has cracked along a line, and the line runs a long way into the rock.", "reveal": 10}},
-        {"text": "Lick him.", "needsHead": "glutton", "outcome": {"text": "The Glutton does it before anyone can stop him. A whole saint's worth of salt. He's stiff for days and won't apologise.", "headsHp": 10, "condition": {"id": "salted", "turns": 3}}}
+        {"text": "Lick him.", "needsHead": "glutton", "outcome": {"text": "The Glutton does it before anyone can stop him. A whole saint's worth of salt. He's stiff for days and won't apologise.", "headsHp": 10, "condition": {"id": "salted", "turns": 3}}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
 
@@ -2428,7 +2443,8 @@
       "choices": [
         {"text": "Take the offerings.", "outcome": {"text": "The goat goes quietly. The loaves go less quietly; the heads disagree about the crust. The village stands behind you, empty and whole, waiting to find out whether it was enough.", "bones": [2, 4], "muck": [2, 3], "fraying": -1, "raid": "emptied"}},
         {"text": "Trample it anyway.", "outcome": {"text": "It falls down very easily, as if it had been expecting to. Somewhere over the hill a second village starts packing.", "muck": [2, 5], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
-        {"text": "Drown it.", "cost": {"moisture": 4}, "outcome": {"text": "The empty street fills from the well up. The slate floats for a while, face up. PLEASE.", "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}}
+        {"text": "Drown it.", "cost": {"moisture": 4}, "outcome": {"text": "The empty street fills from the well up. The slate floats for a while, face up. PLEASE.", "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+        {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
     {
