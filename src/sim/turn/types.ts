@@ -3,7 +3,7 @@
 import type { CityPlan } from '../map';
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
-import type { ChasmSettings, HexMap, Layer, Loot, MapObject, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
+import type { ChasmSettings, HexMap, Layer, Loot, MapObject, RaidMark, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
 
 
 /** What a blessing of the Great Serpent changes (shrines.json). Missing = no change. */
@@ -280,6 +280,11 @@ export interface EventOutcome {
   shaft?: boolean;
   /** The mist source the event is on wakes up (surface.json mistSources). */
   wakeSource?: boolean;
+  /** The settlement the event is on is raided so (deeds.json raids, GAME_DESIGN.md §5.6). */
+  raid?: RaidMark | null;
+  /** A deed remembered by a race (deeds.json races, GAME_DESIGN.md §10.3): harm done to it, or mercy shown. */
+  harm?: string | null;
+  mercy?: string | null;
   /** The hydra gains this mutation (mutations.json), for herself and her heiresses. */
   mutation: string | null;
   /** The Fraying rises by this much (negative: falls). */
@@ -392,6 +397,11 @@ export interface StoryState {
   /** Dialogues waiting to be shown, first first. */
   dialogues: ShownDialogue[];
   rngState: number;
+  /**
+   * What the races remember of this hydra (deeds.ts, GAME_DESIGN.md §10.3): harm done and mercy shown to each race
+   * (deeds.json races), counted over her life. Missing in saves from before it.
+   */
+  deeds?: Record<string, { harm: number; mercy: number }>;
 }
 
 // ---------------------------------------------------------------- the Order on the map (GAME_DESIGN.md §5.5, §8)
@@ -922,6 +932,20 @@ export interface RunRules {
   madness: MadnessRules;
   relics: RelicRules;
   prophecies: readonly ProphecyRules[];
+  /** Raids on the surface's settlements and what the races remember (deeds.json). */
+  deeds: DeedRules;
+}
+
+/** Raids and the memory of the races (deeds.json, GAME_DESIGN.md §5.6, §10.3). */
+export interface DeedRules {
+  raids: {
+    /** By settlement kind: the event its raid opens, or another one while a flag is set (the first that fits). */
+    settlements: Readonly<Record<string, { eventId: string; instead: ReadonlyArray<{ flag: string; eventId: string }> }>>;
+    /** A drowned settlement keeps mist that never fades this many hexes round it. */
+    drownedMistRadius: number;
+  };
+  /** By race: steps reached when the harm (or mercy) counted reaches `atLeast`: flags set, a dialogue said. */
+  races: Readonly<Record<string, { steps: ReadonlyArray<{ deed: 'harm' | 'mercy'; atLeast: number; setFlags: readonly string[]; dialogue: string | null }> }>>;
 }
 
 export interface Hydra {
@@ -1239,6 +1263,8 @@ export type RunEvent =
   /** A mist source woke (an event's choice), or Bellows Brothers dried one, or one held long enough became a bog. */
   | { type: 'sourceWoken'; at: Hex; sourceId: string }
   | { type: 'sourceDried'; at: Hex }
+  /** A village, a mill or a watchtower raided (deeds.json raids): left a ruin, or empty. */
+  | { type: 'settlementRaided'; at: Hex; settlementId: string; mark: RaidMark }
   | { type: 'becameBog'; at: Hex }
   /** Bellows Brothers set out from `at` to dry the source at `source`. */
   | { type: 'bellowsSent'; unitId: string; at: Hex; source: Hex }

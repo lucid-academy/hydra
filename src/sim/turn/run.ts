@@ -7,7 +7,7 @@ import { checkProphecy, drawProphecy } from './prophecy';
 import type { BattleResult, BattleSetup } from '../battle';
 import { HEX_DIRECTIONS, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors } from '../hex';
 import type { Hex } from '../hex';
-import { generateUnderground, laneFlow, updateVisibility } from '../map';
+import { CAMP, generateUnderground, laneFlow, updateVisibility } from '../map';
 import type { Layer, MapObject, Tile } from '../map';
 import { Rng } from '../rng';
 import { biomeRuleAt, sightBlockedBy } from './biomeRules';
@@ -179,13 +179,17 @@ function stopsTheHydra(object: MapObject | null): boolean {
     (object?.kind === 'event' && !object.done) ||
     (object?.kind === 'curio' && !object.done) ||
     (object?.kind === 'mistSource' && !object.awake) ||
+    (object?.kind === 'settlement' && object.settlementId !== CAMP && !object.raided) ||
     (object?.kind === 'flameShrine' && object.burning)
   );
 }
 
-/** Objects she can't go onto at all: the castle (until M7), and the villages, mills, watchtowers and camps. */
+/**
+ * Objects she can't go onto at all: the castle (until M7) and the Order's camps. Villages, mills and watchtowers she
+ * can raid (deeds.json raids, GAME_DESIGN.md §5.6); what is left of them she can walk through.
+ */
 function closedToTheHydra(object: MapObject | null): boolean {
-  return object?.kind === 'castle' || object?.kind === 'settlement';
+  return object?.kind === 'castle' || (object?.kind === 'settlement' && object.settlementId === CAMP);
 }
 
 /**

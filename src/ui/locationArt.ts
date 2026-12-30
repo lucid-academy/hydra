@@ -26,6 +26,9 @@ const EVENT_ART: Readonly<Record<string, string>> = {
   mycelialGarden: 'map_clump_fungalDeeps_myceliummound', slowKnight: 'map_encounter_1',
   lastNote: 'map_place_silentBell', hushedCarving: 'map_threshold_sealedDoor', sealedSarcophagus: 'map_clump_oldCrypts_sarcophagi',
   villageWell: 'map_settlement_village', sunkenStores: 'map_hoard', oldSkull: 'map_remains',
+  // Raids (deeds.json raids): the place itself, before.
+  raidVillage: 'map_settlement_village', raidEmptyVillage: 'map_settlement_village', raidDoubtingVillage: 'map_settlement_village',
+  raidMill: 'map_settlement_mill', raidWatchtower: 'map_settlement_watchtower',
 };
 
 export function eventArt(id: string, biome: string): LocationArt {

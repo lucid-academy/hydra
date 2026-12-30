@@ -38,6 +38,8 @@
 //                 the nearest of that kind up there: flameShrine, castle, settlement, find...); with ?scene=battle:
 //                 the test battle is fought up there, in mist
 //   ?exposed=1    with ?surface=1: no mist under the hydra (with ?scene=battle: an Exposed battle)
+//   ?raided=trampled  with ?surface=1: every village, mill and watchtower within 8 hexes of the hydra already raided
+//                 so (trampled, drowned, emptied or spared; deeds.json raids)
 //   ?night=1      with ?scene=map: the game starts on the first turn of the night
 //   ?tutorial=1   on a test URL: the tutorial's guide and tips as to a new player (they are off on test URLs)
 //   ?castle=2     with ?scene=battle: the test battle is that part of the castle's assault (castle.json parts, from 0;
@@ -49,6 +51,8 @@
 // A URL with any of these but seed, debug, speed, zoom, terraces and tutorial is a test: the saved game is neither loaded nor saved
 // (testUrl). ?seed= alone picks the world of a lineage started from the title.
 
+import { RAID_MARKS } from './sim/map/types';
+import type { RaidMark } from './sim/map/types';
 import { seedFromString } from './sim/rng';
 
 export interface UrlParams {
@@ -121,6 +125,8 @@ export interface UrlParams {
   wind: number | null;
   /** On the surface, with no mist under her. */
   exposed: boolean;
+  /** On the surface, the settlements near her already raided so (deeds.json raids), or null. */
+  raided: RaidMark | null;
   /** The castle's gate open and this many parts taken (a test battle: this part of the assault), or null. */
   castle: number | null;
   /** The terrace look on the underground map (only drawn; not a test, so the saved game plays with it). */
@@ -179,6 +185,7 @@ export function parseUrlParams(search: string): UrlParams {
     night: params.get('night') === '1' || params.get('night') === 'true',
     wind: /^[0-5]$/.test(params.get('wind') ?? '') ? Number(params.get('wind')) : null,
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
+    raided: (RAID_MARKS as readonly string[]).includes(params.get('raided') ?? '') ? (params.get('raided') as RaidMark) : null,
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
     terraces: params.get('terraces') === '1' || params.get('terraces') === 'true',
     tutorial: params.get('tutorial') === '1' || params.get('tutorial') === 'true',
@@ -224,6 +231,7 @@ export function testUrl(params: UrlParams): boolean {
     params.night ||
     params.wind !== null ||
     params.exposed ||
+    params.raided !== null ||
     params.castle !== null
   );
 }

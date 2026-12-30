@@ -33,6 +33,8 @@ export interface LineageRules {
   unlocks: ReadonlyArray<{ id: string; challenge: Challenge }>;
   /** How often a generation gets a normal year, against weight 1 for each unlocked run modifier (world.json modifierDraw). */
   normalYearWeight: number;
+  /** Bynames from what she did most to the races (deeds.json bynames, GAME_DESIGN.md §10.3). Missing: none. */
+  bynames?: { minDeeds: number; byDeed: ReadonlyArray<{ race: string; deed: 'harm' | 'mercy'; lines: readonly string[] }> };
 }
 
 /** One hydra in the Book of Lineages. */
@@ -48,6 +50,8 @@ export interface ChronicleEntry {
   /** The kind of enemy credited with her death (enemies.json), or null. */
   killedBy: string | null;
   epitaph: string;
+  /** From what she did most to the races (deeds.json bynames): "the Unhoused". Missing: none. */
+  byname?: string;
 }
 
 export interface Lineage {

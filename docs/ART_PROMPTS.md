@@ -1618,6 +1618,47 @@ Subject: a watchtower of the Order: a tall, narrow wooden tower on four braced l
 Size: in the game it is only about 36 by 76 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
 ```
 
+Ruiny po najeździe hydry (GAME_DESIGN.md §5.6, `deeds.json` raids, 2026-12-30). Do czasu tych obrazków gra rysuje stojący budynek przyciemniony, ścięty od góry, z gruzem. Wymiary i ujęcie jak u budynku, z którego powstały, żeby ruina stała w tym samym miejscu.
+
+### `map_settlement_village_ruin.png`: wieś po najeździe
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor, no ground and no shadow: its lowest pixels are where it touches the ground. Attached is the pixel-art marker of one soldier with a banner from the game's map: draw this in THE SAME style, with the same size of pixels, the same dark outline, the same colours and the same view, so they clearly belong together. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: the SAME small village as the attached village sprite, after a monster went through it: the three cottages broken open, roofs fallen in, bare charred rafters sticking up, thatch scattered on the ground, the wattle fence flattened, the well still standing. No fire, no people, no bodies; it happened a while ago and it is damp. Muted greys and browns. A dark outline all around.
+Size: in the game it is only about 76 by 56 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_settlement_mill_ruin.png`: młyn po najeździe
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor, no ground and no shadow: its lowest pixels are where it touches the ground. Attached is the pixel-art marker of one soldier with a banner from the game's map: draw this in THE SAME style, with the same size of pixels, the same dark outline, the same colours and the same view, so they clearly belong together. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: the SAME watermill as the attached mill sprite, wrecked: the water wheel torn off its axle and lying broken against the house, the roof caved in, flour sacks split. The game draws the water, so draw only the ruin; its lowest pixels touch the bottom of the picture. No fire, no people. A dark outline all around.
+Size: in the game it is only about 64 by 64 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
+### `map_settlement_watchtower_ruin.png`: wieża po najeździe
+
+```text
+Pixel art game asset for "Hydra", a dark fantasy roguelite about a hydra from an underground swamp. Crisp low-resolution pixel art with big, clearly visible square pixels: no anti-aliasing, no blur, no soft gradients (dithering only), no text, no signature, no frame, no border.
+Colours: a cold, dark underground of near-black #05090a, deep teal #0e3b3f, swamp green #2f4a2a and sickly yellow-green bioluminescence #c6e04a; the Order of the Eternal Flame brings warm gold #d9a93b, orange #e0702a, banner red #9e2323 and fire #ffcf5c; mist is pale greenish grey #a9b8a8. Muted and dark overall, only glows and fire are bright.
+Camera: one angle for the whole game, a three-quarter view from above, about 45 degrees above the ground; light from the upper left.
+Background: one flat, solid magenta #FF00FF everywhere around the subject, with no shadow, gradient or floor on it, unless the request below says the image is a texture that fills the whole picture.
+
+Request: one game sprite on the flat magenta background, standing on the bottom edge of the picture. The game draws the ground under it, so draw no floor, no ground and no shadow: its lowest pixels are where it touches the ground. Attached is the pixel-art marker of one soldier with a banner from the game's map: draw this in THE SAME style, with the same size of pixels, the same dark outline, the same colours and the same view, so they clearly belong together. This is the land ABOVE the caves, under the open sky, drawn in plain daylight on an overcast day (the game darkens it at night): here the colours are those of a grey, damp countryside, muted and a little cold: grass green #66763a, dark wood green #324a26, dry hill brown #7e7250, grey-blue water #3a5a68, grey stone #6a6258; the Order's red, gold and fire stay as above.
+Subject: the SAME watchtower of the Order as the attached tower sprite, pulled down: its four legs snapped, the roofed platform lying on its side on the ground, the alarm bell fallen out, the red pennant with the gold flame trampled in the mud, a broken ladder. Low and wide now, no longer tall. A dark outline all around.
+Size: in the game it is only about 48 by 44 pixels, so keep it simple and bold: a clear silhouette and a few big shapes, no fine detail.
+```
+
 ### `map_tree.png`: drzewo (las na powierzchni)
 
 ```text

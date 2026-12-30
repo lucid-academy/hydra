@@ -208,6 +208,26 @@ const watchtower = drawer((g, cx, b) => {
   banner(g, cx + 5, b - 37, 6);
 });
 
+/**
+ * Rubble and a thread of smoke, laid over a settlement the hydra has raided (deeds.json raids) until it has a ruin
+ * picture of its own: broken beams, scattered thatch, stones.
+ */
+const ruinRubble = drawer((g, cx, b) => {
+  const rng = new Rng(31);
+  for (let i = 0; i < 14; i++) {
+    const x = cx + rng.int(-13, 11);
+    const y = b - rng.int(0, 5);
+    const w = rng.int(2, 5);
+    px(g, '#2a2018', x, y + 1, w, 1, 0.6); // its shadow
+    px(g, rng.chance(0.5) ? STONE : '#6b4a2a', x, y, w, 1);
+    px(g, STONE_LIGHT, x, y, 1, 1, 0.7);
+  }
+  for (const [x, y, len] of [[-10, -3, 9], [2, -6, 8], [-3, -1, 7]] as const) {
+    for (let i = 0; i < len; i++) px(g, '#2a1c12', cx + x + i, b + y + Math.round(i * 0.35), 1, 2); // charred beams
+  }
+  for (let i = 0; i < 9; i++) px(g, '#6a5a3a', cx + rng.int(-12, 12), b - rng.int(0, 4), 2, 1); // wet thatch
+});
+
 /** Something lying about: a sack and a pot. */
 const find = drawer((g, cx, b) => {
   px(g, OUTLINE, cx - 7, b - 7, 8, 7);
@@ -379,6 +399,7 @@ export const surfacePlaceholderDrawers: Readonly<Record<string, PlaceholderDrawe
   map_settlement_mill: mill,
   map_settlement_watchtower: watchtower,
   map_find: find,
+  map_ruin_rubble: ruinRubble,
   map_tree: tree,
   map_mist_source_oxbowPond: oxbowPond,
   map_mist_source_millDam: millDam,

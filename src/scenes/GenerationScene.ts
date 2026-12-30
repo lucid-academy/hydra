@@ -18,6 +18,7 @@ import { FONT } from '../ui/fonts';
 import { onKeyDown } from '../ui/keys';
 import { fillText, mutationEffects, mutationName } from '../ui/mutationText';
 import { setAmbience } from '../audio/SoundBoard';
+import { bookName } from '../sim/lineage';
 
 const HATCH_BUTTON_Y = 330;
 const TEXT_WIDTH = 460;
@@ -96,7 +97,7 @@ export class GenerationScene extends Phaser.Scene {
 
     heading(words.deathHeading, 2);
     put(fillText(words.lineageName, { lineage: lineage.name }), { fontFamily: FONT.title, fontSize: '13px', color: '#e8e0d0' }, 12);
-    put(mother.name, { fontFamily: FONT.title, fontSize: '22px', color: palette.order.fire }, 2);
+    put(bookName(mother), { fontFamily: FONT.title, fontSize: '22px', color: palette.order.fire }, 2);
     put(fillText(words.lived, { generation: mother.generation, turns: mother.turns }), { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }, 6);
     put(mother.epitaph, { fontFamily: FONT.story, fontSize: '12px', fontStyle: 'italic', color: '#e8e0d0' }, 12);
     for (const id of keeper.unlockedAtDeath) {

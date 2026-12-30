@@ -2,7 +2,7 @@
 
 import type { BiomeSettings, PlaceSettings, SurfaceGeneratorSettings, UndergroundGeneratorSettings } from '../sim/map';
 import type { LineageRules } from '../sim/lineage';
-import type { DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules, TalentRules } from '../sim/turn';
+import type { DeedRules, DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules, TalentRules } from '../sim/turn';
 import { experienceRulesFrom } from './battleRules';
 import type { GameData } from './index';
 import type { AmountData, Balance, EventChoiceData, EventOutcomeData, OrderData } from './schemas';
@@ -276,6 +276,7 @@ export function runRulesFrom(data: GameData): RunRules {
     },
     talents: talentRulesFrom(data),
     ...stakesRulesFrom(data),
+    deeds: deedRulesFrom(data),
   };
 }
 
@@ -460,6 +461,9 @@ export function storyRulesFrom(data: GameData): StoryRules {
       bore: o.bore === true,
       shaft: o.shaft === true,
       wakeSource: o.wakeSource === true,
+      raid: o.raid ?? null,
+      harm: o.harm ?? null,
+      mercy: o.mercy ?? null,
       mutation: o.mutation ?? null,
       fraying: o.fraying ?? 0,
       relic: o.relic ?? null,
@@ -534,5 +538,20 @@ export function lineageRulesFrom(data: GameData): LineageRules {
       return [{ id, challenge }];
     }),
     normalYearWeight: world.modifierDraw.normalYearWeight,
+    bynames: data.deeds.bynames,
+  };
+}
+
+/** Raids and the memory of the races (deeds.json, GAME_DESIGN.md §5.6, §10.3). */
+export function deedRulesFrom(data: GameData): DeedRules {
+  const { raids, races } = data.deeds;
+  return {
+    raids: {
+      drownedMistRadius: raids.drownedMistRadius,
+      settlements: Object.fromEntries(Object.entries(raids.settlements).map(([id, r]) => [id, { eventId: r.event, instead: (r.instead ?? []).map((x) => ({ flag: x.flag, eventId: x.event })) }])),
+    },
+    races: Object.fromEntries(
+      Object.entries(races).map(([id, r]) => [id, { steps: r.steps.map((s) => ({ deed: s.deed, atLeast: s.atLeast, setFlags: s.setFlags ?? [], dialogue: s.dialogue ?? null })) }]),
+    ),
   };
 }

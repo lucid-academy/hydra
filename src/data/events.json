@@ -67,10 +67,10 @@
           "success": { "text": "For a moment the beats line up, and the heads hear something vast breathe in. The tunnels around you feel very clear.", "reveal": 6, "fraying": 1, "setFlags": ["metDiscordant"] },
           "failure": { "text": "The wrong beat crawls into every skull at once. The heads spend the rest of the day arguing about rhythm.", "headsHp": -8, "fraying": 2, "setFlags": ["metDiscordant"] }
         },
-        { "text": "Eat him.", "outcome": { "text": "The drum keeps going for a while on its own.", "bones": 3, "setFlags": ["metDiscordant"] } },
+        { "text": "Eat him.", "outcome": { "harm": "cultists", "text": "The drum keeps going for a while on its own.", "bones": 3, "setFlags": ["metDiscordant"] } },
         { "text": "Leave him to it.", "outcome": { "text": "Behind you the beat goes on, wrong, and certain of itself.", "setFlags": ["metDiscordant"] } },
         { "text": "Hum it his way.", "needsObsession": "hums", "outcome": { "text": "The head hums it wrong, exactly as wrong as the drum. The man weeps. 'Finally,' he says, 'someone who hears it properly.' He gives you everything he has. It is mostly drum.", "muck": [4, 7], "fraying": 1, "setFlags": ["metDiscordant"] } },
-        {"text": "Hum the beat as it should go.", "needsVerse": "hum", "outcome": {"text": "He stops. He listens. He plays it your way, once, and weeps a little. Then he points down a tunnel nobody told you about.", "reveal": 8, "setFlags": ["metDiscordant"]}}
+        {"text": "Hum the beat as it should go.", "needsVerse": "hum", "outcome": {"mercy": "cultists", "text": "He stops. He listens. He plays it your way, once, and weeps a little. Then he points down a tunnel nobody told you about.", "reveal": 8, "setFlags": ["metDiscordant"]}}
       ]
     },
     {
@@ -80,7 +80,7 @@
       "text": "Nine unlit candles in a circle around a bowl of fish heads. A note in a shaky hand: 'For the Many-Headed. One candle for each head, when you have nine. We are patient.'",
       "choices": [
         { "text": "Eat the fish heads.", "outcome": { "text": "The heads count the candles, then each other. They arrive at different numbers.", "bodyHp": 15, "moisture": 4 } },
-        { "text": "Leave the offering.", "outcome": { "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } },
+        { "text": "Leave the offering.", "outcome": { "mercy": "cultists", "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } },
         { "text": "Make sure they never light.", "needsObsession": "fearsLight", "outcome": { "text": "Every wick bitten off, every candle eaten, the bowl turned face down. The head sleeps well for the first time in days. Someone will come back and not know what to think.", "alert": -3, "fraying": -2 } }
       ]
     },
@@ -116,7 +116,7 @@
       "choices": [
         { "text": "Let them taste your warmth.", "needsCondition": "warmed", "outcome": { "text": "They find the warmth in your hide, and follow it into the rock like water into sand. Somewhere nearby, the rock begins to glow.", "bore": true, "shaft": true, "setFlags": ["cinderkinMet"], "dialogue": "cinderkinBore" } },
         { "text": "Heap up Muck for them.", "cost": { "muck": 15 }, "outcome": { "text": "None of the heads can light a fire. You are a swamp. The Cinderkin light it themselves, eat it, and go looking for seconds. Somewhere nearby, the rock begins to glow.", "bore": true, "setFlags": ["cinderkinMet"], "dialogue": "cinderkinBore" } },
-        { "text": "Bite one.", "needsHead": "biter", "outcome": { "text": "Hot. Very hot. The Biter announces that it meant to do that. The swarm leaves, offended.", "bodyHp": -5, "setFlags": ["cinderkinMet"] } },
+        { "text": "Bite one.", "needsHead": "biter", "outcome": { "harm": "cinderkin", "text": "Hot. Very hot. The Biter announces that it meant to do that. The swarm leaves, offended.", "bodyHp": -5, "setFlags": ["cinderkinMet"] } },
         { "text": "Leave them to it.", "outcome": { "text": "A thousand tiny glowing eyes watch you go, then go back to watching the rock." } }
       ]
     },
@@ -235,7 +235,7 @@
         { "text": "Study the marks.", "outcome": { "text": "Each head reads the marks differently. One hears a lullaby, one a warning, one a shopping list. They agree it is important.", "setFlags": ["hushedCarving"] } },
         { "text": "Copy the marks onto a scale.", "needsHead": "acidSpitter", "outcome": { "text": "A precise copy, etched into a scale. A little itchy. The marks seem to point somewhere further in.", "reveal": 4, "setFlags": ["hushedCarving"] } },
         { "text": "Leave it.", "outcome": { "text": "Old scratches on an old wall. The underground is full of them." } },
-        {"text": "Read the measure, as its makers kept it.", "needsVerse": "hushedMeasure", "outcome": {"text": "Not notes. Not teeth. A count: how long to hold each breath so the coil stays wound. The marks point down, and further in.", "reveal": 8, "setFlags": ["hushedCarving"]}}
+        {"text": "Read the measure, as its makers kept it.", "needsVerse": "hushedMeasure", "outcome": {"mercy": "hushed", "text": "Not notes. Not teeth. A count: how long to hold each breath so the coil stays wound. The marks point down, and further in.", "reveal": 8, "setFlags": ["hushedCarving"]}}
       ]
     },
     {
@@ -251,11 +251,11 @@
         {
           "text": "Hit it.",
           "chance": 0.4,
-          "success": { "text": "It shudders and hums a single note. Then it sulks. Far below, something stirs.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs" },
-          "failure": { "text": "A pipe bursts. Scalding steam, and an echo that carries a long way.", "bodyHp": -20, "alert": 3, "setFlags": ["hushedMachine"] }
+          "success": { "harm": "hushed", "fraying": -1, "text": "It shudders and hums a single note. Then it sulks. Far below, something stirs.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs" },
+          "failure": { "harm": "hushed", "fraying": -1, "text": "A pipe bursts. Scalding steam, and an echo that carries a long way.", "bodyHp": -20, "alert": 3, "setFlags": ["hushedMachine"] }
         },
-        { "text": "Strip it for brass.", "outcome": { "text": "Good metal. The machine lets out a long, thin whistle as it comes apart, like someone remembering a tune too late.", "muck": 15, "setFlags": ["hushedMachine"] } },
-        {"text": "Hum the machine its measure.", "needsVerse": "hushedMeasure", "outcome": {"text": "The bellows fill on their own. The pipes find the note at once, and hold it properly, as they were built to. Far below, something settles more comfortably.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs", "bodyHp": 30}}
+        { "text": "Strip it for brass.", "outcome": { "harm": "hushed", "fraying": -1, "text": "Good metal. The machine lets out a long, thin whistle as it comes apart, like someone remembering a tune too late.", "muck": 15, "setFlags": ["hushedMachine"] } },
+        {"text": "Hum the machine its measure.", "needsVerse": "hushedMeasure", "outcome": {"mercy": "hushed", "text": "The bellows fill on their own. The pipes find the note at once, and hold it properly, as they were built to. Far below, something settles more comfortably.", "setFlags": ["hushedMachine", "hushedMachineWoke"], "dialogue": "machineStirs", "bodyHp": 30}}
       ]
     },
     {
@@ -267,9 +267,9 @@
       "conditions": { "flags": ["hushedMachine"], "notFlags": ["hushedSongHeard", "hushedMaskTaken"], "rings": [2, 3] },
       "text": "A round chamber with walls too smooth for any tool. In the middle lies a mask with no mouth, made for a face longer than any human's. As you come near, the whole room hums the note the machine played.",
       "choices": [
-        { "text": "Listen.", "outcome": { "text": "The note opens like a door. For one heartbeat you understand the song. Then the heartbeat ends, but the tunnels around stay clear in your mind.", "reveal": 7, "setFlags": ["hushedSongHeard"], "dialogue": "lastNoteHeard" } },
+        { "text": "Listen.", "outcome": { "mercy": "hushed", "text": "The note opens like a door. For one heartbeat you understand the song. Then the heartbeat ends, but the tunnels around stay clear in your mind.", "reveal": 7, "setFlags": ["hushedSongHeard"], "dialogue": "lastNoteHeard" } },
         { "text": "Take the mask to Old Mother Toad.", "outcome": { "text": "It weighs nothing. The heads take turns carrying it, and none of them wants a turn.", "setFlags": ["hushedMaskTaken"] } },
-        { "text": "Eat the mask.", "needsHead": "biter", "outcome": { "text": "It tastes of nothing at all. The humming stops. Everyone pretends not to be relieved.", "bodyHp": 40, "headsHp": 10 } }
+        { "text": "Eat the mask.", "needsHead": "biter", "outcome": { "harm": "hushed", "fraying": -1, "text": "It tastes of nothing at all. The humming stops. Everyone pretends not to be relieved.", "bodyHp": 40, "headsHp": 10 } }
       ]
     },
 
@@ -532,7 +532,7 @@
       "marker": "people",
       "priority": 1,
       "text": "A thin woman is training roots into a shape with nine long necks. She has been at it for years. When she sees you she drops her shears and kneels, and then gets up again, because her knees are not what they were.",
-      "conditions": { "biomes": ["rootTangle", "floodedCaves", "fungalDeeps"], "flags": ["ninefoldFriend"] },
+      "conditions": { "biomes": ["rootTangle", "floodedCaves", "fungalDeeps"], "flags": ["ninefoldFriend"], "notFlags": ["ninefoldAfraid"] },
       "choices": [
         { "text": "Admire the hedge.", "outcome": { "text": "You admire it from all angles at once. She cries a little, and gives you everything in her basket.", "muck": [6, 10], "moisture": [4, 8], "bodyHp": [10, 20] } },
         { "text": "Ask what the Ninefold want.", "outcome": { "text": "'Only that you live,' she says, 'and grow, and that one day there are nine of you, and then the song will have a chorus.' She draws you a map to a quiet place.", "reveal": 10 } }
@@ -676,7 +676,8 @@
                   "success": { "text": "The salt gives way into a gallery nobody has seen for centuries. The miner walks into it, singing, and does not come back. You can see a long way from here.", "reveal": 9 },
                   "failure": { "text": "The salt gives way, and so does the ceiling. The miner is not seen again. Neither, for a while, is your tail.", "bodyHp": [-25, -10] }
                 },
-                { "text": "Pull him out of there.", "outcome": { "text": "He fights, then weeps, then sleeps. When he wakes he tells you where the miners hid their stores before the Order took the mine.", "lead": { "event": "minersCache", "distance": [12, 20] } } },
+                { "text": "Pull him out of there.", "outcome": { "mercy": "cultists", "text": "He fights, then weeps, then sleeps. When he wakes he tells you where the miners hid their stores before the Order took the mine.", "lead": { "event": "minersCache", "distance": [12, 20] } } },
+        {"text": "Eat him.", "outcome": {"text": "The scraping stops. The salt is very quiet afterwards, as if it had been listening too.", "bones": [2, 4], "harm": "cultists"}},
                 { "text": "Leave him to his shift.", "outcome": { "text": "Behind you the scraping goes on. It keeps time, almost." } }
               ]
             }
@@ -871,6 +872,7 @@
       "choices": [
         {"text": "Listen to the humming.", "outcome": {"text": "Three notes. You know the tune. It is the one in your bones, sung by people who have only ever heard it through a wall. One of them points down the gallery while he hums, without knowing he does it.", "reveal": 6, "setFlags": ["metDiscordant"]}},
         {"text": "Rise up out of the dark at them.", "outcome": {"text": "Half of them run. The other half kneel, decide that was a mistake, and run too. They leave their supper and a pamphlet. The pamphlet is about you, and wrong.", "muck": [6, 10], "setFlags": ["metDiscordant"]}},
+        {"text": "Eat the one humming loudest.", "outcome": {"text": "The humming stops in one tent. In the others it goes on, a little faster, and a great deal more sincere.", "bones": [3, 5], "harm": "cultists", "setFlags": ["metDiscordant"]}},
         {"text": "Ask about the scales.", "outcome": {"text": "'Everybody wears them,' says one. 'They came to us in a dream,' says another. 'They were cheap,' says a third. Nobody knows why it matters. They are very sure it does. They give you a flask of something to stop you asking.", "moisture": [3, 6], "setFlags": ["metDiscordant"]}}
       ]
     },
@@ -882,11 +884,12 @@
       "once": true,
       "byLeadOnly": true,
       "mapFigure": "map_cultists_ninefold",
-      "conditions": {"levels": [1]},
+      "conditions": {"levels": [1], "notFlags": ["ninefoldAfraid"]},
       "choices": [
-        {"text": "Let them look.", "outcome": {"fraying": -2, "text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
+        {"text": "Let them look.", "outcome": {"mercy": "cultists", "fraying": -2, "text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
         {"text": "Count your heads for them.", "outcome": {"text": "'Not nine,' says the eldest, disappointed and relieved. 'Not yet,' says the youngest. They argue about it all the way down the tunnel, and you follow the argument to somewhere you hadn't been.", "reveal": 8, "setFlags": ["metDiscordant"]}},
         {"text": "Leave them be.", "outcome": {"text": "Behind you, someone faints again. Late, but sincere."}},
+        {"text": "Eat the one who fainted.", "outcome": {"text": "The others watch in silence. Then the eldest unties one knot from her belt, and then, after some thought, a second.", "bones": [3, 5], "harm": "cultists", "setFlags": ["metDiscordant"]}},
         {"text": "Accept a knot.", "outcome": {"text": "The eldest unties a cord of nine knots from her own belt and hangs it on the nearest neck. 'For when it gets loud,' she says. She does not say what.", "relic": "wardensKnot"}}
       ]
     },
@@ -898,7 +901,7 @@
       "once": true,
       "byLeadOnly": true,
       "mapFigure": "map_cultists_ninefold",
-      "conditions": {"levels": [2]},
+      "conditions": {"levels": [2], "notFlags": ["ninefoldAfraid"]},
       "choices": [
         {"text": "Accept the offerings.", "outcome": {"text": "They bring everything they have. Then they bring things borrowed from each other. Somebody brings a chair. You do not need a chair. You accept the chair.", "bodyHp": 60, "headsHp": 20, "muck": [15, 25], "moisture": [10, 15], "setFlags": ["ninefoldFriend"]}},
         {"text": "Let the choir sing to you.", "outcome": {"text": "They sing the three notes in nine parts. The rock answers, and for a moment you can hear the whole level in the echo: every gallery, every camp, every Brother who has stopped humming to listen.", "reveal": 14, "setFlags": ["ninefoldFriend"]}},
@@ -917,7 +920,7 @@
       "choices": [
         {"text": "Lift the key with one careful tooth.", "chance": 0.6, "success": {"text": "He does not notice. He will notice later, and then he will not hear himself complaining. The key is cold, and heavier than a key should be. The stairs down will open to it.", "setFlags": ["discordantKey"]}, "failure": {"text": "He notices. He cannot hear himself shouting, so he shouts very loudly indeed. Brothers come running. The key is yours, if you can keep it.", "battle": "discordantMob", "setFlags": ["discordantKey"]}},
         {"text": "Scratch him a note on a bone.", "cost": {"bones": 3}, "outcome": {"text": "WE WOULD LIKE THE KEY. He reads it twice, nods, hands it over, and gives you the bone back with the spelling corrected.", "setFlags": ["discordantKey"]}},
-        {"text": "Pull the wax out.", "outcome": {"text": "He hears the song for the first time in eleven years. He weeps, presses the key on you, and walks off towards the music, which is down, which is now your way too.", "setFlags": ["discordantKey"]}}
+        {"text": "Pull the wax out.", "outcome": {"mercy": "cultists", "text": "He hears the song for the first time in eleven years. He weeps, presses the key on you, and walks off towards the music, which is down, which is now your way too.", "setFlags": ["discordantKey"]}}
       ]
     },
 
@@ -977,7 +980,7 @@
         {"text": "Take the bucket.", "needsHead": "biter", "outcome": {"text": "He keeps preaching, lower down. The bucket had someone's supper under it.", "muck": [4, 7]}},
         {"text": "Walk on.", "outcome": {"text": "He follows for a while, preaching at your tail, then finds a new bucket."}},
         {"text": "Ask for his hymnal.", "outcome": {"text": "He gives it gladly. He has it by heart, he says, and shows you where. The book is bound in what he does not need any more.", "relic": "flayedHymnal", "fraying": 1}},
-        {"text": "Sing a counter-melody under his sermon.", "needsVerse": "counterMelody", "outcome": {"text": "The sermon slows. It finds a key. For the first time in years he says one true thing, and then sits down on the bucket, very tired. He gives you everything in his pockets.", "muck": [6, 10], "moisture": [4, 8], "bones": [2, 4]}}
+        {"text": "Sing a counter-melody under his sermon.", "needsVerse": "counterMelody", "outcome": {"mercy": "cultists", "text": "The sermon slows. It finds a key. For the first time in years he says one true thing, and then sits down on the bucket, very tired. He gives you everything in his pockets.", "muck": [6, 10], "moisture": [4, 8], "bones": [2, 4]}}
       ]
     },
 
@@ -1028,8 +1031,8 @@
       "byLeadOnly": true,
       "conditions": {"levels": [3]},
       "choices": [
-        {"text": "Curl round them and keep them warm.", "needsCondition": "warmed", "outcome": {"text": "They hum. When you leave, something far off hums back, grateful, and beside you the floor begins to glow, then sag, then open: a way down, melted to measure.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
-        {"text": "Eat one.", "outcome": {"text": "It is very hot and very good. The mother was not as far off as you had hoped, and she has brought the family.", "bodyHp": [15, 25], "battle": "cinderSwarmAngry", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
+        {"text": "Curl round them and keep them warm.", "needsCondition": "warmed", "outcome": {"mercy": "cinderkin", "text": "They hum. When you leave, something far off hums back, grateful, and beside you the floor begins to glow, then sag, then open: a way down, melted to measure.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Eat one.", "outcome": {"harm": "cinderkin", "text": "It is very hot and very good. The mother was not as far off as you had hoped, and she has brought the family.", "bodyHp": [15, 25], "battle": "cinderSwarmAngry", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
         {"text": "Leave them be.", "outcome": {"text": "One egg ticks as it cools, like a clock counting something."}}
       ]
     },
@@ -1056,9 +1059,9 @@
       "mapFigure": "map_cinderkin",
       "conditions": {"levels": [3, 4, 5, 6, 7]},
       "choices": [
-        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"mercy": "cinderkin", "text": "It drinks the heat from your hide, slowly, politely. Then it turns, puts its head to the floor, and goes straight down. It leaves a hole behind it. It seems to mean it as a thank you.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
         {"text": "Heap up Muck for it.", "cost": {"muck": 20}, "outcome": {"text": "It eats the Muck, which is not heat. It looks at you with something like pity, and melts you a way down anyway.", "shaft": true, "setFlags": ["cinderkinMet"]}},
-        {"text": "Bite it.", "outcome": {"text": "It was not looking for a fight. It is now.", "battle": "cinderDroneAlone", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
+        {"text": "Bite it.", "outcome": {"harm": "cinderkin", "text": "It was not looking for a fight. It is now.", "battle": "cinderDroneAlone", "setFlags": ["angeredCinderkin", "cinderkinMet"]}},
         {"text": "Watch it eat.", "outcome": {"text": "It eats, rests, eats. Somewhere below, others like it are doing the same, in numbers you would rather not count.", "reveal": 6, "setFlags": ["cinderkinMet"]}}
       ]
     },
@@ -1069,10 +1072,10 @@
       "text": "This one stops eating when it sees you. It lowers its head until its eyes, all of them, are level with yours, and hums a question. None of the heads speak Cinderkin. Several of them answer anyway.",
       "once": true,
       "byLeadOnly": true,
-      "conditions": {"levels": [4, 5, 6, 7]},
+      "conditions": {"levels": [4, 5, 6, 7], "notFlags": ["cinderkinWary"]},
       "choices": [
         {"text": "Hum back.", "outcome": {"text": "You hum the only thing you know, which is the swamp. It listens to the end, very politely, then hums the same thing back, warmer. Far below, a great many others take it up.", "reveal": 8, "setFlags": ["cinderkinMet"]}},
-        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"text": "It drinks the heat from your hide and, by way of thanks, melts you a way down. The heads agree it is the nicest thing anyone has done for them, and that it was also slightly alarming.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
+        {"text": "Offer it your warmth.", "needsCondition": "warmed", "outcome": {"mercy": "cinderkin", "text": "It drinks the heat from your hide and, by way of thanks, melts you a way down. The heads agree it is the nicest thing anyone has done for them, and that it was also slightly alarming.", "shaft": true, "setFlags": ["cinderkinFriend", "cinderkinMet"]}},
         {"text": "Back away slowly.", "outcome": {"text": "It watches you go with all of its eyes, and makes a note, somewhere, of the shape of you."}}
       ]
     },
@@ -1194,7 +1197,7 @@
         {"text": "Strike the biggest.", "outcome": {"text": "Nothing, then everything. The note goes on so long you forget it started.", "reveal": 10, "fraying": 2}},
         {"text": "Take a small one.", "outcome": {"text": "The heads pass it round. It hums against the teeth, and goes on humming long after it should have stopped.", "relic": "tuningFork"}},
         {"text": "Look in the drawers.", "outcome": {"text": "A drawer of small bells with no clappers, each tagged. One of them, when you pick it up, makes you feel about to do something foolish. You keep that one.", "relic": "hushedBell"}},
-        {"text": "Touch nothing.", "outcome": {"text": "It seems the polite thing. Everything here was put down very carefully."}}
+        {"text": "Touch nothing.", "outcome": {"mercy": "hushed", "text": "It seems the polite thing. Everything here was put down very carefully."}}
       ]
     },
 
@@ -1443,7 +1446,7 @@
       "choices": [
         {"text": "Breathe into it.", "outcome": {"text": "A low note, then the same note an octave down, then a note under hearing. Somewhere far below, something answers in kind. The dials move one tick.", "reveal": 8, "fraying": 1}},
         {"text": "Pull the end free.", "outcome": {"text": "It is not a mouthpiece. It is an ear, of brass, as big as a head, and it is still listening. Every head wants a turn.", "relic": "brassEar"}},
-        {"text": "Break off a dial.", "outcome": {"text": "It comes away with a click, and the pipe goes quiet as if hurt. The dial is warm in your mouth for an hour.", "bones": 4, "condition": {"id": "warmed", "turns": 3}}},
+        {"text": "Break off a dial.", "outcome": {"harm": "hushed", "fraying": -1, "text": "It comes away with a click, and the pipe goes quiet as if hurt. The dial is warm in your mouth for an hour.", "bones": 4, "condition": {"id": "warmed", "turns": 3}}},
         {"text": "Leave it be.", "outcome": {"text": "It was built to wait. It is good at it."}}
       ]
     },
@@ -1476,8 +1479,8 @@
       "text": "Larvae in a cradle of glassy rock, fat and glowing orange, each the size of a loaf. They are warm. They are getting warmer. Nobody is guarding them, which means somebody does not need to.",
       "byLeadOnly": true,
       "choices": [
-        {"text": "Warm them with your body.", "outcome": {"text": "They turn towards you like flowers to a lamp, and drink your warmth until you shiver. Somewhere above, a great many small heads turn your way and approve.", "bodyHp": -8, "setFlags": ["cinderkinMet"], "reveal": 8}},
-        {"text": "Eat one.", "outcome": {"text": "Hot. Very hot. Sweet, like burnt honey. The whole hive stops humming for one beat, then goes on, louder.", "muck": [7, 10], "bodyHp": -4}},
+        {"text": "Warm them with your body.", "outcome": {"mercy": "cinderkin", "text": "They turn towards you like flowers to a lamp, and drink your warmth until you shiver. Somewhere above, a great many small heads turn your way and approve.", "bodyHp": -8, "setFlags": ["cinderkinMet"], "reveal": 8}},
+        {"text": "Eat one.", "outcome": {"harm": "cinderkin", "text": "Hot. Very hot. Sweet, like burnt honey. The whole hive stops humming for one beat, then goes on, louder.", "muck": [7, 10], "bodyHp": -4}},
         {"text": "Leave quietly.", "outcome": {"text": "You go very carefully. Nothing follows. Nothing needed to."}}
       ]
     },
@@ -1754,7 +1757,7 @@
       "conditions": {"levels": [2], "biomes": ["saltMines", "cultMines"]},
       "choices": [
         {"text": "Get in.", "outcome": {"text": "The brine stings every stump. Under the surface, for a moment, you hear it too: very far down, very slow.", "bodyHp": [2, 3], "reveal": 3}},
-        {"text": "Take their supper.", "outcome": {"text": "Salted fish, salted bread, salted something. Nobody stops you. They are busy with the rope.", "muck": [4, 7]}},
+        {"text": "Take their supper.", "outcome": {"harm": "cultists", "text": "Salted fish, salted bread, salted something. Nobody stops you. They are busy with the rope.", "muck": [4, 7]}},
         {"text": "Leave them dipping.", "outcome": {"text": "'Anything?' 'No.' 'Again.'"}}
       ]
     },
@@ -2000,7 +2003,7 @@
       "conditions": {"levels": [4], "biomes": ["songChannels", "ashVeins"]},
       "choices": [
         {"text": "Listen with him.", "outcome": {"text": "He is right. It is in tune here. Somebody tuned it. He does not ask who. He just wants to listen until he is finished.", "headsHp": [2, 3]}},
-        {"text": "Take him a little way back up.", "outcome": {"text": "He follows you for an hour and then sits down again. 'No,' he says, kindly. 'You go. I've arrived.' He gives you his last bread.", "muck": [4, 7]}},
+        {"text": "Take him a little way back up.", "outcome": {"mercy": "cultists", "text": "He follows you for an hour and then sits down again. 'No,' he says, kindly. 'You go. I've arrived.' He gives you his last bread.", "muck": [4, 7]}},
         {"text": "Leave him listening.", "outcome": {"text": "He waves without turning. He is somewhere else entirely."}}
       ]
     },
@@ -2027,7 +2030,7 @@
       "choices": [
         {"text": "Lie in one of the troughs.", "outcome": {"text": "It fits you better than it should. Something about the curve. The heads are quiet about it for a long while afterwards.", "bodyHp": [4, 8], "fraying": 1}},
         {"text": "Search the rooms.", "outcome": {"text": "Nothing to eat, nothing to take, nothing broken. Somebody tidied before they left, or the house tidied itself after.", "bones": [2, 4]}},
-        {"text": "Look at the cradle and go.", "outcome": {"text": "Nobody says anything. One head looks back from the door."}}
+        {"text": "Look at the cradle and go.", "outcome": {"mercy": "hushed", "text": "Nobody says anything. One head looks back from the door."}}
       ]
     },
     {
@@ -2039,7 +2042,7 @@
       "conditions": {"levels": [5], "biomes": ["hushedRuins", "songChannels"]},
       "choices": [
         {"text": "Tap them in order.", "outcome": {"text": "Lowest to highest, a whole scale of notes. They did not weigh by heavy and light. They weighed by pitch. Whatever they sold here, it was sold by how it sounded.", "reveal": 6, "bones": [2, 3]}},
-        {"text": "Swallow a weight.", "outcome": {"text": "It goes on ringing for a while, inside. The others watch you with interest.", "muck": [3, 5], "fraying": 1}},
+        {"text": "Swallow a weight.", "outcome": {"harm": "hushed", "text": "It goes on ringing for a while, inside. The others watch you with interest.", "muck": [3, 5], "fraying": 1}},
         {"text": "Leave the market.", "outcome": {"text": "Everything is still for sale. There is just nobody left to say how much."}}
       ]
     },
@@ -2168,8 +2171,8 @@
       "text": "A low vault with a floor of hot, soft rock, and in the floor, eggs, hundreds of them, each the size of a head. Small drones move between them all the time, turning each one a little, the way you would turn bread.",
       "conditions": {"levels": [7]},
       "choices": [
-        {"text": "Lie among them.", "outcome": {"text": "Too hot for comfort, and you stay anyway. The drones step round you and go on turning. One of them, after a while, turns you a little too.", "bodyHp": [3, 6], "setFlags": ["cinderkinFriend"]}},
-        {"text": "Eat one.", "outcome": {"text": "Very hot, very good. Every drone in the vault stops turning at once. You leave fast.", "muck": [8, 12], "setFlags": ["angeredCinderkin"]}},
+        {"text": "Lie among them.", "outcome": {"mercy": "cinderkin", "text": "Too hot for comfort, and you stay anyway. The drones step round you and go on turning. One of them, after a while, turns you a little too.", "bodyHp": [3, 6], "setFlags": ["cinderkinFriend"]}},
+        {"text": "Eat one.", "outcome": {"harm": "cinderkin", "text": "Very hot, very good. Every drone in the vault stops turning at once. You leave fast.", "muck": [8, 12], "setFlags": ["angeredCinderkin"]}},
         {"text": "Leave them warm.", "outcome": {"text": "The turning goes on behind you, endless and careful."}}
       ]
     },
@@ -2301,6 +2304,118 @@
       "choices": [
         {"text": "Lie on the ash.", "outcome": {"text": "Faintly warm. The heads doze in a row like sausages.", "bodyHp": 1}},
         {"text": "Move on.", "outcome": {"text": "Whatever was down there has gone further down."}}
+      ]
+    },
+    {
+      "id": "raidVillage",
+      "title": "Village",
+      "byLeadOnly": true,
+      "//": "A raid (deeds.json raids, GAME_DESIGN.md §5.6). raid: what it leaves; harm/mercy: what the people of the surface remember (deeds.json races). Rampage calms the song: fraying below zero.",
+      "text": "A village of the Order's tenants: thatch, a well, a bell on a post that nobody has rung for some time. Behind the shutters someone is praying, quickly, in the hope of finishing before you do.",
+      "choices": [
+        {"text": "Trample it.", "outcome": {"text": "Thatch, wattle, a cart, a very surprised pig. The heads stop arguing for the length of a whole street. The song in them goes thin and far away, the way a headache does when you hit something.", "bones": [3, 6], "muck": [4, 8], "alert": 4, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+        {"text": "Drown it.", "cost": {"moisture": 4}, "outcome": {"text": "You breathe on the well until it breathes back. By evening the street is a ditch, the ditch is a pond, and the pond has opinions. The mist that rises from it will not be leaving.", "bones": [1, 3], "alert": 3, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+        {"text": "Scare them off.", "needsHead": "screamer", "outcome": {"text": "The Screamer gives them one note. They leave by every door, and some of the windows, and take the story with them. It grows a head with every telling.", "muck": [2, 4], "alert": 1, "fraying": -1, "raid": "emptied", "mercy": "villagers"}},
+        {"text": "Leave it for now.", "always": true, "outcome": {"text": "The heads agree to come back. The pig, watching from a window, does not believe them."}}
+      ]
+    },
+    {
+      "id": "raidEmptyVillage",
+      "title": "Empty Village",
+      "byLeadOnly": true,
+      "//": "While villagesInDread is set (deeds.json races.villagers): the people have fled before she comes.",
+      "text": "Nobody. Doors open, fires out, a spoon still in a pot. At the edge of the mist someone has left a goat on a rope, three loaves and a slate that says PLEASE, underlined twice.",
+      "choices": [
+        {"text": "Take the offerings.", "outcome": {"text": "The goat goes quietly. The loaves go less quietly; the heads disagree about the crust. The village stands behind you, empty and whole, waiting to find out whether it was enough.", "bones": [2, 4], "muck": [2, 3], "fraying": -1, "raid": "emptied"}},
+        {"text": "Trample it anyway.", "outcome": {"text": "It falls down very easily, as if it had been expecting to. Somewhere over the hill a second village starts packing.", "muck": [2, 5], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+        {"text": "Drown it.", "cost": {"moisture": 4}, "outcome": {"text": "The empty street fills from the well up. The slate floats for a while, face up. PLEASE.", "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}}
+      ]
+    },
+    {
+      "id": "raidDoubtingVillage",
+      "title": "Doubting Village",
+      "byLeadOnly": true,
+      "//": "While villagesDoubt is set (deeds.json races.villagers): the people have heard she is only a parable.",
+      "text": "The villagers are out in the lane, arms folded. A man is explaining to the others that the monster in the marsh is a parable about tithes. He is explaining it with his back to you.",
+      "choices": [
+        {"text": "Let him finish.", "outcome": {"text": "It is a good explanation. By the end of it even the heads are not sure about themselves. You go back into the mist, and the village goes on not believing in you, which the Order finds harder to deal with than anything you could have done.", "alert": -3, "fraying": -1, "raid": "spared", "mercy": "villagers"}},
+        {"text": "Tap him on the shoulder.", "outcome": {"text": "He turns round. The lane empties at once, except for him; he stays, because his legs have stopped taking his opinion into account. Then the village comes down, and the parable with it.", "bones": [2, 4], "muck": [3, 6], "alert": 6, "fraying": -2, "raid": "trampled", "harm": "villagers"}}
+      ]
+    },
+    {
+      "id": "raidMill",
+      "title": "Watermill",
+      "byLeadOnly": true,
+      "text": "The mill wheel turns and turns, grinding the Order's grain into the Order's flour. The miller is asleep on a sack. The river is not; it never is.",
+      "choices": [
+        {"text": "Break the wheel.", "outcome": {"text": "The wheel comes off its axle with a sound like a bell dropped down a well, and rolls away downstream, still turning out of habit. Flour everywhere. The heads are white for an hour and very calm.", "muck": [5, 9], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+        {"text": "Turn the river into the millrace.", "cost": {"moisture": 3}, "outcome": {"text": "A little push, and the river takes the hint. The mill goes under like a man sitting down in a bath. Mist comes off the new pond and settles in for good.", "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+        {"text": "Stop the wheel and listen.", "needsHead": "strangler", "outcome": {"text": "The Strangler holds the wheel still. For the first time in eighty years the miller hears the river. He comes out to thank whoever did it, sees who did it, and goes back in to think about it.", "fraying": -1, "raid": "spared", "mercy": "villagers"}},
+        {"text": "Leave it turning.", "always": true, "outcome": {"text": "Nobody has told it to stop. You are not going to be the first."}}
+      ]
+    },
+    {
+      "id": "raidWatchtower",
+      "title": "Watchtower",
+      "byLeadOnly": true,
+      "text": "A watchtower of the Order on its hill, empty, the ladder pulled up from the inside. A notice is nailed to the post: THIS TOWER IS WATCHING. It is not.",
+      "choices": [
+        {"text": "Pull it down.", "outcome": {"text": "Three necks round the posts, one heave. It comes down in the right order: hut, ladder, notice. The heads take turns reading the notice. It is very satisfying, and it is going to be in a report.", "muck": [3, 5], "alert": 5, "fraying": -2, "raid": "trampled"}},
+        {"text": "Climb up and look.", "outcome": {"text": "From the top the whole valley lies open: the river, the roads, the camps with their little fires. The tower was built to watch for you. It does that now, for you.", "reveal": 8, "alert": 1, "raid": "spared"}},
+        {"text": "Leave it.", "always": true, "outcome": {"text": "It goes on watching nothing, very hard."}}
+      ]
+    },
+    {
+      "id": "ninefoldFled",
+      "title": "Abandoned Camp",
+      "marker": "people",
+      "once": true,
+      "//": "Only after the Discordant learn she eats them (flag ninefoldAfraid, deeds.json races.cultists).",
+      "conditions": {"levels": [1, 2], "flags": ["ninefoldAfraid"]},
+      "text": "A camp of the Ninefold, left in a hurry: nine-knotted cords cut, the shrine of roots kicked over. On a post, a note in a careful hand: She has eaten Brother Ennis. We are reconsidering.",
+      "choices": [
+        {"text": "Read the rest.", "outcome": {"text": "Two pages of reconsidering. Some of it is theology. Most of it is directions away from you, which is useful in its own way.", "reveal": 10}},
+        {"text": "Eat the note.", "outcome": {"text": "It tastes of ink and hurt feelings. Somewhere ahead, the One Coil are sharpening their single rope.", "bones": 1, "harm": "cultists"}},
+        {"text": "Leave it.", "always": true, "outcome": {"text": "The note flaps on its post. It will be there when they come back. They will not come back."}}
+      ]
+    },
+    {
+      "id": "silentWorkshop",
+      "title": "Silent Workshop",
+      "marker": "old",
+      "once": true,
+      "//": "Only after she has broken the Hushed's things (flag hushedDefiler, deeds.json races.hushed): what would have been there is gone quiet. Lore lost; the song lets go for a while.",
+      "conditions": {"levels": [3, 4, 5, 6], "flags": ["hushedDefiler"]},
+      "text": "A workshop of the Hushed. Every instrument on its bench has turned its mouth to the wall. It is not hard to see why: you are carrying a piece of one of their cousins in your teeth.",
+      "choices": [
+        {"text": "Turn one round.", "outcome": {"text": "It turns back. Very slowly, very politely. Whatever it was going to tell you, it will tell someone else.", "fraying": -1}},
+        {"text": "Break them all.", "outcome": {"text": "It is very quiet afterwards. Wonderfully quiet. The song lets go of the heads for a while, and takes with it whatever this room was for.", "fraying": -3, "harm": "hushed"}},
+        {"text": "Back out.", "always": true, "outcome": {"text": "The door closes behind you on its own. It does not slam. The Hushed did not slam."}}
+      ]
+    },
+    {
+      "id": "openedMeasure",
+      "title": "A Measure Left Open",
+      "marker": "old",
+      "once": true,
+      "//": "Only for a hydra who listens to the Hushed rather than breaks them (flag hushedListener).",
+      "conditions": {"levels": [3, 4, 5, 6], "flags": ["hushedListener"]},
+      "text": "A slot in the wall, at the height of a long neck, and in it a strip of brass punched with holes. It was left here for someone. The holes are spaced like your breathing.",
+      "choices": [
+        {"text": "Breathe through it.", "outcome": {"text": "The strip plays one bar of something under your breath, and somewhere ahead a door you had not seen lets go of its latch. The heads agree, for once, that they were meant to hear that.", "reveal": 12, "fraying": 1, "setFlags": ["hushedTraced"]}},
+        {"text": "Leave it in its slot.", "always": true, "outcome": {"text": "It waits. It was built to."}}
+      ]
+    },
+    {
+      "id": "dreadOfferings",
+      "title": "Offerings at the Mist's Edge",
+      "once": true,
+      "//": "On the surface, after the villages learn to dread her (flag villagesInDread).",
+      "conditions": {"biomes": ["surface"], "flags": ["villagesInDread"]},
+      "text": "On the edge of the mist, where the road goes into it, someone has built a little table out of a door. On it: bread, a ham, a candle, and a drawing of you with fewer heads, which is either hope or flattery.",
+      "choices": [
+        {"text": "Eat everything, including the table.", "outcome": {"text": "The candle was a mistake. The rest was not. Somewhere a village sleeps a little better, wrongly.", "bones": [2, 3], "muck": [2, 4], "bodyHp": [8, 14]}},
+        {"text": "Leave it, and let them wonder.", "always": true, "outcome": {"text": "In the morning the table is still laid. By evening there is a second ham. They are going to keep this up for years."}}
       ]
     },
     {"id": "sourceOxbowPond", "title": "Oxbow Pond", "byLeadOnly": true, "text": "A pond the river left behind and forgot. Reeds, frogs, and a cold breath lying on the water with nowhere to go. It would go somewhere, if someone showed it the way.", "choices": [{"text": "Pull the alders down across the outlet.", "needsHead": "strangler", "outcome": {"text": "The trees go over one by one. The pond backs up into the meadow, thinks about it, and starts to steam. The frogs approve.", "wakeSource": true}}, {"text": "Let the Mist Breather show it how.", "needsHead": "mistBreather", "outcome": {"text": "The Mist Breather breathes out over the water, very slowly, and the pond breathes back. They keep at it for some time. Nobody else is invited.", "moisture": [2, 4], "wakeSource": true}}, {"text": "Breathe into the water until it breathes back.", "cost": {"moisture": 3}, "always": true, "outcome": {"text": "Bubbles, then fog. The pond has the idea now.", "wakeSource": true}}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]},

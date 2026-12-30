@@ -115,6 +115,9 @@ export function interestOf(object: MapObject | null, rules: RunRules): Interest 
       return 'open';
     case 'find':
       return object.looted ? null : 'open';
+    case 'settlement':
+      // A village, a mill or a watchtower to raid (deeds.json raids); a ruin gives nothing more.
+      return object.raided ? null : rules.deeds.raids.settlements[object.settlementId] ? 'open' : null;
     case 'place': {
       if (!object.visited) return 'open';
       // Visited: open while one of its actions can still be done (now or after its wait), else used up.

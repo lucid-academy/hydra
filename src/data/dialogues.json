@@ -917,6 +917,125 @@
         { "speaker": "head:any", "text": "Good advice." },
         { "speaker": "head:other", "text": "From someone who's dead." }
       ]
+    },
+    {
+      "id": "deedsFirstRuin",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "head:any", "text": "Again." },
+        { "speaker": "head:other", "text": "There was a pig." },
+        { "speaker": "head:any", "text": "There is always a pig. Listen." },
+        { "speaker": "head:other", "text": "...Nothing. The song's gone quiet." },
+        { "speaker": "head:any", "text": "Again." }
+      ]
+    },
+    {
+      "id": "deedsVillagesDread",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "head:any", "text": "The roads are empty." },
+        { "speaker": "head:other", "text": "They've heard of us." },
+        { "speaker": "head:any", "text": "What have they heard?" },
+        { "speaker": "head:other", "text": "Everything. Some of it twice." }
+      ]
+    },
+    {
+      "id": "deedsVillagesDoubt",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "head:any", "text": "A man in the last village said we're a parable." },
+        { "speaker": "head:other", "text": "About what?" },
+        { "speaker": "head:any", "text": "Tithes, he thought." },
+        { "speaker": "head:other", "text": "I'd like to be about something bigger than tithes." }
+      ]
+    },
+    {
+      "id": "deedsCultistsAfraid",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "serpent", "text": "...the small ones who listen... they listen less now... they listen for you..." },
+        { "speaker": "head:any", "text": "He means the cultists." },
+        { "speaker": "head:other", "text": "He means the ones we ate." },
+        { "speaker": "head:any", "text": "Only two." },
+        { "speaker": "head:other", "text": "That's all of them, to the two." }
+      ]
+    },
+    {
+      "id": "deedsCultistsFriend",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "head:any", "text": "Somebody's tied a knot on my neck again." },
+        { "speaker": "head:other", "text": "Nine knots. They do it when we sleep." },
+        { "speaker": "head:any", "text": "Should we mind?" },
+        { "speaker": "head:other", "text": "I've stopped minding. I've started counting." }
+      ]
+    },
+    {
+      "id": "deedsHushedDefiler",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "serpent", "text": "...the old ones kept the time... who broke the time..." },
+        { "speaker": "head:any", "text": "It was already broken." },
+        { "speaker": "head:other", "text": "It is more broken now." },
+        { "speaker": "head:any", "text": "But it's quieter." },
+        { "speaker": "head:other", "text": "That's what broken sounds like." }
+      ]
+    },
+    {
+      "id": "deedsHushedListener",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "serpent", "text": "...someone is listening... properly... the way they did..." },
+        { "speaker": "head:any", "text": "He means us." },
+        { "speaker": "head:other", "text": "He's never meant us before." },
+        { "speaker": "head:any", "text": "Don't move. Don't ruin it." }
+      ]
+    },
+    {
+      "id": "deedsCinderkinWary",
+      "trigger": "eventOnly",
+      "lines": [
+        { "speaker": "head:any", "text": "The little hot ones have stopped coming close." },
+        { "speaker": "head:other", "text": "They remember the taste of us." },
+        { "speaker": "head:any", "text": "We're the ones who did the tasting." },
+        { "speaker": "head:other", "text": "That's what they remember." }
+      ]
+    },
+    {
+      "id": "toadVillagesDread",
+      "trigger": "restInLair",
+      "priority": 8,
+      "conditions": {"flags": ["villagesInDread"]},
+      "lines": [
+        { "speaker": "toad", "text": "Bones in your teeth with thatch on them. You've been up top." },
+        { "speaker": "head:any", "text": "We were calming down." },
+        { "speaker": "toad", "text": "Of course you were. There is always a village nearby when one of you needs to calm down." },
+        { "speaker": "toad", "text": "The men with the Flame will write it all down. They write everything down. It doesn't make them any less frightened." }
+      ]
+    },
+    {
+      "id": "toadNinefoldAfraid",
+      "trigger": "restInLair",
+      "priority": 8,
+      "conditions": {"flags": ["ninefoldAfraid"]},
+      "lines": [
+        { "speaker": "toad", "text": "The Ninefold used to bring me fish. For you, they said. They've stopped." },
+        { "speaker": "head:any", "text": "We ate one of them. Two." },
+        { "speaker": "toad", "text": "I know. I can count, and so can they." }
+      ]
+    },
+    {
+      "id": "toadHushedDefiler",
+      "trigger": "restInLair",
+      "priority": 8,
+      "conditions": {"flags": ["hushedDefiler"]},
+      "lines": [
+        { "speaker": "toad", "text": "You broke one of their machines." },
+        { "speaker": "head:any", "text": "It was already broken." },
+        { "speaker": "toad", "text": "Nothing they made was broken. It was waiting. Now it isn't." },
+        { "speaker": "head:other", "text": "Is that bad?" },
+        { "speaker": "toad", "text": "I don't know. Nobody does. That was the point of not breaking it." }
+      ]
     }
   ]
 }

@@ -65,9 +65,10 @@
     }
   },
   "event": {
-    "//": "The panel of an event on the map (events.json). {quest}: the mini quest's name. {n}: an amount. {cost}: what a choice costs. {name}: a condition's or head class's name.",
+    "//": "The panel of an event on the map (events.json). {quest}: the mini quest's name. {n}: an amount. {cost}: what a choice costs. {name}: a condition's or head class's name. raidKind: over the raid of a village, a mill or a watchtower (deeds.json raids).",
     "kind": "Something in the dark",
     "questKind": "{quest}",
+    "raidKind": "A raid",
     "continueButton": "Continue",
     "cost": "({cost})",
     "gamble": "(risky)",

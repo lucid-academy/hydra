@@ -4,7 +4,7 @@
 
 import { hexKey } from '../hex';
 import { Rng } from '../rng';
-import { SONG_DEATH } from '../turn';
+import { SONG_DEATH, bynameOf } from '../turn';
 import type { Heritage, RunState } from '../turn';
 import type { Challenge, ChronicleEntry, Lineage, LineageRules, Profile } from './types';
 
@@ -146,6 +146,8 @@ export function hydraDied(profile: Profile, lineage: Lineage, run: RunState, rul
     killedBy,
     epitaph: fill(rng.pick(fresh.length > 0 ? fresh : lines), values),
   };
+  const byname = rules.bynames ? bynameOf(run.story.deeds, rules.bynames, (l) => rng.pick(l)) : null;
+  if (byname) entry.byname = byname;
   lineage.chronicle.push(entry);
 
   const name = nextName(lineage.names, rules, rng);
@@ -291,4 +293,9 @@ function fill(template: string, values: Record<string, string | number>): string
 
 function addOnce(list: string[], item: string): void {
   if (!list.includes(item)) list.push(item);
+}
+
+/** Her name as the Book of Lineages writes it: with her byname, if she earned one (Morwenna II, the Unhoused). */
+export function bookName(entry: Pick<ChronicleEntry, 'name' | 'byname'>): string {
+  return entry.byname ? `${entry.name}, ${entry.byname}` : entry.name;
 }
