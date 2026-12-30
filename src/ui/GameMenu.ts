@@ -18,11 +18,10 @@ const VOLUMES = [1, 0.6, 0.3, 0] as const;
 const PANEL = { width: 220, height: 150 } as const;
 /** The map's view button adds a row. */
 const VIEW_ROW = 24;
-/** The test-only row of depth levels (balance.json testTools) adds this much. */
-const LEVELS_ROW = 12;
+/** The test panel's button (balance.json testTools.panel) adds this much. */
+const TEST_ROW = 26;
 /** The Full screen button adds a row (where the browser can do it). */
 const FULL_ROW = 24;
-const LEVEL_BUTTON = { width: 21, height: 18, gap: 3 } as const;
 /** The band of frets under the title. */
 const TITLE_BAND = 120;
 
@@ -32,8 +31,8 @@ export interface GameMenuOptions {
   inBattle: boolean;
   /** On the map: the view now and the switch between Near and Far. */
   view?: { now: () => MapView | null; toggle: () => void };
-  /** Testing only: a row of levels (0 = the surface, 1 = level -1) that moves the hydra there at once. */
-  levels?: { count: number; now: () => number; jump: (level: number) => void };
+  /** Testing only: a button that opens the test panel (TestPanel.ts). */
+  test?: { label: string; open: () => void };
   /** On the map: the Codex, beside Resume (who is who, the lands and things). */
   codex?: { label: string; open: () => void };
   onOpen?: () => void;
@@ -46,7 +45,6 @@ export class GameMenu {
   private readonly musicButton: Button;
   private readonly viewButton: Button | null;
   private readonly fullButton: Button | null;
-  private readonly levelButtons: Button[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -61,8 +59,8 @@ export class GameMenu {
     const viewRow = options.view ? VIEW_ROW : 0;
     // Rows below the view button move down by the rows above them.
     const extra = viewRow + fullRow;
-    const levelsRow = options.levels ? LEVELS_ROW : 0;
-    const panelHeight = PANEL.height + extra + levelsRow;
+    const testRow = options.test ? TEST_ROW : 0;
+    const panelHeight = PANEL.height + extra + testRow;
     const top = height / 2 - panelHeight / 2;
     // The dim layer takes every press, so the map and the board under it don't.
     const dim = scene.add.rectangle(0, 0, width, height, color(palette.underground.black), 0.7).setOrigin(0, 0).setInteractive();
@@ -108,25 +106,17 @@ export class GameMenu {
     const note = scene.add
       .text(cx, top + 118 + extra, options.inBattle ? words.quitBattle : '', { fontFamily: FONT.text, fontSize: '8px', color: '#9a9a8a', align: 'center', wordWrap: { width: PANEL.width - 16 } })
       .setOrigin(0.5, 0);
-    const levelParts: Phaser.GameObjects.GameObject[] = [];
-    if (options.levels) {
+    const testParts: Phaser.GameObjects.GameObject[] = [];
+    if (options.test) {
       const rowTop = top + 104 + extra + (options.inBattle ? 26 : 14);
-      levelParts.push(scene.add.text(cx, rowTop, words.testLevels, { fontFamily: FONT.text, fontSize: '9px', color: '#c8b0f0' }).setOrigin(0.5, 0));
-      const { count } = options.levels;
-      // 0 is the surface, then the depth levels -1, -2, ...
-      const buttons = count + 1;
-      const rowWidth = buttons * LEVEL_BUTTON.width + (buttons - 1) * LEVEL_BUTTON.gap;
-      for (let level = 0; level <= count; level++) {
-        const x = cx - rowWidth / 2 + LEVEL_BUTTON.width / 2 + level * (LEVEL_BUTTON.width + LEVEL_BUTTON.gap);
-        const button = new Button(scene, x, rowTop + 22, level === 0 ? '0' : `-${level}`, { ...style, width: LEVEL_BUTTON.width, height: LEVEL_BUTTON.height, fontSize: '10px', brass: 'small', textColor: '#d8c4f4' }, () => {
+      testParts.push(
+        new Button(scene, cx, rowTop + 10, options.test.label, { ...style, brass: 'small', textColor: '#d8c4f4' }, () => {
           this.close();
-          options.levels?.jump(level);
-        });
-        this.levelButtons.push(button);
-        levelParts.push(button);
-      }
+          options.test?.open();
+        }),
+      );
     }
-    const parts = [dim, panel, title, band, resume, ...(codexButton ? [codexButton] : []), this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...levelParts];
+    const parts = [dim, panel, title, band, resume, ...(codexButton ? [codexButton] : []), this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...testParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     if (this.fullButton) {
       const onChange = (): void => this.showFull();
@@ -145,8 +135,6 @@ export class GameMenu {
     this.showVolume();
     this.showView();
     this.showFull();
-    const level = this.options.levels?.now();
-    this.levelButtons.forEach((button, i) => button.setEnabled(i !== level));
     this.layer.setVisible(true);
     playCue(this.scene, 'ui', 'menuOpen');
     this.options.onOpen?.();

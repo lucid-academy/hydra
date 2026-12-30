@@ -20,3 +20,4 @@ export * from './madness';
 export * from './relics';
 export * from './prophecy';
 export * from './mistSources';
+export * from './testTools';

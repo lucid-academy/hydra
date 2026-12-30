@@ -162,8 +162,9 @@
     "headHpPerTurn": 4
   },
   "testTools": {
-    "//": "For testing only. levelJumpInMenu: the menu has a row that moves the hydra straight to a depth level (-1 to -6). autoResolveButton: the battle has an Auto button that plays the whole fight at once, with no orders, for at most autoResolveMaxSeconds of battle time. autoResolveNeverLoses: if she would lose, or the time runs out, she wins anyway with at least 1 HP (false: a lost auto battle is lost).",
-    "levelJumpInMenu": true,
+    "//": "For testing only. panel: the test panel (the Test button in the menu, or key F2) with moves without a limit, quiet heads and Serpent, jumps between levels, resources, heads, the Fraying and notes for Claude. unlimitedMoves: the movement points she has while moves have no limit. autoResolveButton: the battle has an Auto button that plays the whole fight at once, with no orders, for at most autoResolveMaxSeconds of battle time. autoResolveNeverLoses: if she would lose, or the time runs out, she wins anyway with at least 1 HP (false: a lost auto battle is lost).",
+    "panel": true,
+    "unlimitedMoves": 40,
     "autoResolveButton": true,
     "autoResolveMaxSeconds": 600,
     "autoResolveNeverLoses": true

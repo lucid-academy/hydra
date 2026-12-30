@@ -56,6 +56,17 @@ import { playCue, setAmbience, soundBoard } from '../audio/SoundBoard';
 import { saveSettings } from '../save/settings';
 import type { MapView, Settings } from '../save/settings';
 
+/** What lies under a marked part of the screen (describeForTest). */
+export interface TestSpot {
+  hex: { q: number; r: number };
+  known: string;
+  biome: string | null;
+  terrain: string | null;
+  object: Record<string, unknown> | null;
+  objectPicture: string | null;
+  pictures: string[];
+}
+
 const LAYOUT: HexLayout = { columnWidth: MAP_COLUMN_WIDTH, rowHeight: MAP_ROW_HEIGHT, originX: 0, originY: 0 };
 const WORLD_MARGIN = 60;
 /** Pointer must move this far (in screen units) before a press counts as a drag, not a tap. */
@@ -1101,6 +1112,8 @@ export class MapScene extends Phaser.Scene {
     if (this.animating || run.talking || this.leaving || run.state.pendingEvent || run.state.over) return;
     // The name of a new land first; the heads talk about it (and the battle starts) after.
     if (this.card) return;
+    // The test panel can keep the heads or the Serpent quiet: their dialogues pass as if read, with no answer picked.
+    for (let next = run.nextDialogue(); next && run.quietForTest(next); next = run.nextDialogue()) run.dialogueShown(null);
     if (run.nextDialogue()) {
       run.talking = true;
       this.path.clear();
@@ -2159,6 +2172,39 @@ export class MapScene extends Phaser.Scene {
       else this.planJourney(aimed);
     });
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.path.clear());
+  }
+
+  /**
+   * Testing only (the test panel's notes, TestPanel.ts): what lies under a part of the screen, given in canvas pixels:
+   * the hex at its middle with its biome, ground and object, and the pictures drawn there (manifest keys).
+   */
+  describeForTest(x: number, y: number, width: number, height: number): TestSpot {
+    const cam = this.cameras.main;
+    const a = cam.getWorldPoint(x, y);
+    const b = cam.getWorldPoint(x + width, y + height);
+    const area = new Phaser.Geom.Rectangle(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    const middle = pixelToHex(LAYOUT, area.centerX, area.centerY);
+    const key = hexKey(middle);
+    const tile = this.shown.tiles.get(key);
+    // Only pictures from the manifest (art that can be swapped), with the frame of a sheet; not the drawn-in-code light and ground.
+    const manifest = getContext(this).data.manifest.images;
+    const pictures = new Set<string>();
+    for (const child of this.children.list) {
+      if (!(child instanceof Phaser.GameObjects.Image) || !child.visible || child.alpha === 0) continue;
+      const textureKey = child.texture.key;
+      if (!(textureKey in manifest) || !Phaser.Geom.Intersects.RectangleToRectangle(area, child.getBounds())) continue;
+      const frame = child.frame.name;
+      pictures.add(frame === '__BASE' ? textureKey : `${textureKey}#${frame}`);
+    }
+    return {
+      hex: { q: middle.q, r: middle.r },
+      known: this.known.get(key) ?? 'unknown',
+      biome: tile?.biome ?? null,
+      terrain: tile?.terrain ?? null,
+      object: tile?.object ? (JSON.parse(JSON.stringify(tile.object)) as Record<string, unknown>) : null,
+      objectPicture: this.views.get(key)?.object?.texture.key ?? null,
+      pictures: [...pictures].sort(),
+    };
   }
 
   /**
