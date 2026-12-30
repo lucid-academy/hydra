@@ -22,6 +22,8 @@ import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeMapMist, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
+import { hexOutlines } from './hexOutline';
+import { biomeTestColor } from '../ui/testColors';
 import { MapReach } from './mapReach';
 import { landCard } from './landCard';
 import { onKeyDown } from '../ui/keys';
@@ -36,6 +38,8 @@ import { idleHydra, printOffsets } from './mapHydra';
 import { STANDING, footfallsBetween, gaitPose } from './hydraGait';
 import type { GaitPose } from './hydraGait';
 import { TrackMarks } from './mapTracks';
+import { stepOptions } from './hexKeys';
+import type { StepKey } from './hexKeys';
 import { biomeScenery, framesOf, hasPicture, mapObjectScale, sceneryKit, softPatchesKey } from './mapScenery';
 import type { BiomeScenery } from './mapScenery';
 import { planCityBuildings } from './cityBuildings';
@@ -72,6 +76,11 @@ const LAYOUT: HexLayout = { columnWidth: MAP_COLUMN_WIDTH, rowHeight: MAP_ROW_HE
 const WORLD_MARGIN = 60;
 /** Pointer must move this far (in screen units) before a press counts as a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
+/**
+ * As in Heroes, the map scrolls while the mouse rests at the edge of the screen: within `band` screen units of it,
+ * at `speed` screen units a second. Shift + arrows scroll by `keyStep` screen units a press.
+ */
+const EDGE_SCROLL = { band: 4, speed: 260, keyStep: 60 } as const;
 /** A finger held this long without moving looks closer at what is under it (the Codex), as a right click does. */
 const LOOK_CLOSER_MS = 450;
 /**
@@ -361,6 +370,10 @@ export class MapScene extends Phaser.Scene {
   private chosenView: MapView | null = null;
   private animating = false;
   private press: { x: number; y: number; dragging: boolean } | null = null;
+  /** The mouse is over the game (edge scrolling waits while it is outside the window). */
+  private pointerInside = false;
+  /** How far, in half hexes, the hydra has wandered sideways while walking straight up or down by keys (hexKeys.ts). */
+  private stepDrift = 0;
   /** Where a gliding zoom (wheel, keys) is heading, and the screen point that stays put; null when still. */
   private zoomGoal: { zoom: number; x: number; y: number } | null = null;
   /** Waits to save the zoom until the wheel or fingers stop. */
@@ -1037,6 +1050,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Brings every hex in line with the run state: what is known, what changed, where the hydra can go, and the hints. */
   private refresh(): void {
+    this.syncBiomeOverlay();
     const visibility = this.known;
     const lightProps = !this.onSurface || isNight(this.run.state.turn, this.run.rules);
     const whispered = !this.onSurface && encountersRevealed(this.run.state, this.run.rules);
@@ -1095,6 +1109,51 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** A dialogue, a battle or the ending waits for the name of a new land to go: the map takes no moves meanwhile. */
+  /**
+   * The arrows and the number pad (from the HUD's keys): the hydra steps one hex that way, as a click would send her.
+   * A hex she can't walk to this turn that holds a place or a threshold opens it, as a tap does.
+   */
+  stepHydra(key: StepKey): void {
+    if (this.animating || this.run.animating || this.run.talking || this.leaving || this.storyWaits()) return;
+    const here = this.run.state.hydra.position;
+    const reachable = this.run.reachable();
+    const options = stepOptions(key, this.stepDrift);
+    for (const option of options) {
+      const target = hexAdd(here, option.step);
+      if (!reachable.has(hexKey(target))) continue;
+      this.stepDrift = option.drift;
+      this.setJourney(null);
+      this.run.moveTo(target);
+      return;
+    }
+    const ahead = hexAdd(here, options[0]!.step);
+    const tile = this.shown.tiles.get(hexKey(ahead));
+    if (tile?.object) this.run.inspect(ahead);
+    else if (tile && tile.terrain !== 'rock' && this.known.has(hexKey(ahead))) this.run.notice('outOfReach');
+  }
+
+  /** Shift + arrows: the view moves a step that way (screen units, -1..1 in each direction). */
+  scrollStep(dx: number, dy: number): void {
+    if (this.showingVista) return;
+    const cam = this.cameras.main;
+    cam.scrollX += (dx * EDGE_SCROLL.keyStep * viewScale(this)) / cam.zoom;
+    cam.scrollY += (dy * EDGE_SCROLL.keyStep * viewScale(this)) / cam.zoom;
+  }
+
+  /** The mouse resting at the edge of the screen scrolls the map that way (EDGE_SCROLL), as in Heroes. */
+  private scrollAtEdge(delta: number): void {
+    const pointer = this.input.activePointer;
+    if (!this.pointerInside || pointer.wasTouch || pointer.isDown || this.animating || this.showingVista || this.run.talking) return;
+    const cam = this.cameras.main;
+    const band = EDGE_SCROLL.band * viewScale(this);
+    const dx = pointer.x < band ? -1 : pointer.x > cam.width - band ? 1 : 0;
+    const dy = pointer.y < band ? -1 : pointer.y > cam.height - band ? 1 : 0;
+    if (dx === 0 && dy === 0) return;
+    const step = (EDGE_SCROLL.speed * viewScale(this) * delta) / 1000 / cam.zoom;
+    cam.scrollX += dx * step;
+    cam.scrollY += dy * step;
+  }
+
   private storyWaits(): boolean {
     const { state } = this.run;
     return this.showingVista || (this.card !== null && (this.run.nextDialogue() !== null || !!state.pendingBattle || !!state.won));
@@ -1770,6 +1829,7 @@ export class MapScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     if (this.zoomGoal) this.glideZoom(delta);
+    this.scrollAtEdge(delta);
     const look = this.walls?.update(delta, this.token, () => this.drawLights());
     this.idle(delta, this.gait, look);
     this.tracks.update(delta);
@@ -2142,7 +2202,33 @@ export class MapScene extends Phaser.Scene {
       if (this.journey && hexEquals(aimed, this.journey)) this.travel(this.journey);
       else this.planJourney(aimed);
     });
-    this.input.on(Phaser.Input.Events.GAME_OUT, () => this.path.clear());
+    this.input.on(Phaser.Input.Events.GAME_OUT, () => {
+      this.pointerInside = false;
+      this.path.clear();
+    });
+    this.input.on(Phaser.Input.Events.GAME_OVER, () => (this.pointerInside = true));
+  }
+
+  /** Testing only (the test panel's Map page): every hex of the map drawn in its biome's colour, known or not. */
+  private biomeOverlay: { graphics: Phaser.GameObjects.Graphics; map: object } | null = null;
+
+  private syncBiomeOverlay(): void {
+    const on = this.run.testSettings.showBiomes;
+    const map = this.shown;
+    if (this.biomeOverlay && (!on || this.biomeOverlay.map !== map)) {
+      this.biomeOverlay.graphics.destroy();
+      this.biomeOverlay = null;
+    }
+    if (!on || this.biomeOverlay) return;
+    const data = getContext(this).data;
+    const graphics = this.add.graphics().setDepth(DEPTH.hint + 1);
+    for (const tile of map.tiles.values()) {
+      if (tile.region === 'outside') continue;
+      const outline = hexOutlines([tile.hex], LAYOUT)[0];
+      if (!outline) continue;
+      graphics.fillStyle(color(biomeTestColor(data, tile.biome)), tile.terrain === 'rock' ? 0.25 : 0.5).fillPoints(outline.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
+    }
+    this.biomeOverlay = { graphics, map };
   }
 
   /**
@@ -2283,6 +2369,11 @@ export class MapScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------ test hooks
+
+  /** Where the hydra is on the 640×360 screen (the tutorial's guide points at her). */
+  hydraOnScreen(): { x: number; y: number } {
+    return this.onScreen(this.run.state.hydra.position);
+  }
 
   /** Where a hex is on the 640×360 screen (for tests, which tap in screen units). */
   private onScreen(h: Hex): { x: number; y: number } {

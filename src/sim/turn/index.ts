@@ -21,3 +21,4 @@ export * from './relics';
 export * from './prophecy';
 export * from './mistSources';
 export * from './testTools';
+export * from './tutorial';

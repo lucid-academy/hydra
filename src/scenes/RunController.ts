@@ -70,6 +70,7 @@ import {
   frayForTest,
   healForTest,
   quietForTest,
+  noFogForTest,
   removeHeadForTest,
   setUnlimitedMovesForTest,
 } from '../sim/turn';
@@ -550,11 +551,14 @@ export class RunController extends Phaser.Events.EventEmitter {
     this.testSettings[key] = on;
     saveTestSettings(this.testSettings);
     if (key === 'unlimitedMoves') this.refillTestMoves(true);
+    if (key === 'noFog') noFogForTest(this.state, this.rules, on);
     this.emit('changed');
   }
 
   /** While moves have no limit, she always has them; `switched`: the switch was just turned, so off brings her back. */
   private refillTestMoves(switched = false): void {
+    // No fog of war stays so after every command (a move, a level's stairs) until it is turned off.
+    if (this.testSettings.noFog) noFogForTest(this.state, this.rules, true);
     if (this.testSettings.unlimitedMoves) setUnlimitedMovesForTest(this.state, this.testMoves);
     else if (switched) setUnlimitedMovesForTest(this.state, null);
   }
@@ -589,11 +593,6 @@ export class RunController extends Phaser.Events.EventEmitter {
     this.publish(calmAlertForTest(this.state, this.rules));
   }
 
-  /** Every hex of her map becomes known, and the map redraws. */
-  revealForTest(): void {
-    this.revealAll();
-    this.publish([{ type: 'testChanged' }]);
-  }
 
   private publish(events: RunEvent[]): void {
     this.refillTestMoves();

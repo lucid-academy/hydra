@@ -42,6 +42,10 @@ declare global {
       mapLoad?: () => { objects: number; shown: number; offScreen: number };
       /** The full-screen illustration currently playing, after any intervening biome vista. */
       illustratedEvent?: () => string | null;
+      /** The tutorial's guide: the page open (from 0), or null when it is closed. */
+      guidePage?: () => number | null;
+      /** The tutorial's tip on screen (its id), or null. */
+      tip?: () => string | null;
       /** The open place or threshold panel: where its buttons are (game pixels), or null when none is open. */
       placePanel?: () => { leave: { x: number; y: number } | null; actions: Array<{ id: string; x: number; y: number; enabled: boolean }> } | null;
       /** The dialogue on screen: its id, the line shown, and where its answers are (game pixels); null when none. */
@@ -158,6 +162,11 @@ export function exposePlacePanel(probe: NonNullable<Window['__hydra']>['placePan
 
 export function exposeIllustratedEvent(probe: NonNullable<Window['__hydra']>['illustratedEvent']): void {
   hooks().illustratedEvent = probe;
+}
+
+export function exposeTutorial(guidePage: () => number | null, tip: () => string | null): void {
+  hooks().guidePage = guidePage;
+  hooks().tip = tip;
 }
 
 export function exposeDialogue(probe: NonNullable<Window['__hydra']>['dialogue']): void {

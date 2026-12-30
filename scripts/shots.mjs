@@ -668,11 +668,54 @@ const SHOTS = [
     await page.waitForFunction(() => window.__hydra.readyScenes.includes('book'), null, { timeout: 10_000 });
     await page.waitForTimeout(400);
   } },
+  // The tutorial (tutorial.json): the guide's two pages at the start of the first run, and a tip during play.
+  { name: 'tutorial-guide-1', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: openGuide },
+  { name: 'tutorial-guide-2', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+  } },
+  { name: 'tutorial-guide-phone', query: '?seed=123&scene=map&tutorial=1', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'map', act: openGuide },
+  { name: 'tutorial-tip', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.keyboard.press('Escape');
+    await moveFarthest(page);
+    await readThrough(page);
+    await moveFarthest(page).catch(() => {});
+    await readThrough(page);
+    await page.waitForFunction(() => window.__hydra.tip?.() != null, null, { timeout: 20_000 });
+    await page.waitForTimeout(400);
+  } },
+  { name: 'tutorial-tip-place', query: '?seed=99&scene=map&near=brineLake&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.keyboard.press('Escape');
+    await stepOntoPlace(page, 'brineLake');
+    await page.waitForFunction(() => window.__hydra.tip?.() != null, null, { timeout: 20_000 });
+    await page.waitForTimeout(400);
+  } },
+  { name: 'tutorial-menu', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+  } },
   // Exposed: no mist, and the board says the heads hit softer.
   { name: 'battle-surface-exposed', query: '?seed=123&scene=battle&surface=1&exposed=1&group=censerWalk', viewport: DESKTOP, scene: 'battle', act: async (page) => {
     await page.waitForTimeout(300);
   } },
 ];
+
+/** Waits for the tutorial's guide to open by itself (after the first dialogue, read through). */
+async function openGuide(page) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(() => window.__hydra.guidePage?.() != null)) break;
+    await readThrough(page);
+    await page.waitForTimeout(250);
+  }
+  await page.waitForFunction(() => window.__hydra.guidePage?.() != null, null, { timeout: 10_000 });
+  await page.waitForTimeout(400);
+}
 
 /** Steps onto the Passage next to the hydra (?near=passage), and waits for its panel. */
 async function stepOntoPassage(page) {

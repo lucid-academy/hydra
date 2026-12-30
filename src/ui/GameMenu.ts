@@ -22,6 +22,8 @@ const VIEW_ROW = 24;
 const TEST_ROW = 26;
 /** The Full screen button adds a row (where the browser can do it). */
 const FULL_ROW = 24;
+/** The tutorial's row (the guide, and tips on or off) adds a row. */
+const GUIDE_ROW = 24;
 /** The band of frets under the title. */
 const TITLE_BAND = 120;
 
@@ -33,6 +35,8 @@ export interface GameMenuOptions {
   view?: { now: () => MapView | null; toggle: () => void };
   /** Testing only: a button that opens the test panel (TestPanel.ts). */
   test?: { label: string; open: () => void };
+  /** On the map: the tutorial's guide, and its tips on or off (tutorial.json). */
+  guide?: { label: string; open: () => void; tipsLabel: () => string; toggleTips: () => void };
   /** On the map: the Codex, beside Resume (who is who, the lands and things). */
   codex?: { label: string; open: () => void };
   onOpen?: () => void;
@@ -45,6 +49,7 @@ export class GameMenu {
   private readonly musicButton: Button;
   private readonly viewButton: Button | null;
   private readonly fullButton: Button | null;
+  private readonly tipsButton: Button | null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -58,7 +63,8 @@ export class GameMenu {
     const fullRow = fullscreenAvailable() ? FULL_ROW : 0;
     const viewRow = options.view ? VIEW_ROW : 0;
     // Rows below the view button move down by the rows above them.
-    const extra = viewRow + fullRow;
+    const guideRow = options.guide ? GUIDE_ROW : 0;
+    const extra = viewRow + fullRow + guideRow;
     const testRow = options.test ? TEST_ROW : 0;
     const panelHeight = PANEL.height + extra + testRow;
     const top = height / 2 - panelHeight / 2;
@@ -101,6 +107,19 @@ export class GameMenu {
         })
       : null;
     this.fullButton = fullRow ? new Button(scene, cx, top + 86 + viewRow, '', style, () => toggleFullscreen()) : null;
+    const guideTop = top + 86 + viewRow + fullRow;
+    const guideButton = options.guide
+      ? new Button(scene, cx - style.width / 4 - 1, guideTop, options.guide.label, half, () => {
+          this.close();
+          options.guide?.open();
+        })
+      : null;
+    this.tipsButton = options.guide
+      ? new Button(scene, cx + style.width / 4 + 1, guideTop, options.guide.tipsLabel(), half, () => {
+          options.guide?.toggleTips();
+          this.tipsButton?.setLabel(options.guide?.tipsLabel() ?? '');
+        })
+      : null;
     const quit = new Button(scene, cx, top + 86 + extra, words.quit, { ...style, brass: 'small', textColor: '#f0b080' }, () => this.options.onQuit());
     const seed = scene.add.text(cx, top + 104 + extra, words.seed.replace('{seed}', String(options.seed)), { fontFamily: FONT.text, fontSize: '9px', color: palette.mist }).setOrigin(0.5, 0);
     const note = scene.add
@@ -116,7 +135,7 @@ export class GameMenu {
         }),
       );
     }
-    const parts = [dim, panel, title, band, resume, ...(codexButton ? [codexButton] : []), this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), quit, seed, note, ...testParts];
+    const parts = [dim, panel, title, band, resume, ...(codexButton ? [codexButton] : []), this.soundButton, this.musicButton, ...(this.viewButton ? [this.viewButton] : []), ...(this.fullButton ? [this.fullButton] : []), ...(guideButton ? [guideButton] : []), ...(this.tipsButton ? [this.tipsButton] : []), quit, seed, note, ...testParts];
     this.layer = scene.add.container(0, 0, parts).setDepth(depth).setVisible(false);
     if (this.fullButton) {
       const onChange = (): void => this.showFull();
@@ -135,6 +154,7 @@ export class GameMenu {
     this.showVolume();
     this.showView();
     this.showFull();
+    if (this.options.guide) this.tipsButton?.setLabel(this.options.guide.tipsLabel());
     this.layer.setVisible(true);
     playCue(this.scene, 'ui', 'menuOpen');
     this.options.onOpen?.();

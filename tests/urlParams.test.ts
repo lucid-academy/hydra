@@ -43,6 +43,7 @@ describe('parseUrlParams', () => {
       exposed: false,
       castle: null,
       terraces: false,
+      tutorial: false,
     });
   });
 
@@ -51,7 +52,7 @@ describe('parseUrlParams', () => {
   });
 
   it('returns defaults when nothing is given', () => {
-    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, vista: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], talents: null, verses: [], resonance: null, fraying: null, relics: [], obsessions: [], ults: false, surface: false, depth: null, city: null, night: false, wind: null, exposed: false, castle: null, terraces: false });
+    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, vista: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], talents: null, verses: [], resonance: null, fraying: null, relics: [], obsessions: [], ults: false, surface: false, depth: null, city: null, night: false, wind: null, exposed: false, castle: null, terraces: false, tutorial: false });
     expect(parseUrlParams('?reveal=1').reveal).toBe(true);
     // ?castle= counts from 0 (the gate), so 0 is a value too.
     expect(parseUrlParams('?castle=0').castle).toBe(0);

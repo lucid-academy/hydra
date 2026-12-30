@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   addHeadForTest,
   addResourceForTest,
+  biomeShares,
+  noFogForTest,
   calmAlertForTest,
   createRun,
   frayForTest,
@@ -71,6 +73,16 @@ describe('test panel commands', () => {
     expect(state.hydra.movementLeft).toBe(state.hydra.movementPerTurn);
   });
 
+  it('takes the fog of war away and gives it back', () => {
+    const state = createRun(7, rules);
+    noFogForTest(state, rules, true);
+    expect(state.visibility.size).toBe(state.map.tiles.size);
+    expect([...state.visibility.values()].every((v) => v === 'visible')).toBe(true);
+    noFogForTest(state, rules, false);
+    expect(state.visibility.size).toBe(state.map.tiles.size);
+    expect([...state.visibility.values()].filter((v) => v === 'visible').length).toBeLessThan(state.map.tiles.size / 2);
+  });
+
   it('keeps quiet the heads or the Serpent, never the Toad or a mother', () => {
     const both = { heads: true, serpent: true };
     expect(quietForTest(dialogue('head', 'head'), { heads: true, serpent: false })).toBe(true);
@@ -82,10 +94,24 @@ describe('test panel commands', () => {
   });
 });
 
+describe('biome shares', () => {
+  it('counts every hex of the map but the rock outside, biggest biome first, shares adding up to 1', () => {
+    const state = createRun(7, rules);
+    const shares = biomeShares(state.map);
+    expect(shares.length).toBeGreaterThan(1);
+    expect(shares.reduce((sum, s) => sum + s.share, 0)).toBeCloseTo(1);
+    expect(shares.reduce((sum, s) => sum + s.openShare, 0)).toBeCloseTo(1);
+    for (let i = 1; i < shares.length; i++) expect(shares[i - 1]!.hexes).toBeGreaterThanOrEqual(shares[i]!.hexes);
+    const counted = [...state.map.tiles.values()].filter((t) => t.region !== 'outside').length;
+    expect(shares.reduce((sum, s) => sum + s.hexes, 0)).toBe(counted);
+  });
+});
+
 describe('test panel storage', () => {
   it('reads switches and notes safely', () => {
-    expect(readTestSettings(null)).toEqual({ unlimitedMoves: false, quietHeads: false, quietSerpent: false });
-    expect(readTestSettings('{broken')).toEqual({ unlimitedMoves: false, quietHeads: false, quietSerpent: false });
+    const off = { unlimitedMoves: false, quietHeads: false, quietSerpent: false, showBiomes: false, noFog: false };
+    expect(readTestSettings(null)).toEqual(off);
+    expect(readTestSettings('{broken')).toEqual(off);
     expect(readTestSettings('{"quietHeads":true}').quietHeads).toBe(true);
     expect(readTestNotes('{"format":99,"notes":[1]}')).toEqual([]);
   });
