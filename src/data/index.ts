@@ -30,6 +30,8 @@ import madnessJson from './madness.json';
 import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
+import tutorialJson from './tutorial.json';
+import { tutorialSchema, type TutorialData } from './tutorialSchemas';
 import { codexSchema, type CodexData } from './codexSchemas';
 import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
@@ -99,6 +101,7 @@ export interface GameData {
   relics: RelicsData;
   prophecies: PropheciesData;
   codex: CodexData;
+  tutorial: TutorialData;
 }
 
 export function loadGameData(): GameData {
@@ -134,6 +137,7 @@ export function loadGameData(): GameData {
     relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
     prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
     codex: validateData('src/data/codex.json', codexSchema, codexJson),
+    tutorial: validateData('src/data/tutorial.json', tutorialSchema, tutorialJson),
   };
   checkCrossReferences(data);
   return data;

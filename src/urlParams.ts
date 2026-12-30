@@ -39,13 +39,14 @@
 //                 the test battle is fought up there, in mist
 //   ?exposed=1    with ?surface=1: no mist under the hydra (with ?scene=battle: an Exposed battle)
 //   ?night=1      with ?scene=map: the game starts on the first turn of the night
+//   ?tutorial=1   on a test URL: the tutorial's guide and tips as to a new player (they are off on test URLs)
 //   ?castle=2     with ?scene=battle: the test battle is that part of the castle's assault (castle.json parts, from 0;
 //                 the last has the Eternal Flame); with ?scene=map: the castle's gate stands open and that many parts
 //                 are taken (with ?surface=1&near=castle she starts at its walls)
 //   ?depth=2      with ?scene=map: the hydra starts on that depth level (2 = level -2, GAME_DESIGN.md §5.1), where she
 //                 comes down its stairs (with ?near=, next to the nearest of that kind down there, e.g. stairs)
 //   ?terraces=1   a look to try: the ground of the underground map rises in terraces (only drawn, see mapGround.ts)
-// A URL with any of these but seed, debug, speed, zoom and terraces is a test: the saved game is neither loaded nor saved
+// A URL with any of these but seed, debug, speed, zoom, terraces and tutorial is a test: the saved game is neither loaded nor saved
 // (testUrl). ?seed= alone picks the world of a lineage started from the title.
 
 import { seedFromString } from './sim/rng';
@@ -122,6 +123,8 @@ export interface UrlParams {
   castle: number | null;
   /** The terrace look on the underground map (only drawn; not a test, so the saved game plays with it). */
   terraces: boolean;
+  /** The tutorial on a test URL (?tutorial=1): the guide and the tips as to a new player (otherwise off on test URLs). */
+  tutorial: boolean;
 }
 
 export function parseUrlParams(search: string): UrlParams {
@@ -175,6 +178,7 @@ export function parseUrlParams(search: string): UrlParams {
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
     terraces: params.get('terraces') === '1' || params.get('terraces') === 'true',
+    tutorial: params.get('tutorial') === '1' || params.get('tutorial') === 'true',
   };
 }
 

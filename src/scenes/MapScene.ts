@@ -2313,6 +2313,11 @@ export class MapScene extends Phaser.Scene {
 
   // ------------------------------------------------------------ test hooks
 
+  /** Where the hydra is on the 640×360 screen (the tutorial's guide points at her). */
+  hydraOnScreen(): { x: number; y: number } {
+    return this.onScreen(this.run.state.hydra.position);
+  }
+
   /** Where a hex is on the 640×360 screen (for tests, which tap in screen units). */
   private onScreen(h: Hex): { x: number; y: number } {
     const cam = this.cameras.main;
