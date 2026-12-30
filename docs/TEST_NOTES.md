@@ -7,9 +7,11 @@ Pages:
 - **Run**: moves without a limit (`testTools.unlimitedMoves` points, refilled after every move), quiet heads and quiet
   Serpent (their dialogues pass as if read, with no answer picked; Old Mother Toad, mothers and the Grand Master always
   speak), go to level 0 … lowest, add 10 Muck / Moisture / Bones / Resonance, the Fraying down / empty / up, heal,
-  reveal the level's map, calm the Order (Alert to its lowest). The switches stay on in the browser between visits
+  reveal map (no fog of war: the whole map in sight, with whoever is there, until turned off), calm the Order (Alert to its lowest). The switches stay on in the browser between visits
   (`save/testSettings.ts`).
 - **Heads**: tap a head to cut it off (the last one stays), grow a head of any class (up to the head limit).
+- **Map**: show biomes (every hex of the level coloured by its biome, known or not; rock fainter) with each biome's
+  share of the level (the rock outside the world not counted) and its share of the walkable hexes; reveal map too.
 - **Notes**: *Mark a spot*, then drag over (or tap) a part of the screen and write a note. *Send to Claude* shares
   (on a phone) or downloads one file `hydra-notes-YYYY-MM-DD-HHMM.json`. Notes wait in the browser until sent or cleared.
 

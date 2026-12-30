@@ -22,6 +22,8 @@ import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
 import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
+import { hexOutlines } from './hexOutline';
+import { biomeTestColor } from '../ui/testColors';
 import { MapReach } from './mapReach';
 import { landCard } from './landCard';
 import { onKeyDown } from '../ui/keys';
@@ -1051,6 +1053,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Brings every hex in line with the run state: what is known, what changed, where the hydra can go, and the hints. */
   private refresh(): void {
+    this.syncBiomeOverlay();
     const visibility = this.known;
     const lightProps = !this.onSurface || isNight(this.run.state.turn, this.run.rules);
     const whispered = !this.onSurface && encountersRevealed(this.run.state, this.run.rules);
@@ -2233,6 +2236,28 @@ export class MapScene extends Phaser.Scene {
       this.path.clear();
     });
     this.input.on(Phaser.Input.Events.GAME_OVER, () => (this.pointerInside = true));
+  }
+
+  /** Testing only (the test panel's Map page): every hex of the map drawn in its biome's colour, known or not. */
+  private biomeOverlay: { graphics: Phaser.GameObjects.Graphics; map: object } | null = null;
+
+  private syncBiomeOverlay(): void {
+    const on = this.run.testSettings.showBiomes;
+    const map = this.shown;
+    if (this.biomeOverlay && (!on || this.biomeOverlay.map !== map)) {
+      this.biomeOverlay.graphics.destroy();
+      this.biomeOverlay = null;
+    }
+    if (!on || this.biomeOverlay) return;
+    const data = getContext(this).data;
+    const graphics = this.add.graphics().setDepth(DEPTH.hint + 1);
+    for (const tile of map.tiles.values()) {
+      if (tile.region === 'outside') continue;
+      const outline = hexOutlines([tile.hex], LAYOUT)[0];
+      if (!outline) continue;
+      graphics.fillStyle(color(biomeTestColor(data, tile.biome)), tile.terrain === 'rock' ? 0.25 : 0.5).fillPoints(outline.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
+    }
+    this.biomeOverlay = { graphics, map };
   }
 
   /**
