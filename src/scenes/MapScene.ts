@@ -51,7 +51,7 @@ import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
 import { MapMist } from './mapMist';
-import { playRaid } from './mapRaid';
+import { playRaid, waterlineOrigin } from './mapRaid';
 import { lineages } from './LineageKeeper';
 import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
@@ -1109,11 +1109,16 @@ export class MapScene extends Phaser.Scene {
    */
   private drawRaided(view: HexView, object: Extract<MapObject, { kind: 'settlement' }>, key: string, x: number, feet: number): void {
     const image = view.object;
-    if (!image || !isRuin(object) || key.endsWith('_ruin') || key.endsWith('_drowned')) return;
+    if (!image || !isRuin(object)) return;
     if (object.raided === 'drowned') {
       // Under the ruin, the bog it sank into.
       view.objectExtras.push(this.add.image(x, feet + 2, 'map_bog').setOrigin(0.5, 1).setScale(RAID_LOOK.bogScale).setDepth(DEPTH.decal));
     }
+    if (key.endsWith('_drowned')) {
+      image.setOrigin(0.5, waterlineOrigin(getContext(this).data.raidShow, image));
+      return;
+    }
+    if (key.endsWith('_ruin')) return;
     // The roofs are gone: only the lower part of the walls still stands (a frame of the same picture, cut lower).
     const texture = this.textures.get(image.texture.key);
     if (!texture.has(RUIN_FRAME)) {

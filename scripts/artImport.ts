@@ -126,6 +126,15 @@ export function importArt(
   // at transparent columns would recenter each pose and detach falling drops.
   const strip = sources[0]!;
   const box = entries[key]!;
+  // Raid paintings are registered over the standing PNG. Cropping to the
+  // remaining wall (or fitting each puff separately) would move the anchor.
+  if (/^map_(settlement_(village|mill|watchtower)_(damaged|ruin|drowned|emptied)|raid_(debris|dust)|villager_flee)$/.test(key)) {
+    const width = box.width * (box.frames ?? 1);
+    if (sources.length !== 1 || strip.width !== width || strip.height !== box.height) {
+      throw new ImportError(`${key}: expected one aligned ${width}×${box.height} canvas`);
+    }
+    return { images: [{ key, picture: finish(removeMagenta(strip)), frames: box.frames }], notes };
+  }
   if (isLifeStrip(key) && sources.length === 1 && !rule.set && box.frames && box.frames > 1 &&
       strip.width === box.width * box.frames && strip.height === box.height &&
       strip.data.some((value, i) => i % 4 === 3 && value === 0)) {

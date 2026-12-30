@@ -2,7 +2,10 @@
 
 ## Graphics
 
+- The [surface raid stages and animation strips](art/raw/v2/raids/) use OpenAI ImageGen in Codex and pixel registration over the existing village, mill and watchtower sprites for [Scenes, pack 9](docs/ART_PROMPTS_SCENES.md).
+
 - The [Hushed City architecture and buried quarters](art/raw/v2/city/) and five [city materials](art/raw/v2/materials/) were made with OpenAI ImageGen in Codex for [Scenes, pack 7](docs/ART_PROMPTS_SCENES.md). Piotr’s [architectural studies](art/concept/codex/) informed the listening chambers, bridges and skyline.
+- The eight [Hushed instruments and their ruins](art/raw/v2/city/) were made with OpenAI ImageGen in Codex for [Scenes, pack 8](docs/ART_PROMPTS_SCENES.md).
 
 - [Scenes, pack 6](docs/ART_PROMPTS_SCENES.md) was drawn with OpenAI ImageGen in Codex. It includes the two nests, Hushed valve, mine and salt works, [repeating materials](art/raw/v2/materials/), seven faction seals, surface mist and its nine map sprites. The [archive](art/archive/2026-12-29-play/) preserves earlier versions, including the interim mine floors.
 

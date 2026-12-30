@@ -65,6 +65,24 @@ export function playRaid(stage: RaidStage, mark: RaidMark, done: () => void): vo
   scene.tweens.add({ targets: hydra, x: home.x + aside, y: home.y + (onIt ? 3 : 0), duration: onIt ? show.stepMs : 0, ease: 'Sine.easeInOut', onComplete: () => play(stage, rng, back) });
 }
 
+/** A drowned roof keeps the standing canvas. Anchor its painted waterline at the hex's feet. */
+export function waterlineOrigin(show: RaidShowData, image: Phaser.GameObjects.Image): number {
+  const y = show.drowned.waterlines[image.texture.key];
+  return y === undefined ? 1 : y / image.frame.cutHeight;
+}
+
+/** Leave the map's own image in place so refresh can take it back after the show. */
+function changePainting(stage: RaidStage, key: string, duration: number): void {
+  const { building, scene } = stage;
+  if (!building || !stage.hasPicture(key)) return;
+  const old = scene.add.image(building.x, building.y, building.texture.key)
+    .setOrigin(building.originX, building.originY).setScale(building.scaleX, building.scaleY)
+    .setAngle(building.angle).setDepth(building.depth).setTint(building.tintTopLeft);
+  building.setTexture(key).setAngle(0).setAlpha(0).setOrigin(0.5, 1);
+  scene.tweens.add({ targets: old, alpha: 0, duration, onComplete: () => old.destroy() });
+  scene.tweens.add({ targets: building, alpha: 1, duration });
+}
+
 function trample(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: () => void): void {
   const { scene, hydra, building, show } = stage;
   const t = show.trampled;
@@ -73,6 +91,7 @@ function trample(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: (
   // Towards it on each blow (a third of the way), if she stands beside it.
   const lunge = (stage.x - restX) * 0.35;
   const tall = building ? building.height > building.width * 1.3 : false;
+  const base = building?.texture.key;
   let hit = 0;
   const blow = (): void => {
     // She rears up, then comes down on it.
@@ -97,7 +116,15 @@ function trample(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: (
             dust(stage, rng, t.dust * (last ? 1.6 : 1), COLOURS.dust);
             debris(stage, rng, t.debris);
             if (hit === 1) flee(stage, rng, t.villagers);
-            if (building) knock(stage, building, hit / t.hits, tall && last);
+            if (building && base) {
+              const ruin = base + '_ruin';
+              if (last && stage.hasPicture(ruin)) {
+                changePainting(stage, ruin, t.hitMs * 0.6);
+              } else {
+                if (hit === 1) changePainting(stage, base + '_damaged', t.hitMs * 0.25);
+                knock(stage, building, hit / t.hits, tall && last, stage.hasPicture(base + '_damaged'));
+              }
+            }
             if (last) {
               embers(stage, rng, t.embers);
               smoke(stage, rng, t.smokeMs);
@@ -120,13 +147,13 @@ function trample(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: (
 }
 
 /** Each blow leaves it lower, darker and askew; a tall one goes over on the last. */
-function knock(stage: RaidStage, building: Phaser.GameObjects.Image, share: number, topple: boolean): void {
+function knock(stage: RaidStage, building: Phaser.GameObjects.Image, share: number, topple: boolean, painted: boolean): void {
   const { scene, show } = stage;
   const scaleY = building.scaleY;
   building.setScale(building.scaleX * 1.06, scaleY * (1 - show.trampled.squash * 1.6));
-  scene.tweens.add({ targets: building, scaleX: building.scaleX / 1.06, scaleY: scaleY * (1 - show.trampled.squash), duration: 160, ease: 'Back.easeOut' });
+  scene.tweens.add({ targets: building, scaleX: building.scaleX / 1.06, scaleY: painted ? scaleY : scaleY * (1 - show.trampled.squash), duration: 160, ease: 'Back.easeOut' });
   const grey = Math.round(255 - 110 * share);
-  building.setTint(Phaser.Display.Color.GetColor(grey, Math.round(grey * 0.92), Math.round(grey * 0.86)));
+  if (!painted) building.setTint(Phaser.Display.Color.GetColor(grey, Math.round(grey * 0.92), Math.round(grey * 0.86)));
   const x = building.x;
   scene.tweens.add({ targets: building, x: { from: x - 1.5, to: x }, duration: 140, ease: 'Bounce.easeOut' });
   if (topple) scene.tweens.add({ targets: building, angle: 78, y: building.y + 2, duration: 520, ease: 'Quad.easeIn' });
@@ -182,7 +209,17 @@ function drown(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: () 
   }
   if (building) {
     scene.time.delayedCall(d.sinkMs * 0.45, () => stage.sound('raidSplash'));
-    scene.tweens.add({ targets: building, y: building.y + d.sink, angle: rng.pick([-1, 1]) * d.lean, duration: d.sinkMs, ease: 'Sine.easeIn' });
+    const drowned = building.texture.key + '_drowned';
+    if (stage.hasPicture(drowned)) {
+      // The visible roof descends as the lower storey disappears under the mist.
+      changePainting(stage, drowned, d.sinkMs * 0.45);
+      scene.tweens.addCounter({
+        from: 1, to: waterlineOrigin(show, building), duration: d.sinkMs, ease: 'Sine.easeInOut',
+        onUpdate: tween => building.setOrigin(0.5, tween.getValue() ?? 1),
+      });
+    } else {
+      scene.tweens.add({ targets: building, y: building.y + d.sink, angle: rng.pick([-1, 1]) * d.lean, duration: d.sinkMs, ease: 'Sine.easeIn' });
+    }
     scene.tweens.addCounter({
       from: 255,
       to: 150,
@@ -209,6 +246,8 @@ function scare(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: () 
   }
   scene.cameras.main.shake(e.shakeMs, e.shake);
   if (building) {
+    const empty = building.texture.key + '_emptied';
+    scene.time.delayedCall(e.ringMs * e.rings, () => changePainting(stage, empty, e.ringMs));
     const x = building.x;
     scene.tweens.add({ targets: building, x: { from: x - 1, to: x + 1 }, duration: 50, yoyo: true, repeat: 5, onComplete: () => building.setX(x) });
     scene.tweens.addCounter({
@@ -345,6 +384,7 @@ function flee(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, count: num
       startAt: 0,
       repeat: Math.floor((v.runMs + delay) / 90),
       callback: () => {
+        if (!person.active) return; // The fade can finish between two steps.
         step += 1;
         person.y -= step % 2 === 0 ? v.hop : -v.hop;
         if (sheet && person instanceof Phaser.GameObjects.Sprite) person.setFrame(step % 4);

@@ -458,6 +458,8 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 
 ### Surface map objects
 
+[Raid stages](../art/raw/v2/raids/) use fixed canvases at eight pixels per layout unit. Import removes magenta without trimming, scaling or moving the surviving parts. All stages line up with the standing PNG at bottom centre. The fallen tower uses the wider 192×176 box with the same feet. Drowned pictures retain the original roof position. In the game the waterline in `raidShow.json` descends to the hex's front edge. The [gallery](../public/gallery/#raids) shows the original canvases.
+
 | Key | Size | What |
 |---|---|---|
 | map_castle | 56×52 | A pale stone castle of the Order with pennants on red tiled towers and a lowered portcullis. |
@@ -841,6 +843,23 @@ For a redraw of one cell, keep the shared sheet intact for its other icons. An i
 | `map_props_hushedCity` | 24×28 | 144×168 | 8 |
 | `map_patches_hushedCity` | 40×20 | 240×120 | 6 |
 | `discovery_hushedCity` | 640×360 | 1280×720 | 1 |
+
+## Instruments of the Hushed (Scenes 8)
+
+Each instrument has two separate 64×56 sprites (256×224 px each). Append `Ruin` to the intact key for the same instrument after its collapse. The [originals](../art/raw/v2/city/) use magenta and the same front edge as the houses. Compare the pairs in the [gallery](../public/gallery/#instruments).
+
+| Key suffix after `map_clump_hushedCity_` | Sound path |
+|---|---|
+| `listeningMirror` | A concave dish focuses distant sound at the seat. |
+| `jarWall` | Jars of different volumes resonate at different pitches. |
+| `singingFurnace` | Hot mesh excites a column of rising air in each open tube. |
+| `speakingExchange` | Flared ends feed voices into pipes that run under the streets. |
+| `sandTable` | A horn drives a plate. Sand gathers along its nodal lines. |
+| `whisperingVault` | The elliptical shell reflects sound between the two seats. |
+| `windHarpGate` | Air moves the strings, which drive the soundbox. |
+| `grooveArchive` | A diaphragm moves a stylus across a turning disc. |
+
+The city and editor draw from the same pool on blocks of at least six hexes. The three grand buildings still take priority on the largest blocks. Only those three buildings show through the fog.
 
 ## Faction seals, materials and surface mist (Scenes 6)
 
