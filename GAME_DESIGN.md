@@ -205,7 +205,8 @@ Decyzja Piotra z 2026-12-29: na powierzchni hydra porusza się co do zasady we m
 - Mist zanika co turę: szybciej w dzień, wolniej w nocy. Wiatr i kapłani z kadzielnicami rozwiewają ją szybciej.
 - Jeśli pod hydrą nie ma mgły na koniec tury, hydra jest **Exposed**: traci HP co turę i ma kary w bitwie, dopóki nie wróci do mgły.
 - Później (pomysł Piotra, poza tym etapem): napotkani kultyści mogą pomagać w rozprzestrzenianiu mgły. Dziś to przeczy §1 (kultyści są tylko w podziemiach), więc wymaga osobnej decyzji.
-- Inne cele najazdów: wieże strażnicze, młyny, wsie, obozy Zakonu. Zniszczenie celu daje łupy albo jeńców.
+- **Najazdy na wsie** (decyzja Piotra z 2026-12-30, wariant 3): na powierzchni hydra może szaleć. Wejście na wieś, młyn albo wieżę strażniczą otwiera najazd: krótkie wydarzenie z kilkoma wyborami, zawsze z jednym bez specjalnej głowy. Przykłady robocze: *Trample it* (Bones i Muck, Alert w górę), *Drown it* (za Moisture: ruina zapada się w bagno i zostaje wokół niej trwała mgła), *[Screamer] Scare them off* (mało łupu i Alertu, ludzie uciekają z plotką). Zniszczona wieś zostaje na mapie jako ruina na stałe. Obozy Zakonu i zamek dalej są zamknięte. Jeńców na razie nie ma: hydra zjada, nie przesłuchuje.
+- **Szał zagłusza pieśń** (ta sama decyzja): niszczenie na powierzchni obniża Fraying (§10.1). Po głębokiej wyprawie opłaca się więc wyjść na górę i się wyszaleć. Wsi jest skończenie wiele i nie odrastają, a każdy najazd podnosi Alert, więc to nie jest farma. Liczby robocze: `surface.json`, `events.json`, `TODO(design)`.
 - Powierzchnia ma ten sam rozmiar co podziemia, więc rośnie razem z nimi (decyzja Piotra z 2026-11-07): więcej wsi i obozów, a kapliczek Płomienia dalej 5.
 
 ### 5.7 Płomienie i zwycięstwo
@@ -537,6 +538,16 @@ Decyzja Piotra z 2026-12-28 (wariant 3 z tej samej propozycji). Cel: każdy run 
 - Niespełnione proroctwo niczego nie odbiera, po prostu nie daje mutacji (decyzja Piotra z 2026-12-28).
 - `TODO(design)`: ile reliktów hydra niesie naraz, lista reliktów i zestawów, jak gracz rozpoznaje miejsce z proroctwa.
 
+### 10.3 Pamięć ras
+
+Decyzja Piotra z 2026-12-30 (wariant 3 z propozycji „Hydra: niszczenie wiosek i pamięć ras”). Świat pamięta, jak hydra traktuje każdą rasę, bez nowego paska na ekranie.
+- Gra po cichu liczy krzywdy i łaski wobec każdej rasy: ludzi z powierzchni (zniszczone wsie, zjedzeni), kultystów (zjedzeni albo oszczędzeni i wysłuchani), Hushed (rozbite maszyny i relikty albo wysłuchane) i Cinderkin (zabrane albo dane ciepło). Wybory w wydarzeniach mówią, co liczą.
+- Po progach ustawiają się flagi, a flagi zmieniają świat: inne wydarzenia, kwestie głów i Old Mother Toad, reakcje frakcji. Przykłady robocze: po kilku ruinach wsie pustoszeją przed hydrą, a chłopi zostawiają ofiary na skraju mgły; zjadani kultyści sprawiają, że Ninefold zaczynają się jej bać, a One Coil rośnie w siłę; oszczędzani dają przyjaźń Ninefold.
+- **Im niżej, tym spokojniej:** nic nie jest zakazane, tylko cena rośnie z głębokością. Na górze niszczenie kosztuje Alert i leczy pieśń. Niżej kosztuje to, co najcenniejsze w grze, czyli lore i przychylność frakcji.
+- Część pamięci przechodzi na córki (flagi rodu, §12): Zakon i kultyści pamiętają matkę. Hydra dostaje w Księdze Rodów przydomek od tego, co robiła najczęściej.
+- Głowy komentują jak chór: jedne chwalą każdą ruinę, inne mają do niej żal.
+- Progi, flagi, przydomki i teksty: `src/data/deeds.json`, `TODO(design)`.
+
 ## 11. Dialogi (w stylu Hadesa)
 
 - Prezentacja: przyciemnione tło, duży portret (popiersie) po lewej albo prawej, plakietka z imieniem, tekst pojawiający się litera po literze, kliknięcie przewija dalej, czasem wybór.
@@ -687,7 +698,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
   - C. 5 kapliczek; zgaszenie daje Alert −10, trwałą mgłę w promieniu 2 i mutację z pierwszego płomienia, z kolejnych szansę 1 na 4; zamek zamknięty do M7 (wariant 2: 3 kapliczki, mutacja z każdej).
   - D. Zakon w podziemiach dalej przy Passages i szybie, jak w M3 (wariant 2: schodzi z powierzchni Passage'em).
   - E. Censer Priest i Brazier Bearer na powierzchni od początku, w podziemiach od progu Alertu 75 (wariant 2: tylko na powierzchni).
-  - F. Wsie, młyny i wieże są w M4 tylko widokami; najazdy i jeńcy w osobnym etapie (wariant 2: najazdy już w M4).
+  - F rozstrzygnięte 2026-12-30: najazdy na wsie, młyny i wieże są (§5.6), jeńców na razie nie ma, a skutki zapamiętuje pamięć ras (§10.3).
 - **M7, pytania A–E** (dokument „Hydra M7: szturm na zamek i finał”; gra działa na wariancie 1, do zmiany w danych):
   - A. Brama zamku otwiera się, gdy wszystkie 5 kapliczek Płomienia jest zgaszonych naraz, i zostaje otwarta, nawet gdy Zakon którąś zapali (wariant 2: 3 z 5; wariant 3: zamyka się znowu przy ponownym zapaleniu).
   - B. Szturm to trzy bitwy po kolei (The Gate, The Cloister, The Cathedral); rany i ścięte głowy przechodzą dalej, między bitwami Press on albo Fall back, zdobyta część zostaje zdobyta (wariant 2: jedna duża bitwa).
