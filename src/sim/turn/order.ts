@@ -15,6 +15,7 @@ import { gainMutation } from './mutations';
 import { bonesGained } from './talents';
 import { meetEnemies, storyMoment } from './story';
 import { drySource, sourceAt } from './mistSources';
+import { expeditionTurnsBack } from './quests';
 import { clearMist, hasMist, relightShrine } from './surface';
 import type { OrderGroupRules, OrderState, OrderUnit, OrderUnitKind, RunEvent, RunRules, RunState } from './types';
 import { hydraOn, isNight, mapOf, noteSightings, raiseAlert, tileOn, visibilityOf } from './world';
@@ -383,6 +384,12 @@ function sendToTheLair(state: RunState, rules: RunRules, rng: Rng, events: RunEv
   if (!entrance) return;
   const groups = expeditions.groups.filter((g) => groupAllowed(state, g, ring(entrance)));
   if (groups.length === 0) return;
+  // An exemption from a quest (quests.json expeditionTurnsBack): once in a life, this one turns back before it sets out.
+  if (expeditionTurnsBack(state, rules)) {
+    order.nextExpeditionTurn = state.turn + expeditions.everyTurns;
+    events.push({ type: 'expeditionTurnedBack' });
+    return;
+  }
   if (setOut(state, 'expedition', rng.weightedPick(groups).groupId, rules, events)) order.nextExpeditionTurn = null;
 }
 

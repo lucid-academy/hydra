@@ -23,6 +23,7 @@ import { wormsNoticeHydra, wormsTurn } from './worms';
 import { breakthroughTurn } from './breakthroughs';
 import { worldEventsTurn } from './worldEvents';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
+import { placeQuestSitesOnNewMap, startQuests, syncQuests } from './quests';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
 import {
@@ -135,6 +136,10 @@ export function createRun(seed: number, rules: RunRules, options: RunOptions = {
   // The stairs down to level -2 (GAME_DESIGN.md §5.1), in their own stream of numbers so the rest of the world stays the same.
   if (lowestLevel(rules) > 1) layStairsDown(map, (seed ^ 0x57a125) >>> 0, rules);
   placeSites(map, rules.depths.levelOneSites, (seed ^ 0x5173) >>> 0, rules);
+  // The quest chains' sites (GAME_DESIGN.md §10, §9.4): the open steps' on this level and up top, where chains begin.
+  placeQuestSitesOnNewMap(state, rules, 1, map, state.visibility);
+  placeQuestSitesOnNewMap(state, rules, 0, state.surface.map, state.surface.visibility);
+  startQuests(state, rules);
   // Curios last, in their own stream of numbers: nothing else moves for them.
   placeCurios(map, (seed ^ 0xc0710) >>> 0, rules, new Set(), state.story.seen);
   markEventSites(map, 1, (seed ^ 0x3a7c) >>> 0, rules);
@@ -769,6 +774,8 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   worldEventsTurn(state, rules, events);
   scoutsCaught(state, events);
   checkProphecy(state, rules, events);
+  // Whatever moved a quest chain this turn (Old Mother Toad at a rest, the world): told, and its sites put down.
+  syncQuests(state, rules, events);
   events.push({ type: 'turnEnded', turn: state.turn });
   return events;
 }

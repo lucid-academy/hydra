@@ -26,3 +26,5 @@ export * from './deeds';
 export * from './worldEventTypes';
 export * from './worldEvents';
 export * from './worldEffects';
+export * from './questTypes';
+export * from './quests';

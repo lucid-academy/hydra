@@ -35,6 +35,9 @@ import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
 import tutorialJson from './tutorial.json';
 import worldEventsJson from './worldEvents.json';
+import questsJson from './quests.json';
+import { questsSchema, type QuestsData } from './questsSchemas';
+import { questsProblems } from './questsChecks';
 import { worldEventsSchema, type WorldEventsData } from './worldEventsSchemas';
 import { worldEventsProblems } from './worldEventsChecks';
 import { tutorialSchema, type TutorialData } from './tutorialSchemas';
@@ -115,6 +118,8 @@ export interface GameData {
   tutorial: TutorialData;
   /** What the world does by itself at the start of a turn (worldEvents.json); its scenes are among `events`. */
   worldEvents: WorldEventsData;
+  /** Small chains of quests (quests.json); their scenes are among `events`, their dialogues among `dialogues`. */
+  quests: QuestsData;
 }
 
 export function loadGameData(): GameData {
@@ -132,6 +137,7 @@ export function loadGameData(): GameData {
     dialogues: validateData('src/data/dialogues.json', dialoguesSchema, dialoguesJson),
     events: validateData('src/data/events.json', eventsSchema, eventsJson),
     worldEvents: validateData('src/data/worldEvents.json', worldEventsSchema, worldEventsJson),
+    quests: validateData('src/data/quests.json', questsSchema, questsJson),
     mutations: validateData('src/data/mutations.json', mutationsSchema, mutationsJson),
     lineage: validateData('src/data/lineage.json', lineageSchema, lineageJson),
     flags: validateData('src/data/flags.json', flagsSchema, flagsJson),
@@ -158,14 +164,28 @@ export function loadGameData(): GameData {
   };
   // The places world events lead to are events like any other (worldEvents.json scenes).
   data.events = { ...data.events, events: [...data.events.events, ...data.worldEvents.scenes.events] };
+  // So are the steps of the quest chains (quests.json scenes), each shown as a step of its chain, and the chains'
+  // dialogues are dialogues like any other.
+  data.events = { ...data.events, events: [...data.events.events, ...questScenes(data.quests)] };
+  data.dialogues = { ...data.dialogues, dialogues: [...data.dialogues.dialogues, ...data.quests.dialogues] };
   checkCrossReferences(data);
   return data;
+}
+
+/** The events of quests.json, each named as a step of the chain that places it (the panel shows the chain's title). */
+function questScenes(quests: QuestsData): EventsData['events'] {
+  const chainOf = new Map<string, string>();
+  for (const c of quests.chains) {
+    const sites = [...(c.start ?? []), ...c.steps.flatMap((s) => s.sites ?? []), ...c.endings.flatMap((e) => (e.leaves ? [e.leaves] : []))];
+    for (const s of sites) if (!chainOf.has(s.event)) chainOf.set(s.event, c.title);
+  }
+  return quests.scenes.events.map((e) => (e.quest || !chainOf.has(e.id) ? e : { ...e, quest: chainOf.get(e.id)! }));
 }
 
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'theCount' | 'worldEvents'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'theCount' | 'worldEvents' | 'quests'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -272,6 +292,7 @@ export function checkCrossReferences(
   if (data.codex) problems.push(...codexProblems(data));
   if (data.deeds) problems.push(...deedsProblems(data));
   if (data.worldEvents) problems.push(...worldEventsProblems(data));
+  if (data.quests) problems.push(...questsProblems(data));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -322,6 +343,10 @@ function storyProblems(data: GameData): string[] {
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   // And the places world events lead to (worldEvents.json does.lead).
   for (const w of data.worldEvents?.events ?? []) if (w.does.lead) leadTargets.add(w.does.lead.event);
+  // And the events quest chains put on the map (quests.json start, steps' sites, endings' leaves).
+  for (const c of data.quests?.chains ?? []) {
+    for (const s of [...(c.start ?? []), ...c.steps.flatMap((x) => x.sites ?? []), ...c.endings.flatMap((e) => (e.leaves ? [e.leaves] : []))]) leadTargets.add(s.event);
+  }
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);

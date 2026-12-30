@@ -4,6 +4,7 @@ import type { CityPlan } from '../map';
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
 import type { WorldEffectOnLevel, WorldEventLine, WorldEventsRules, WorldEventsState } from './worldEventTypes';
+import type { QuestRules } from './questTypes';
 import type { ChasmSettings, HexMap, Layer, Loot, MapObject, RaidMark, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
 
 
@@ -338,6 +339,8 @@ export interface EventChoiceRules {
   needsVerse?: string | null;
   /** Only while one of her heads has this obsession (madness.json); hidden otherwise. */
   needsObsession?: string | null;
+  /** Needs a thing found for a quest (a story flag, quests.json items): shown locked until she has it. */
+  needsFlag?: string | null;
   /** Paid when chosen; can't be chosen without it. */
   cost: { muck: number; moisture: number; bones: number };
   /** A gamble: `success` with this chance, else `failure`. Null: always `success`. */
@@ -420,6 +423,11 @@ export interface StoryState {
    * (deeds.json races), counted over her life. Missing in saves from before it.
    */
   deeds?: Record<string, { harm: number; mercy: number }>;
+  /** How many of `flags` she hatched with (her lineage's and the world's); the rest came in her life. Missing: none. */
+  bornWith?: number;
+  /** Quest chains (quests.ts): how far each was when the player was last told (to tell what is new), and the one the HUD follows. */
+  questsTold?: Record<string, string>;
+  questFollowed?: string | null;
 }
 
 // ---------------------------------------------------------------- the Order on the map (GAME_DESIGN.md §5.5, §8)
@@ -958,6 +966,8 @@ export interface RunRules {
   deeds: DeedRules;
   /** What the world does by itself at the start of a turn, by level and biome (worldEvents.json, sim/turn/worldEvents.ts). */
   worldEvents: WorldEventsRules;
+  /** Small chains of quests (quests.json, sim/turn/quests.ts, GAME_DESIGN.md §10). */
+  quests: QuestRules;
 }
 
 /** Raids and the memory of the races (deeds.json, GAME_DESIGN.md §5.6, §10.3). */
@@ -1158,6 +1168,8 @@ export interface PendingEvent {
   locks?: number[][];
   /** The end of the event: what came of the last choice, as rolled. */
   result: { text: string; choice: number; success: boolean; outcome: EventOutcome } | null;
+  /** What a quest's giver says to an heiress coming back to a step her mother began (quests.ts questGreeting). */
+  greeting?: string;
 }
 
 export type RunEvent =
@@ -1235,6 +1247,10 @@ export type RunEvent =
   | { type: 'leadPlaced'; at: Hex; eventId: string }
   /** A lead found no free hex far enough away: nothing was placed. */
   | { type: 'leadLost'; eventId: string }
+  /** A quest chain moved on (quests.ts): it began, a step was done, or it ended. */
+  | { type: 'questAdvanced'; chainId: string; state: 'begun' | 'advanced' | 'ended' }
+  /** An expedition of the Order turned back before setting out (quests.json expeditionTurnsBack). */
+  | { type: 'expeditionTurnedBack' }
   | { type: 'dialogueQueued'; id: string }
   /** The Alert reached a stage (order.json alertStages): the Order does more from now on. */
   | { type: 'alertStage'; stageId: string }

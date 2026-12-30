@@ -8,7 +8,7 @@ import { flatMap, rules, runOn } from './runHelpers';
 // Piotr (2026-12-30): an event with something left to come back for (a head, nine heads, a cost) must not vanish from
 // the map, nor one she walked away from. It stays, unfinished, also through a save.
 
-const visible = (c: EventChoiceRules) => Boolean(c.needsHead || c.needsCondition || (c.needsHeads ?? 0) > 0 || c.cost.muck || c.cost.moisture || c.cost.bones);
+const visible = (c: EventChoiceRules) => Boolean(c.needsHead || c.needsCondition || (c.needsHeads ?? 0) > 0 || c.needsFlag || c.cost.muck || c.cost.moisture || c.cost.bones);
 const free = (c: EventChoiceRules) => !visible(c) && !c.needsVerse && !c.needsObsession;
 
 function siteRun(eventId: string): RunState {
