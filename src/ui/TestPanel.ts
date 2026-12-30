@@ -40,6 +40,8 @@ export interface TestPanelHost {
   toast: (message: string) => void;
   seed: () => number;
   generation: () => number;
+  /** The tutorial: the guide and every tip show again (tutorial.json texts.resetTips). */
+  resetTutorial?: { label: string; press: () => void };
 }
 
 export class TestPanel {
@@ -205,6 +207,11 @@ export class TestPanel {
       [words.calm, () => run.calmAlertForTest()],
     ];
     extras.forEach(([label, press], i) => this.body.add(this.button(left + third / 2 + i * (third + GAP), y, third, ROW - 2, label, press, { fontSize: '8px', on: i === 1 && run.testSettings.noFog })));
+    const reset = this.host.resetTutorial;
+    if (reset) {
+      y += ROW + 4;
+      this.body.add(this.button(left + inner / 2, y, inner, ROW - 2, reset.label, reset.press, { fontSize: '8px' }));
+    }
     return y + ROW / 2;
   }
 
