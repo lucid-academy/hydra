@@ -18,7 +18,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, RaidMark, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, silentNow, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -61,7 +61,7 @@ import { subjectKeys } from '../sim/codex';
 import { wormAt } from '../sim/turn/worms';
 import { HD_DENSITY, pageScale, pinnedToScreen, useDensity, viewScale } from './view';
 import { FONT } from '../ui/fonts';
-import { playCue, setAmbience, soundBoard } from '../audio/SoundBoard';
+import { playCue, setAmbience, setSilence, soundBoard } from '../audio/SoundBoard';
 import { saveSettings } from '../save/settings';
 import type { MapView, Settings } from '../save/settings';
 
@@ -739,11 +739,12 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /** The background sound of where the hydra is: underground, of the biome she is in. */
+  /** The background sound of where the hydra is: underground, of the biome she is in; hushed in a place of silence. */
   private playAmbience(): void {
     const { hydra } = this.run.state;
     const below = hydra.layer !== 'surface';
     setAmbience(this, below ? 'underground' : 'surface', below ? this.shown.tiles.get(hexKey(hydra.position))?.biome : undefined);
+    setSilence(this, below && silentNow(this.run.state, this.run.rules));
   }
 
   /** Chambers of biomes not found yet glow through the dark near what the hydra sees; found ones stop. */

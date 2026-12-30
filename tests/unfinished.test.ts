@@ -71,3 +71,52 @@ describe('unfinished events', () => {
     expect(run.pendingEvent?.eventId).toBe('nineCandles');
   });
 });
+
+describe('unfinished events in a later scene', () => {
+  it('every scene that can lock a choice lets her walk away (raids on villages excepted: they are no sites)', async () => {
+    const deeds = (await import('../src/data/deeds.json')).default as unknown;
+    const raids = new Set<string>();
+    const collect = (v: unknown): void => {
+      if (Array.isArray(v)) v.forEach(collect);
+      else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) (k === 'event' && typeof w === 'string' ? raids.add(w) : collect(w));
+    };
+    collect(deeds);
+    const check = (id: string, stage: { choices: readonly EventChoiceRules[] }, where: string): void => {
+      if (stage.choices.some(visible)) expect(stage.choices.some((c) => free(c) && isEmptyOutcome(c.success)), `${id} ${where}: a locked choice and no free walk-away`).toBe(true);
+      stage.choices.forEach((c, i) => {
+        if (c.success.then) check(id, c.success.then, `${where} > ${i}`);
+        if (c.failure?.then) check(id, c.failure.then, `${where} > ${i} (failed)`);
+      });
+    };
+    for (const e of rules.story.events) if (!raids.has(e.id)) check(e.id, e, 'first scene');
+  });
+
+  it('coming back opens the scene with the lock, and the first scene gives nothing twice', () => {
+    const event = rules.story.events.find((e) => e.id === 'ossuaryAudit')!;
+    const help = event.choices.findIndex((c) => c.success.then);
+    const later = event.choices[help]!.success.then!;
+    const abacus = later.choices.findIndex((c) => c.needsHead === 'glutton');
+    const take = later.choices.findIndex((c) => (c.success.ranges?.bones ?? null) !== null || c.success.loot.bones > 0);
+    let run = siteRun('ossuaryAudit');
+    run.hydra.heads = run.hydra.heads.filter((h) => h.classId !== 'glutton');
+    step(run, hex(2, 0));
+    chooseEventOption(run, rules, help);
+    expect(run.pendingEvent?.path.length).toBe(1);
+    chooseEventOption(run, rules, take);
+    closeEvent(run);
+    const object = () => run.map.tiles.get(hexKey(hex(2, 0)))!.object as { done: boolean; waiting?: number[]; waitingPath?: unknown[] };
+    expect(object().done).toBe(false);
+    expect(object().waiting).toEqual([abacus]);
+    expect(object().waitingPath).toEqual([{ choice: help, success: true }]);
+    run = readRun(writeRun({ lineage: 1, generation: 1, state: run }))!.state;
+    run.hydra.heads.push({ ...run.hydra.heads[0]!, id: 'hGlutton', classId: 'glutton' });
+    step(run, hex(1, 0));
+    step(run, hex(2, 0));
+    expect(run.pendingEvent?.path).toEqual([{ choice: help, success: true }]);
+    expect(run.pendingEvent?.shown).toContain(abacus);
+    expect(run.pendingEvent?.shown).not.toContain(take);
+    chooseEventOption(run, rules, abacus);
+    closeEvent(run);
+    expect(object().done).toBe(true);
+  });
+});

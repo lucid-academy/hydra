@@ -2,7 +2,7 @@
 // and mini quests (events chained by flags). All of it is data (src/data/dialogues.json, events.json); this file
 // decides which dialogue or event fits a moment, and applies what a choice does.
 
-import { hexDistance, hexKey, hexesInRange } from '../hex';
+import { hexDistance, hexEquals, hexKey, hexesInRange } from '../hex';
 import type { Hex } from '../hex';
 import { Rng } from '../rng';
 import type {
@@ -23,7 +23,7 @@ import type {
   StoryTrigger,
 } from './types';
 import { gainMutation } from './mutations';
-import { fray, hasObsession } from './madness';
+import { easeObsession, fray, hasObsession } from './madness';
 import { findRelic } from './relics';
 import { checkProphecy } from './prophecy';
 import { bonesGained, knowsVerse, noteDiscovery } from './talents';
@@ -31,7 +31,7 @@ import { openShaft } from './depths';
 import { depthNow } from './levels';
 import { wakeSource } from './mistSources';
 import { countDeed, raidEventFor, raidSettlement } from './deeds';
-import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, startCondition, tileHere, visibilityOf } from './world';
+import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, silentNow, startCondition, tileHere, visibilityOf } from './world';
 
 /** What happened just now, for the conditions of a dialogue (and the names in its lines). */
 export interface StoryFacts {
@@ -207,6 +207,8 @@ export function dialogueShown(state: RunState, rules: RunRules, choice: number |
 export function serpentOnTheWay(state: RunState, rules: RunRules, events: RunEvent[]): void {
   const { story } = state;
   const voice = rules.story.serpentVoice;
+  // In a place of silence the Serpent does not reach her (GAME_DESIGN.md §10.1).
+  if (silentNow(state, rules)) return;
   if (state.turn - story.lastSerpentTurn < voice.minTurnsBetween) return;
   if (!withRng(story, (rng) => rng.chance(voice.chancePerTurn))) return;
   if (storyMoment(state, rules, 'serpentOnTheWay', {}, events)) story.lastSerpentTurn = state.turn;
@@ -266,19 +268,21 @@ export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunR
   if (!story.seen.includes(eventId)) story.seen.push(eventId);
   const event = rules.story.events.find((e) => e.id === eventId);
   const object = tileHere(state, at)?.object;
-  const waiting = object?.kind === 'event' || object?.kind === 'curio' ? object.waiting : undefined;
-  // Coming back to an unfinished site: what she could not take before, and the ways to walk away. Otherwise as drawn.
-  const shown = !event
+  const site = object?.kind === 'event' || object?.kind === 'curio' ? object : null;
+  // Coming back to an unfinished site: the scene she left, with what she could not take before and the ways to walk
+  // away (or the whole scene, if she walked away from it). Otherwise the first scene, as drawn.
+  let path = site?.waitingPath ?? [];
+  let stage = event ? stageAt(event, path) : null;
+  if (event && !stage) [path, stage] = [[], { choices: event.choices, drawChoices: event.drawChoices ?? null }];
+  const waiting = site?.waiting;
+  const shown = !stage
     ? []
     : waiting
-      ? event.choices.flatMap((c, i) => (waiting.includes(i) || (isFreeChoice(c) && isEmptyOutcome(c.success)) ? [i] : []))
-      : drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null });
-  state.pendingEvent = { at, eventId, path: [], shown, previous: null, result: null };
-  // Locked choices she can see (hidden ones, a verse or an obsession, she does not know to come back for).
-  state.pendingEvent.locked = shown.filter((i) => {
-    const check = canChooseEventOption(state, rules, i);
-    return !check.can && check.why !== 'needsVerse' && check.why !== 'needsObsession';
-  });
+      ? stage.choices.flatMap((c, i) => (waiting.includes(i) || (isFreeChoice(c) && isEmptyOutcome(c.success)) ? [i] : []))
+      : drawShown(state, stage);
+  const previous = event && path.length > 0 ? outcomeAfter(event, path) : null;
+  state.pendingEvent = { at, eventId, path: path.map((s) => ({ ...s })), shown, previous, result: null };
+  state.pendingEvent.locks = [...path.map(() => []), lockedShown(state, rules)];
   events.push({ type: 'eventReached', at, eventId });
 }
 
@@ -342,14 +346,37 @@ export function currentEventStage(state: RunState, rules: RunRules): EventStage 
   const event = pendingEventRules(state, rules);
   const pending = state.pendingEvent;
   if (!event || !pending) return null;
+  return stageAt(event, pending.path);
+}
+
+/** The scene an event reaches by these choices, or null when they lead nowhere (the data changed). */
+function stageAt(event: EventRules, path: ReadonlyArray<{ choice: number; success: boolean }>): EventStage | null {
   let stage: EventStage = { choices: event.choices, drawChoices: event.drawChoices ?? null };
-  for (const step of pending.path) {
-    const choice = stage.choices[step.choice];
-    const outcome = choice ? (step.success || !choice.failure ? choice.success : choice.failure) : null;
+  for (const step of path) {
+    const outcome = outcomeOf(stage, step);
     if (!outcome?.then) return null;
     stage = outcome.then;
   }
   return stage;
+}
+
+function outcomeOf(stage: EventStage, step: { choice: number; success: boolean }): EventOutcome | null {
+  const choice = stage.choices[step.choice];
+  return choice ? (step.success || !choice.failure ? choice.success : choice.failure) : null;
+}
+
+/** What came of the last of these choices (shown above the scene they lead to). */
+function outcomeAfter(event: EventRules, path: ReadonlyArray<{ choice: number; success: boolean }>): EventOutcome | null {
+  const stage = stageAt(event, path.slice(0, -1));
+  return stage ? outcomeOf(stage, path[path.length - 1]!) : null;
+}
+
+/** Choices of the open scene shown but locked, that she can see (a verse or an obsession is hidden, so not these). */
+function lockedShown(state: RunState, rules: RunRules): number[] {
+  return (state.pendingEvent?.shown ?? []).filter((i) => {
+    const check = canChooseEventOption(state, rules, i);
+    return !check.can && check.why !== 'needsVerse' && check.why !== 'needsObsession' && check.why !== 'done';
+  });
 }
 
 /** Indices of the choices of a scene shown this time: all, or those marked `always` and a random draw of the rest. */
@@ -433,6 +460,7 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
     pending.path.push({ choice: index, success });
     pending.previous = outcome;
     pending.shown = drawShown(state, outcome.then);
+    (pending.locks ??= []).push(lockedShown(state, rules));
     return events;
   }
   pending.result = { text: outcome.text, choice: index, success, outcome };
@@ -443,12 +471,24 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   if (object?.kind === 'event' || object?.kind === 'curio') {
     // Something left to come back for keeps the site (Piotr, 2026-12-30): walked away without anything happening, or
     // a choice was locked (a head, nine heads, a cost). It stays on the map, unfinished, and offers that again.
-    const walkedAway = pending.path.length === 0 && isEmptyOutcome(choice.success) && (choice.failure === null || isEmptyOutcome(choice.failure));
-    const waiting = (pending.locked ?? []).filter((i) => !(pending.path.length === 0 && i === index));
-    if (walkedAway) delete object.waiting;
-    else if (waiting.length > 0) object.waiting = waiting;
-    else delete object.waiting;
-    object.done = !walkedAway && waiting.length === 0;
+    // In a later scene she comes back to that scene: the choices that led there are not paid or given twice.
+    const depth = pending.path.length;
+    const walkedAway = isEmptyOutcome(choice.success) && (choice.failure === null || isEmptyOutcome(choice.failure));
+    let at = -1;
+    let waiting: number[] = [];
+    for (let d = depth; d >= 0 && at < 0; d--) {
+      const locked = (pending.locks?.[d] ?? []).filter((i) => !(d === depth && i === index));
+      if (locked.length > 0) [at, waiting] = [d, locked];
+    }
+    delete object.waiting;
+    delete object.waitingPath;
+    if (walkedAway) {
+      if (depth > 0) object.waitingPath = pending.path.map((s) => ({ ...s }));
+    } else if (at >= 0) {
+      object.waiting = waiting;
+      if (at > 0) object.waitingPath = pending.path.slice(0, at).map((s) => ({ ...s }));
+    }
+    object.done = !walkedAway && at < 0;
   }
   return events;
 }
@@ -500,13 +540,35 @@ export function placeLead(state: RunState, rules: RunRules, eventId: string, dis
   return at;
 }
 
+/**
+ * The nearest other site of `eventId` still waiting on this map (not the one at `at`) becomes known, so it shows on
+ * the map like a lead. Null when there is none.
+ */
+export function pointToNearest(state: RunState, eventId: string, at: Hex): Hex | null {
+  let nearest: Hex | null = null;
+  for (const tile of mapOf(state).tiles.values()) {
+    const o = tile.object;
+    if (o?.kind !== 'event' || o.eventId !== eventId || o.done || hexEquals(tile.hex, at)) continue;
+    if (nearest === null || hexDistance(at, tile.hex) < hexDistance(at, nearest)) nearest = tile.hex;
+  }
+  if (nearest) {
+    const visibility = visibilityOf(state);
+    if (!visibility.has(hexKey(nearest))) visibility.set(hexKey(nearest), 'remembered');
+  }
+  return nearest;
+}
+
 function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex, events: RunEvent[], listener?: string): void {
   const { hydra, resources } = state;
   for (const kind of ['muck', 'moisture', 'bones'] as const) resources[kind] = Math.max(0, resources[kind] + (kind === 'bones' ? bonesGained(state, rules, o.loot.bones) : o.loot[kind]));
   if (o.alert !== 0) raiseAlert(state, o.alert, rules);
   if (o.bodyHp !== 0) hydra.bodyHp = Math.max(1, Math.min(hydra.bodyMaxHp, hydra.bodyHp + o.bodyHp));
   if (o.headsHp !== 0) for (const head of hydra.heads) head.hp = Math.max(1, Math.min(head.maxHp, head.hp + o.headsHp));
-  if (o.condition) startCondition(state, o.condition.id, o.condition.turns, rules, events);
+  if (o.condition) {
+    startCondition(state, o.condition.id, o.condition.turns, rules, events);
+    // A place of silence: the heads, with nothing else to hear, hear each other (dialogues.json trigger silence).
+    if (rules.conditions[o.condition.id]?.silence) storyMoment(state, rules, 'silence', {}, events);
+  }
   if (o.reveal > 0) {
     const visibility = visibilityOf(state);
     for (const h of hexesInRange(hydra.position, o.reveal)) {
@@ -519,10 +581,15 @@ function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex
   if (o.mutation) gainMutation(state, o.mutation, rules, events);
   // The song in the heads, and relics (GAME_DESIGN.md §10.1, §10.2). A head the choice needed is the one who listened.
   if (o.fraying) fray(state, rules, o.fraying, events, { headId: listener });
+  if (o.easeObsession) easeObsession(state, events);
   if (o.relic) withRng(state.story, (rng) => findRelic(state, rules, o.relic!, rng, events));
   if (o.lead) {
     const placed = placeLead(state, rules, o.lead.eventId, o.lead.distance);
     events.push(placed ? { type: 'leadPlaced', at: placed, eventId: o.lead.eventId } : { type: 'leadLost', eventId: o.lead.eventId });
+  }
+  if (o.pointTo) {
+    const found = pointToNearest(state, o.pointTo, at);
+    events.push(found ? { type: 'leadPlaced', at: found, eventId: o.pointTo } : { type: 'leadLost', eventId: o.pointTo });
   }
   if (o.bore) {
     const tunnel = withRng(state.story, (rng) => boreTunnel(state, rules, at, rng));

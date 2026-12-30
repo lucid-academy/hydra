@@ -427,6 +427,52 @@ const SHOTS = [
     await page.waitForFunction(() => window.__hydra.readyScenes.includes('generation'), null, { timeout: 20_000 });
     await page.waitForTimeout(800);
   } },
+  // The physics of the song (GAME_DESIGN.md §1, §10.1, 2026-12-30): a step of The Count, a place of silence and its
+  // rest (the bar falls, the heads hear one heart), the silent room with an obsession to let go.
+  { name: 'song-chalkTally', query: '?seed=123&scene=map&event=chalkTally', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'song-stillLine', query: '?seed=123&scene=map&event=stillLine&depth=3&fraying=8', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'song-stillLine-rest', query: '?seed=123&scene=map&event=stillLine&depth=3&fraying=8', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await stepOntoEvent(page);
+    const panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[0]); // rest on the line
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, after.leave);
+    await page.waitForTimeout(900);
+    // Past the new land's line to the heads hearing one heart, at its last line.
+    for (let i = 0; i < 30; i++) {
+      const talk = await page.evaluate(() => window.__hydra.dialogue?.() ?? null);
+      if (talk === null || (talk.id === 'oneHeart' && talk.line === 3 && !talk.typing)) break;
+      await tapGame(page, { x: 320, y: 120 });
+      await page.waitForTimeout(500);
+    }
+  } },
+  { name: 'song-stillLine-silence', query: '?seed=123&scene=map&event=stillLine&depth=3&fraying=8', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await stepOntoEvent(page);
+    const panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[0]);
+    await page.waitForTimeout(400);
+    await tapGame(page, (await page.evaluate(() => window.__hydra.placePanel())).leave);
+    await page.waitForTimeout(600);
+    await endTurn(page);
+    await page.keyboard.press('c'); // the camera went to the other line it points to: back to the hydra
+    await page.waitForTimeout(900);
+  } },
+  { name: 'song-room', query: '?seed=123&scene=map&event=roomWithNoEcho&depth=5&obsessions=countsThings&fraying=12', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  // The Counting Square: the game counts its lamps (src/scenes/countingSquare.ts); the scene ends on the line of forty.
+  { name: 'song-countingSquare-scene', query: '?scene=map&seed=123&eventScene=1&event=countingSquare&depth=6', viewport: DESKTOP, scene: 'map', clock: true, act: async (page) => {
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const target = points.find((p) => p.object === 'event');
+    if (!target) throw new Error('No event site next to the hydra');
+    await goTo(page, target);
+    await page.waitForFunction(() => window.__hydra.illustratedEvent() === 'countingSquare', null, { timeout: 30000 });
+    // Game time, frame by frame (software drawing is slower than the scene): the lamps wake, then the line runs.
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(new Date(now + 50));
+    await page.clock.runFor(3300);
+  } },
+  { name: 'song-countingSquare-map', query: '?seed=123&scene=map&event=countingSquare&depth=6&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'song-warmShaft', query: '?seed=123&scene=map&event=warmShaft&depth=4', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'stakes-chances', query: '?seed=123&scene=map&event=paleRing&relics=hushedBell', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-pedlar', query: '?seed=123&scene=map&event=pedlarOfWrongNotes', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-lead', query: '?seed=123&scene=map&event=knottedPrayers', viewport: DESKTOP, scene: 'map', act: async (page) => {

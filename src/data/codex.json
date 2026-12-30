@@ -385,6 +385,39 @@
         { "flag": "hushedTraced", "rename": "The Hushed Stair", "text": "The Hushed built it. They left by it, or meant to." }
       ],
       "chorus": ["Hum at it. Hum!", "Someone's down there. Someone was."]
+    },
+    "theCount": {
+      "//": "The song counts, and the Serpent counts it (GAME_DESIGN.md §1, Piotr 2026-12-30): one line for each of the four steps, then two for the patient. Lines not known yet show as blank. TODO(design): Claude's draft.",
+      "tab": "things",
+      "name": "The Count",
+      "on": [],
+      "lines": [
+        { "flag": "songCounted", "text": "The song does not keep time. It keeps count: two, three, five, seven, eleven, thirteen, and then two again." },
+        { "flag": "songCountedDeep", "text": "It counts only the numbers that are not made of others. Never four, never six, never nine." },
+        { "flag": "songFromBelow", "text": "It does not come from the machines. It comes up through the stone, from something alive." },
+        { "flag": "songIsSerpents", "text": "The count is the Serpent’s. The Hushed only wrote it down." },
+        { "flag": "measureLaidOut", "text": "Laid out in rows of thirteen, the groove that counts draws a coil, wound round one deep tick in the middle." },
+        { "flag": "countingSquareSeen", "text": "In a square of their city, a lamp on every number the song counts, and one straight line of forty. They knew where every light would fall. Nobody wrote down why." }
+      ],
+      "chorus": []
+    },
+    "stillLine": {
+      "tab": "things",
+      "name": "A Still Line",
+      "on": ["event:stillLine"],
+      "lines": [
+        { "inspected": true, "text": "A ridge of pale dust, straight as a rule, halfway between two channel mouths. There the song meets itself coming the other way, and stops. Lie down on it and the Fraying falls, for a few turns." }
+      ],
+      "chorus": ["Listen. Nothing.", "Finally, somewhere quiet enough to think. I have nothing to think."]
+    },
+    "roomWithNoEcho": {
+      "tab": "things",
+      "name": "A Room With No Echo",
+      "on": ["event:roomWithNoEcho"],
+      "lines": [
+        { "inspected": true, "fromLevel": 5, "text": "A round room of the Hushed, lined with wedges of grown felt. Nothing echoes in it, not even the song. Rest there and the Fraying falls fast, and an obsession may let go." }
+      ],
+      "chorus": ["Shh.", "Who are you shushing? Nobody is talking. That is the point."]
     }
   }
 }

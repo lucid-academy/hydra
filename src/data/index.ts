@@ -29,6 +29,7 @@ import talentsJson from './talents.json';
 import madnessJson from './madness.json';
 import deedsJson from './deeds.json';
 import raidShowJson from './raidShow.json';
+import theCountJson from './theCount.json';
 import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
@@ -39,6 +40,7 @@ import { worldEventsProblems } from './worldEventsChecks';
 import { tutorialSchema, type TutorialData } from './tutorialSchemas';
 import { codexSchema, type CodexData } from './codexSchemas';
 import { deedsSchema, raidShowSchema, type DeedsData, type RaidShowData } from './deedsSchemas';
+import { theCountSchema, type TheCountData } from './countSchemas';
 import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
@@ -106,6 +108,7 @@ export interface GameData {
   madness: MadnessData;
   deeds: DeedsData;
   raidShow: RaidShowData;
+  theCount: TheCountData;
   relics: RelicsData;
   prophecies: PropheciesData;
   codex: CodexData;
@@ -147,6 +150,7 @@ export function loadGameData(): GameData {
     madness: validateData('src/data/madness.json', madnessSchema, madnessJson),
     deeds: validateData('src/data/deeds.json', deedsSchema, deedsJson),
     raidShow: validateData('src/data/raidShow.json', raidShowSchema, raidShowJson),
+    theCount: validateData('src/data/theCount.json', theCountSchema, theCountJson),
     relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
     prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
     codex: validateData('src/data/codex.json', codexSchema, codexJson),
@@ -161,7 +165,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'worldEvents'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'theCount' | 'worldEvents'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -213,6 +217,10 @@ export function checkCrossReferences(
       if (data.biomes && !(biome in data.biomes.biomes)) problems.push(`  - src/data/sounds.json, ambience.biomes.${biome}: no such biome; known: ${Object.keys(data.biomes.biomes).join(', ')}`);
       if (id !== null && !(id in data.sounds.sounds)) problems.push(`  - src/data/sounds.json, ambience.biomes.${biome}: no sound "${id}"; known: ${Object.keys(data.sounds.sounds).join(', ')}`);
     }
+    const heart = data.sounds.silence?.heartbeat;
+    if (heart !== undefined && !(heart in data.sounds.sounds)) problems.push(`  - src/data/sounds.json, silence.heartbeat: no sound "${heart}"; known: ${Object.keys(data.sounds.sounds).join(', ')}`);
+    const bell = data.theCount?.bell.sound;
+    if (bell !== undefined && !(bell in data.sounds.sounds)) problems.push(`  - src/data/theCount.json, bell.sound: no sound "${bell}" in sounds.json; known: ${Object.keys(data.sounds.sounds).join(', ')}`);
   }
   if (data.castle && data.manifest) {
     // Every arena of the castle needs its battle board's tile.

@@ -1,0 +1,16 @@
+{
+  "//": "How the game lets the player hear and see the count in the song (GAME_DESIGN.md §1 „Pieśń liczy”, Piotr 2026-12-30): a low bell tolls it whenever the Serpent speaks, and the Hushed horns on the map pulse with it. Only the sound and the look: what the count means in play is in events.json, codex.json and flags.json. groups: the count itself, in order (only numbers that are not made of others); after the last group it starts again from the first.",
+  "groups": [2, 3, 5, 7, 11, 13],
+  "bell": {
+    "//": "Each line the Serpent speaks tolls the next group of the count: the first line two tolls, the next three, and so on, round again after the largest group the level allows. sound: from sounds.json. secondsBetween: between two tolls. largestByLevel: the largest group the bell reaches, by level (1 = level -1 and the surface, 2 = level -2 ...); a level not listed takes the one above it. The plate round his words flashes with each toll, so the count shows with the sound off too. TODO(design): working numbers.",
+    "sound": "bellToll",
+    "secondsBetween": 0.55,
+    "largestByLevel": { "1": 7, "3": 11, "5": 13 }
+  },
+  "horns": {
+    "//": "The Hushed horns on the map (the song effect in mapEffects.json) send out one ring on each beat of the count, every horn together, with a pause after each group. In frames of a tenth of a second: framesPerBeat between two rings, framesBetweenGroups of quiet after a group, ringFrames how long a ring takes to open and fade.",
+    "framesPerBeat": 4,
+    "framesBetweenGroups": 14,
+    "ringFrames": 16
+  }
+}

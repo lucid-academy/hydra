@@ -878,3 +878,18 @@ Put tileable source images in [materials](../art/raw/v2/materials/). The importe
 Use `?scene=generation&seed=123&ancestors=3&eggs=2` to see the lair. Set `eggs=0` for the empty nest and add `&castle=2` for the light from the Eternal Flame. In a normal game the last run determines where the mother died. Missing artwork falls back to the ordinary lair or the original dark screen. The paintings are atmospheric. The cards below them show the actual egg count and inheritance.
 
 Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full screen before its event page (`src/ui/eventScene.ts`), with living light from `src/data/eventScenes.json`: effects in **pixels of the file** (672×224), the same kinds as `mapEffects.json` plus `beam` (a shaft of light from x,y to toX,toY) and `motes` (dust in a box). A new or redrawn picture needs only new numbers there. The Book of Places (`src/scenes/PlacesScene.ts`, from the Book of Lineages) shows every event picture and `codex_*` page the player has found; codex pages load only when the book opens. Brief for new pictures: `docs/ART_PROMPTS_SCENES.md`.
+
+## The physics of the song (pack 10, 2026-12-30)
+
+[Scenes, pack 10](ART_PROMPTS_SCENES.md) brings the song's waves in dust, ash and water, the places of silence and the Counting Square (`GAME_DESIGN.md` §1, §5.1, §10.1). Until the pictures come, the game draws stand-ins for `map_place_stillLine`, `map_place_feltRoom`, `map_landmark_countingSquare` and `event_countingSquare` (`src/assets/worldPlaceholders.ts`); the other event pictures simply leave the band dark.
+
+| Key | Layout | PNG per frame | Frames |
+|---|---|---|---|
+| `event_chalkTally`, `event_drawingFloor`, `event_twoWheels`, `event_stillLine`, `event_standingWater` | 336×112 | 672×224 | 1 |
+| `event_openPipes`, `event_roomWithNoEcho`, `event_countingSquare`, `event_warmShaft`, `event_notOurs` | 336×112 | 672×224 | 1 |
+| `map_place_stillLine` | 48×28 | 384×224 | 1 |
+| `map_place_feltRoom` | 40×36 | 320×288 | 1 |
+| `map_landmark_countingSquare` | 88×96 | 352×384 | 1 |
+| `map_patches_stillDust` | 40×20 | 240×120 | 6 |
+
+Map pictures on magenta, bottom middle on the ground, the map camera. `event_countingSquare` is the one picture seen straight down: Astra paints the square blank, and the game draws its 41 × 41 slabs and lamps from the real spiral (`src/scenes/countingSquare.ts`), at the corner and size given in the `countingSquare` effect of `src/data/eventScenes.json` (pixels of the file). Keep that square in the upper 180 px. Where a prompt counts strokes, lines, teeth or pipes, count them before import: the number is part of a puzzle.

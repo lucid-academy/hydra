@@ -5,6 +5,7 @@
 import type * as Phaser from 'phaser';
 import { color } from '../scenes/context';
 import { Rng } from '../sim/rng';
+import { countingSquare, longestLitLine } from '../scenes/countingSquare';
 import { hexRowSpans } from './drawing';
 import type { PlaceholderDrawer } from './drawing';
 
@@ -424,6 +425,112 @@ const hushedStair = drawer((g, cx, b) => {
   for (let i = 0; i < 4; i++) px(g, '#4a4450', cx - 10 + i, b - 4 + i - 3, 20 - i * 2, 1);
 });
 
+/**
+ * A Still Line (GAME_DESIGN.md §10.1): two dark channel mouths facing each other, and halfway between them one
+ * straight pale ridge of dust where the song cancels itself. Lies low.
+ */
+const stillLine = drawer((g, cx, b, w) => {
+  const half = Math.floor(w / 2);
+  for (const side of [-1, 1] as const) {
+    // A mouth in a lump of rock at each end, its dark hole turned to the middle.
+    const x = side < 0 ? cx - half + 1 : cx + half - 12;
+    stone(g, x, b - 15, 11, 13, '#3a3440', '#575060');
+    ellipse(g, side < 0 ? x + 7 : x + 4, b - 8, 3, 4, '#05040a');
+  }
+  // The swept floor, with faint ripples parallel to the ridge, and the ridge itself.
+  for (const dx of [-8, -5, 5, 8]) px(g, '#6a6470', cx + dx, b - 9, 1, 7, 0.35);
+  px(g, '#151218', cx - 2, b - 11, 5, 10);
+  px(g, '#e8e0d0', cx - 1, b - 11, 3, 10);
+  px(g, '#fffaf0', cx - 1, b - 11, 1, 10, 0.8);
+});
+
+/** A Room With No Echo: a squat round building of the Hushed with very thick walls, no windows, a felt-sealed door. */
+const feltRoom = drawer((g, cx, b) => {
+  ellipse(g, cx, b - 14, 15, 12, '#151218');
+  ellipse(g, cx, b - 14, 14, 11, '#4a4450');
+  ellipse(g, cx, b - 18, 11, 6, '#5e5866');
+  px(g, '#05040a', cx - 4, b - 15, 8, 13); // the doorway
+  for (let y = 0; y < 13; y += 2) px(g, '#8a9a84', cx - 3, b - 14 + y, 6, 1); // grey-green felt wedges inside
+  px(g, '#2a3a3a', cx + 4, b - 15, 2, 13); // the half-open stone door, its felt seal
+  px(g, '#8a9a84', cx + 6, b - 15, 1, 13);
+});
+
+/**
+ * The Counting Square on the map (GAME_DESIGN.md §5.1): a plaza of the Hushed city seen from the slant, its slabs in
+ * a spiral from forty-one, a pinprick of light on every counted slab and the line of forty across the middle. The
+ * lamps are counted for real (src/scenes/countingSquare.ts).
+ */
+const countingSquareLandmark = drawer((g, cx, b, w) => {
+  const half = Math.floor(w / 2) - 3;
+  const depth = Math.round(half / 2);
+  const top = { x: cx, y: b - 2 * depth - 4 };
+  // The plaza: a flat diamond of pale stone with a dark kerb, raised a little on its front edges.
+  const shape = (fill: string, points: ReadonlyArray<readonly [number, number]>): void => {
+    g.fillStyle(color(fill), 1).beginPath().moveTo(points[0]![0], points[0]![1]);
+    for (const [x, y] of points.slice(1)) g.lineTo(x, y);
+    g.closePath().fillPath();
+  };
+  shape('#100e10', [[cx, top.y - 2], [cx + half + 2, top.y + depth], [cx + half + 2, top.y + depth + 3], [cx, b], [cx - half - 2, top.y + depth + 3], [cx - half - 2, top.y + depth]]);
+  shape('#3a3e3a', [[cx, top.y], [cx + half, top.y + depth], [cx, top.y + 2 * depth], [cx - half, top.y + depth]]);
+  const side = 41;
+  const slabs = countingSquare(side, 41);
+  const line = new Set(longestLitLine(slabs, side).map((s) => s.order));
+  // A slab at (column, row) lies along the diamond: columns towards the right corner, rows towards the left.
+  const spot = (column: number, row: number) => ({
+    x: top.x + ((column - row) * half) / side,
+    y: top.y + ((column + row + 1) * depth) / side,
+  });
+  for (const slab of slabs) {
+    if (!slab.lit) continue;
+    const { x, y } = spot(slab.column + 0.5, slab.row + 0.5);
+    px(g, line.has(slab.order) ? '#fff0b8' : '#d89a40', x, y, 1, 1, line.has(slab.order) ? 1 : 0.75);
+  }
+  // The middle slab, marked with the count's first number.
+  const middle = spot(20.5, 20.5);
+  px(g, '#c8c0b0', middle.x - 1, middle.y - 1, 2, 2, 0.8);
+});
+
+/**
+ * The Counting Square seen straight down from a tower (event_countingSquare), until Astra's picture comes: dark roofs
+ * on both sides, and between them the plaza's 41 by 41 slabs, left blank. The lamps are the scene's (eventScenes.json).
+ * Drawn at the size of a real picture file (twice the layout), because the scene and the page read it that way.
+ */
+const countingSquareScene: PlaceholderDrawer = (scene, key, width, height, _palette, data) => {
+  const w = width * 2;
+  const h = height * 2;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(color('#06090a'), 1).fillRect(0, 0, w, h);
+  // Roofs of the city round the square, flat and dark, a little paler at their edges.
+  const rng = new Rng(41);
+  for (const [from, to] of [[0, 236], [436, w]] as const) {
+    for (let x = from; x < to; ) {
+      const roof = 26 + rng.int(0, 30);
+      const y = rng.int(0, 60) - 20;
+      const tall = 40 + rng.int(0, 90);
+      for (let row = y; row < h; row += tall + 8) {
+        px(g, '#101618', x + 2, row, roof - 4, tall);
+        px(g, '#1c2628', x + 2, row, roof - 4, 2);
+      }
+      x += roof;
+    }
+  }
+  // The plaza where the scene draws its lamps (eventScenes.json): a stone kerb, then the slabs with dark seams, the
+  // middle slab a shade paler.
+  const lamps = data.eventScenes.scenes[key]?.find((e) => e.effect === 'countingSquare');
+  const square = lamps?.effect === 'countingSquare' ? lamps : { x: 248, y: 6, size: 176, side: 41 };
+  const cell = square.size / square.side;
+  px(g, '#1a1d1c', square.x - 6, square.y - 6, square.size + 12, square.size + 12);
+  px(g, '#2b302e', square.x, square.y, square.size, square.size);
+  for (let i = 0; i <= square.side; i++) {
+    px(g, '#1d2120', square.x + i * cell, square.y, 1, square.size);
+    px(g, '#1d2120', square.x, square.y + i * cell, square.size, 1);
+  }
+  const middle = Math.floor(square.side / 2) * cell;
+  px(g, '#3e4440', square.x + middle + 1, square.y + middle + 1, cell - 1, cell - 1);
+  g.generateTexture(key, w, h);
+  g.destroy();
+};
+
 // ---------------------------------------------------------------- finds and hints
 
 /** Someone who died here: a skull, ribs, long bones. */
@@ -611,6 +718,11 @@ export const worldPlaceholderDrawers: Readonly<Record<string, PlaceholderDrawer>
   map_place_silentBell: silentBell,
   map_place_lostSurvey: lostSurvey,
   map_place_hushedStair: hushedStair,
+  // The physics of the song (pack 10): code stand-ins until Astra's pictures come.
+  map_place_stillLine: stillLine,
+  map_place_feltRoom: feltRoom,
+  map_landmark_countingSquare: countingSquareLandmark,
+  event_countingSquare: countingSquareScene,
   // Depths art uses the existing map silhouettes if a PNG fails to load.
   map_cultists_wakers: ninefoldCamp,
   map_cultists_ninefold: ninefoldCamp,

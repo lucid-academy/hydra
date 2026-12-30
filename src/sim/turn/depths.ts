@@ -149,12 +149,14 @@ export function layStairsDown(map: HexMap, seed: number, rules: RunRules): Hex |
 
 /**
  * Events put on a map by name (depths.json sites): each on `count` of the waiting event sites of its rings, or, when
- * those run out, on a free hex of the rings. Its own stream of numbers.
+ * those run out, on a free hex of the rings. A rare one (chance below 1) comes on that share of the maps only.
+ * Its own stream of numbers.
  */
 export function placeSites(map: HexMap, sites: readonly DepthSite[], seed: number, rules: RunRules): void {
   const rng = new Rng(seed);
   const passable = (t: Tile) => t.region === 'ring' && (rules.terrain[t.terrain].moveCost ?? null) !== null && t.terrain !== 'water';
   for (const site of sites) {
+    if (site.chance < 1 && !rng.chance(site.chance)) continue;
     for (let n = 0; n < site.count; n++) {
       const inRings = [...map.tiles.values()].filter((t) => site.rings.includes(t.ring) && passable(t));
       const waiting = inRings.filter((t) => t.object?.kind === 'event' && t.object.eventId === null && !t.object.done);

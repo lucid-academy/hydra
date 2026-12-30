@@ -8,7 +8,7 @@ import { Rng } from '../rng';
 import { carriedTotal, liveObsessions } from './carried';
 import { depthNow } from './levels';
 import { talentsOf } from './talents';
-import { tileHere } from './world';
+import { silentNow, tileHere } from './world';
 import type { MadnessState, RunEvent, RunRules, RunState } from './types';
 
 /** deathCause.groupId of a hydra who followed the song. */
@@ -117,12 +117,32 @@ export function calmInLair(state: RunState, rules: RunRules, events: RunEvent[])
 }
 
 /**
- * The end of a turn, before anything else: one more turn spent Lost in the Song; the last one and she follows it
- * (true: she died). Then the song where she is fills the bar a little: the land she is in and how deep she is.
+ * A place of silence lets the oldest worry go: the newest obsession leaves its head (an event's easeObsession).
+ * Nothing happens when no head has one.
+ */
+export function easeObsession(state: RunState, events: RunEvent[]): void {
+  const taken = liveObsessions(state.hydra);
+  const newest = taken[taken.length - 1];
+  if (!newest) return;
+  state.hydra.obsessions = taken.slice(0, -1);
+  const head = state.hydra.heads.find((h) => h.id === newest.headId);
+  events.push({ type: 'obsessionEased', headId: newest.headId, headName: head?.name ?? '', obsessionId: newest.id });
+}
+
+/**
+ * The end of a turn, before anything else. In a place of silence (GAME_DESIGN.md §10.1) the bar falls first, so the
+ * quiet can still save a hydra Lost in the Song. Then one more turn spent Lost in the Song; the last one and she
+ * follows it (true: she died). Then, unless she lies in silence, the song where she is fills the bar a little: the
+ * land she is in and how deep she is.
  */
 export function songTurn(state: RunState, rules: RunRules, events: RunEvent[]): boolean {
   const m = rules.madness;
   const { hydra } = state;
+  const silent = silentNow(state, rules);
+  if (silent) {
+    const calm = hydra.conditions.reduce((sum, c) => sum + (rules.conditions[c.id]?.silence ? (rules.conditions[c.id]?.frayingPerTurn ?? 0) : 0), 0);
+    fray(state, rules, calm, events);
+  }
   if (hydra.lostInSong !== undefined) {
     hydra.lostInSong += 1;
     const limit = m.lostTurnsBeforeDeath;
@@ -134,7 +154,7 @@ export function songTurn(state: RunState, rules: RunRules, events: RunEvent[]): 
     }
     if (limit !== null) events.push({ type: 'songPulls', turnsLeft: limit - hydra.lostInSong });
   }
-  if (state.hydra.layer === 'surface') return false;
+  if (silent || state.hydra.layer === 'surface') return false;
   const biome = tileHere(state, state.hydra.position)?.biome ?? '';
   const amount = (m.perTurnInBiome[biome] ?? 0) + (m.perTurnOnLevel[depthNow(state) - 1] ?? 0);
   fray(state, rules, amount, events, { quiet: true });

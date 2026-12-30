@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-30:** paczki 4, 5, 6 i 7 są w v2 (PR 106, 107, 138, 153). Czekają paczki 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji), potem 11 (zagubieni ludzie Zakonu w głębinach). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-30:** paczki 4, 5, 6 i 7 są w v2 (PR 106, 107, 138, 153). Czekają paczki 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji), potem 10 (fizyka pieśni: kurz, popiół i woda, miejsca ciszy, Plac Liczenia) i 11 (zagubieni ludzie Zakonu w głębinach). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -332,9 +332,77 @@ Separate pieces in **one row**, evenly spaced, each centred in its cell, magenta
 | `map_raid_dust` | 6 frames of 32 × 24 | One cloud of grey-brown dust and splinters, from the burst (small, dense, low) through billowing (biggest) to thinning out and almost gone. Soft pixel clusters, no smooth gradient. |
 | `map_villager_flee` | 4 frames of 8 × 12 | A peasant running to the side (facing right), arms up, a simple run cycle; plain grey-brown clothes, no weapon. The game mirrors it for the other side. |
 
+## Paczka 10: fizyka pieśni, cisza i liczenie (2026-12-30)
+
+**Why:** Piotr decided on 2026-12-30 that the song counts: it pulses in groups of 2, 3, 5, 7, 11, 13 (never 4, 6, 8 or 9), and the Serpent is the one counting (`GAME_DESIGN.md` §1 "Pieśń liczy", §5.1, §10.1). Its waves can be seen in dust, ash and water, and where its waves cancel there is silence, the first places below -1 where the Fraying falls. The game already plays all of this (`src/data/events.json`: `chalkTally`, `drawingFloor`, `twoWheels`, `stillLine`, `standingWater`, `openPipes`, `roomWithNoEcho`, `countingSquare`, `warmShaft`, `notOurs`) with stand-ins. Every picture shows a real physical effect, named in brackets: that is for you, not for the picture. Read each event's text before drawing: **the picture must show what the text says.** Nothing here repeats packs 7 and 8.
+
+**The counting rule:** image models miscount. Where a prompt gives a number of strokes, lines, teeth or pipes, that number is part of a puzzle: count them in your picture before you open the pull request, and redraw if it is wrong. Where exact positions matter (the Counting Square), you paint an empty surface and the game draws the pattern.
+
+**Formats:** event scenes (`event_*`) as pack 5: 336×112 layout units, 672×224 px, the `docs/ART_PROMPTS_LIFE.md` 2.1 shared block plus the pack 5 line above, and their light in `src/data/eventScenes.json`. Map pictures: magenta background, the usual map camera, bottom middle on the ground. Patches: 40×20 per frame. No figures, no hydra, no text or digits anywhere. On -1 and -2 nothing may look Hushed (no horns, no bronze, no serpent knots).
+
+The keys are already in `src/assets/manifest.json` with `"file": null`: set the file, keep the size.
+
+### 10.1 `event_chalkTally` (level -1, the Discordant)
+
+(people keeping count of a rhythm they feel, with tally marks)
+A mine gallery wall of rough rock lit by one candle in a niche. On the wall, in white chalk, rows of short vertical strokes in clearly separated groups. The top row, left to right: exactly 2 strokes, a gap, 3, a gap, 5, a gap, 7. More rows below, smaller and less legible; the lowest row fresh and bright, the top rows faded. A stub of chalk and a miner's pick leaning below. No horns, no machines (the Discordant have none).
+
+### 10.2 `event_drawingFloor` (level -3, Ash Veins)
+
+(Chladni figures: dust on a vibrating plate gathers on the lines that do not move)
+A thin flat slab of dark rock, as wide as a cart, bridging a black hollow, its upper face covered with pale grey ash. The ash has jumped into one clean figure: exactly 5 straight lines crossing near the middle like a star of ten wedges, and one ring around them, bare dark rock between the lines. A few ash grains in the air above the slab, mid-jump. Faint orange glow from cracks in the cave walls. Nothing made by hand.
+
+### 10.3 `event_twoWheels` (level -3)
+
+(two meshed gears with 7 and 11 teeth: their marked teeth meet only once in every 77 teeth)
+A niche cut into a rock wall with Hushed precision (rounded edges, a band of coiled-serpent knots). In it, two meshed green-bronze cogwheels: the small one with exactly 7 teeth, the big one with exactly 11. One tooth on each is inlaid with turquoise stone; the two marked teeth are far apart. Behind them a thin bronze vane in a slot where a draught rises from below, dust motes streaming up past it. A small closed hatch beside the niche. One turquoise rune-light.
+
+### 10.4 `event_stillLine` + `map_place_stillLine` (levels -3 to -6)
+
+(destructive interference: the same sound from two sides cancels halfway between; dust settles where the air and the stone stand still, as in Kundt's tube)
+Scene: a wide channel floor between two dark round tunnel mouths facing each other from left and right (the song pours out of both; show it only as fine dust streaming, no drawn waves). Exactly halfway between them, one straight pale ridge of fine spores or ash runs across the floor from wall to wall, like a line drawn with a rule. The floor on both sides of the ridge is swept bare and clean, with faint ripple marks parallel to it. Cold teal light from above.
+Map place, **48×28** layout units, lies low: the same from the map camera: two small dark tunnel mouths in rock facing each other, a pale straight ridge on a bare floor between them.
+
+### 10.5 `map_patches_stillDust` (6 frames, 40×20 each)
+
+(the same principle: dust settles in lines where the song stands still)
+Flat patches of pale ridges of fine dust in evenly spaced parallel lines across a bare swept floor: frames 1-2 purple-grey spores, frames 3-4 grey ash, frame 5 salt-white dust, frame 6 a single short ridge. Material only, no objects. (The game does not strew these yet: once they exist, Claude puts them round the Still Lines.)
+
+### 10.6 `event_standingWater` (levels -4 and -5)
+
+(Faraday waves: a vibrating pool stands in a lattice of little peaks, often hexagonal)
+A still underground pool in a Song Channels cave. Its whole surface stands in a regular lattice of small peaks arranged in hexagonal cells, like hammered metal, catching one pale turquoise shaft of light. The stone rim is perfectly calm; a few drops hang just above the surface. Nothing else.
+
+### 10.7 `event_openPipes` (level -5)
+
+(harmonic series: pipes 1, 1/2, 1/3 ... as long as the first play its harmonics; only pipes whose note cannot be made from the others are left open)
+Against a Hushed wall, a row of exactly 13 upright green-bronze pipes, open at the top. Each is shorter than the one before, its length a fraction of the first (1, 1/2, 1/3 ... 1/13), so their tops form a smooth falling curve; the first is as tall as the wall. Counted from the tallest, pipes 4, 6, 8, 9, 10 and 12 are stopped at the mouth with plugs of grey felt; pipes 1, 2, 3, 5, 7, 11 and 13 are open, each with a small carved mark under it. Dust, one turquoise rune-light.
+
+### 10.8 `event_roomWithNoEcho` + `map_place_feltRoom` (levels -5 and -6)
+
+(an anechoic room: walls of soft wedges swallow every echo; grown mycelium is a real sound absorber)
+Scene: inside a small round Hushed room. Walls and ceiling are covered with thousands of wedge-shaped blocks of grey-green fungal felt, every wedge pointing at the centre. A heavy stone door stands half open, a thick felt seal on its edge. A low stone bench in the middle, one weak turquoise light. Soft, dense, dead quiet. No horn, no instrument, nothing that makes sound.
+Map place, **40×36** layout units: a small squat round Hushed building with very thick walls, no windows, a heavy door with a felt seal, grey felt wedges visible through the door. This is NOT `map_place_quietRoom`: that one is a listening room with a horn; keep it as it is.
+
+### 10.9 `map_landmark_countingSquare` + `event_countingSquare` (level -6, rare)
+
+(Ulam spiral: numbers laid out in a spiral, lights only on the primes; the game computes the pattern)
+Map landmark, **88×96**, base flat across the full width: a slender Hushed viewing tower with a balcony at the top, at one corner of a square plaza paved in plain grey stone. At the plaza's centre one slightly raised slab. The tower is the point: the square is meant to be read from up there.
+Scene, an exception to the slanted view: looking straight down from the top of that tower. The stone parapet runs along the bottom edge; the square lies far below in the middle third; dark rooftops of the dead city around it in deep teal. Paint the square as one even, plain, dark grey stone surface, perfectly square, with nothing on it: no slabs, no lines, no lamps. The game draws the 41 × 41 slabs and lights the lamps itself, then runs the line of forty across it. Keep the whole square in the upper 180 px of the 224 px file (the scene fades the bottom into the night), and write its top-left corner and side, in pixels of the file, into the `countingSquare` effect of `event_countingSquare` in `src/data/eventScenes.json`. The stand-in drawn by the game now shows where it sits.
+
+### 10.10 `event_warmShaft` (level -4, Song Channels)
+
+(snakes hear ground vibration through the lower jaw; here the count rises from below and no machine is anywhere near)
+A natural round shaft in a Song Channels cave, wider than a house, dropping straight down into darkness. No stairs, no pipes, no carving, no mark of any hand anywhere in the picture. The rock of its lip is worn smooth and glassy and is darker than the rest of the cave. On the polished rim, fine grit stands in a few neat concentric rings around the shaft. Cold teal light from above; far below, at the very bottom of sight, the faintest warm amber glow that shows nothing.
+
+### 10.11 `event_notOurs` (level -5)
+
+(a record-keeper's correction: a reading tablet sits at its readers' eye height)
+A tall tablet of dark grey stone set flush into a Hushed wall at the eye height of a tall standing figure, framed by a plain band of coiled-serpent knots. Its face is covered from top to bottom with rows of small, neat, carefully cut abstract marks (not letters, no readable text, no digits). The last row at the bottom was cut later: deeper, rougher and slightly crooked, by a less steady hand. Fine dust in the cuts, one turquoise rune-light beside the tablet. Nothing else on the wall.
+
 ## Paczka 11: zagubieni ludzie Zakonu w głębinach (2026-12-30)
 
-(Numer 10 jest zarezerwowany na paczkę o fizyce pieśni, którą dopisze inny wątek po OK Piotra.)
+(Paczka 10, fizyka pieśni, jest wyżej.)
 
 **Why:** Piotr decided on 2026-12-30 that the Order lives only on the surface, -1 and -2. Deeper there are only its **lost** people: patrols that went too far down and small refuges where they stayed. The game already plays these events (`src/data/events.json`, PR 159) with stand-in pictures (`map_patrol`, `map_settlement_camp`). Read each event's text before drawing: **the picture must show what the text says.**
 
