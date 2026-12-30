@@ -126,9 +126,9 @@ export function importArt(
   // at transparent columns would recenter each pose and detach falling drops.
   const strip = sources[0]!;
   const box = entries[key]!;
-  // Raid paintings are registered over the standing PNG. Cropping to the
-  // remaining wall (or fitting each puff separately) would move the anchor.
-  if (/^map_(settlement_(village|mill|watchtower)_(damaged|ruin|drowned|emptied)|raid_(debris|dust)|villager_flee)$/.test(key)) {
+  // Keep the standing canvas for raids. Likewise, one cell of still dust
+  // contains several separate ridges that must stay together.
+  if (/^map_(patches_stillDust|settlement_(village|mill|watchtower)_(damaged|ruin|drowned|emptied)|raid_(debris|dust)|villager_flee)$/.test(key)) {
     const width = box.width * (box.frames ?? 1);
     if (sources.length !== 1 || strip.width !== width || strip.height !== box.height) {
       throw new ImportError(`${key}: expected one aligned ${width}×${box.height} canvas`);
@@ -147,7 +147,7 @@ export function importArt(
     // colour mixed into them. Despill before shrinking, retaining the
     // red of the hot vent and the violet caps of the fairy ring.
     if (key.startsWith('map_event_') || key === 'map_mist_source_oldWell' || key === 'map_fungal_chimney'
-        || /^map_(landmark|props|patches|clump)_hushedCity(?:_|$)/.test(key)) {
+        || key === 'map_landmark_countingSquare' || /^map_(landmark|props|patches|clump)_hushedCity(?:_|$)/.test(key)) {
       const { data } = cutout;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i + 3]) continue;

@@ -58,7 +58,7 @@ const lands = {
 
 const chapters = {
   ...lands, instruments: { name: 'Instruments' }, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
-  encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
+  encounters: { name: 'Encounters' }, events: { name: 'Events' }, song: { name: 'The Count' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
   raids: { name: 'Raids' }, playtest: { name: 'Playtest' },
 };
@@ -149,6 +149,29 @@ function eventCard([level, id, title, description]) {
     key: 'event_' + id, title, description, label, action: 'Open map',
     query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
   };
+}
+
+// TODO(design): captions for the song and places of silence.
+function showCount() {
+  sceneGroup('The Count', 'Open the map and step onto the marker to see the song move.', [
+    [1, 'chalkTally', 'Tally Marks', 'A miner has been keeping count. The lowest chalk marks are fresh.'],
+    [3, 'drawingFloor', 'The Floor That Draws', 'Ash jumps on a thin slab spanning a hollow.'],
+    [3, 'twoWheels', 'Two Wheels', 'A draught turns two wheels, each with a single tooth of green stone.'],
+    [4, 'standingWater', 'Water Standing in Cells', 'A turquoise shaft of light catches the peaks of a trembling pool.'],
+    [5, 'openPipes', 'Thirteen Pipes', 'Grey felt plugs stop some of the pipes. Each open one bears a mark.'],
+    [6, 'countingSquare', 'The Counting Square', 'From the tower, a bare square awaits the first light.'],
+    [4, 'warmShaft', 'The Warm Shaft', 'Rings of grit lie on the smooth lip of a shaft.'],
+    [5, 'notOurs', 'Not Ours', 'The last row of marks cuts deeper into the tablet.'],
+  ].map(eventCard));
+  sceneGroup('Places of silence', 'One was found. The other was grown.', [
+    [3, 'stillLine', 'A Still Line', 'A ridge of dust divides the space between two channels.'],
+    [5, 'roomWithNoEcho', 'A Room With No Echo', 'Felt wedges point inwards around an empty bench.'],
+  ].map(eventCard));
+  section('On the map', {
+    map_place_stillLine: 'A Still Line', map_place_feltRoom: 'A Room With No Echo',
+    map_landmark_countingSquare: 'The Counting Square',
+  }, 3);
+  section('Where dust settles', { map_patches_stillDust: 'Spores, ash and salt' }, 1, 'wide');
 }
 
 function showEvents() {
@@ -543,6 +566,7 @@ function render() {
   if (id === 'life') showLife();
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
+  if (id === 'song') showCount();
   if (id === 'playtest') showPlaytest();
   if (id === 'raids') showRaids();
   if (id === 'talents') showTalents();

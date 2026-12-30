@@ -1,5 +1,7 @@
 # Animacje
 
+The Count (Scenes 10) uses the 10 fps event detail pass over ten 336×112 panoramas. Coordinates in `eventScenes.json` refer to the top left of each 672×224 file. Light catches the chalk, the two inlaid teeth and the water. Dust rises through the vane slot. The Counting Square uses the existing spiral animation and the measured bounds of the bare paving. The map light over the felt door is in `mapEffects.json`.
+
 The intact Singing Furnace and Wind Harp Gate (Scenes 8) use the map's 10 fps detail pass. The 64×56 sprites stand at bottom centre and can mirror with the street. The hot grate pulses and a shimmer rises above the longest tube. Two highlights catch the moving strings. Their anchors are in `mapEffects.json`. Ruins have no heat or moving highlights.
 
 Zasada (CLAUDE.md): wszystko, co się da, animujemy w kodzie z pojedynczych obrazków. Klatki rysujemy tylko tam, gdzie kod nie wystarczy, głównie dla ludzi Zakonu (chód, atak, śmierć), prawdopodobnie w PixelLab.
