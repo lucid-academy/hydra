@@ -63,6 +63,19 @@ import {
 } from '../sim/turn';
 import type { BroodlingRole, Journey, OrderUnitKind, Reachable, RunEvent, RunRules, RunState, ShownDialogue, ShownLine, StoryFacts } from '../sim/turn';
 import { lineages } from './LineageKeeper';
+import {
+  addHeadForTest,
+  addResourceForTest,
+  calmAlertForTest,
+  frayForTest,
+  healForTest,
+  quietForTest,
+  removeHeadForTest,
+  setUnlimitedMovesForTest,
+} from '../sim/turn';
+import type { TestResource } from '../sim/turn';
+import { loadTestSettings, saveTestSettings } from '../save';
+import type { TestSettings } from '../save';
 
 const REGISTRY_KEY = 'run';
 
@@ -520,7 +533,64 @@ export class RunController extends Phaser.Events.EventEmitter {
     while (!isNight(this.state.turn, this.rules)) this.state.turn++;
   }
 
+  // ---------------------------------------------------------------- the test panel (TestPanel.ts). Testing only.
+
+  /** The test panel's switches; kept in the browser (save/testSettings.ts). */
+  readonly testSettings: TestSettings = loadTestSettings();
+  /** Movement points she has while moves have no limit (balance.json testTools.unlimitedMoves). */
+  testMoves = 0;
+
+  setTestSwitch(key: keyof TestSettings, on: boolean): void {
+    this.testSettings[key] = on;
+    saveTestSettings(this.testSettings);
+    if (key === 'unlimitedMoves') this.refillTestMoves(true);
+    this.emit('changed');
+  }
+
+  /** While moves have no limit, she always has them; `switched`: the switch was just turned, so off brings her back. */
+  private refillTestMoves(switched = false): void {
+    if (this.testSettings.unlimitedMoves) setUnlimitedMovesForTest(this.state, this.testMoves);
+    else if (switched) setUnlimitedMovesForTest(this.state, null);
+  }
+
+  /** The panel keeps this dialogue quiet (heads or Serpent muted). */
+  quietForTest(dialogue: ShownDialogue): boolean {
+    return quietForTest(dialogue, { heads: this.testSettings.quietHeads, serpent: this.testSettings.quietSerpent });
+  }
+
+  addResourceForTest(kind: TestResource, amount: number): void {
+    this.publish(addResourceForTest(this.state, kind, amount));
+  }
+
+  addHeadForTest(classId: string): void {
+    this.publish(addHeadForTest(this.state, this.rules, classId));
+  }
+
+  removeHeadForTest(headId: string): void {
+    this.publish(removeHeadForTest(this.state, headId));
+  }
+
+  /** The Fraying bar up or down; null empties it. */
+  frayForTest(amount: number | null): void {
+    this.publish(frayForTest(this.state, this.rules, amount));
+  }
+
+  healForTest(): void {
+    this.publish(healForTest(this.state));
+  }
+
+  calmAlertForTest(): void {
+    this.publish(calmAlertForTest(this.state, this.rules));
+  }
+
+  /** Every hex of her map becomes known, and the map redraws. */
+  revealForTest(): void {
+    this.revealAll();
+    this.publish([{ type: 'testChanged' }]);
+  }
+
   private publish(events: RunEvent[]): void {
+    this.refillTestMoves();
     if (events.length === 0) return;
     this.lastEvents = events;
     this.emit('events', events);

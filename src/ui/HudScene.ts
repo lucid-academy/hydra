@@ -61,6 +61,7 @@ import type { ActionId, ActionState } from './ActionBar';
 import { Button } from './Button';
 import { alertTrack, resourceIcon } from './metalwork';
 import { GameMenu } from './GameMenu';
+import { TestPanel } from './TestPanel';
 import { lineages } from '../scenes/LineageKeeper';
 import { onKeyDown } from './keys';
 import { Minimap } from './Minimap';
@@ -165,6 +166,8 @@ export class HudScene extends Phaser.Scene {
   private eventScene: (() => void) | null = null;
   private eventScenesShown = new Set<string>();
   private menu!: GameMenu;
+  /** The test panel (balance.json testTools.panel), or null when it is turned off. */
+  private testPanel: TestPanel | null = null;
   /** A closer look at a hex (right click, or a finger held): the Codex's card. */
   private lookCard!: LookCard;
   /** What the Codex knew at the last check, to tell the player when an event or a flag taught it more. */
@@ -228,7 +231,33 @@ export class HudScene extends Phaser.Scene {
     );
     this.surfaceText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
     this.landText = this.add.text(width - 6, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e8e0c0', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } }).setOrigin(1, 0);
+    const testTools = getContext(this).data.balance.testTools;
+    if (testTools.panel) {
+      this.run.testMoves = testTools.unlimitedMoves;
+      if (this.run.testSettings.unlimitedMoves) this.run.setTestSwitch('unlimitedMoves', true);
+      this.testPanel = new TestPanel(this, MENU_DEPTH - 4, {
+        run: this.run,
+        map: () => this.mapView(),
+        toast: (message) => this.toast(message, '#d8c4f4'),
+        seed: () => lineages(this).lineage()?.seed ?? getContext(this).seed,
+        generation: () => this.run.state.generation,
+      });
+    }
     onKeyDown(this, (event) => {
+      // The test panel: F2 opens and closes it; while marking a spot for a note, the keys wait (Esc stops).
+      if (this.testPanel?.isMarking) {
+        if (event.key === 'Escape') this.testPanel.escape();
+        return;
+      }
+      if (event.key === 'F2' && this.testPanel) {
+        event.preventDefault();
+        this.testPanel.toggle();
+        return;
+      }
+      if (event.key === 'Escape' && this.testPanel?.visible) {
+        this.testPanel.close();
+        return;
+      }
       // The illustration handles its own dismissal. Escape must not also open the menu behind it.
       if (this.run.talking || !this.input.enabled || this.mapView()?.showingVista || this.eventScene) return;
       // The talent trees take the keys while they are open: Esc or T closes them.
@@ -309,9 +338,7 @@ export class HudScene extends Phaser.Scene {
       inBattle: false,
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
       codex: { label: getContext(this).data.codex.texts.button, open: () => this.openCodex() },
-      levels: getContext(this).data.balance.testTools.levelJumpInMenu
-        ? { count: lowestLevel(this.run.rules), now: () => (this.run.state.hydra.layer === 'surface' ? 0 : depthNow(this.run.state)), jump: (level) => this.run.jumpToLevel(level) }
-        : undefined,
+      test: this.testPanel ? { label: text.menu.testPanel, open: () => this.testPanel?.open() } : undefined,
       onQuit: () => {
         this.scene.stop(SceneKey.Dialogue);
         this.scene.stop(SceneKey.Map);
@@ -1031,6 +1058,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private refresh(): void {
+    this.testPanel?.refresh();
     this.checkLore();
     const { text, balance, world } = getContext(this).data;
     const { turn, hydra, resources, alert, pendingBattle, pendingShrine, pendingPlace, over } = this.run.state;

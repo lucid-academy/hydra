@@ -1098,6 +1098,8 @@ export interface PendingEvent {
 
 export type RunEvent =
   | { type: 'moved'; path: Hex[] }
+  /** The test panel changed the run (testTools.ts): only the screen redraws. */
+  | { type: 'testChanged' }
   | { type: 'carried'; path: Hex[] }
   | { type: 'discovered'; count: number }
   | { type: 'collected'; resource: 'muck' | 'moisture'; amount: number; rich: boolean; at: Hex }
