@@ -2,6 +2,7 @@
 // can happen on its levels (index.ts checkCrossReferences).
 
 import type { GameData } from './index';
+import { worldEventPicture } from './worldEventRules';
 
 /** Levels where each effect on the map can happen: the surface (0) has its own, the underground the rest. */
 const SURFACE_ONLY = new Set(['mist', 'clearMist']);
@@ -38,6 +39,10 @@ export function worldEventsProblems(data: Partial<GameData>): string[] {
     for (const f of [...(e.conditions?.flags ?? []), ...(e.conditions?.notFlags ?? [])]) if (flags && !flags.includes(f)) where(`${path}.conditions`, `unknown flag "${f}" (flags.json)`);
     sound(`${path}.sound`, e.sound);
     sound(`${path}.warning.sound`, e.warning?.sound);
+    const picture = e.picture ?? worldEventPicture(e.id);
+    if (data.manifest && !data.manifest.images[picture]) {
+      where(`${path}.picture`, `no image "${picture}" in src/assets/manifest.json (add it with "file": null until it is drawn)`);
+    }
     const d = e.does;
     if (d.condition && conditions && !conditions.includes(d.condition.id)) where(`${path}.does.condition`, `unknown condition "${d.condition.id}"; ${known(conditions)}`);
     if (d.rubble && data.world) {

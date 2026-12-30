@@ -913,3 +913,18 @@ Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full scr
 | `map_patches_stillDust` | 40×20 | 240×120 | 6 |
 
 Map pictures on magenta, bottom middle on the ground, the map camera. `event_countingSquare` is the one picture seen straight down: Astra paints the square blank, and the game draws its 41 × 41 slabs and lamps from the real spiral (`src/scenes/countingSquare.ts`), at the corner and size given in the `countingSquare` effect of `src/data/eventScenes.json` (pixels of the file). Keep that square in the upper 180 px. Where a prompt counts strokes, lines, teeth or pipes, count them before import: the number is part of a puzzle.
+
+## World events at the start of a turn (pack 12, 2026-12-30)
+
+[Scenes, pack 12](ART_PROMPTS_SCENES.md) gives each world event (`src/data/worldEvents.json`, `GAME_DESIGN.md` §10) its own picture. The first time an event happens in a run, its picture opens full screen like an event scene (`src/ui/eventScene.ts`), with living light from `src/data/eventScenes.json` under the same key, and its card follows; later times show only the card. The test panel's Happen now (F2, Map, World events) opens the picture every time. An event uses `event_world_<id>` unless its `picture` field names another key. Until a key has a file (`"file": null` in the manifest), the event shows only its card. World-event pictures do not go into the Book of Places.
+
+| Key | Layout | PNG per frame | Frames |
+|---|---|---|---|
+| `event_world_riverFog`, `event_world_censerProcession`, `event_world_orderBells` (surface) | 336×112 | 672×224 | 1 |
+| `event_world_tremor`, `event_world_wallGives`, `event_world_picksInTheRock`, `event_world_highWater`, `event_world_puffball`, `event_world_mushroomGlow` | 336×112 | 672×224 | 1 |
+| `event_world_brineSeep`, `event_world_bogBelch`, `event_world_rootsHeave`, `event_world_cryptNiche`, `event_world_farEcho`, `event_world_discordantProcession` | 336×112 | 672×224 | 1 |
+| `event_world_hymnThroughRock`, `event_world_distantSermon`, `event_world_candleStubs` | 336×112 | 672×224 | 1 |
+| `event_world_ventBreath`, `event_world_ashFall`, `event_world_cinderkinNear`, `event_world_channelSwell`, `event_world_songSwell`, `event_world_hornWakes` | 336×112 | 672×224 | 1 |
+| `event_world_ruinSettles`, `event_world_oldGrease`, `event_world_cityWind`, `event_world_hiveShift`, `event_world_hiveHum`, `event_world_heatBloom` | 336×112 | 672×224 | 1 |
+
+Opaque, edge to edge, centre-cropped on import like every `event_*` picture; the subject and its one light source near the middle. Headless shots skip the picture unless the URL has `eventScene=1` (e.g. `?scene=map&eventScene=1&depth=3&worldEvent=ventBreath`).
