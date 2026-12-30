@@ -35,6 +35,12 @@
     "hushedListener": { "scope": "lineage", "about": "She listens to the things of the Hushed rather than break them (deeds.json races.hushed)." },
     "cinderkinWary": { "scope": "lineage", "about": "The Cinderkin know she eats them (deeds.json races.cinderkin): the curious ones keep away." },
     "putOutFlame": { "scope": "world", "about": "A Flame Shrine of the Order has been put out on the surface (unlocks the Drought)." },
-    "eternalFlameOut": { "scope": "world", "about": "A hydra has put out the Eternal Flame in the castle's cathedral (castle.json victory; one of the endings, GAME_DESIGN.md §4)." }
+    "eternalFlameOut": { "scope": "world", "about": "A hydra has put out the Eternal Flame in the castle's cathedral (castle.json victory; one of the endings, GAME_DESIGN.md §4)." },
+    "songCounted": { "scope": "world", "about": "The Count, step 1 (GAME_DESIGN.md §1): the song does not keep time, it keeps count (chalk tallies, the Silent Bell)." },
+    "songCountedDeep": { "scope": "world", "about": "The Count, step 2: it counts only the numbers that are not made of others (the drawing floor, two wheels, thirteen pipes)." },
+    "songFromBelow": { "scope": "world", "about": "The Count, step 3: the count comes up through the stone, from something alive, not from the machines (the warm shaft)." },
+    "songIsSerpents": { "scope": "world", "about": "The Count, step 4: the count is the Serpent's; the Hushed only wrote it down (the tablet Not Ours, the counting groove)." },
+    "measureLaidOut": { "scope": "world", "about": "The groove that counts was laid out in rows of thirteen: the picture of a coil round one deep tick (a codex page)." },
+    "countingSquareSeen": { "scope": "world", "about": "She saw the Counting Square of a Hushed city: lamps on a spiral, one straight line of forty (a codex page)." }
   }
 }

@@ -1,11 +1,12 @@
 {
-  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level. orderEncounters: share of the generator's Order groups that stay on the level (Piotr 2026-12-30: the Order only on the surface, -1 and -2; deeper none, only its lost patrols and refuges as events in sites); default 0. sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings; levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). name: what the game calls the level (never its number, Piotr 2026-12-29); shortName: the same in a word or two, for tight spots such as the rows of the Song tree (at most 12 letters). levelOne: the names of level -1, the one with the lair. scenery: what a biome's pictures may show on the level (GAME_DESIGN.md §5.1, the descent to the Hushed city, Piotr 2026-12-29): onlyProps (numbers of map_props_<biome>) and onlyClumps (names of its map_clump_ pictures) keep just those, groupSize (hexes in a group, from-to) and leaderOnce (a group's leading prop stands once, so five valves never stand in a row) replace the biome's own. Hushed Ruins: -3 loose bits only (horn pipe, gauge, jar, gears), -4 more bits, a statue, a valve and the broken aqueduct, -5 houses and aqueducts, -6 everything; no Hushed pipes on -2 (Ash Veins there without its buried pipes). Working values by Claude, TODO(design). Seven levels from 2026-12-29 (Piotr; six from 2026-12-22): -2 the Discordant's workings, -3 Cinderkin traces and the first loose pieces of the Hushed (pipes, tubes, bits of machines), -4 the song channels (shafts and cliffs the song rose by, the first broken or buried Hushed buildings, no way down to what is seen below), -5 the Hushed quarters (pieces of the city, buildings closer together, something huge seen from afar), -6 the Hushed city (the whole level is one ruined city), -7 the Cinderkin's main cities nearest the core.",
+  "//": "The depth levels below -1 (GAME_DESIGN.md §5.1, Piotr's decisions of 2026-12-22). Each level is its own map, made from the run's seed when the hydra first goes down. rings: each ring's own biomes (mainBiomes, big and whole) and the biomes of its patches by weight, from the first ring out; there are as many rings as in balance.json undergroundGenerator. landingBiome: the biome around the stairs where she comes down. opensWith: greatBurning = the stairs down to this level open once a Great Burning is survived; flag = once the story flag opensWithFlag is set (a key from a quest on the level above); always = open. A Cinderkin shaft (an event outcome with shaft) goes down regardless. encounterTierBonus: added to every encounter's tier on the level. orderEncounters: share of the generator's Order groups that stay on the level (Piotr 2026-12-30: the Order only on the surface, -1 and -2; deeper none, only its lost patrols and refuges as events in sites); default 0. sites: events put on the level by name when it is made (events.json ids), each on count (default 1) of the event sites in those rings, and only on a share of the maps when it has chance (0-1; the Counting Square, TODO(design): how rare); levelOneSites the same for level -1. randomEventSites: at most this many event sites left to chance events (those whose conditions.levels name the level). Biome names and the level names are working names, TODO(design). name: what the game calls the level (never its number, Piotr 2026-12-29); shortName: the same in a word or two, for tight spots such as the rows of the Song tree (at most 12 letters). levelOne: the names of level -1, the one with the lair. scenery: what a biome's pictures may show on the level (GAME_DESIGN.md §5.1, the descent to the Hushed city, Piotr 2026-12-29): onlyProps (numbers of map_props_<biome>) and onlyClumps (names of its map_clump_ pictures) keep just those, groupSize (hexes in a group, from-to) and leaderOnce (a group's leading prop stands once, so five valves never stand in a row) replace the biome's own. Hushed Ruins: -3 loose bits only (horn pipe, gauge, jar, gears), -4 more bits, a statue, a valve and the broken aqueduct, -5 houses and aqueducts, -6 everything; no Hushed pipes on -2 (Ash Veins there without its buried pipes). Working values by Claude, TODO(design). Seven levels from 2026-12-29 (Piotr; six from 2026-12-22): -2 the Discordant's workings, -3 Cinderkin traces and the first loose pieces of the Hushed (pipes, tubes, bits of machines), -4 the song channels (shafts and cliffs the song rose by, the first broken or buried Hushed buildings, no way down to what is seen below), -5 the Hushed quarters (pieces of the city, buildings closer together, something huge seen from afar), -6 the Hushed city (the whole level is one ruined city), -7 the Cinderkin's main cities nearest the core.",
   "stairsDownRing": 3,
   "stairsMovement": 2,
   "levelOne": { "name": "The Upper Dark", "shortName": "Upper Dark" },
   "levelOneSites": [
     { "event": "discordantOutskirts", "rings": [2] },
-    { "event": "ninefoldPilgrims", "rings": [3] }
+    { "event": "ninefoldPilgrims", "rings": [3] },
+    { "event": "chalkTally", "rings": [1, 2] }
   ],
   "levels": [
     {
@@ -56,7 +57,9 @@
         { "event": "cinderEggs", "rings": [2] },
         { "event": "meltedTunnel", "rings": [2] },
         { "event": "lonelyCinderkin", "rings": [3] },
-        { "event": "hushedFootnote", "rings": [3] }
+        { "event": "hushedFootnote", "rings": [3] },
+        { "event": "drawingFloor", "rings": [2] },
+        { "event": "stillLine", "rings": [2, 3], "count": 2 }
       ],
       "randomEventSites": 14
     },
@@ -78,7 +81,9 @@
       "sites": [
         { "event": "lostPatrolChannels", "rings": [2, 3] },
         { "event": "hushedBalcony", "rings": [1, 2] },
-        { "event": "channelEdge", "rings": [2] }
+        { "event": "channelEdge", "rings": [2] },
+        { "event": "warmShaft", "rings": [2, 3] },
+        { "event": "stillLine", "rings": [2, 3], "count": 2 }
       ],
       "randomEventSites": 10
     },
@@ -100,7 +105,10 @@
       "sites": [
         { "event": "lostPatrolQuarters", "rings": [2, 3] },
         { "event": "oasisQuietChapel", "rings": [2, 3] },
-        { "event": "streetOfInstruments", "rings": [2, 3] }
+        { "event": "streetOfInstruments", "rings": [2, 3] },
+        { "event": "notOurs", "rings": [2, 3] },
+        { "event": "stillLine", "rings": [2, 3], "count": 2 },
+        { "event": "roomWithNoEcho", "rings": [2, 3] }
       ],
       "randomEventSites": 10
     },
@@ -202,7 +210,10 @@
       ],
       "sites": [
         { "event": "lostPatrolCity", "rings": [2, 3] },
-        { "event": "firstHushedCity", "rings": [1] }
+        { "event": "firstHushedCity", "rings": [1] },
+        { "event": "stillLine", "rings": [2, 3], "count": 2 },
+        { "event": "roomWithNoEcho", "rings": [2, 3] },
+        { "event": "countingSquare", "rings": [2, 3], "chance": 0.33 }
       ],
       "randomEventSites": 10
     },

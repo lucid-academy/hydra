@@ -755,7 +755,17 @@ export const worldSchema = section({
   guardedHoard: section({ ...named, loot: lootSchema }),
   patchFinds: entries(z.enum(PATCH_FINDS)),
   echoes: entries(z.string().min(1)),
-  conditions: entries(section({ ...named, movement: z.number().int().optional(), revealsEncounters: z.boolean().optional(), seenWithin: z.number().int().min(0).optional(), endsOnMove: z.boolean().optional() })),
+  conditions: entries(
+    section({
+      ...named,
+      movement: z.number().int().optional(),
+      revealsEncounters: z.boolean().optional(),
+      seenWithin: z.number().int().min(0).optional(),
+      endsOnMove: z.boolean().optional(),
+      silence: z.boolean().optional(),
+      frayingPerTurn: z.number().optional(),
+    }),
+  ),
   runModifiers: section({
     wetYear: section({ ...named, unlock: unlockSchema, waterShareBonus: share, moistureMultiplier: z.number().positive() }),
     myceliumBloom: section({ ...named, unlock: unlockSchema, extraFungalPatches: intRange(0), fungalBiome: z.string().min(1) }),
@@ -1126,7 +1136,7 @@ export const textSchema = z
 
 // ---------------------------------------------------------------- story: dialogues.json and events.json
 
-const STORY_TRIGGERS = ['afterBattle', 'newBiome', 'enemyAhead', 'restInLair', 'serpentOnTheWay', 'meditation', 'serpentInBattle', 'eventOnly', 'newGeneration', 'ancestorInSleep', 'shrineOut', 'shrineRelit', 'exposed', 'castleOpened', 'castlePartWon', 'eternalFlameOut'] as const;
+const STORY_TRIGGERS = ['afterBattle', 'newBiome', 'enemyAhead', 'restInLair', 'serpentOnTheWay', 'meditation', 'silence', 'serpentInBattle', 'eventOnly', 'newGeneration', 'ancestorInSleep', 'shrineOut', 'shrineRelit', 'exposed', 'castleOpened', 'castlePartWon', 'eternalFlameOut'] as const;
 const flagList = z.array(z.string().min(1));
 const storyConditionsSchema = section({
   rings: z.array(z.number().int().min(0)).optional(),
@@ -1198,7 +1208,9 @@ export interface EventOutcomeData {
   mercy?: string;
   mutation?: string;
   fraying?: number;
+  easeObsession?: boolean;
   relic?: string;
+  pointTo?: string;
   then?: EventStageData;
   lead?: { '//'?: string; event: string; distance: [number, number] };
 }
@@ -1255,8 +1267,12 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   mutation: z.string().min(1).optional(),
   // The song in the heads (madness.json): the Fraying bar rises (or, negative, falls) by this much.
   fraying: z.number().optional(),
+  // A place of silence lets the newest obsession go (GAME_DESIGN.md §10.1).
+  easeObsession: z.boolean().optional(),
   // A relic (relics.json id), or "any": one she hasn't got that lies this deep.
   relic: z.string().min(1).optional(),
+  // The nearest other waiting site of this event on the map becomes known, like a lead (none is made).
+  pointTo: z.string().min(1).optional(),
   // The story goes on: a next scene of the same event, with its own choices.
   then: z.lazy(() => eventStageSchema).optional(),
   // A lead: an event site with this event appears on the map, `distance` [min, max] hexes away.
@@ -1807,7 +1823,8 @@ export const manifestSchema = z
 
 export type Balance = z.infer<typeof balanceSchema>;
 /** An event put on a level when it is made: on `count` of the event sites in these rings (events.json, by id). */
-const depthSiteSchema = section({ event: z.string().min(1), rings: z.array(z.number().int().min(1)).min(1), count: z.number().int().min(1).optional() });
+// chance: share of the maps that get it at all (a rare one, like the Counting Square); default 1.
+const depthSiteSchema = section({ event: z.string().min(1), rings: z.array(z.number().int().min(1)).min(1), count: z.number().int().min(1).optional(), chance: share.optional() });
 
 /** The depth levels below -1 (depths.json, GAME_DESIGN.md §5.1). */
 export const depthsSchema = section({

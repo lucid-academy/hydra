@@ -156,6 +156,13 @@ export interface ConditionRules {
   seenWithin: number | null;
   /** Ends on her first step. */
   endsOnMove: boolean;
+  /**
+   * A place of silence (GAME_DESIGN.md §10.1): while it lasts the song adds no Fraying, the Serpent says nothing and
+   * meditating gives no Resonance.
+   */
+  silence: boolean;
+  /** Change of the Fraying at the end of each turn it lasts (negative: the bar falls). */
+  frayingPerTurn: number;
 }
 
 /** Turns spent standing still: Wait and Meditate (balance.json stillness, stillness.ts). */
@@ -179,6 +186,8 @@ export type StoryTrigger =
   | 'restInLair'
   | 'serpentOnTheWay'
   | 'meditation'
+  /** She lies down in a place of silence (GAME_DESIGN.md §10.1): the heads, with nothing else to hear, hear each other. */
+  | 'silence'
   | 'serpentInBattle'
   | 'eventOnly'
   /** A new generation hatches (Old Mother Toad greets the heiress), and an ancestress may speak through her sleep. */
@@ -289,8 +298,12 @@ export interface EventOutcome {
   mutation: string | null;
   /** The Fraying rises by this much (negative: falls). */
   fraying?: number;
+  /** The newest obsession leaves its head (a place of silence, GAME_DESIGN.md §10.1). */
+  easeObsession?: boolean;
   /** A relic (relics.json id), or "any". */
   relic?: string | null;
+  /** The nearest other waiting site of this event on the map becomes known, like a lead (none is made). */
+  pointTo?: string | null;
   /**
    * Numbers rolled when the outcome happens (GAME_DESIGN.md §10, FTL-style rewards): each one, from min to max,
    * replaces the fixed number above. Absent: the fixed numbers.
@@ -736,6 +749,8 @@ export interface DepthSite {
   eventId: string;
   rings: readonly number[];
   count: number;
+  /** Share of the maps that get it at all (a rare one); 1 = every map. */
+  chance: number;
 }
 
 export interface DepthRules {
@@ -1186,7 +1201,8 @@ export type RunEvent =
   | { type: 'conditionEnded'; id: string }
   | { type: 'rested'; healedScars: number; newHeadIds: string[] }
   | { type: 'waited' }
-  | { type: 'meditated'; heard: boolean }
+  /** silent: she meditated in a place of silence, so there was nothing to hear (no Resonance, no Serpent). */
+  | { type: 'meditated'; heard: boolean; silent?: true }
   | { type: 'evolved'; formId: string }
   | { type: 'verseLearned'; verseId: string }
   | { type: 'resonanceGained'; amount: number }
@@ -1247,6 +1263,8 @@ export type RunEvent =
   | { type: 'obsessionCaught'; headId: string; headName: string; obsessionId: string }
   /** Resting in the lair took every obsession away. */
   | { type: 'obsessionsCalmed' }
+  /** A place of silence let the newest obsession go (an event's easeObsession). */
+  | { type: 'obsessionEased'; headId: string; headName: string; obsessionId: string }
   /** The bar is full: if it still is at the end of the turn, she follows the song. */
   | { type: 'frayingFull'; turnsLeft: number | null }
   | { type: 'songPulls'; turnsLeft: number }

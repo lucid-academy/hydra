@@ -254,11 +254,13 @@
   },
 
   "conditions": {
-    "//": "Conditions on the hydra that last a few turns. movement: change of movement points per turn. revealsEncounters: every encounter on the map is shown. seenWithin: the Order notices her only this close. endsOnMove: ends on her first step.",
+    "//": "Conditions on the hydra that last a few turns. movement: change of movement points per turn. revealsEncounters: every encounter on the map is shown. seenWithin: the Order notices her only this close. endsOnMove: ends on her first step. silence: a place of silence (GAME_DESIGN.md §10.1, Piotr 2026-12-30): while it lasts the song adds no Fraying, the Serpent says nothing and meditating gives no Resonance. frayingPerTurn: change of the Fraying at the end of each turn it lasts (negative: it falls). TODO(design): the numbers of the silences are Claude's working values.",
     "salted": { "name": "Salted", "text": "Salt dries the hide stiff. One move fewer each turn.", "movement": -1 },
     "warmed": { "name": "Warm", "text": "Warm through, for once. Things that eat heat can smell it." },
     "myceliumWhisper": { "name": "Mycelium Whisper", "text": "The mycelium tells you where the Order is.", "revealsEncounters": true },
-    "lurking": { "name": "Lurking", "text": "Sunk in the muck to the eyes. The Order notices you only from next to you, until you move.", "seenWithin": 1, "endsOnMove": true }
+    "lurking": { "name": "Lurking", "text": "Sunk in the muck to the eyes. The Order notices you only from next to you, until you move.", "seenWithin": 1, "endsOnMove": true },
+    "stillLine": { "name": "Silence", "text": "No song, no hum in the teeth. The Fraying falls each turn she lies here, and the Serpent says nothing. Her first step ends it.", "silence": true, "frayingPerTurn": -1, "endsOnMove": true },
+    "noEcho": { "name": "Deep Silence", "text": "Not one note gets in. The Fraying falls fast each turn she stays, and the Serpent says nothing. Her first step ends it.", "silence": true, "frayingPerTurn": -2, "endsOnMove": true }
   },
 
   "runModifiers": {

@@ -112,8 +112,8 @@ export function generatorSettingsFrom(data: GameData): UndergroundGeneratorSetti
 }
 
 /** An event put on a depth level by name (depths.json sites). */
-function site(s: { event: string; rings: number[]; count?: number }): DepthSite {
-  return { eventId: s.event, rings: s.rings, count: s.count ?? 1 };
+function site(s: { event: string; rings: number[]; count?: number; chance?: number }): DepthSite {
+  return { eventId: s.event, rings: s.rings, count: s.count ?? 1, chance: s.chance ?? 1 };
 }
 
 export function runRulesFrom(data: GameData): RunRules {
@@ -193,7 +193,12 @@ export function runRulesFrom(data: GameData): RunRules {
         },
       ]),
     ),
-    conditions: Object.fromEntries(Object.entries(world.conditions).map(([id, c]) => [id, { movement: c.movement ?? 0, revealsEncounters: c.revealsEncounters === true, seenWithin: c.seenWithin ?? null, endsOnMove: c.endsOnMove === true }])),
+    conditions: Object.fromEntries(
+      Object.entries(world.conditions).map(([id, c]) => [
+        id,
+        { movement: c.movement ?? 0, revealsEncounters: c.revealsEncounters === true, seenWithin: c.seenWithin ?? null, endsOnMove: c.endsOnMove === true, silence: c.silence === true, frayingPerTurn: c.frayingPerTurn ?? 0 },
+      ]),
+    ),
     headMaxHp: Object.fromEntries(Object.entries(heads.classes).map(([id, c]) => [id, c.maxHp])),
     story: storyRulesFrom(data),
     order: orderRulesFrom(data.order),
@@ -467,7 +472,9 @@ export function storyRulesFrom(data: GameData): StoryRules {
       mercy: o.mercy ?? null,
       mutation: o.mutation ?? null,
       fraying: o.fraying ?? 0,
+      easeObsession: o.easeObsession === true,
       relic: o.relic ?? null,
+      pointTo: o.pointTo ?? null,
       ranges,
       then: o.then ? stage(o.then.choices, o.then.drawChoices) : null,
       lead: o.lead ? { eventId: o.lead.event, distance: o.lead.distance } : null,

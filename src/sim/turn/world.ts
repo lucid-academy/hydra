@@ -555,6 +555,14 @@ export function tickConditions(state: RunState, events: RunEvent[]): void {
   state.hydra.conditions = state.hydra.conditions.filter((c) => c.turnsLeft > 0);
 }
 
+/**
+ * She lies in a place of silence (GAME_DESIGN.md §10.1, world.json conditions with silence): the song adds nothing,
+ * the Serpent says nothing, and meditating gives no Resonance.
+ */
+export function silentNow(state: RunState, rules: RunRules): boolean {
+  return state.hydra.conditions.some((c) => rules.conditions[c.id]?.silence);
+}
+
 /** A condition shows every encounter on the map (the Mycelium Whisper). */
 export function encountersRevealed(state: RunState, rules: RunRules): boolean {
   return state.hydra.conditions.some((c) => rules.conditions[c.id]?.revealsEncounters);

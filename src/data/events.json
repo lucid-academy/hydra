@@ -1607,6 +1607,7 @@
       "choices": [
         {"text": "Strike it.", "outcome": {"text": "No sound. The fungus on it shivers, and for a heartbeat every head hears the same thing: the song, clear, a little out of tune.", "headsHp": 5}},
         {"text": "Scrape off the fungus.", "outcome": {"text": "Under it, metal like none the Order works, and tidy marks you can't read. The fungus regrows over them while you look, protective.", "muck": [5, 7], "reveal": 5}},
+        {"text": "Count the shivers.", "needsObsession": "countsThings", "outcome": {"text": "Two shivers run through the fungus. Then three. Then five. The counting head goes very still. “It skipped four,” it says. “It always skips four.”", "setFlags": ["songCounted"]}},
         {"text": "Leave it humming.", "outcome": {"text": "It has been humming for longer than there have been ears. It can go on without yours."}}
       ]
     },
@@ -2607,6 +2608,172 @@
     {"id": "sourceMillDam", "title": "Mill Dam", "byLeadOnly": true, "text": "Planks and clay holding the river back, so that a mill somewhere can turn. A notice on the sluice: TAMPERING WITH THE MILL-RACE IS A SIN OF THE THIRD DEGREE. The water behind it is thinking.", "choices": [{"text": "Bite through the planks.", "needsHead": "biter", "outcome": {"text": "The planks give. The river goes where it always wanted to go, which is everywhere, slowly. Mist comes off the new marsh like steam off soup.", "alert": 3, "wakeSource": true}}, {"text": "Eat the dam.", "needsHead": "glutton", "outcome": {"text": "Clay, straw, two eels and most of a plank. The Glutton calls it filling. The river calls it freedom.", "muck": [3, 6], "alert": 2, "wakeSource": true}}, {"text": "Lean on it until something gives.", "chance": 0.7, "success": {"text": "The dam gives with a long wet sigh. So does the meadow behind it.", "alert": 3, "wakeSource": true}, "failure": {"text": "Something gives: your back. The dam holds, smugly.", "bodyHp": -10}, "always": true}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]},
     {"id": "sourceOldWell", "title": "Old Well", "byLeadOnly": true, "text": "A well with a little roof and no bucket. A plaque says it was blessed by the Order in a year nobody remembers. Far down, something wet is breathing.", "choices": [{"text": "Scream down the well.", "needsHead": "screamer", "outcome": {"text": "Something down there screams back, wetly. Then the mist comes up, all at once, as if it had been waiting to be asked.", "alert": 4, "wakeSource": true}}, {"text": "Lower the Lantern to look.", "needsHead": "lantern", "outcome": {"text": "Down and down. Water, roots, a lost bucket, and a long way under it all, the deep, looking up. The well remembers where it comes from and starts to fog.", "reveal": 4, "wakeSource": true}}, {"text": "Put all the heads in at once.", "cost": {"moisture": 2}, "always": true, "outcome": {"text": "It is a tight fit. When the heads come out again, the mist comes out with them, and keeps coming.", "wakeSource": true}}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]},
     {"id": "sourceSunkenMeadow", "title": "Sunken Meadow", "byLeadOnly": true, "text": "A meadow lower than the rest, where the grass grows in the shape of water. Someone has dug a ditch to drain it, very straight, very proud of itself.", "choices": [{"text": "Melt the ditch shut.", "needsHead": "acidSpitter", "outcome": {"text": "The ditch hisses and slumps. By evening the meadow is a meadow in name only, and the name is going.", "wakeSource": true}}, {"text": "Lick the grass until it remembers being a pond.", "needsHead": "tender", "outcome": {"text": "It takes a while. The Tender is patient. The grass remembers, and weeps a little, and fogs over.", "bodyHp": [5, 10], "wakeSource": true}}, {"text": "Lie down in it and wait.", "cost": {"moisture": 3}, "always": true, "outcome": {"text": "The body is heavy and wet and in no hurry. The ditch silts up under it. Mist gathers where the hydra lay, as if she were still there.", "wakeSource": true}}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]},
-    {"id": "sourceWoodlandSpring", "title": "Woodland Spring", "byLeadOnly": true, "text": "A spring under the roots of an old alder. The Order has nailed a sign to the tree: DO NOT. It does not say what.", "choices": [{"text": "Pull the alder over, sign and all.", "needsHead": "strangler", "outcome": {"text": "The roots come up with the spring still in them. The water goes everywhere, and the sign ends up face down, which is all anyone wanted.", "alert": 2, "wakeSource": true}}, {"text": "Do it anyway.", "always": true, "outcome": {"text": "Nobody is quite sure what 'it' was. Whatever it was, the spring liked it. Mist comes up between the trees.", "alert": 2, "wakeSource": true}}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]}
+    {"id": "sourceWoodlandSpring", "title": "Woodland Spring", "byLeadOnly": true, "text": "A spring under the roots of an old alder. The Order has nailed a sign to the tree: DO NOT. It does not say what.", "choices": [{"text": "Pull the alder over, sign and all.", "needsHead": "strangler", "outcome": {"text": "The roots come up with the spring still in them. The water goes everywhere, and the sign ends up face down, which is all anyone wanted.", "alert": 2, "wakeSource": true}}, {"text": "Do it anyway.", "always": true, "outcome": {"text": "Nobody is quite sure what 'it' was. Whatever it was, the spring liked it. Mist comes up between the trees.", "alert": 2, "wakeSource": true}}, {"text": "Leave it for now.", "outcome": {"text": "The heads agree to come back. They do not agree on when."}}]},
+    {
+      "//": "The song counts (GAME_DESIGN.md §1, Piotr 2026-12-30): step 1 of The Count, by name on level -1 in every life (depths.json levelOneSites). TODO(design): Claude's draft.",
+      "id": "chalkTally",
+      "title": "Tally Marks",
+      "byLeadOnly": true,
+      "mapFigure": "map_event_people",
+      "conditions": {"levels": [1]},
+      "text": "A miner’s wall, chalked from the floor to as high as a short man can reach: strokes in little groups. Two. Three. Five. Seven. Eleven. Thirteen. Then two again, all the way down the gallery. The bottom row is fresh.",
+      "choices": [
+        {"text": "Count the groups.", "outcome": {"text": "Two, three, five, seven, eleven, thirteen, two. Whoever chalked this never once lost count, and never once went past thirteen. “It’s counting,” says one head. “Songs don’t count,” says another. The wall disagrees.", "setFlags": ["songCounted"]}},
+        {"text": "Let the counting head finish.", "needsObsession": "countsThings", "outcome": {"text": "It counts every stroke on the wall, then every stroke on the next wall, then the scales on your necks. When it stops, it whispers: “It never lands on four.” Nobody asks what “it” is.", "setFlags": ["songCounted"], "fraying": 1, "reveal": 6}},
+        {"text": "Leave.", "outcome": {"text": "Behind you, someone with chalk starts again from two."}}
+      ]
+    },
+    {
+      "//": "A rhythm that falls into step brings a bridge down (Broughton, 1831): the Order has a rule for it. TODO(design): Claude's draft.",
+      "id": "regulationFortyOne",
+      "title": "Regulation Forty-One",
+      "marker": "find",
+      "conditions": {"levels": [1]},
+      "text": "A notice of the Order, nailed to a pit prop and stamped three times. REGULATION FORTY-ONE: Brothers crossing bridges, galleries or anything that hums shall break step. Brothers who cannot break step shall be carried.",
+      "choices": [
+        {"text": "Read the rest.", "outcome": {"text": "Regulation Forty-Two forbids humming back. Regulation Forty-Three concerns the carrying of brothers, and is very long."}},
+        {"text": "Cross the gallery in step.", "outcome": {"text": "The gallery starts to answer your stride: dust, then pebbles, then a beam. You break step just in time, and understand the Order slightly better than you wanted to.", "bodyHp": -10, "reveal": 4}},
+        {"text": "Cross it out of step, as ordered.", "outcome": {"text": "You cross like a drunk centipede. The gallery stays exactly where it is. Regulation Forty-One is, annoyingly, right.", "reveal": 4}}
+      ]
+    },
+    {
+      "//": "Step 2 of The Count, by name on level -3 (depths.json sites). Ash on a thin plate jumps into figures (Chladni, 1787). TODO(design): Claude's draft.",
+      "id": "drawingFloor",
+      "title": "The Floor That Draws",
+      "byLeadOnly": true,
+      "mapFigure": "map_event_omen",
+      "conditions": {"levels": [3]},
+      "text": "A slab of rock, thin as a shield, lies across a hollow, grey with ash. Every time the song pulses, the ash jumps and lands in lines. Two lines. Then three, crossing. Then five. Then seven. Then more than you can follow.",
+      "choices": [
+        {"text": "Watch until it repeats.", "outcome": {"text": "Two, three, five, seven, eleven, and the eleven is a star nobody would draw by accident. Then two again. Never four, never six, never nine: never a number that would sit in a neat block.", "setFlags": ["songCountedDeep"], "reveal": 6}},
+        {"text": "Lie down on it.", "outcome": {"text": "Under the whole weight of the hydra the slab cannot move, and the ash lies still. It is the quietest you have been all day.", "fraying": -1}},
+        {"text": "Leave it drawing.", "outcome": {"text": "It will draw the same thing tomorrow, for no one."}}
+      ]
+    },
+    {
+      "//": "Two meshed wheels with seven and eleven teeth: marked teeth meet as rarely as they can (a hunting tooth). TODO(design): Claude's draft.",
+      "id": "twoWheels",
+      "title": "Two Wheels",
+      "marker": "old",
+      "conditions": {"levels": [3]},
+      "text": "Two bronze wheels in a niche, meshed, turned very slowly by a vane in the draught from below. The small one has seven teeth, the big one eleven. One tooth on each is inlaid with green stone. The two green teeth are nowhere near each other.",
+      "choices": [
+        {"text": "Wait for the green teeth to meet.", "outcome": {"text": "Eleven turns of the small wheel, seven of the big one, and the green teeth touch. Seven and eleven share nothing, so they take the longest way round. Something behind the niche clicks open. Somebody built this to make a moment rare.", "setFlags": ["songCountedDeep"], "reveal": 10, "mercy": "hushed"}},
+        {"text": "Jam it.", "needsHead": "biter", "outcome": {"text": "The wheels stop. The draught does not. Whatever was waiting for that click will now wait for ever.", "bones": 2, "harm": "hushed"}},
+        {"text": "Leave it turning.", "outcome": {"text": "It has turned without you for an age. It is in no hurry."}}
+      ]
+    },
+    {
+      "//": "A place of silence (GAME_DESIGN.md §10.1): where the waves of two channels cancel, the rock stands still. By name, 2 a level from -3 to -6 (depths.json sites). Resting spends it; leaving keeps it. TODO(design): Claude's draft and numbers.",
+      "id": "stillLine",
+      "title": "A Still Line",
+      "byLeadOnly": true,
+      "mapFigure": "map_place_stillLine",
+      "conditions": {"levels": [3, 4, 5, 6]},
+      "text": "Two dark channel mouths face each other across the floor, and the song pours out of both. Halfway between them the dust lies in one pale ridge, straight as a rule, and on either side the floor is swept bare. Lay a jaw on the ridge, and the song is gone.",
+      "choices": [
+        {"text": "Rest on the line.", "outcome": {"text": "No song, no voice, no hum in the teeth. In the quiet every head hears the same slow sound, and for once none of them comments. The line runs on through the rock both ways, as if the stone knew where to be still.", "condition": {"id": "stillLine", "turns": 3}, "pointTo": "stillLine"}},
+        {"text": "Hum against it.", "outcome": {"text": "For a moment you are louder than both channels. The ridge scatters into dust, and the quiet is somewhere else now.", "fraying": 1}},
+        {"text": "Leave it for now.", "outcome": {"text": "The ridge will keep. It has kept for a long time."}}
+      ]
+    },
+    {
+      "//": "Water shaken from below stands in six-sided cells (Faraday, 1831). TODO(design): Claude's draft.",
+      "id": "standingWater",
+      "title": "Water Standing in Cells",
+      "marker": "wild",
+      "conditions": {"levels": [4, 5]},
+      "text": "A pool, calm except that it isn’t: its whole surface stands in small peaks packed in six-sided cells, trembling and holding still at once. Water only does this when something very large is humming.",
+      "choices": [
+        {"text": "Drink.", "outcome": {"text": "It tastes of cold stone and of the song. The heads disagree about which was stronger.", "moisture": 5, "fraying": 1}},
+        {"text": "Put a head under.", "outcome": {"text": "Under the surface the song is not a sound but a slow, enormous push. The head comes up and says it understood something. Then it forgets what.", "reveal": 8, "fraying": 1}},
+        {"text": "Count the cells.", "needsObsession": "countsThings", "outcome": {"text": "Thirteen along one edge. Thirteen along the next. The counting head is satisfied and refuses to say why.", "fraying": -1}},
+        {"text": "Leave it trembling.", "outcome": {"text": "The cells hold their shape behind you, waiting for the next thing to be very large."}}
+      ]
+    },
+    {
+      "//": "Thirteen pipes cut to a half, a third, a quarter... of the first: the open ones are the first and those whose note no others make. TODO(design): Claude's draft.",
+      "id": "openPipes",
+      "title": "Thirteen Pipes",
+      "marker": "old",
+      "conditions": {"levels": [5]},
+      "text": "Thirteen bronze pipes stand in a row, the first as tall as a tree, each after it shorter, as if someone had cut one pipe into its own fractions: a half, a third, a quarter. Some are stopped with plugs of old grey felt. Counted from the tallest, the open ones are the first, second, third, fifth, seventh, eleventh and thirteenth.",
+      "choices": [
+        {"text": "Pull the plug from the fourth pipe.", "outcome": {"text": "It plays the second pipe’s note again, one octave higher. Nothing new. You put the plug back, a little embarrassed for both of you."}},
+        {"text": "Breathe across the open pipes.", "outcome": {"text": "Each open pipe says something none of the others can. Together they are almost the song, and “almost” is the uncomfortable part.", "fraying": 1, "reveal": 10}},
+        {"text": "Read the marks under the pipes.", "needsVerse": "hushedMeasure", "outcome": {"text": "Under every open pipe, the same small mark. You read it slowly, for the first time: “not made of others.”", "setFlags": ["songCountedDeep"]}}
+      ]
+    },
+    {
+      "//": "A built place of silence (GAME_DESIGN.md §10.1): a round room of the Hushed lined with grown felt, like an anechoic chamber. By name, one on -5 and one on -6 (depths.json sites). TODO(design): Claude's draft and numbers.",
+      "id": "roomWithNoEcho",
+      "title": "A Room With No Echo",
+      "byLeadOnly": true,
+      "mapFigure": "map_place_feltRoom",
+      "conditions": {"levels": [5, 6]},
+      "text": "A small round room. Its walls are grown over with grey felt in wedges, thousands of them, every wedge pointing inward. When you enter, the song stops, as if a door had shut on it. The felt is faintly warm, like something that has just eaten.",
+      "choices": [
+        {"text": "Rest in the quiet.", "outcome": {"text": "In the quiet every head hears the same two sounds: a thin, high hiss and, under it, slow and steady, a heart. One heart. They look at each other for a long time.", "condition": {"id": "noEcho", "turns": 2}, "easeObsession": true, "mercy": "hushed"}},
+        {"text": "Tear out a wedge.", "outcome": {"text": "The felt comes away like moss. Through the gap the song leaks in like water into a boat. You keep the wedge anyway.", "relic": "feltWedge", "harm": "hushed"}},
+        {"text": "Shut the door behind you.", "outcome": {"text": "You close the door behind you, which seems to be the whole point of the room."}}
+      ]
+    },
+    {
+      "//": "Step 4 of The Count, for the patient: one hundred and forty-three ticks, eleven times thirteen; in rows of thirteen they draw a coil round one deep tick (like the Arecibo message, a picture of its sender). TODO(design): Claude's draft; the codex page with the picture is drawn by the game.",
+      "id": "countingGroove",
+      "title": "A Groove That Counts",
+      "marker": "find",
+      "conditions": {"levels": [6]},
+      "text": "On a stand of its own, one plate with a single groove. Run a claw along it and it does not speak. It ticks, short and long, a hundred and forty-three ticks, then silence, then the same again. Exactly halfway, one tick lands deeper than all the others. A label on the stand, in the careful Hushed hand: TAKEN FROM THE DEEP STONE, AS IT CAME.",
+      "choices": [
+        {"text": "Lay the ticks out in rows of eleven.", "outcome": {"text": "Thirteen rows of eleven. A slanted jumble, like a wall that fell over sideways. The heads argue about whether a jumble can be on purpose."}},
+        {"text": "Lay the ticks out in rows of thirteen.", "outcome": {"text": "Eleven rows of thirteen, and it is a picture: a coil wound tight, and alone in its middle, the deep tick. “That is Him,” says one head, very quietly. “Wrapped around the middle of everything.”", "setFlags": ["measureLaidOut", "songIsSerpents"]}},
+        {"text": "Count the ticks.", "needsObsession": "countsThings", "outcome": {"text": "A hundred and forty-three. The counting head says that is eleven times thirteen, and nobody picks a number like that by accident."}}
+      ]
+    },
+    {
+      "//": "The rare square of a Hushed city (GAME_DESIGN.md §5.1): an Ulam spiral of slabs from forty-one, lamps on the primes, one straight line of forty; the far corner, forty-one times forty-one, dark. Opened from the city (TODO(design): how rare). The game draws the lamps.",
+      "id": "countingSquare",
+      "title": "The Counting Square",
+      "byLeadOnly": true,
+      "mapFigure": "map_landmark_countingSquare",
+      "conditions": {"levels": [6]},
+      "text": "From the top of a tower, a square far below: stone slabs in a spiral around one slab in the middle, and on every slab a small dark lamp. As the song pulses, the lamps wake one by one along the spiral, and most go dark again. The ones that stay lit lie in short slanting streaks, like rain on a window. One streak does not stop: a line of gold straight across the square.",
+      "choices": [
+        {"text": "Follow the line of light.", "outcome": {"text": "Forty lamps in a row, from one corner through the middle, not one missing. The slab after the last, in the far corner, is dark. The heads stand on it for a while, as if it might change its mind.", "setFlags": ["countingSquareSeen"], "reveal": 12}},
+        {"text": "Number the dark slab.", "needsObsession": "countsThings", "outcome": {"text": "The counting head counts the whole spiral out to the dark corner. “Forty-one times forty-one,” it says. “The middle stone, times itself. Of course it is dark.” Then, quieter: “Why do I know that?”", "setFlags": ["countingSquareSeen"], "fraying": 2}},
+        {"text": "Light the dark lamps.", "outcome": {"text": "You breathe on them one by one. They warm, flicker and go out again, politely. The square lights what it lights.", "fraying": 1}},
+        {"text": "Climb down.", "outcome": {"text": "The lamps go on waking and going out behind you, in the same order, for no one."}}
+      ]
+    },
+    {
+      "//": "Step 3 of The Count, by name on level -4 (depths.json sites): snakes hear through the jaw. TODO(design): Claude's draft.",
+      "id": "warmShaft",
+      "title": "The Warm Shaft",
+      "byLeadOnly": true,
+      "mapFigure": "map_event_omen",
+      "conditions": {"levels": [4]},
+      "text": "A shaft with no stairs, no pipes and no mark of any hand: a round throat in the rock, going down past the reach of sight. The song comes up it like breath. The lip is worn smooth as glass, and it is warm.",
+      "choices": [
+        {"text": "Lay your jaws on the stone.", "outcome": {"text": "You do what snakes do and listen with the bone of the jaw. The count comes up through the rock, slow and enormous: two, three, five, seven. Between the counts, something far below draws breath. Machines do not breathe.", "setFlags": ["songFromBelow"], "reveal": 8, "fraying": 1}},
+        {"text": "Count back.", "needsObsession": "countsThings", "outcome": {"text": "The counting head hums into the shaft: two, three, five, seven, eleven. Far below, the count stops. After a long while it begins again from two, a little slower, as if somebody had heard and was being patient.", "setFlags": ["songFromBelow"], "fraying": 2}},
+        {"text": "Drop a stone.", "outcome": {"text": "You never hear it land. The heads agree not to discuss it."}},
+        {"text": "Leave.", "outcome": {"text": "The warmth stays on your jaw for the rest of the day."}}
+      ]
+    },
+    {
+      "//": "Step 4 of The Count, by name on level -5 (depths.json sites): readable without a verse. TODO(design): Claude's draft.",
+      "id": "notOurs",
+      "title": "Not Ours",
+      "byLeadOnly": true,
+      "mapFigure": "map_event_old",
+      "conditions": {"levels": [5]},
+      "text": "A tablet set into a wall at the height of a Hushed eye, cut in the small careful marks you have learned to half-read on the way down. It was not written for visitors. It reads like a correction.",
+      "choices": [
+        {"text": "Read what you can.", "outcome": {"text": "Most of the marks are beyond you. These are not: HIS MEASURE. NOT OURS. WE ONLY WROTE IT DOWN.", "setFlags": ["songIsSerpents"]}},
+        {"text": "Read all of it.", "needsVerse": "hushedMeasure", "outcome": {"text": "“The Measure is His, not ours. It comes up through the stone already counted. We only wrote it down, and built to it, so that our horns would not bring the roofs down on us.” Under it, in a later and shakier hand: “Stone does not count.”", "setFlags": ["songIsSerpents"], "reveal": 10}},
+        {"text": "Leave.", "outcome": {"text": "The tablet goes on being right without you."}}
+      ]
+    }
   ]
 }

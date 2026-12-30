@@ -11,7 +11,7 @@ import { exposedNow } from './surface';
 import { endTurn } from './run';
 import { storyMoment } from './story';
 import { meditateCooldown, meditateSong, verseTotal } from './talents';
-import { isWaiting, movementForTurn, startCondition } from './world';
+import { isWaiting, movementForTurn, silentNow, startCondition } from './world';
 import type { RunEvent, RunRules, RunState } from './types';
 
 export type StillnessCheck = { can: true } | { can: false; why: 'moved' | 'busy' | 'inLair' | 'notYet'; turn?: number };
@@ -60,16 +60,18 @@ export function meditate(state: RunState, rules: RunRules): RunEvent[] {
   const { hydra, story } = state;
   const events: RunEvent[] = [];
   story.lastMeditationTurn = state.turn;
+  // In a place of silence there is nothing to listen to (GAME_DESIGN.md §10.1): she only rests, as a meditation heals.
+  const silent = silentNow(state, rules);
   // The Song (GAME_DESIGN.md §12.1): Resonance, and what her verses do; it says how much extra healing she gets.
-  const healing = meditateSong(state, rules, events);
+  const healing = silent ? rules.stillness.meditate.extraHealingTurns + verseTotal(state, rules, 'meditateHealing') : meditateSong(state, rules, events);
   // Out of the mist, nothing heals (GAME_DESIGN.md §5.6), not even this.
   if (!exposedNow(state)) {
     hydra.bodyHp = Math.min(hydra.bodyMaxHp, hydra.bodyHp + hydra.regeneration * healing);
     for (const head of hydra.heads) head.hp = Math.min(head.maxHp, head.hp + rules.healing.headHpPerTurn * healing);
   }
-  const heard = storyMoment(state, rules, 'meditation', {}, events) || storyMoment(state, rules, 'serpentOnTheWay', {}, events);
+  const heard = !silent && (storyMoment(state, rules, 'meditation', {}, events) || storyMoment(state, rules, 'serpentOnTheWay', {}, events));
   // The Serpent has spoken this turn: the end of the turn won't make it speak again.
   if (heard) story.lastSerpentTurn = state.turn + 1;
-  events.push({ type: 'meditated', heard });
+  events.push(silent ? { type: 'meditated', heard, silent: true } : { type: 'meditated', heard });
   return [...events, ...endTurn(state, rules)];
 }
