@@ -4,6 +4,8 @@
 // Flame Shrines still burning, whether she is in mist, and the Exhale Mist button. When the hydra dies the map hands
 // over to the generation screen.
 
+import { stepKeyFor } from '../scenes/hexKeys';
+import type { StepKey } from '../scenes/hexKeys';
 import { levelName } from './levelNames';
 import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
@@ -281,6 +283,16 @@ export class HudScene extends Phaser.Scene {
         return;
       }
       if (this.menu.visible) return;
+      // Arrows and the number pad step the hydra a hex, as in Heroes; with Shift the arrows scroll the map instead.
+      const step = this.placePanel.visible ? null : stepKeyFor(event.code);
+      if (step) {
+        event.preventDefault();
+        const scroll = { e: [1, 0], w: [-1, 0], up: [0, -1], down: [0, 1] } as Partial<Record<StepKey, [number, number]>>;
+        const by = scroll[step];
+        if (event.shiftKey && by && event.code.startsWith('Arrow')) this.mapView()?.scrollStep(by[0], by[1]);
+        else this.mapView()?.stepHydra(step);
+        return;
+      }
       if (event.key === 'Enter') this.pressAction('endTurn', this.actionStates().endTurn);
       const action = ACTION_KEYS[event.key.toLowerCase()];
       if (action && !this.placePanel.visible) this.pressAction(action, this.actionStates()[action]);
