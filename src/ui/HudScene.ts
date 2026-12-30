@@ -81,8 +81,13 @@ import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
-import { SONG_DEATH, liveObsessions, verseReady } from '../sim/turn';
-import { exposeIllustratedEvent, exposePlacePanel } from '../testHooks';
+import { SONG_DEATH, liveObsessions, nextTip, verseReady } from '../sim/turn';
+import { GuideCard, type AnchorPoints } from './GuideCard';
+import { TipCard } from './TipCard';
+import { markGuideSeen, markTipShown, resetTutorial, setTipsOn, tutorialForTest, tutorialSeen } from '../save/tutorialStore';
+import { testUrl } from '../urlParams';
+import { ACTION_BAR, sealCentre } from './ActionBar';
+import { exposeIllustratedEvent, exposePlacePanel, exposeTutorial } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
 const BAR_HEIGHT = 16;
@@ -98,6 +103,8 @@ const HEADS_ABOVE_MINIMAP = { dx: 10, fromTop: 1 / 3 } as const;
 /** The line of the hydra's conditions starts right of the heads. */
 const CONDITIONS_X = 164;
 const MENU_DEPTH = 1000;
+/** The guide points at the middle seal of the arc. */
+const ACTION_ORDER_MIDDLE = 2;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
 const WORK_THRESHOLD = '__work';
 /** Action ids of an event's choices: this and the choice's index. */
@@ -132,6 +139,11 @@ const MUTATION_COLOR = '#c8b0f0';
 const SONG_COLOR = '#c9b8ff';
 /** The talent trees' seal, right of the Menu's on the top bar. */
 const TALENTS_SEAL = { x: 34, y: 11, radius: 10 } as const;
+/** The tutorial: how often it looks whether a tip's moment has come, and the quiet after a tip before the next. */
+const TUTORIAL_TICK_MS = 600;
+const TIP_GAP_MS = 6000;
+/** The guide waits this long after the map opens, so the land's card and Toad's welcome come first. */
+const GUIDE_DELAY_MS = 1200;
 
 export class HudScene extends Phaser.Scene {
   private run!: RunController;
@@ -170,6 +182,11 @@ export class HudScene extends Phaser.Scene {
   private menu!: GameMenu;
   /** The test panel (balance.json testTools.panel), or null when it is turned off. */
   private testPanel: TestPanel | null = null;
+  /** The tutorial (tutorial.json): the big guide card, and the tips during play. */
+  private guide!: GuideCard;
+  private tipCard!: TipCard;
+  private lastTipAt = 0;
+  private openedAt = 0;
   /** A closer look at a hex (right click, or a finger held): the Codex's card. */
   private lookCard!: LookCard;
   /** What the Codex knew at the last check, to tell the player when an event or a flag taught it more. */
@@ -243,12 +260,24 @@ export class HudScene extends Phaser.Scene {
         toast: (message) => this.toast(message, '#d8c4f4'),
         seed: () => lineages(this).lineage()?.seed ?? getContext(this).seed,
         generation: () => this.run.state.generation,
+        resetTutorial: {
+          label: getContext(this).data.tutorial.texts.resetTips,
+          press: () => {
+            resetTutorial();
+            this.toast(getContext(this).data.tutorial.texts.tipsReset, '#d8c4f4');
+          },
+        },
       });
     }
     onKeyDown(this, (event) => {
       // The test panel: F2 opens and closes it; while marking a spot for a note, the keys wait (Esc stops).
       if (this.testPanel?.isMarking) {
         if (event.key === 'Escape') this.testPanel.escape();
+        return;
+      }
+      // The guide takes the keys while it is open.
+      if (this.guide.visible) {
+        this.guide.key(event.key);
         return;
       }
       if (event.key === 'F2' && this.testPanel) {
@@ -299,6 +328,7 @@ export class HudScene extends Phaser.Scene {
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
       if ((event.key === 't' || event.key === 'T') && !this.placePanel.visible) this.openTalents();
       if (event.key === 'k' || event.key === 'K') this.openCodex();
+      if ((event.key === 'g' || event.key === 'G') && !this.placePanel.visible) this.openGuide();
       if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
       if (event.key === '+' || event.key === '=') this.mapView()?.zoomStep(1);
@@ -350,6 +380,15 @@ export class HudScene extends Phaser.Scene {
       inBattle: false,
       view: { now: () => this.mapView()?.viewNow() ?? null, toggle: () => this.mapView()?.toggleView() },
       codex: { label: getContext(this).data.codex.texts.button, open: () => this.openCodex() },
+      guide: {
+        label: getContext(this).data.tutorial.texts.menuGuide,
+        open: () => this.openGuide(),
+        tipsLabel: () => (tutorialSeen().tipsOn ? getContext(this).data.tutorial.texts.tipsOn : getContext(this).data.tutorial.texts.tipsOff),
+        toggleTips: () => {
+          setTipsOn(!tutorialSeen().tipsOn);
+          if (!tutorialSeen().tipsOn) this.tipCard.clear();
+        },
+      },
       test: this.testPanel ? { label: text.menu.testPanel, open: () => this.testPanel?.open() } : undefined,
       onQuit: () => {
         this.scene.stop(SceneKey.Dialogue);
@@ -385,6 +424,8 @@ export class HudScene extends Phaser.Scene {
       playCue(this, 'ui', 'head');
       this.headPage.open(classId, this.run.state.hydra.heads, this.run.state.hydra.scars, liveObsessions(this.run.state.hydra));
     });
+
+    this.setUpTutorial();
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -1067,6 +1108,100 @@ export class HudScene extends Phaser.Scene {
       this.eventScene = null;
       this.refresh();
     });
+  }
+
+  // ---------------------------------------------------------------- the tutorial (tutorial.json)
+
+  private setUpTutorial(): void {
+    const { params, data } = getContext(this);
+    if (testUrl(params)) tutorialForTest(params.tutorial);
+    const { tutorial } = data;
+    this.guide = new GuideCard(this, MENU_DEPTH + 2, tutorial.guide, tutorial.texts, () => this.tutorialAnchors(), () => {
+      markGuideSeen();
+      // The first tip waits a little after the guide.
+      this.lastTipAt = this.time.now;
+    });
+    this.tipCard = new TipCard(this, MENU_DEPTH - 5, tutorial.texts, () => this.tutorialAnchors(), (noMore) => {
+      this.lastTipAt = this.time.now;
+      if (noMore) {
+        setTipsOn(false);
+        this.toast(tutorial.texts.tipsOffToast, '#c8c0b0');
+      }
+    });
+    this.openedAt = this.time.now;
+    exposeTutorial(() => this.guide.openPage, () => this.tipCard.shownId);
+    this.time.addEvent({ delay: TUTORIAL_TICK_MS, loop: true, callback: () => this.tutorialTick() });
+  }
+
+  /** Where each thing the tutorial can point at is on the screen now (640×360). */
+  private tutorialAnchors(): AnchorPoints {
+    const { text } = getContext(this).data;
+    const { width, height } = SCREEN;
+    // Moves and Body share one line of text: find where each word starts in it.
+    const line = this.info.text;
+    const charWidth = line.length > 0 ? this.info.width / line.length : 5;
+    const at = (word: string): number => this.info.x + Math.max(0, line.indexOf(word)) * charWidth + word.length * charWidth * 0.5;
+    const barY = 8;
+    const resource = (r: keyof typeof RESOURCE_X): { x: number; y: number } => ({ x: RESOURCE_X[r] + 2, y: barY });
+    const hydra = this.mapView()?.hydraOnScreen();
+    const meditate = sealCentre(ACTION_ORDER_MIDDLE);
+    return {
+      moves: { x: at(text.hud.moves), y: barY },
+      body: { x: at(text.battle.body), y: barY },
+      muck: resource('muck'),
+      moisture: resource('moisture'),
+      bones: resource('bones'),
+      alert: { x: width - ALERT_BAR_WIDTH / 2 - 36, y: barY },
+      // The middle of the Fraying bar (SongBar: its word, then the bar).
+      fraying: { x: 92, y: BAR_BOTTOM + 6 },
+      heads: { x: this.minimap.left + this.minimap.radius + HEADS_ABOVE_MINIMAP.dx, y: height * HEADS_ABOVE_MINIMAP.fromTop + 18 },
+      map: hydra && hydra.x > 0 && hydra.x < width && hydra.y > 0 && hydra.y < height ? hydra : { x: width / 2, y: height / 2 },
+      land: { x: width - 40, y: BAR_BOTTOM + 7 },
+      minimap: { x: this.minimap.left + this.minimap.radius, y: this.minimap.top + this.minimap.radius },
+      actions: { x: meditate.x, y: meditate.y },
+      endTurn: { x: ACTION_BAR.endTurn.x, y: ACTION_BAR.endTurn.y },
+      seals: { x: (MENU_SEAL.x + TALENTS_SEAL.x) / 2, y: MENU_SEAL.y },
+    };
+  }
+
+  /** Is the screen free for the guide or a tip: nothing else open, nothing being said or shown? */
+  private tutorialFree(): boolean {
+    const map = this.mapView();
+    return (
+      this.input.enabled &&
+      !this.run.talking &&
+      !this.run.animating &&
+      !map?.showingVista &&
+      !this.eventScene &&
+      !this.menu.visible &&
+      !this.talents.visible &&
+      !this.headPage.visible &&
+      !this.lookCard.visible &&
+      !(this.testPanel?.visible ?? false) &&
+      !this.run.state.over
+    );
+  }
+
+  private tutorialTick(): void {
+    if (this.guide.visible) return;
+    const seen = tutorialSeen();
+    if (!seen.guide) {
+      if (this.time.now - this.openedAt >= GUIDE_DELAY_MS && this.tutorialFree() && !this.placePanel.visible) this.guide.open();
+      return;
+    }
+    if (!seen.tipsOn || this.tipCard.visible || this.time.now - this.lastTipAt < TIP_GAP_MS || !this.tutorialFree()) return;
+    const tips = getContext(this).data.tutorial.tips;
+    const id = nextTip(tips, this.run.state, this.run.rules, seen.tips);
+    const tip = id ? tips.find((t) => t.id === id) : undefined;
+    if (!tip) return;
+    markTipShown(tip.id);
+    this.tipCard.show(tip);
+  }
+
+  private openGuide(): void {
+    if (this.guide.visible) return;
+    this.tipCard.clear();
+    this.guide.open();
   }
 
   private refresh(): void {
