@@ -461,5 +461,19 @@
  "459": "map_clump_hushedCity_windHarpGateRuin",
  "460": "map_raid_debris",
  "461": "map_raid_dust",
- "462": "map_villager_flee"
+ "462": "map_villager_flee",
+ "463": "event_chalkTally",
+ "464": "event_countingSquare",
+ "465": "event_drawingFloor",
+ "466": "event_notOurs",
+ "467": "event_openPipes",
+ "468": "event_roomWithNoEcho",
+ "469": "event_standingWater",
+ "470": "event_stillLine",
+ "471": "event_twoWheels",
+ "472": "event_warmShaft",
+ "473": "map_landmark_countingSquare",
+ "474": "map_place_feltRoom",
+ "475": "map_place_stillLine",
+ "476": "map_patches_stillDust"
 }
