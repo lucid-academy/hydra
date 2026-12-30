@@ -125,14 +125,14 @@ describe('the depth levels', () => {
     expect(levelOf(loaded!.state).map.tiles).toBeInstanceOf(Map);
   });
 
-  it('below -1 the Order waits nowhere, and each level carries the events depths.json puts on it by name', () => {
+  it('below the levels where the Order still comes (orderEncounters) it waits nowhere, and each level carries the events depths.json puts on it by name', () => {
     const named = (map: HexMap) => [...map.tiles.values()].flatMap((t) => (t.object?.kind === 'event' && t.object.eventId ? [t.object.eventId] : []));
     for (let seed = 0; seed < 6; seed++) {
       const state = createRun(seed, rules);
       for (const site of rules.depths.levelOneSites) expect(named(state.map)).toContain(site.eventId);
       for (const depth of rules.depths.levels) {
         const { map } = makeLevel(state, depth.level, rules);
-        expect([...map.tiles.values()].some((t) => t.object?.kind === 'encounter')).toBe(false);
+        if (depth.orderEncounters === 0) expect([...map.tiles.values()].some((t) => t.object?.kind === 'encounter')).toBe(false);
         for (const site of depth.sites) expect(named(map)).toContain(site.eventId);
         const chance = [...map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null);
         if (depth.randomEventSites !== null) expect(chance.length).toBeLessThanOrEqual(depth.randomEventSites);

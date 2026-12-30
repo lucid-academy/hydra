@@ -70,9 +70,14 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
     },
     rules.terrain,
   );
-  // The Passages lead to the surface, which lies only over level -1. The Order does not come down here (Piotr,
-  // 2026-12-22): no groups wait on the deeper levels, and a hoard keeps no guard.
-  for (const tile of map.tiles.values()) if (tile.object?.kind === 'passage' || tile.object?.kind === 'encounter') tile.object = null;
+  // The Passages lead to the surface, which lies only over level -1. The Order comes only as far down as the
+  // cultists' workings (Piotr, 2026-12-30): there a share of its groups stays (orderEncounters), deeper none, and a
+  // hoard keeps no guard. Deeper still, only its lost patrols and refuges, as events (depths.json sites).
+  const keep = new Rng(levelSeed(state.seed, level) ^ 0x0d3e);
+  for (const tile of map.tiles.values()) {
+    if (tile.object?.kind === 'passage') tile.object = null;
+    else if (tile.object?.kind === 'encounter' && !keep.chance(depth.orderEncounters)) tile.object = null;
+  }
   // The stairs up stand against the rock by the landing, not in the middle of it (Piotr, 2026-12-23).
   const landing = map.tiles.get(hexKey(map.lair))!;
   if (landing.object?.kind === 'lair') landing.object = null;

@@ -723,6 +723,8 @@ export interface DepthLevelRules {
   rings: ReadonlyArray<{ mainBiomes: readonly string[]; patchBiomes: ReadonlyArray<{ id: string; weight: number }> }>;
   /** Added to every encounter's tier on this level (the deeper, the stranger). */
   encounterTierBonus: number;
+  /** Share of the generator's Order groups that stay on this level (0: the Order does not come this far down). */
+  orderEncounters: number;
   /** Plans for a city instead of caves (the Hushed city): one is picked by the run's seed. Empty: caves. */
   cityPlans: readonly CityPlan[];
 }

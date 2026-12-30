@@ -251,6 +251,7 @@ export function runRulesFrom(data: GameData): RunRules {
         randomEventSites: l.randomEventSites ?? null,
         landingBiome: l.landingBiome,
         encounterTierBonus: l.encounterTierBonus,
+        orderEncounters: l.orderEncounters ?? 0,
         rings: l.rings.map((r) => ({ mainBiomes: r.mainBiomes, patchBiomes: weighted(r.patchBiomes) })),
         cityPlans: (l.city?.versions ?? []).map((v) => ({
           id: v.id,

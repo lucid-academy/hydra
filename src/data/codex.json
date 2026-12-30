@@ -53,12 +53,17 @@
       "seal": "codex_seal_order",
       "name": "Men with Fire",
       "picture": "dialogue_grandMaster",
-      "on": ["encounter", "flameShrine", "castle", "settlement"],
+      "on": ["encounter", "flameShrine", "castle", "settlement", "event:lostPatrolAsh", "event:lostPatrolChannels", "event:lostPatrolQuarters", "event:lostPatrolCity", "event:lastKnight", "event:oasisLastLamp", "event:oasisQuietChapel"],
       "lines": [
         { "inspected": true, "text": "Men in tabards, carrying torches into places torches have no business being. They want the swamp dry and the hydra ash." },
         { "event": "noviceChecklist", "rename": "The Order of the Eternal Flame", "text": "The Order of the Eternal Flame. Everything they burn is written down first, in triplicate." },
         { "flag": "putOutFlame", "text": "Their shrines on the surface feed the Eternal Flame in the castle. Put one out, and the whole Order takes it personally." },
-        { "flag": "eternalFlameOut", "text": "The Eternal Flame is out. The Order has formed a committee to establish whether it was ever lit." }
+        { "flag": "eternalFlameOut", "text": "The Eternal Flame is out. The Order has formed a committee to establish whether it was ever lit." },
+        { "event": "lostPatrolAsh", "text": "Below the cultists' workings the Order has no business at all. Some of its patrols go down anyway, by mistake, and keep going." },
+        { "event": "oasisLastLamp", "text": "Its lost keep together where they can, round one lamp, with a garden and a rota. Nobody up there knows they are alive." },
+        { "event": "lostPatrolQuarters", "text": "A patrol that finds a city too large to burn will, given time, move into it and file reports." },
+        { "event": "oasisQuietChapel", "text": "Its lost brothers hold services in the houses of the builders below. The houses hum along." },
+        { "event": "lastKnight", "text": "One of them walked all the way down to the brightest fire there is, sure it was the Eternal Flame. It was warmer than he was told." }
       ],
       "chorus": ["They smell of smoke and paperwork.", "Fire. Why is it always fire.", "I could take the small one."]
     },

@@ -153,3 +153,21 @@ describe('event site markers', () => {
     }
   });
 });
+
+describe('the Order in the deep', () => {
+  it('keeps some of its groups on the workings, none deeper, and its lost stand on the levels below', () => {
+    let workings = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const state = createRun(seed, rules);
+      for (const level of [2, 3, 4]) {
+        const map = makeLevel(state, level, rules).map;
+        const groups = [...map.tiles.values()].filter((t) => t.object?.kind === 'encounter').length;
+        if (level === 2) workings += groups;
+        else expect(groups).toBe(0);
+      }
+      const lost = [...makeLevel(state, 3, rules).map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === 'lostPatrolAsh');
+      expect(lost.length).toBe(1);
+    }
+    expect(workings).toBeGreaterThan(0);
+  });
+});
