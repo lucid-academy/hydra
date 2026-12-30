@@ -1,5 +1,7 @@
 # Animacje
 
+The intact Singing Furnace and Wind Harp Gate (Scenes 8) use the map's 10 fps detail pass. The 64×56 sprites stand at bottom centre and can mirror with the street. The hot grate pulses and a shimmer rises above the longest tube. Two highlights catch the moving strings. Their anchors are in `mapEffects.json`. Ruins have no heat or moving highlights.
+
 Zasada (CLAUDE.md): wszystko, co się da, animujemy w kodzie z pojedynczych obrazków. Klatki rysujemy tylko tam, gdzie kod nie wystarczy, głównie dla ludzi Zakonu (chód, atak, śmierć), prawdopodobnie w PixelLab.
 
 Jak czytać tabele:

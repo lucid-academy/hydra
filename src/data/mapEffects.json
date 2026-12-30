@@ -1,6 +1,14 @@
 {
   "//": "Living light, heat, steam and song drawn over the depth scenery (src/scenes/depthMotion.ts draws them). Positions are in pixels of the shipped PNG: a single image, or one frame of a strip (frames counted from 0). Redraw a picture -> move its numbers here, no code change. 'delay' shifts an effect in time so neighbours don't pulse together. Glow: strength + pulse*sin(frame*speed + phase); radiusPulse makes the size breathe too. Angles are radians (0 = right, -1.57 = up).",
   "pictures": {
+    "map_clump_hushedCity_singingFurnace": [
+      {"effect":"heatHaze", "x":128, "y":17, "reach":33},
+      {"effect":"glow", "x":128, "y":164, "radius":34, "colour":"#ff9b37", "strength":0.24, "pulse":0.2, "speed":0.3}
+    ],
+    "map_clump_hushedCity_windHarpGate": [
+      {"effect":"glint", "x":165, "y":108, "width":3, "height":21, "colour":"#ffe6b4", "strength":0.4, "pulse":0.38, "speed":0.84},
+      {"effect":"glint", "x":199, "y":108, "width":3, "height":19, "colour":"#ffe6b4", "strength":0.37, "pulse":0.35, "speed":0.71, "delay":4}
+    ],
     "map_clump_songChannels_buriedHouse": [
       {"effect":"glint", "x":69, "y":58, "width":6, "height":3, "colour":"#c2ffdf", "strength":0.29, "pulse":0.25, "speed":0.19}
     ],

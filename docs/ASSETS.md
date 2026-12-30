@@ -843,6 +843,23 @@ For a redraw of one cell, keep the shared sheet intact for its other icons. An i
 | `map_patches_hushedCity` | 40×20 | 240×120 | 6 |
 | `discovery_hushedCity` | 640×360 | 1280×720 | 1 |
 
+## Instruments of the Hushed (Scenes 8)
+
+Each instrument has two separate 64×56 sprites (256×224 px each). Append `Ruin` to the intact key for the same instrument after its collapse. The [originals](../art/raw/v2/city/) use magenta and the same front edge as the houses. Compare the pairs in the [gallery](../public/gallery/#instruments).
+
+| Key suffix after `map_clump_hushedCity_` | Sound path |
+|---|---|
+| `listeningMirror` | A concave dish focuses distant sound at the seat. |
+| `jarWall` | Jars of different volumes resonate at different pitches. |
+| `singingFurnace` | Hot mesh excites a column of rising air in each open tube. |
+| `speakingExchange` | Flared ends feed voices into pipes that run under the streets. |
+| `sandTable` | A horn drives a plate. Sand gathers along its nodal lines. |
+| `whisperingVault` | The elliptical shell reflects sound between the two seats. |
+| `windHarpGate` | Air moves the strings, which drive the soundbox. |
+| `grooveArchive` | A diaphragm moves a stylus across a turning disc. |
+
+The city and editor draw from the same pool on blocks of at least six hexes. The three grand buildings still take priority on the largest blocks. Only those three buildings show through the fog.
+
 ## Faction seals, materials and surface mist (Scenes 6)
 
 [Playtest gallery](../public/gallery/) (`#playtest`) and [archived originals](../art/archive/2026-12-29-play/). Sizes below are per frame.
