@@ -131,6 +131,12 @@ async function endTurn(page) {
   await page.waitForTimeout(700);
 }
 
+/** Waits for a world event's card: its warning, or the event itself; then for the card to finish coming in. */
+async function waitForWorldEventCard(page, warning) {
+  await page.waitForFunction((w) => window.__hydra.worldEventCard?.()?.warning === w, warning, { timeout: 30_000 });
+  await page.waitForTimeout(600);
+}
+
 /** Steps onto the event site next to the hydra (?event=), and waits for its panel. */
 async function stepOntoEvent(page) {
   const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
@@ -799,6 +805,23 @@ const SHOTS = [
     await page.waitForTimeout(200);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
+  } },
+  // World events (worldEvents.json): a tremor announced (the card up top, clear of the grit falling on the spot),
+  // then a turn later the tunnel comes down; the test panel's controls for them.
+  { name: 'world-event-warning', query: '?seed=5&scene=map&near=muck&worldEvent=warn:tremor', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await waitForWorldEventCard(page, true);
+  } },
+  { name: 'world-event-tremor', query: '?seed=5&scene=map&near=muck&worldEvent=warn:tremor', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await waitForWorldEventCard(page, true);
+    await page.keyboard.press('Enter');
+    await waitForWorldEventCard(page, false);
+  } },
+  { name: 'world-event-test-panel', query: '?seed=5&scene=map', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.keyboard.press('F2');
+    await page.waitForTimeout(600);
+    await tapGame(page, { x: 551, y: 59 }); // the Map page
+    await page.waitForTimeout(600);
   } },
   // Exposed: no mist, and the board says the heads hit softer.
   { name: 'battle-surface-exposed', query: '?seed=123&scene=battle&surface=1&exposed=1&group=censerWalk', viewport: DESKTOP, scene: 'battle', act: async (page) => {

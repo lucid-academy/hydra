@@ -88,7 +88,7 @@ import { WorldEventCard } from './WorldEventCard';
 import { markGuideSeen, markTipShown, resetTutorial, setTipsOn, tutorialForTest, tutorialSeen } from '../save/tutorialStore';
 import { testUrl } from '../urlParams';
 import { ACTION_BAR, sealCentre } from './ActionBar';
-import { exposeIllustratedEvent, exposePlacePanel, exposeTutorial } from '../testHooks';
+import { exposeIllustratedEvent, exposePlacePanel, exposeTutorial, exposeWorldEventCard } from '../testHooks';
 import { fillText, mutationName, mutationWords } from './mutationText';
 
 const BAR_HEIGHT = 16;
@@ -1176,6 +1176,7 @@ export class HudScene extends Phaser.Scene {
     });
     this.openedAt = this.time.now;
     exposeTutorial(() => this.guide.openPage, () => this.tipCard.shownId, () => this.guide.flying);
+    exposeWorldEventCard(() => this.worldEventCard.shown);
     this.time.addEvent({ delay: TUTORIAL_TICK_MS, loop: true, callback: () => this.tutorialTick() });
   }
 

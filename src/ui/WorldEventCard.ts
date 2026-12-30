@@ -36,6 +36,7 @@ export class WorldEventCard {
   private layer: Phaser.GameObjects.Container | null = null;
   /** The card up is a warning ("Next turn"). */
   private warning = false;
+  private title: string | null = null;
   private timer: Phaser.Time.TimerEvent | null = null;
   private readonly queue: WorldEventShown[] = [];
 
@@ -47,6 +48,11 @@ export class WorldEventCard {
 
   get visible(): boolean {
     return this.layer !== null;
+  }
+
+  /** The card on screen (for screenshots and tests): its title and whether it is a warning. */
+  get shown(): { title: string; warning: boolean } | null {
+    return this.layer && this.title !== null ? { title: this.title, warning: this.warning } : null;
   }
 
   /** Shows the card now, or after the ones before it; a warning still up gives way at once (its turn has passed). */
@@ -79,6 +85,7 @@ export class WorldEventCard {
   private draw(card: WorldEventShown): void {
     const scene = this.scene;
     this.warning = card.tag !== null;
+    this.title = card.title;
     const { width, pad, portrait } = CARD;
     const parts: Phaser.GameObjects.GameObject[] = [];
     let y = pad - 1;
