@@ -266,19 +266,21 @@ export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunR
   if (!story.seen.includes(eventId)) story.seen.push(eventId);
   const event = rules.story.events.find((e) => e.id === eventId);
   const object = tileHere(state, at)?.object;
-  const waiting = object?.kind === 'event' || object?.kind === 'curio' ? object.waiting : undefined;
-  // Coming back to an unfinished site: what she could not take before, and the ways to walk away. Otherwise as drawn.
-  const shown = !event
+  const site = object?.kind === 'event' || object?.kind === 'curio' ? object : null;
+  // Coming back to an unfinished site: the scene she left, with what she could not take before and the ways to walk
+  // away (or the whole scene, if she walked away from it). Otherwise the first scene, as drawn.
+  let path = site?.waitingPath ?? [];
+  let stage = event ? stageAt(event, path) : null;
+  if (event && !stage) [path, stage] = [[], { choices: event.choices, drawChoices: event.drawChoices ?? null }];
+  const waiting = site?.waiting;
+  const shown = !stage
     ? []
     : waiting
-      ? event.choices.flatMap((c, i) => (waiting.includes(i) || (isFreeChoice(c) && isEmptyOutcome(c.success)) ? [i] : []))
-      : drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null });
-  state.pendingEvent = { at, eventId, path: [], shown, previous: null, result: null };
-  // Locked choices she can see (hidden ones, a verse or an obsession, she does not know to come back for).
-  state.pendingEvent.locked = shown.filter((i) => {
-    const check = canChooseEventOption(state, rules, i);
-    return !check.can && check.why !== 'needsVerse' && check.why !== 'needsObsession';
-  });
+      ? stage.choices.flatMap((c, i) => (waiting.includes(i) || (isFreeChoice(c) && isEmptyOutcome(c.success)) ? [i] : []))
+      : drawShown(state, stage);
+  const previous = event && path.length > 0 ? outcomeAfter(event, path) : null;
+  state.pendingEvent = { at, eventId, path: path.map((s) => ({ ...s })), shown, previous, result: null };
+  state.pendingEvent.locks = [...path.map(() => []), lockedShown(state, rules)];
   events.push({ type: 'eventReached', at, eventId });
 }
 
@@ -342,14 +344,37 @@ export function currentEventStage(state: RunState, rules: RunRules): EventStage 
   const event = pendingEventRules(state, rules);
   const pending = state.pendingEvent;
   if (!event || !pending) return null;
+  return stageAt(event, pending.path);
+}
+
+/** The scene an event reaches by these choices, or null when they lead nowhere (the data changed). */
+function stageAt(event: EventRules, path: ReadonlyArray<{ choice: number; success: boolean }>): EventStage | null {
   let stage: EventStage = { choices: event.choices, drawChoices: event.drawChoices ?? null };
-  for (const step of pending.path) {
-    const choice = stage.choices[step.choice];
-    const outcome = choice ? (step.success || !choice.failure ? choice.success : choice.failure) : null;
+  for (const step of path) {
+    const outcome = outcomeOf(stage, step);
     if (!outcome?.then) return null;
     stage = outcome.then;
   }
   return stage;
+}
+
+function outcomeOf(stage: EventStage, step: { choice: number; success: boolean }): EventOutcome | null {
+  const choice = stage.choices[step.choice];
+  return choice ? (step.success || !choice.failure ? choice.success : choice.failure) : null;
+}
+
+/** What came of the last of these choices (shown above the scene they lead to). */
+function outcomeAfter(event: EventRules, path: ReadonlyArray<{ choice: number; success: boolean }>): EventOutcome | null {
+  const stage = stageAt(event, path.slice(0, -1));
+  return stage ? outcomeOf(stage, path[path.length - 1]!) : null;
+}
+
+/** Choices of the open scene shown but locked, that she can see (a verse or an obsession is hidden, so not these). */
+function lockedShown(state: RunState, rules: RunRules): number[] {
+  return (state.pendingEvent?.shown ?? []).filter((i) => {
+    const check = canChooseEventOption(state, rules, i);
+    return !check.can && check.why !== 'needsVerse' && check.why !== 'needsObsession' && check.why !== 'done';
+  });
 }
 
 /** Indices of the choices of a scene shown this time: all, or those marked `always` and a random draw of the rest. */
@@ -433,6 +458,7 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
     pending.path.push({ choice: index, success });
     pending.previous = outcome;
     pending.shown = drawShown(state, outcome.then);
+    (pending.locks ??= []).push(lockedShown(state, rules));
     return events;
   }
   pending.result = { text: outcome.text, choice: index, success, outcome };
@@ -443,12 +469,24 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   if (object?.kind === 'event' || object?.kind === 'curio') {
     // Something left to come back for keeps the site (Piotr, 2026-12-30): walked away without anything happening, or
     // a choice was locked (a head, nine heads, a cost). It stays on the map, unfinished, and offers that again.
-    const walkedAway = pending.path.length === 0 && isEmptyOutcome(choice.success) && (choice.failure === null || isEmptyOutcome(choice.failure));
-    const waiting = (pending.locked ?? []).filter((i) => !(pending.path.length === 0 && i === index));
-    if (walkedAway) delete object.waiting;
-    else if (waiting.length > 0) object.waiting = waiting;
-    else delete object.waiting;
-    object.done = !walkedAway && waiting.length === 0;
+    // In a later scene she comes back to that scene: the choices that led there are not paid or given twice.
+    const depth = pending.path.length;
+    const walkedAway = isEmptyOutcome(choice.success) && (choice.failure === null || isEmptyOutcome(choice.failure));
+    let at = -1;
+    let waiting: number[] = [];
+    for (let d = depth; d >= 0 && at < 0; d--) {
+      const locked = (pending.locks?.[d] ?? []).filter((i) => !(d === depth && i === index));
+      if (locked.length > 0) [at, waiting] = [d, locked];
+    }
+    delete object.waiting;
+    delete object.waitingPath;
+    if (walkedAway) {
+      if (depth > 0) object.waitingPath = pending.path.map((s) => ({ ...s }));
+    } else if (at >= 0) {
+      object.waiting = waiting;
+      if (at > 0) object.waitingPath = pending.path.slice(0, at).map((s) => ({ ...s }));
+    }
+    object.done = !walkedAway && at < 0;
   }
   return events;
 }

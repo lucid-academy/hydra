@@ -1132,8 +1132,8 @@ export interface PendingEvent {
   shown: number[];
   /** What came of the last scene, as rolled (shown above the choices of the next one); null in the first scene. */
   previous: EventOutcome | null;
-  /** Choices of its first scene shown but locked when it opened (a head, a cost...): the site waits for them. */
-  locked?: number[];
+  /** For each scene opened so far (by depth): its choices shown but locked (a head, a cost...); the site waits for them. */
+  locks?: number[][];
   /** The end of the event: what came of the last choice, as rolled. */
   result: { text: string; choice: number; success: boolean; outcome: EventOutcome } | null;
 }
