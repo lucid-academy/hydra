@@ -45,6 +45,7 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .plate { display: flex; flex-direction: column; justify-content: end; gap: 12px; align-items: center; cursor: zoom-in; min-width: 0; }
 .plate img { max-width: 100%; max-height: 245px; object-fit: contain; }
 .plate:hover img { filter: brightness(1.13); }
+.raid-stage img { width: auto; height: auto; max-height: 200px; }
 .vista { width: 100%; border: 1px solid var(--line); }
 .vista img { width: 100%; aspect-ratio: 16/9; max-height: none; }
 .wide img, .page img, .portrait img { max-height: none; }

@@ -23,6 +23,20 @@ function picture(width: number, height: number, paint: (x: number, y: number) =>
 }
 
 const at = (p: Picture, x: number, y: number) => [...p.data.slice((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)];
+
+it('keeps the standing canvas and the gaps around fragments when importing a raid', () => {
+  for (const [key, frames] of [['map_settlement_village_drowned', 1], ['map_raid_dust', 6]] as const) {
+    const sheet = picture(12 * frames, 10, (x, y) => y === 3 && x % 12 === 2 ? GREEN : MAGENTA);
+    const entries = { [key]: { width: 12, height: 10, frames, file: null } };
+    const imported = importArt([sheet], key, entries, null).images[0]!.picture;
+    for (let frame = 0; frame < frames; frame++) {
+      expect(at(imported, 12 * frame + 2, 3)).toEqual(GREEN);
+      expect(at(imported, 12 * frame + 2, 9)[3]).toBe(0);
+    }
+    expect(() => importArt([picture(5, 6, () => GREEN)], key, entries, null)).toThrow(/aligned/);
+  }
+});
+
 const inside = (x: number, y: number, x0: number, y0: number, x1: number, y1: number) => x >= x0 && x < x1 && y >= y0 && y < y1;
 const opaqueBox = (p: Picture) => {
   let [minX, minY, maxX, maxY] = [p.width, p.height, -1, -1];

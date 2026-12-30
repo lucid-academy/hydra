@@ -458,6 +458,8 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 
 ### Surface map objects
 
+[Raid stages](../art/raw/v2/raids/) use fixed canvases at eight pixels per layout unit. Import removes magenta without trimming, scaling or moving the surviving parts. All stages line up with the standing PNG at bottom centre. The fallen tower uses the wider 192×176 box with the same feet. Drowned pictures retain the original roof position. In the game the waterline in `raidShow.json` descends to the hex's front edge. The [gallery](../public/gallery/#raids) shows the original canvases.
+
 | Key | Size | What |
 |---|---|---|
 | map_castle | 56×52 | A pale stone castle of the Order with pennants on red tiled towers and a lowered portcullis. |

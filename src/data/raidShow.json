@@ -20,6 +20,12 @@
     "//": "She breathes on it: mist rolls in (mist puffs), rings of water spread (ripples), bubbles rise, the building sinks this many units and leans over sinkMs, people wade off.",
     "sinkMs": 2000,
     "sink": 6,
+    "waterlines": {
+      "//": "Y in shipped PNG pixels, measured down from the top of the original standing canvas.",
+      "map_settlement_village_drowned": 192,
+      "map_settlement_mill_drowned": 197,
+      "map_settlement_watchtower_drowned": 190
+    },
     "lean": 6,
     "ripples": 5,
     "bubbles": 16,

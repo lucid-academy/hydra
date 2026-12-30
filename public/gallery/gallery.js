@@ -60,7 +60,7 @@ const chapters = {
   ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
-  playtest: { name: 'Playtest' },
+  raids: { name: 'Raids' }, playtest: { name: 'Playtest' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -200,6 +200,24 @@ function section(title, pictures, columns, layout = '') {
   group.style.setProperty('--columns', columns);
   for (const [key, name] of Object.entries(pictures)) group.append(plate(key, name, layout));
   main.append(heading, group);
+}
+
+// TODO(design): surface raid captions.
+function showRaids() {
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.innerHTML = `<div><h2>After the Hydra</h2><p>The surveyor has asked for a shorter ladder.</p></div>
+    <div class="map-links"><a class="play" href="../?scene=map&surface=1&seed=123&near=village&zoom=2">Raid a village ↗</a>
+    <a href="../?scene=map&surface=1&seed=123&near=mill&zoom=2">Visit the mill ↗</a>
+    <a href="../?scene=map&surface=1&seed=123&near=watchtower&zoom=2">Visit the watchtower ↗</a></div>`;
+  main.append(intro);
+  for (const [id, title] of [['village', 'Village'], ['mill', 'Mill'], ['watchtower', 'Watchtower']]) {
+    const key = 'map_settlement_' + id;
+    const images = { [key]: 'Standing', [key + '_damaged']: 'Damaged', [key + '_ruin']: 'Trampled', [key + '_drowned']: 'Drowned' };
+    if (id === 'village') images[key + '_emptied'] = 'Abandoned';
+    section(title, images, Object.keys(images).length, 'raid-stage');
+  }
+  section('In motion', { map_raid_debris: 'Flying debris', map_raid_dust: 'Dust settling', map_villager_flee: 'A head start' }, 1, 'wide');
 }
 
 function showPlaytest() {
@@ -491,6 +509,7 @@ function render() {
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
   if (id === 'playtest') showPlaytest();
+  if (id === 'raids') showRaids();
   if (id === 'talents') showTalents();
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');
