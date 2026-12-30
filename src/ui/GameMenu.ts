@@ -9,7 +9,7 @@ import type { MapView } from '../save/settings';
 import { color, getContext } from '../scenes/context';
 import { SCREEN } from '../scaling';
 import { Button } from './Button';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { enamelPanel, grecaBand } from './frieze';
 import { fullscreenAvailable, isFullscreen, toggleFullscreen } from './fullscreen';
 
@@ -72,7 +72,7 @@ export class GameMenu {
     const dim = scene.add.rectangle(0, 0, width, height, color(palette.underground.black), 0.7).setOrigin(0, 0).setInteractive();
     // The seal style (Piotr 2026-12-23): dark teal enamel in a gilt edge, a band of gold frets under the title.
     const panel = enamelPanel(scene, `ui_menu_panel_${panelHeight}`, PANEL.width, panelHeight).setPosition(cx, height / 2);
-    const title = scene.add.text(cx, top + 7, words.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '12px', color: '#f3d58e' }).setOrigin(0.5, 0);
+    const title = scene.add.text(cx, top + 7, inCapitals(words.title), { fontFamily: FONT.title, fontSize: '12px', color: '#f3d58e' }).setOrigin(0.5, 0);
     const band = grecaBand(scene, cx - TITLE_BAND / 2, top + 23, TITLE_BAND, 3);
     const style = {
       width: 160,

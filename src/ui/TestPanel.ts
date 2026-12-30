@@ -15,7 +15,7 @@ import { clearTestNotes, loadTestNotes, saveTestNotes, testNotesFile, testNotesF
 import type { TestNote } from '../save';
 import { Button } from './Button';
 import type { ButtonStyle } from './Button';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { enamelPanel } from './frieze';
 import { biomeTestColor } from './testColors';
 
@@ -117,7 +117,7 @@ export class TestPanel {
     const inner = PANEL.width - 16;
     const top = PANEL.top + 6;
     const words = this.words;
-    this.body.add(this.scene.add.text(left + 10, top + 1, words.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: '#f3d58e' }));
+    this.body.add(this.scene.add.text(left + 10, top + 1, inCapitals(words.title), { fontFamily: FONT.title, fontSize: '11px', color: '#f3d58e' }));
     this.body.add(this.button(left + inner - 24, top + 7, 48, 16, words.close, () => this.close(), { textColor: '#f0b080' }));
     const tabs: Array<[Page, string]> = [
       ['run', words.tabRun],

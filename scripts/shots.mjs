@@ -898,6 +898,9 @@ async function stepOntoPassage(page) {
 }
 
 const OUT_DIR = 'docs/screens';
+// `HYDRA_FONTS=order npm run shots -- title` adds ?fonts=order (src/ui/fonts.ts) to every shot and saves it as
+// title-fonts-order.png, to compare font sets on the same screens.
+const FONTS = process.env.HYDRA_FONTS ?? '';
 await mkdir(OUT_DIR, { recursive: true });
 
 const server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
@@ -917,12 +920,13 @@ try {
     page.on('pageerror', (err) => errors.push(`[${shot.name}] ${err.message}`));
 
     if (shot.clock) await page.clock.install();
-    await page.goto(new URL(shot.query, baseUrl).href);
+    await page.goto(new URL(FONTS ? `${shot.query}${shot.query.includes('?') ? '&' : '?'}fonts=${FONTS}` : shot.query, baseUrl).href);
     await page.waitForFunction((scene) => window.__hydra?.readyScenes.includes(scene), shot.scene, { timeout: 60_000 });
     await page.waitForTimeout(500); // let the first frames render
     if (shot.act) await shot.act(page);
-    await page.screenshot({ path: `${OUT_DIR}/${shot.name}.png` });
-    console.log(`saved ${OUT_DIR}/${shot.name}.png`);
+    const file = `${OUT_DIR}/${shot.name}${FONTS ? `-fonts-${FONTS}` : ''}.png`;
+    await page.screenshot({ path: file });
+    console.log(`saved ${file}`);
     await page.close();
   }
 } finally {

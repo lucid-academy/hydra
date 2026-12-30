@@ -14,7 +14,7 @@ import { SCREEN } from '../scaling';
 import { exposeButtons, markReady } from '../testHooks';
 import { Button } from '../ui/Button';
 import type { ButtonStyle } from '../ui/Button';
-import { FONT } from '../ui/fonts';
+import { FONT, inCapitals } from '../ui/fonts';
 import { onKeyDown } from '../ui/keys';
 import { fillText, mutationEffects, mutationName } from '../ui/mutationText';
 import { setAmbience } from '../audio/SoundBoard';
@@ -85,7 +85,7 @@ export class GenerationScene extends Phaser.Scene {
       y += t.height + gapAfter;
       return t;
     };
-    const heading = (content: string, gapAfter: number) => put(content.toUpperCase(), { fontFamily: FONT.title, fontSize: '9px', color: palette.order.gold }, gapAfter);
+    const heading = (content: string, gapAfter: number) => put(inCapitals(content), { fontFamily: FONT.title, fontSize: '9px', color: palette.order.gold }, gapAfter);
     const buttonStyle = (w: number, h: number, fontSize: string): ButtonStyle => ({
       width: w,
       height: h,

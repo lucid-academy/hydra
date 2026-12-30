@@ -8,7 +8,7 @@ import * as Phaser from 'phaser';
 import type { Hex } from '../sim/hex';
 import type { WorldEventLine } from '../sim/turn';
 import { SCREEN } from '../scaling';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 
 export interface WorldEventShown {
   title: string;
@@ -89,7 +89,7 @@ export class WorldEventCard {
     const { width, pad, portrait } = CARD;
     const parts: Phaser.GameObjects.GameObject[] = [];
     let y = pad - 1;
-    const title = scene.add.text(pad, y, card.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '10px', color: COLOURS.title });
+    const title = scene.add.text(pad, y, inCapitals(card.title), { fontFamily: FONT.title, fontSize: '10px', color: COLOURS.title });
     parts.push(title);
     if (card.tag) parts.push(scene.add.text(width - pad, y + 1, card.tag.toUpperCase(), { fontFamily: FONT.text, fontSize: '8px', color: COLOURS.tag }).setOrigin(1, 0));
     y += title.height + 2;

@@ -2,7 +2,7 @@
 import * as Phaser from 'phaser';
 import { playCue } from '../audio/SoundBoard';
 import { SCREEN } from '../scaling';
-import { FONT } from '../ui/fonts';
+import { FONT, inCapitals } from '../ui/fonts';
 import { enamelPanel, grecaBand } from '../ui/frieze';
 import { gilt, plate } from '../ui/metalwork';
 import { makeSoftTextures, LIGHT_TEXTURE } from './mapLight';
@@ -72,7 +72,7 @@ export function titleArt(scene: Phaser.Scene, title: string, subtitle: string): 
   // Shade only the strip behind the menu and the clouds behind the subtitle. Keep the sunset bright.
   scene.add.image(SKY_X, 83, LIGHT_TEXTURE).setDisplaySize(307, 112).setTint(0x030907).setAlpha(0.75);
   scene.add.image(width / 2, 344, LIGHT_TEXTURE).setDisplaySize(1020, 174).setTint(0x020908).setAlpha(0.95);
-  plate(scene, 'title_gold', 260, 96, c => lettering(c, title)).setPosition(SKY_X, 49);
+  plate(scene, 'title_gold', 260, 96, c => lettering(c, inCapitals(title))).setPosition(SKY_X, 49);
   scene.add.text(SKY_X, 96, subtitle, {
     fontFamily: FONT.story, fontStyle: 'italic', fontSize: '13px', color: '#fff2d6', stroke: '#191510', strokeThickness: 1, shadow,
   }).setOrigin(0.5);

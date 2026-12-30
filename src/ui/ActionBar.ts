@@ -5,7 +5,7 @@
 // The seals only show and press; what each may do now is worked out by the HUD (`ActionState`).
 
 import * as Phaser from 'phaser';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { gilt, plate } from './metalwork';
 import { filteredCopy, GREY_FILTER } from './greyTexture';
 import { paintIcon, paintSeal, SEAL_COLORS } from './seal';
@@ -84,7 +84,7 @@ class Medallion extends Phaser.GameObjects.Container {
     const inside = id === 'endTurn';
     this.label = inside
       ? scene.add
-          .text(0, 7, words.label.toUpperCase().replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
+          .text(0, 7, inCapitals(words.label).replace(' ', '\n'), { fontFamily: FONT.title, fontSize: '7px', color: '#fff1c9', align: 'center', lineSpacing: -2 })
           .setOrigin(0.5, 0.5)
       : outwardLabel(scene, words.label, radius, labelAngle);
     this.keys = { lit: this.disc.texture.key, labelColor: String(this.label.style.color) };
