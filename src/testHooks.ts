@@ -37,6 +37,8 @@ declare global {
       /** The map is still showing a move (the hydra walking, the view following it): taps now may land elsewhere. */
       mapBusy?: () => boolean;
       /** How much the map scene draws: game objects in it, those shown, and those the camera skips as off screen. */
+      /** The surface mist as drawn: misty hexes, wisps over them, marshy hexes under lasting mist. */
+      mapMist?: () => { hexes: number; wisps: number; marsh: number };
       mapLoad?: () => { objects: number; shown: number; offScreen: number };
       /** The full-screen illustration currently playing, after any intervening biome vista. */
       illustratedEvent?: () => string | null;
@@ -132,6 +134,10 @@ export function exposeInspectable(probe: () => InspectablePoint[]): void {
 
 export function exposeMapLoad(probe: () => { objects: number; shown: number; offScreen: number }): void {
   hooks().mapLoad = probe;
+}
+
+export function exposeMapMist(probe: () => { hexes: number; wisps: number; marsh: number }): void {
+  hooks().mapMist = probe;
 }
 
 export function exposeMapBusy(probe: () => boolean): void {

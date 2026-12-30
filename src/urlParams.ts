@@ -116,6 +116,8 @@ export interface UrlParams {
   city: string | null;
   /** Start at nightfall. */
   night: boolean;
+  /** On the surface, a windy day with the wind blowing this way (0 to 5, as HEX_DIRECTIONS), or null. */
+  wind: number | null;
   /** On the surface, with no mist under her. */
   exposed: boolean;
   /** The castle's gate open and this many parts taken (a test battle: this part of the assault), or null. */
@@ -172,6 +174,7 @@ export function parseUrlParams(search: string): UrlParams {
     depth: Number.isInteger(Number(params.get('depth'))) && Number(params.get('depth')) >= 2 && Number(params.get('depth')) <= 7 ? Number(params.get('depth')) : null,
     city: (params.get('city') ?? '').trim() || null,
     night: params.get('night') === '1' || params.get('night') === 'true',
+    wind: /^[0-5]$/.test(params.get('wind') ?? '') ? Number(params.get('wind')) : null,
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
     terraces: params.get('terraces') === '1' || params.get('terraces') === 'true',
@@ -215,6 +218,7 @@ export function testUrl(params: UrlParams): boolean {
     params.depth !== null ||
     params.city !== null ||
     params.night ||
+    params.wind !== null ||
     params.exposed ||
     params.castle !== null
   );

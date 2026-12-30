@@ -533,6 +533,12 @@ export class RunController extends Phaser.Events.EventEmitter {
     while (!isNight(this.state.turn, this.rules)) this.state.turn++;
   }
 
+  /** For `?wind=0..5`: a windy day, the wind blowing that way. Testing only. */
+  windForTest(direction: number): void {
+    this.state.surface.windy = true;
+    this.state.surface.windDirection = direction;
+  }
+
   // ---------------------------------------------------------------- the test panel (TestPanel.ts). Testing only.
 
   /** The test panel's switches; kept in the browser (save/testSettings.ts). */

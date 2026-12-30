@@ -39,6 +39,7 @@ describe('parseUrlParams', () => {
       depth: null,
       city: null,
       night: false,
+      wind: null,
       exposed: false,
       castle: null,
       terraces: false,
@@ -50,7 +51,7 @@ describe('parseUrlParams', () => {
   });
 
   it('returns defaults when nothing is given', () => {
-    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, vista: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], talents: null, verses: [], resonance: null, fraying: null, relics: [], obsessions: [], ults: false, surface: false, depth: null, city: null, night: false, exposed: false, castle: null, terraces: false });
+    expect(parseUrlParams('')).toEqual({ seed: null, scene: null, debug: false, group: null, hp: null, allies: null, speed: null, near: null, vista: null, reveal: false, modifiers: [], zoom: null, say: null, event: null, flags: [], conditions: [], alert: null, units: [], ancestors: null, eggs: null, hidden: false, heads: [], level: null, mutations: [], talents: null, verses: [], resonance: null, fraying: null, relics: [], obsessions: [], ults: false, surface: false, depth: null, city: null, night: false, wind: null, exposed: false, castle: null, terraces: false });
     expect(parseUrlParams('?reveal=1').reveal).toBe(true);
     // ?castle= counts from 0 (the gate), so 0 is a value too.
     expect(parseUrlParams('?castle=0').castle).toBe(0);
@@ -100,5 +101,10 @@ describe('testUrl', () => {
     expect(parseUrlParams('?eggs=0').eggs).toBe(0);
     expect(parseUrlParams('?eggs=2.5').eggs).toBe(2);
     expect(parseUrlParams('?eggs=-1').eggs).toBeNull();
+  });
+  it('reads the test wind (0 to 5 only)', () => {
+    expect(parseUrlParams('?wind=3').wind).toBe(3);
+    expect(parseUrlParams('?wind=6').wind).toBeNull();
+    expect(parseUrlParams('?wind=x').wind).toBeNull();
   });
 });

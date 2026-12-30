@@ -169,7 +169,9 @@ W Ash Veins trzy siarkowe otwory wokół żarzącego się krateru wypuszczają p
 | Kosz gaśnie | kod: przewraca się o 70° i znika w 0,5 s, z kłębem dymu | – | | | | | jest |
 | Machanie i stawianie z klatek | klatki | 3–4 | jak obrazek | 8 | stopy (dół środka) | w prawo | później (PixelLab) |
 | Płomień kosza z klatek | klatki: 2–3 klatki samych płomieni | 2–3 | 16×22 | 8 | stopy (dół środka) | – | później |
-| Chmury mgły na mapie | kod: każda chmura dryfuje 3 px w bok i wraca (ok. 2,6 s), gęstsza, im dłużej jeszcze potrwa | – | | – | środek heksa | – | jest |
+| Mgła na powierzchni: ławice (`src/scenes/mapMist.ts`) | kod: miękka ławica przy ziemi na każdym heksie z mgłą, gęstsza, im dłużej jeszcze potrwa; nowa mgła wpływa z sąsiedniego heksa (ok. 1,1 s), znikająca blednie (0,7 s) | – | ok. 2 heksy | – | środek heksa | – | jest |
+| Mgła na powierzchni: smugi | kod: 3 smugi na heks; bez wiatru kołyszą się (5–9 s) i oddychają przezroczystością, przy wietrze płyną z wiatrem i wracają (4–6 s); przednia smuga stoi przed hydrą i lekko ją przysłania | – | 64×26 | gry | środek | z wiatrem | jest |
+| Grunt bagnisty pod trwałą mgłą | kod: kałuże i turzyca (68×40, w połowie skali), pojawia się w 1,6 s; tylko wygląd, teren w grze się nie zmienia | – | 68×40 | – | środek heksa | – | jest |
 | Dzień i noc na mapie | kod: w nocy cały obraz ciemnieje i sinieje (`SURFACE_AMBIENT` w `src/scenes/mapLight.ts`), więc ognie i światło wokół hydry widać wyraźniej | – | | – | | – | jest |
 | Torchbearerzy idą rozpalić kapliczkę (map_relight) | kod: jak patrole, z heksu na heks w turze świata | – | 26×30 | – | stopy (dół środka) | bez odbicia | jest |
 | Płomień kapliczki i zamku | kod: światło stoi w miejscu | – | | | | | później (migotanie) |
