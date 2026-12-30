@@ -483,6 +483,7 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 | map_ruin_rubble | 30×14 | Drawn in code: stones, charred beams and wet thatch laid over a raided settlement that has no ruin picture yet. |
 | map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
 | map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
+| map_quest_seal | 9×12 | The mark of a quest (quests.json): a small round red wax seal with a coil pressed into it, two short dark-red ribbon ends hanging below it, notched at the tips. It floats just above the figure of a site where a step of a quest waits for her, like the sign over a Seer's Hut. Transparent background, anchor bottom middle. Drawn in code until a painted file comes (8 file pixels per unit, like the map's other icons). |
 | map_relight | 26×30 | Torchbearers going to light a shrine again (§5.7): two lay brothers, a lit torch, a ladder. They walk the map like a patrol. |
 | map_bellows | 30×34 | Bellows Brothers (§5.6): two lay brothers of the Order, one with a little windmill wheel on a tall pole, one with a big leather bellows. They walk the map like a patrol, to dry a mist source. Bottom middle. |
 | map_mist_source_oxbowPond | 30×22 | Mist source (§5.6): a small crescent pond left by the river, reeds at both tips. Lies flat, bottom middle. Asleep it gets a faint mist-coloured glow from the game; awake it stands in its own mist. |
