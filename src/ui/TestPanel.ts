@@ -9,7 +9,7 @@ import { color, getContext } from '../scenes/context';
 import type { RunController } from '../scenes/RunController';
 import type { MapScene } from '../scenes/MapScene';
 import { SCREEN } from '../scaling';
-import { depthNow, frayingNow, lowestLevel } from '../sim/turn';
+import { biomeShares, depthNow, frayingNow, lowestLevel, mapOf } from '../sim/turn';
 import type { TestResource } from '../sim/turn';
 import { clearTestNotes, loadTestNotes, saveTestNotes, testNotesFile, testNotesFileName } from '../save';
 import type { TestNote } from '../save';
@@ -17,8 +17,9 @@ import { Button } from './Button';
 import type { ButtonStyle } from './Button';
 import { FONT } from './fonts';
 import { enamelPanel } from './frieze';
+import { biomeTestColor } from './testColors';
 
-type Page = 'run' | 'heads' | 'notes';
+type Page = 'run' | 'heads' | 'map' | 'notes';
 
 const PANEL = { width: 214, top: 26, right: 6 } as const;
 const ROW = 22;
@@ -117,9 +118,10 @@ export class TestPanel {
     const tabs: Array<[Page, string]> = [
       ['run', words.tabRun],
       ['heads', words.tabHeads],
+      ['map', words.tabMap],
       ['notes', words.tabNotes],
     ];
-    const tabWidth = (inner - GAP * 2) / 3;
+    const tabWidth = (inner - GAP * (tabs.length - 1)) / tabs.length;
     tabs.forEach(([page, label], i) => {
       const tab = this.button(left + tabWidth / 2 + i * (tabWidth + GAP), top + 28, tabWidth, 18, label, () => {
         this.page = page;
@@ -128,7 +130,13 @@ export class TestPanel {
       this.body.add(tab);
     });
     const y = top + 44;
-    const bottom = this.page === 'run' ? this.drawRun(left, y, inner) : this.page === 'heads' ? this.drawHeads(left, y, inner) : this.drawNotes(left, y, inner);
+    const pages: Record<Page, () => number> = {
+      run: () => this.drawRun(left, y, inner),
+      heads: () => this.drawHeads(left, y, inner),
+      map: () => this.drawMap(left, y, inner),
+      notes: () => this.drawNotes(left, y, inner),
+    };
+    const bottom = pages[this.page]();
     this.fitBack(bottom + 10);
   }
 
@@ -193,10 +201,10 @@ export class TestPanel {
     y += ROW + 4;
     const extras: Array<[string, () => void]> = [
       [words.heal, () => run.healForTest()],
-      [words.reveal, () => run.revealForTest()],
+      [run.testSettings.noFog ? words.revealed : words.reveal, () => run.setTestSwitch('noFog', !run.testSettings.noFog)],
       [words.calm, () => run.calmAlertForTest()],
     ];
-    extras.forEach(([label, press], i) => this.body.add(this.button(left + third / 2 + i * (third + GAP), y, third, ROW - 2, label, press, { fontSize: '8px' })));
+    extras.forEach(([label, press], i) => this.body.add(this.button(left + third / 2 + i * (third + GAP), y, third, ROW - 2, label, press, { fontSize: '8px', on: i === 1 && run.testSettings.noFog })));
     return y + ROW / 2;
   }
 
@@ -230,6 +238,32 @@ export class TestPanel {
       this.body.add(button);
     });
     return y + Math.ceil(Object.keys(heads.classes).length / 3) * ROW;
+  }
+
+  /** The map coloured by biome, and how much of this level's map each biome takes (Piotr 2026-12-30). */
+  private drawMap(left: number, top: number, inner: number): number {
+    const { run } = this.host;
+    const words = this.words;
+    const { biomes } = getContext(this.scene).data.biomes;
+    const on = run.testSettings.showBiomes;
+    const half = (inner - GAP) / 2;
+    let y = top + ROW / 2;
+    this.body.add(this.button(left + half / 2, y, half, ROW - 2, on ? words.hideBiomes : words.showBiomes, () => run.setTestSwitch('showBiomes', !on), { on }));
+    const noFog = run.testSettings.noFog;
+    this.body.add(this.button(left + half + GAP + half / 2, y, half, ROW - 2, noFog ? words.revealed : words.reveal, () => run.setTestSwitch('noFog', !noFog), { on: noFog }));
+    y += ROW / 2 + 4;
+    const help = this.scene.add.text(left, y, words.biomesHelp, { fontFamily: FONT.text, fontSize: '8px', color: '#bdb4a0', wordWrap: { width: inner } });
+    this.body.add(help);
+    y += help.height + 4;
+    const percent = (share: number) => (share * 100).toFixed(share < 0.1 ? 1 : 0);
+    for (const share of biomeShares(mapOf(run.state))) {
+      const biome = biomes[share.biome];
+      this.body.add(this.scene.add.rectangle(left + 4, y + 6, 7, 7, color(biomeTestColor(getContext(this.scene).data, share.biome))).setStrokeStyle(1, 0x050403));
+      const line = words.biomeLine.replace('{name}', biome?.displayName ?? share.biome).replace('{share}', percent(share.share)).replace('{open}', percent(share.openShare));
+      this.body.add(this.scene.add.text(left + 12, y, line, { fontFamily: FONT.text, fontSize: '9px', color: '#efe6d0' }));
+      y += 13;
+    }
+    return y;
   }
 
   private drawNotes(left: number, top: number, inner: number): number {

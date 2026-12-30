@@ -162,9 +162,10 @@
     "headHpPerTurn": 4
   },
   "testTools": {
-    "//": "For testing only. panel: the test panel (the Test button in the menu, or key F2) with moves without a limit, quiet heads and Serpent, jumps between levels, resources, heads, the Fraying and notes for Claude. unlimitedMoves: the movement points she has while moves have no limit. autoResolveButton: the battle has an Auto button that plays the whole fight at once, with no orders, for at most autoResolveMaxSeconds of battle time. autoResolveNeverLoses: if she would lose, or the time runs out, she wins anyway with at least 1 HP (false: a lost auto battle is lost).",
+    "//": "For testing only. panel: the test panel (the Test button in the menu, or key F2) with moves without a limit, quiet heads and Serpent, jumps between levels, resources, heads, the Fraying and notes for Claude. unlimitedMoves: the movement points she has while moves have no limit. biomeColors: the colours of the biomes on the panel's Map page, in the order of biomes.json (clearly different from each other, unlike the biomes' own glow). autoResolveButton: the battle has an Auto button that plays the whole fight at once, with no orders, for at most autoResolveMaxSeconds of battle time. autoResolveNeverLoses: if she would lose, or the time runs out, she wins anyway with at least 1 HP (false: a lost auto battle is lost).",
     "panel": true,
     "unlimitedMoves": 40,
+    "biomeColors": ["#c6e04a", "#3fa9f5", "#c0722a", "#b8b8b8", "#f5f0e0", "#7dbb3a", "#a050f0", "#e03a3a", "#ff9a20", "#ff50c0", "#2ad0b0", "#5060ff"],
     "autoResolveButton": true,
     "autoResolveMaxSeconds": 600,
     "autoResolveNeverLoses": true

@@ -5,7 +5,8 @@
 import { fray, quietSong } from './madness';
 import { talentsOf } from './talents';
 import type { Resources, RunEvent, RunRules, RunState, ShownDialogue } from './types';
-import { growHeads } from './world';
+import { growHeads, look, mapOf, noteSightings, visibilityOf } from './world';
+import type { HexMap } from '../map';
 
 export type TestResource = keyof Resources | 'resonance';
 
@@ -83,4 +84,51 @@ export function quietForTest(dialogue: ShownDialogue, quiet: TestQuiet): boolean
   if (speakers.some((s) => s === 'toad' || s === 'ancestor' || s === 'grandMaster')) return false;
   if (speakers.includes('serpent')) return quiet.serpent;
   return quiet.heads;
+}
+
+/** How much of a map one biome takes: its hexes, and of them those one can walk on (not rock), as shares of the map. */
+export interface BiomeShare {
+  biome: string;
+  hexes: number;
+  share: number;
+  open: number;
+  openShare: number;
+}
+
+/**
+ * The biomes of a whole map, known or not, biggest first (Piotr 2026-12-30: how much of the map each biome takes).
+ * The rock outside the world doesn't count; `share` is of every other hex, `openShare` of every hex one can walk on.
+ */
+export function biomeShares(map: Pick<HexMap, 'tiles'>): BiomeShare[] {
+  const counts = new Map<string, { hexes: number; open: number }>();
+  let all = 0;
+  let open = 0;
+  for (const tile of map.tiles.values()) {
+    if (tile.region === 'outside') continue;
+    const count = counts.get(tile.biome) ?? { hexes: 0, open: 0 };
+    count.hexes += 1;
+    all += 1;
+    if (tile.terrain !== 'rock') {
+      count.open += 1;
+      open += 1;
+    }
+    counts.set(tile.biome, count);
+  }
+  return [...counts.entries()]
+    .map(([biome, c]) => ({ biome, hexes: c.hexes, share: all > 0 ? c.hexes / all : 0, open: c.open, openShare: open > 0 ? c.open / open : 0 }))
+    .sort((a, b) => b.hexes - a.hexes || a.biome.localeCompare(b.biome));
+}
+
+/**
+ * No fog of war (Piotr 2026-12-30: reveal the map and take the fog away too): every hex of the map she is on is in
+ * sight, with whoever stands there. Off: she sees only what she really sees again, the rest stays known.
+ */
+export function noFogForTest(state: RunState, rules: RunRules, on: boolean): void {
+  const visibility = visibilityOf(state);
+  if (on) {
+    for (const key of mapOf(state).tiles.keys()) visibility.set(key, 'visible');
+    noteSightings(state);
+  } else {
+    look(state, rules);
+  }
 }

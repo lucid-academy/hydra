@@ -9,9 +9,13 @@ export interface TestSettings {
   unlimitedMoves: boolean;
   quietHeads: boolean;
   quietSerpent: boolean;
+  /** The map is coloured by biome (TestPanel's Map page). */
+  showBiomes: boolean;
+  /** No fog of war: the whole map in sight (Reveal map). */
+  noFog: boolean;
 }
 
-const OFF: TestSettings = { unlimitedMoves: false, quietHeads: false, quietSerpent: false };
+const OFF: TestSettings = { unlimitedMoves: false, quietHeads: false, quietSerpent: false, showBiomes: false, noFog: false };
 
 /** The switches in `text`; all off when there are none or they are broken. */
 export function readTestSettings(text: string | null): TestSettings {
@@ -22,6 +26,8 @@ export function readTestSettings(text: string | null): TestSettings {
       unlimitedMoves: saved.unlimitedMoves === true,
       quietHeads: saved.quietHeads === true,
       quietSerpent: saved.quietSerpent === true,
+      showBiomes: saved.showBiomes === true,
+      noFog: saved.noFog === true,
     };
   } catch {
     return { ...OFF };
