@@ -29,6 +29,7 @@ import { bonesGained, knowsVerse, noteDiscovery } from './talents';
 import { openShaft } from './depths';
 import { depthNow } from './levels';
 import { wakeSource } from './mistSources';
+import { countDeed, raidEventFor, raidSettlement } from './deeds';
 import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, startCondition, tileHere, visibilityOf } from './world';
 
 /** What happened just now, for the conditions of a dialogue (and the names in its lines). */
@@ -234,6 +235,7 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
   const object = tile?.object;
   if (object?.kind === 'curio') return curioArrived(state, at, rules, events);
   if (object?.kind === 'mistSource') return sourceArrived(state, at, rules, events);
+  if (object?.kind === 'settlement') return settlementArrived(state, at, rules, events);
   if (object?.kind !== 'event' || object.done) return false;
   const { story } = state;
   if (object.eventId === null) {
@@ -272,6 +274,16 @@ function sourceArrived(state: RunState, at: Hex, rules: RunRules, events: RunEve
   const object = tileHere(state, at)?.object;
   if (object?.kind !== 'mistSource' || object.awake) return false;
   const eventId = rules.surface.mistSources.kinds[object.sourceId]?.eventId;
+  if (!eventId || !rules.story.events.some((e) => e.id === eventId)) return false;
+  openEvent(state, at, eventId, rules, events);
+  return true;
+}
+
+/** The hydra steps on a village, a mill or a watchtower still standing: its raid opens (deeds.json raids). */
+function settlementArrived(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): boolean {
+  const object = tileHere(state, at)?.object;
+  if (object?.kind !== 'settlement') return false;
+  const eventId = raidEventFor(state, object, rules);
   if (!eventId || !rules.story.events.some((e) => e.id === eventId)) return false;
   openEvent(state, at, eventId, rules, events);
   return true;
@@ -471,6 +483,15 @@ function applyOutcome(state: RunState, rules: RunRules, o: EventOutcome, at: Hex
     events.push(tunnel ? { type: 'tunnelBored', at: tunnel.at, path: tunnel.path } : { type: 'boreFailed' });
   }
   if (o.wakeSource) wakeSource(state, at, rules, events);
+  if (o.raid) raidSettlement(state, at, o.raid, rules, events);
+  // What the races remember (deeds.json races, GAME_DESIGN.md §10.3): a step reached sets its flags and says its line.
+  for (const [deed, race] of [['harm', o.harm], ['mercy', o.mercy]] as const) {
+    if (!race) continue;
+    for (const step of countDeed(state, rules, race, deed)) {
+      setFlags(state, step.setFlags);
+      if (step.dialogue) storyDialogue(state, rules, step.dialogue, events);
+    }
+  }
   if (o.shaft) {
     const shaft = openShaft(state, rules, at);
     if (shaft) events.push({ type: 'shaftOpened', at: shaft });

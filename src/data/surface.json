@@ -141,7 +141,7 @@
     }
   },
   "places": {
-    "//": "What the surface's buildings say when the hydra looks at them. Villages, the mill and watchtowers are closed to her in M4 (TODO(design): what she can do there comes later). camp: where surface patrols set out from, with the castle.",
+    "//": "What the surface's buildings say when the hydra looks at them. Villages, mills and watchtowers she can raid since 2026-12-30 (deeds.json raids, GAME_DESIGN.md §5.6); camps stay shut. camp: where surface patrols set out from, with the castle.",
     "castle": { "name": "The Castle of the Eternal Flame", "text": "The Order's castle. The gate is shut, the walls are high, and somebody on them is already writing down what you look like." },
     "passage": { "name": "Passage", "text": "A crack between the underground and the sky. The draught smells of hay and lamp oil." },
     "village": { "name": "Village", "text": "A village. The doors are barred and the shutters pulled. A goose watches you with open contempt." },

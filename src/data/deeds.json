@@ -1,0 +1,63 @@
+{
+  "//": "TODO(design): raids on the surface and the memory of the races (GAME_DESIGN.md §5.6, §10.3; Piotr's pick 2026-12-30, variant 3). Working values and texts by Claude; change them freely. Up there the hydra may rampage: stepping onto a village, a mill or a watchtower opens its raid (an event in events.json). Down below nothing is forbidden, but it costs more: lore and the goodwill of the factions. Event choices say what a race remembers with \"harm\": \"<race>\" or \"mercy\": \"<race>\" in their outcome, and a raid choice says what it leaves with \"raid\": \"trampled\" | \"drowned\" | \"emptied\" | \"spared\" (trampled and drowned are ruins; every mark means the raid is over).",
+  "raids": {
+    "//": "settlements: for each kind of settlement in surface.json (camps and the castle stay shut), the event its raid opens (event), or, while one of the flags in instead is set, that one's event instead (the first that fits). A kind left out here can't be raided. drownedMistRadius: a drowned settlement keeps mist that never fades this many hexes round it (0 = only its own hex). Lowering Fraying (the rampage calms the song) is in each raid choice's outcome: \"fraying\": -2.",
+    "drownedMistRadius": 1,
+    "settlements": {
+      "village": {
+        "event": "raidVillage",
+        "instead": [
+          { "flag": "villagesInDread", "event": "raidEmptyVillage" },
+          { "flag": "villagesDoubt", "event": "raidDoubtingVillage" }
+        ]
+      },
+      "mill": { "event": "raidMill" },
+      "watchtower": { "event": "raidWatchtower" }
+    }
+  },
+  "races": {
+    "//": "What each race remembers of the hydra over her life. steps: when the harm done to it (deed \"harm\") or the mercy shown (deed \"mercy\") reaches atLeast, these flags are set (flags.json; a flag of scope lineage is remembered by her daughters too) and this dialogue (dialogues.json, trigger eventOnly) is said, once. Flags then change events and lines (conditions flags / notFlags).",
+    "villagers": {
+      "name": "the people of the surface",
+      "steps": [
+        { "deed": "harm", "atLeast": 1, "dialogue": "deedsFirstRuin" },
+        { "deed": "harm", "atLeast": 3, "setFlags": ["villagesInDread"], "dialogue": "deedsVillagesDread" },
+        { "deed": "mercy", "atLeast": 2, "setFlags": ["villagesDoubt"], "dialogue": "deedsVillagesDoubt" }
+      ]
+    },
+    "cultists": {
+      "name": "the Discordant",
+      "steps": [
+        { "deed": "harm", "atLeast": 2, "setFlags": ["ninefoldAfraid", "angeredOneCoil"], "dialogue": "deedsCultistsAfraid" },
+        { "deed": "mercy", "atLeast": 3, "setFlags": ["ninefoldFriend"], "dialogue": "deedsCultistsFriend" }
+      ]
+    },
+    "hushed": {
+      "name": "the Hushed",
+      "steps": [
+        { "deed": "harm", "atLeast": 2, "setFlags": ["hushedDefiler"], "dialogue": "deedsHushedDefiler" },
+        { "deed": "mercy", "atLeast": 3, "setFlags": ["hushedListener"], "dialogue": "deedsHushedListener" }
+      ]
+    },
+    "cinderkin": {
+      "name": "the Cinderkin",
+      "steps": [
+        { "deed": "harm", "atLeast": 2, "setFlags": ["cinderkinWary"], "dialogue": "deedsCinderkinWary" }
+      ]
+    }
+  },
+  "bynames": {
+    "//": "A hydra goes into the Book of Lineages with a byname from what she did most: the race and deed with the highest count, if it is at least minDeeds (ties: the first in this list). One of its lines is picked.",
+    "minDeeds": 3,
+    "byDeed": [
+      { "race": "villagers", "deed": "harm", "lines": ["the Unhoused", "Ruin of Villages", "the Late Harvest"] },
+      { "race": "cultists", "deed": "harm", "lines": ["Eater of the Faithful", "the Unanswered Prayer"] },
+      { "race": "hushed", "deed": "harm", "lines": ["Breaker of Bells", "the Unquiet"] },
+      { "race": "cinderkin", "deed": "harm", "lines": ["the Cold Mouth"] },
+      { "race": "villagers", "deed": "mercy", "lines": ["the Parable", "She Who Passed By"] },
+      { "race": "cultists", "deed": "mercy", "lines": ["the Ninefold's Own", "the Answered Prayer"] },
+      { "race": "hushed", "deed": "mercy", "lines": ["the Listener", "Keeper of the Measure"] },
+      { "race": "cinderkin", "deed": "mercy", "lines": ["the Warm One"] }
+    ]
+  }
+}

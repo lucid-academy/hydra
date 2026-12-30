@@ -6,7 +6,7 @@ import type { BattleResult, BattleRules, BattleSetup } from '../sim/battle';
 import type { Hex } from '../sim/hex';
 import { hex, hexDistance, hexKey, hexNeighbors } from '../sim/hex';
 import { hexesSeenFrom, updateVisibility } from '../sim/map';
-import type { MapObject } from '../sim/map';
+import type { MapObject, RaidMark } from '../sim/map';
 import { Rng } from '../sim/rng';
 import {
   canUsePassage,
@@ -60,6 +60,7 @@ import {
   visibilityOf,
   workThreshold,
   wormsHere,
+  raidSettlement,
 } from '../sim/turn';
 import type { BroodlingRole, Journey, OrderUnitKind, Reachable, RunEvent, RunRules, RunState, ShownDialogue, ShownLine, StoryFacts } from '../sim/turn';
 import { lineages } from './LineageKeeper';
@@ -520,6 +521,15 @@ export class RunController extends Phaser.Events.EventEmitter {
     if (events.length === 0) return;
     lookAround(this.state, this.rules, events);
     this.publish(events);
+  }
+
+  /** For `?raided=`: every village, mill and watchtower within 8 hexes of her raided so (deeds.json raids). Testing only. */
+  raidForTest(mark: RaidMark): void {
+    const events: RunEvent[] = [];
+    for (const tile of this.state.surface.map.tiles.values()) {
+      if (tile.object?.kind !== 'settlement' || !this.rules.deeds.raids.settlements[tile.object.settlementId]) continue;
+      if (hexDistance(tile.hex, this.state.hydra.position) <= 8) raidSettlement(this.state, tile.hex, mark, this.rules, events);
+    }
   }
 
   /** For `?exposed=1`: no mist under her where she stands on the surface. Testing only. */

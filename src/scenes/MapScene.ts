@@ -159,6 +159,15 @@ const STANDING_OPEN_THRESHOLDS: readonly string[] = ['oldWorkings'];
 
 // Ground lies flat at the bottom; everything that stands up is sorted by how low on the screen it stands.
 // The faint reach line and lighting cover the scenery. Surface glows and hazards sit above them.
+/** How a raided settlement looks until it has a ruin picture of its own (deeds.json raids). */
+/** The frame of a settlement's picture with its top cut off, for a ruin without a picture of its own. */
+const RUIN_FRAME = 'ruin';
+const RAID_LOOK = { ruinTint: 0x5e524a, drownedTint: 0x5a6e74, emptiedTint: 0xb4aca4, bogScale: 1.3, roofsGone: 0.45 } as const;
+/** Two tints laid one over the other, channel by channel. */
+const multiplyTint = (a: number, b: number) =>
+  (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) | (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) | ((((a & 255) * (b & 255)) / 255) | 0);
+/** Trampled and drowned settlements are ruins; emptied and spared ones still stand. */
+const isRuin = (object: Extract<MapObject, { kind: 'settlement' }>) => object.raided === 'trampled' || object.raided === 'drowned';
 const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 10, reachOver: 20, light: 29, glow: 30, hint: 40 } as const;
 /**
  * The hydra is sorted as if its feet were this much further forward, so it stands over everything on its own hex
@@ -447,6 +456,7 @@ export class MapScene extends Phaser.Scene {
     if (firstTime && alert !== null) this.run.alertForTest(alert);
     if (firstTime && near) this.run.placeNear(near);
     if (firstTime && surface && getContext(this).params.exposed) this.run.exposeForTest();
+    if (firstTime && surface && getContext(this).params.raided) this.run.raidForTest(getContext(this).params.raided!);
     if (firstTime && units.length > 0) this.run.unitsForTest(units);
     if (firstTime && reveal) this.run.revealAll();
     if (firstTime && event) this.run.eventForTest(event);
@@ -894,8 +904,12 @@ export class MapScene extends Phaser.Scene {
       }
       case 'flameShrine':
         return object.burning ? 'map_flame_shrine' : 'map_flame_shrine_out';
-      case 'settlement':
+      case 'settlement': {
+        // A ruin (deeds.json raids) has its own picture once Piotr draws it; until then the standing one, darkened.
+        const ruin = `map_settlement_${object.settlementId}_ruin`;
+        if (isRuin(object) && hasPicture(this, getContext(this).data, ruin)) return ruin;
         return `map_settlement_${object.settlementId}`;
+      }
       case 'find':
         return object.looted ? null : 'map_find';
       case 'curio': {
@@ -937,7 +951,14 @@ export class MapScene extends Phaser.Scene {
     const object = view.tile.object;
     const key = this.objectKey(object);
     // A shrine lit again may have a guard of another tier.
-    const drawn = object?.kind === 'flameShrine' && object.burning ? `${key}#${object.tier}` : object?.kind === 'mistSource' && object.awake ? `${key}#awake` : key;
+    const drawn =
+      object?.kind === 'flameShrine' && object.burning
+        ? `${key}#${object.tier}`
+        : object?.kind === 'mistSource' && object.awake
+          ? `${key}#awake`
+          : object?.kind === 'settlement' && object.raided
+            ? `${key}#${object.raided}`
+            : key;
     if (drawn === view.objectKey) return;
     view.object?.destroy();
     for (const shadow of view.objectShadows.splice(0)) shadow.destroy();
@@ -1012,7 +1033,39 @@ export class MapScene extends Phaser.Scene {
     if (object.kind === 'mistSource' && !object.awake) light(palette.mist, 0.55, 0.4, 6);
     if (object.kind === 'sporeBed' || (object.kind === 'passage' && object.made === 'chimney')) light(palette.underground.bioluminescence, 0.6, 0.4, 10);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
+    if (object.kind === 'settlement' && object.raided) this.drawRaided(view, object, key, x, feet);
     this.growObject(view);
+  }
+
+  /**
+   * What a raid left (deeds.json raids, GAME_DESIGN.md §5.6). A ruin without a picture of its own is the standing one
+   * darkened under rubble; a drowned one sinks into a bog; an emptied village is greyer, its fires out.
+   */
+  private drawRaided(view: HexView, object: Extract<MapObject, { kind: 'settlement' }>, key: string, x: number, feet: number): void {
+    const image = view.object;
+    if (!image || !isRuin(object) || key.endsWith('_ruin')) return;
+    if (object.raided === 'drowned') {
+      // Under the ruin, the bog it sank into.
+      view.objectExtras.push(this.add.image(x, feet + 2, 'map_bog').setOrigin(0.5, 1).setScale(RAID_LOOK.bogScale).setDepth(DEPTH.decal));
+    }
+    // The roofs are gone: only the lower part of the walls still stands (a frame of the same picture, cut lower).
+    const texture = this.textures.get(image.texture.key);
+    if (!texture.has(RUIN_FRAME)) {
+      // In the picture's own pixels; an HD picture measures in screen units like the rest (view.ts useDensity).
+      const base = texture.get();
+      const density = texture.source[0]?.resolution ?? 1;
+      const gone = Math.round(base.cutHeight * RAID_LOOK.roofsGone);
+      const frame = texture.add(RUIN_FRAME, 0, base.cutX, base.cutY + gone, base.cutWidth, base.cutHeight - gone);
+      if (frame && density !== 1) frame.setTrim(frame.cutWidth / density, frame.cutHeight / density, 0, 0, frame.cutWidth / density, frame.cutHeight / density);
+    }
+    image.setFrame(RUIN_FRAME);
+    view.objectExtras.push(this.add.image(x, feet + 1, 'map_ruin_rubble').setOrigin(0.5, 1).setDepth(this.standingDepth(feet + 1)));
+  }
+
+  /** The tint a raid leaves on a settlement without a ruin picture of its own (white: none). */
+  private raidTint(object: MapObject | null, drawn: string | null): number {
+    if (object?.kind !== 'settlement' || !object.raided || drawn?.includes('_ruin#')) return 0xffffff;
+    return object.raided === 'emptied' ? RAID_LOOK.emptiedTint : object.raided === 'drowned' ? RAID_LOOK.drownedTint : object.raided === 'trampled' ? RAID_LOOK.ruinTint : 0xffffff;
   }
 
   /** A light at (x, y), over something whose feet are at `groundY`. */
@@ -1078,7 +1131,7 @@ export class MapScene extends Phaser.Scene {
         const home = object?.kind === 'lair' && hexEquals(this.run.state.hydra.position, view.tile.hex);
         view.object
           .setVisible(known || ghost)
-          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : tint)
+          .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : multiplyTint(tint, this.raidTint(object, view.objectKey)))
           .setAlpha(ghost ? WHISPERED_ALPHA : 1);
       }
       this.interest.sync(key, view.object, interestOf(object, this.run.rules), known && (view.object?.visible ?? false) && !view.whispered);

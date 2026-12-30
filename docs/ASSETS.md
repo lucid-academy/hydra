@@ -467,6 +467,10 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 | map_settlement_village | 38×28 | Straw roofs and a small grey church with a red steeple. |
 | map_settlement_mill | 32×32 | A watermill: a house and its wheel (the water is the map's). |
 | map_settlement_watchtower | 18×38 | A timber watchtower with a red roof, ladder and pennant. |
+| map_settlement_village_ruin | 38×28 | The village after a raid (deeds.json raids): roofs fallen in, charred rafters, thatch scattered, the well still standing. Bottom middle, same footprint as the village. Until it exists the game shows the village darkened, cut off at the top, with `map_ruin_rubble`. |
+| map_settlement_mill_ruin | 32×32 | The watermill after a raid: wheel torn off and broken, roof caved in. Bottom middle. |
+| map_settlement_watchtower_ruin | 24×22 | The watchtower pulled down: legs snapped, the platform on its side, pennant in the mud. Low and wide. Bottom middle. |
+| map_ruin_rubble | 30×14 | Drawn in code: stones, charred beams and wet thatch laid over a raided settlement that has no ruin picture yet. |
 | map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
 | map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
 | map_relight | 26×30 | Torchbearers going to light a shrine again (§5.7): two lay brothers, a lit torch, a ladder. They walk the map like a patrol. |

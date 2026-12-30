@@ -28,6 +28,12 @@
     "sawTheCity": { "scope": "world", "about": "From the edge of a song channel on -4 she saw lights of a city far below." },
     "hushedCityFound": { "scope": "world", "about": "She walked into the Hushed city on -6." },
     "hiveCityFound": { "scope": "world", "about": "She saw the Cinderkin's hive city on -7." },
+    "villagesInDread": { "scope": "lineage", "about": "The people of the surface dread her line (deeds.json races.villagers): villages empty before she comes, and offerings wait at the mist's edge." },
+    "villagesDoubt": { "scope": "lineage", "about": "The people of the surface have decided she is only a parable (deeds.json races.villagers)." },
+    "ninefoldAfraid": { "scope": "lineage", "about": "The Discordant know she eats them (deeds.json races.cultists): the Ninefold have fled, the One Coil are bolder." },
+    "hushedDefiler": { "scope": "lineage", "about": "She breaks the things of the Hushed (deeds.json races.hushed): their instruments turn away from her." },
+    "hushedListener": { "scope": "lineage", "about": "She listens to the things of the Hushed rather than break them (deeds.json races.hushed)." },
+    "cinderkinWary": { "scope": "lineage", "about": "The Cinderkin know she eats them (deeds.json races.cinderkin): the curious ones keep away." },
     "putOutFlame": { "scope": "world", "about": "A Flame Shrine of the Order has been put out on the surface (unlocks the Drought)." },
     "eternalFlameOut": { "scope": "world", "about": "A hydra has put out the Eternal Flame in the castle's cathedral (castle.json victory; one of the endings, GAME_DESIGN.md §4)." }
   }

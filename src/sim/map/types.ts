@@ -74,8 +74,11 @@ export type MapObject =
   | { kind: 'flameShrine'; burning: boolean; groupId: string; tier: number }
   /** The castle with the cathedral of the Eternal Flame (shut until the last assault, M7). */
   | { kind: 'castle' }
-  /** A village, a mill, a watchtower or a camp of the Order (surface.json settlements). Camps send the Order out. */
-  | { kind: 'settlement'; settlementId: string }
+  /**
+   * A village, a mill, a watchtower or a camp of the Order (surface.json settlements). Camps send the Order out.
+   * raided (GAME_DESIGN.md §5.6, deeds.json raids): what the hydra did to it; missing while it stands untouched.
+   */
+  | { kind: 'settlement'; settlementId: string; raided?: RaidMark }
   /**
    * A mist source on the surface (surface.json mistSources): a pond, a mill dam, a well... Stepping on one asleep opens
    * its event; a choice there wakes it, and from then on mist lies round it for good and spreads at night, until the
@@ -93,6 +96,13 @@ export type MapObject =
   | { kind: 'stairs'; down: boolean; /** A Cinderkin shaft: goes down even where the stairs are sealed. */ shaft?: boolean };
 
 export type ObjectKind = MapObject['kind'];
+
+/**
+ * What a raid left of a settlement (deeds.json raids): trampled and drowned are ruins for good (drowned with mist that
+ * never fades round it), emptied = the people ran and the houses stand empty, spared = she let it be, for good.
+ */
+export const RAID_MARKS = ['trampled', 'drowned', 'emptied', 'spared'] as const;
+export type RaidMark = (typeof RAID_MARKS)[number];
 
 /** Which part of the underground a hex lies in, or the surface. */
 export type Region = 'lair' | 'ring' | 'band' | 'outside' | 'surface';

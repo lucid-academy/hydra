@@ -22,3 +22,4 @@ export * from './prophecy';
 export * from './mistSources';
 export * from './testTools';
 export * from './tutorial';
+export * from './deeds';

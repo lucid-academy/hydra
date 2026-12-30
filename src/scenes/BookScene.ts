@@ -13,6 +13,7 @@ import { Button } from '../ui/Button';
 import { FONT } from '../ui/fonts';
 import { onKeyDown } from '../ui/keys';
 import { fillText } from '../ui/mutationText';
+import { bookName } from '../sim/lineage';
 
 /** Where the pages are written. */
 const PAGE = { left: 70, width: 500, top: 46, bottom: 306 };
@@ -81,7 +82,7 @@ export class BookScene extends Phaser.Scene {
       const state = won ? words.bookWon : lineage.ended ? words.bookEnded : words.bookLiving;
       lines.push(heading(`${fillText(words.lineageName, { lineage: lineage.name })} (${state})`));
       for (const entry of lineage.chronicle) {
-        const line = name(`${entry.generation}. ${entry.name}  ·  ${fillText(words.bookTurns, { turns: entry.turns })}`);
+        const line = name(`${entry.generation}. ${bookName(entry)}  ·  ${fillText(words.bookTurns, { turns: entry.turns })}`);
         // The one who put out the Eternal Flame is written in gold.
         lines.push(entry.end === 'won' ? { ...line, style: { ...line.style, color: palette.order.gold } } : line);
         lines.push(epitaph(entry.epitaph));

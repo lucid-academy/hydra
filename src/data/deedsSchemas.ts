@@ -1,0 +1,38 @@
+// Shape of deeds.json: raids on the surface's settlements and what the races remember of the hydra
+// (GAME_DESIGN.md §5.6, §10.3). index.ts validates the file with this and cross-checks the names in it.
+
+import { z } from 'zod';
+
+function section<T extends z.ZodRawShape>(shape: T) {
+  return z.object({ ...shape, '//': z.string().optional() }).strict();
+}
+
+/** A map of named entries; its "//" note is left out. */
+function entries<T extends z.ZodType>(value: T) {
+  return z.preprocess(
+    (raw) => (raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw).filter(([key]) => key !== '//')) : raw),
+    z.record(z.string(), value),
+  );
+}
+
+const name = z.string().min(1);
+export const DEEDS = ['harm', 'mercy'] as const;
+
+export const deedsSchema = section({
+  raids: section({
+    drownedMistRadius: z.number().int().min(0),
+    settlements: entries(section({ event: name, instead: z.array(section({ flag: name, event: name })).optional() })),
+  }),
+  races: entries(
+    section({
+      name,
+      steps: z.array(section({ deed: z.enum(DEEDS), atLeast: z.number().int().min(1), setFlags: z.array(name).optional(), dialogue: name.optional() })),
+    }),
+  ),
+  bynames: section({
+    minDeeds: z.number().int().min(1),
+    byDeed: z.array(section({ race: name, deed: z.enum(DEEDS), lines: z.array(name).min(1) })),
+  }),
+});
+
+export type DeedsData = z.infer<typeof deedsSchema>;

@@ -27,12 +27,14 @@ import curiosJson from './curios.json';
 import headPagesJson from './headPages.json';
 import talentsJson from './talents.json';
 import madnessJson from './madness.json';
+import deedsJson from './deeds.json';
 import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
 import tutorialJson from './tutorial.json';
 import { tutorialSchema, type TutorialData } from './tutorialSchemas';
 import { codexSchema, type CodexData } from './codexSchemas';
+import { deedsSchema, type DeedsData } from './deedsSchemas';
 import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
@@ -98,6 +100,7 @@ export interface GameData {
   headPages: HeadPagesData;
   talents: TalentsData;
   madness: MadnessData;
+  deeds: DeedsData;
   relics: RelicsData;
   prophecies: PropheciesData;
   codex: CodexData;
@@ -134,6 +137,7 @@ export function loadGameData(): GameData {
     headPages: validateData('src/data/headPages.json', headPagesSchema, headPagesJson),
     talents: validateData('src/data/talents.json', talentsSchema, talentsJson),
     madness: validateData('src/data/madness.json', madnessSchema, madnessJson),
+    deeds: validateData('src/data/deeds.json', deedsSchema, deedsJson),
     relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
     prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
     codex: validateData('src/data/codex.json', codexSchema, codexJson),
@@ -146,7 +150,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -247,6 +251,7 @@ export function checkCrossReferences(
   if (data.talents && data.mutations) problems.push(...talentProblems(data.talents, data.mutations, data.biomes, data.events));
   if (data.madness || data.relics || data.prophecies) problems.push(...stakesProblems(data));
   if (data.codex) problems.push(...codexProblems(data));
+  if (data.deeds) problems.push(...deedsProblems(data));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -292,6 +297,8 @@ function storyProblems(data: GameData): string[] {
     if (!eventIds.includes(k.event)) where('surface.json', `mistSources.kinds.${id}.event`, `no event "${k.event}" in events.json`);
   }
   for (const m of Object.values(data.events.markers ?? {})) if (typeof m !== 'string' && m.whenEmpty) leadTargets.add(m.whenEmpty);
+  // And the raids of the surface's settlements (deeds.json raids).
+  for (const r of Object.values(data.deeds?.raids.settlements ?? {})) for (const e of [r.event, ...(r.instead ?? []).map((x) => x.event)]) leadTargets.add(e);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
@@ -680,6 +687,54 @@ function codexProblems(data: Partial<GameData>): string[] {
         (kind === 'figure' && name && data.manifest && !(name in data.manifest.images));
       if (bad) problems.push(`${where(id)}.on: "${key}" names nothing that exists`);
     }
+  }
+  return problems;
+}
+
+/**
+ * Raids and the memory of the races (deeds.json) name settlements (surface.json), events (events.json), flags
+ * (flags.json) and dialogues (dialogues.json); event outcomes name races and raid marks.
+ */
+function deedsProblems(data: Partial<GameData>): string[] {
+  const problems: string[] = [];
+  const deeds = data.deeds!;
+  const where = (file: string, path: string, message: string) => problems.push(`  - ${file} at ${path}: ${message}`);
+  const known = (list: readonly string[]) => `known: ${list.join(', ')}`;
+  const eventIds = data.events ? data.events.events.map((e) => e.id) : null;
+  const flagIds = data.flags ? Object.keys(data.flags.flags) : null;
+  const dialogueIds = data.dialogues ? data.dialogues.dialogues.map((d) => d.id) : null;
+  const settlementIds = data.surface ? data.surface.generator.settlements.map((s) => s.id) : null;
+  const races = Object.keys(deeds.races);
+  for (const [id, raid] of Object.entries(deeds.raids.settlements)) {
+    if (settlementIds && !settlementIds.includes(id)) where('deeds.json', `raids.settlements.${id}`, `not a settlement of surface.json; ${known(settlementIds)}`);
+    for (const [i, e] of [raid.event, ...(raid.instead ?? []).map((x) => x.event)].entries()) {
+      if (eventIds && !eventIds.includes(e)) where('deeds.json', `raids.settlements.${id}${i === 0 ? '.event' : `.instead.${i - 1}.event`}`, `unknown event "${e}"`);
+    }
+    for (const [i, x] of (raid.instead ?? []).entries()) if (flagIds && !flagIds.includes(x.flag)) where('deeds.json', `raids.settlements.${id}.instead.${i}.flag`, `unknown flag "${x.flag}" (flags.json)`);
+  }
+  for (const [race, r] of Object.entries(deeds.races)) {
+    for (const [i, step] of r.steps.entries()) {
+      for (const f of step.setFlags ?? []) if (flagIds && !flagIds.includes(f)) where('deeds.json', `races.${race}.steps.${i}.setFlags`, `unknown flag "${f}" (flags.json)`);
+      if (step.dialogue && dialogueIds && !dialogueIds.includes(step.dialogue)) where('deeds.json', `races.${race}.steps.${i}.dialogue`, `unknown dialogue "${step.dialogue}"`);
+    }
+  }
+  for (const [i, b] of deeds.bynames.byDeed.entries()) if (!races.includes(b.race)) where('deeds.json', `bynames.byDeed.${i}.race`, `unknown race "${b.race}"; ${known(races)}`);
+  // Outcomes in events.json that count a deed must name a race of deeds.json.
+  if (data.events) {
+    const visit = (stage: { choices: ReadonlyArray<Record<string, unknown>> }, path: string) => {
+      stage.choices.forEach((c, i) => {
+        for (const key of ['outcome', 'success', 'failure'] as const) {
+          const o = c[key] as { harm?: string; mercy?: string; then?: { choices: ReadonlyArray<Record<string, unknown>> } } | undefined;
+          if (!o) continue;
+          for (const deed of ['harm', 'mercy'] as const) {
+            const race = o[deed];
+            if (race !== undefined && !races.includes(race)) where('events.json', `${path}.choices.${i}.${key}.${deed}`, `unknown race "${race}" (deeds.json races); ${known(races)}`);
+          }
+          if (o.then) visit(o.then, `${path}.choices.${i}.${key}.then`);
+        }
+      });
+    };
+    data.events.events.forEach((e, i) => visit(e as unknown as { choices: ReadonlyArray<Record<string, unknown>> }, `events.${i} (${e.id})`));
   }
   return problems;
 }

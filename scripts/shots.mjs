@@ -609,6 +609,19 @@ const SHOTS = [
   { name: 'surface-shrine', query: '?seed=123&scene=map&surface=1&near=flameShrine', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'surface-castle-night', query: '?seed=123&scene=map&surface=1&near=castle&night=1', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'surface-village', query: '?seed=123&scene=map&surface=1&near=village', viewport: DESKTOP, scene: 'map', act: readThrough },
+  // Raids (GAME_DESIGN.md §5.6, deeds.json): stepping onto a village opens its raid; ruins trampled and drowned.
+  { name: 'raid-village', query: '?seed=123&scene=map&surface=1&near=village&zoom=2', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const target = points.find((p) => p.object === 'settlement');
+    if (!target) throw new Error('No village next to the hydra');
+    await goTo(page, target);
+    await waitForPanel(page);
+    await page.waitForTimeout(300);
+  } },
+  { name: 'raid-trampled', query: '?seed=123&scene=map&surface=1&near=village&raided=trampled&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'raid-drowned', query: '?seed=123&scene=map&surface=1&near=village&raided=drowned&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'raid-emptied', query: '?seed=123&scene=map&surface=1&near=village&raided=emptied&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'surface-passage-panel', query: '?seed=123&scene=map&near=passage', viewport: DESKTOP, scene: 'map', act: stepOntoPassage },
   { name: 'surface-climbed', query: '?seed=123&scene=map&near=passage', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoPassage(page);

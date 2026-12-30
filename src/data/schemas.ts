@@ -4,7 +4,7 @@
 
 import { z } from 'zod';
 import { DECORATION_KINDS } from '../assets/mapArt';
-import { DEAD_END_CONTENTS, PATCH_FINDS } from '../sim/map';
+import { DEAD_END_CONTENTS, PATCH_FINDS, RAID_MARKS } from '../sim/map';
 import { effectSchema, rummageFindSchema, skillSchema, statusesIn } from './battleSchemas';
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected a color like "#1a2b3c"');
@@ -892,6 +892,7 @@ export const textSchema = z
       kind: z.string().min(1),
       // {quest}: the name of the mini quest the event is a step of.
       questKind: z.string().min(1),
+      raidKind: z.string().min(1),
       continueButton: z.string().min(1),
       // {cost}: e.g. "6 Muck".
       cost: z.string().min(1),
@@ -1186,6 +1187,9 @@ export interface EventOutcomeData {
   bore?: boolean;
   shaft?: boolean;
   wakeSource?: boolean;
+  raid?: (typeof RAID_MARKS)[number];
+  harm?: string;
+  mercy?: string;
   mutation?: string;
   fraying?: number;
   relic?: string;
@@ -1236,6 +1240,11 @@ const eventOutcomeSchema: z.ZodType<EventOutcomeData> = section({
   shaft: z.boolean().optional(),
   // The mist source the event is on wakes up (surface.json mistSources).
   wakeSource: z.boolean().optional(),
+  // The settlement the event is on is raided (deeds.json raids): trampled, drowned or emptied.
+  raid: z.enum(RAID_MARKS).optional(),
+  // A deed a race remembers (deeds.json races): harm done to it, or mercy shown.
+  harm: z.string().min(1).optional(),
+  mercy: z.string().min(1).optional(),
   mutation: z.string().min(1).optional(),
   // The song in the heads (madness.json): the Fraying bar rises (or, negative, falls) by this much.
   fraying: z.number().optional(),
