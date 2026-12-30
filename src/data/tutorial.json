@@ -194,8 +194,8 @@
       "id": "surface",
       "when": "surface",
       "anchor": "none",
-      "toad": "Up there. With the sun. Got a Mist Breather? Let it breathe. The mist spreads wider.",
-      "text": "The surface. Out of Mist she is slow, seen from afar, and hurt at the end of the turn. Exhale Mist (M) costs Moisture; woken mist springs keep it for good."
+      "toad": "Up there. With the sun. Got a Mist Breather? Let it breathe.",
+      "text": "The surface. Out of Mist she is slow, seen from afar, and hurt at the end of the turn. Exhale Mist (M) costs Moisture. A Mist Breather breathes wider: two hexes round you instead of one."
     }
   ],
   "texts": {
