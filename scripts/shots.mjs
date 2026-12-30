@@ -362,6 +362,8 @@ const SHOTS = [
   })),
   // An illustrated event opens full screen with living light before its page (eventScenes.json).
   ...[
+    ['chalkTally', 1], ['drawingFloor', 3], ['twoWheels', 3], ['stillLine', 3], ['standingWater', 4],
+    ['openPipes', 5], ['roomWithNoEcho', 5], ['warmShaft', 4], ['notOurs', 5],
     ['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5],
     ['visitDrownedChapel', 1], ['visitSunkenOak', 1], ['visitOssuaryCathedral', 1], ['visitSaltSaint', 1],
     ['visitMotherCap', 1], ['visitSilentBell', 1], ['visitHushedStair', 1], ['coldMachine', 3],

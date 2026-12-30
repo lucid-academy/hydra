@@ -901,7 +901,7 @@ Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full scr
 
 ## The physics of the song (pack 10, 2026-12-30)
 
-[Scenes, pack 10](ART_PROMPTS_SCENES.md) brings the song's waves in dust, ash and water, the places of silence and the Counting Square (`GAME_DESIGN.md` §1, §5.1, §10.1). Until the pictures come, the game draws stand-ins for `map_place_stillLine`, `map_place_feltRoom`, `map_landmark_countingSquare` and `event_countingSquare` (`src/assets/worldPlaceholders.ts`); the other event pictures simply leave the band dark.
+[Scenes, pack 10](ART_PROMPTS_SCENES.md) shows the song in dust, ash and water, the places of silence and the Counting Square (`GAME_DESIGN.md` §1, §5.1, §10.1). See [the originals](../art/raw/v2/song/) and [the gallery](../public/gallery/#song). The two places and the tower use the existing event markers. The six dust cells are one aligned strip. Keep the gaps between ridges within each cell. The strip is available to the scenery planner but is not scattered automatically.
 
 | Key | Layout | PNG per frame | Frames |
 |---|---|---|---|

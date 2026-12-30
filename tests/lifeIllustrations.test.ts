@@ -12,6 +12,8 @@ const visitId = (site: string) => 'visit' + site.charAt(0).toUpperCase() + site.
 const animatedScenes = [
   ...sites.map(visitId),
   'coldMachine', 'lastNote', 'hushedCarving', 'threeNotes', 'shedCarapace', 'risingDraught',
+  'chalkTally', 'drawingFloor', 'twoWheels', 'stillLine', 'standingWater', 'openPipes',
+  'roomWithNoEcho', 'countingSquare', 'warmShaft', 'notOurs',
 ];
 const panoramas = [
   'discordantOutskirts', 'overzealousCamp', 'oneCoilCheckpoint', 'deafBrother',
