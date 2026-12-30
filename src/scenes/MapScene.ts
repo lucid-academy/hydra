@@ -14,13 +14,13 @@ import type { DecorationKind } from '../assets/mapArt';
 import { HEX_DIRECTIONS, hex, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
 import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
-import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
+import type { Layer, LayerMap, MapObject, RaidMark, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
 import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
-import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeMapMist, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
+import { exposeInspectable, exposeMapBusy, exposeRaidShow, exposeMapLoad, exposeMapMist, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
 import { hexOutlines } from './hexOutline';
 import { biomeTestColor } from '../ui/testColors';
@@ -48,6 +48,7 @@ import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
 import { MapMist } from './mapMist';
+import { playRaid } from './mapRaid';
 import { lineages } from './LineageKeeper';
 import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
@@ -378,6 +379,11 @@ export class MapScene extends Phaser.Scene {
   /** The view the player last switched to (until the wheel or fingers zoom the map again). */
   private chosenView: MapView | null = null;
   private animating = false;
+  /**
+   * Raids still to be played out (raidShow.json), by hex key: until a raid's show ends its settlement is drawn
+   * standing. They wait for the raid's event panel to close.
+   */
+  private readonly raidsToShow = new Map<string, { at: Hex; mark: RaidMark }>();
   private press: { x: number; y: number; dragging: boolean } | null = null;
   /** The mouse is over the game (edge scrolling waits while it is outside the window). */
   private pointerInside = false;
@@ -456,7 +462,11 @@ export class MapScene extends Phaser.Scene {
     if (firstTime && alert !== null) this.run.alertForTest(alert);
     if (firstTime && near) this.run.placeNear(near);
     if (firstTime && surface && getContext(this).params.exposed) this.run.exposeForTest();
-    if (firstTime && surface && getContext(this).params.raided) this.run.raidForTest(getContext(this).params.raided!);
+    if (firstTime && surface && getContext(this).params.raided) {
+      const raids = this.run.raidForTest(getContext(this).params.raided!);
+      // ?raidShow=1: the nearest one is played out instead (screenshots of a raid).
+      if (getContext(this).params.raidShow && raids[0]) this.raidsToShow.set(hexKey(raids[0].at), raids[0]);
+    }
     if (firstTime && units.length > 0) this.run.unitsForTest(units);
     if (firstTime && reveal) this.run.revealAll();
     if (firstTime && event) this.run.eventForTest(event);
@@ -533,7 +543,7 @@ export class MapScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
 
     const onChanged = (): void => {
-      if (!this.animating) this.refresh();
+      if (!this.animating && !this.showNextRaid()) this.refresh();
     };
     const onEvents = (events: RunEvent[]): void => this.animate(events);
     this.run.on('changed', onChanged);
@@ -906,8 +916,12 @@ export class MapScene extends Phaser.Scene {
         return object.burning ? 'map_flame_shrine' : 'map_flame_shrine_out';
       case 'settlement': {
         // A ruin (deeds.json raids) has its own picture once Piotr draws it; until then the standing one, darkened.
+        // A drowned one or an emptied village may have its own (docs/ASSETS.md); a drowned one falls back to the ruin.
+        const data = getContext(this).data;
+        const own = `map_settlement_${object.settlementId}_${object.raided}`;
+        if ((object.raided === 'drowned' || object.raided === 'emptied') && hasPicture(this, data, own)) return own;
         const ruin = `map_settlement_${object.settlementId}_ruin`;
-        if (isRuin(object) && hasPicture(this, getContext(this).data, ruin)) return ruin;
+        if (isRuin(object) && hasPicture(this, data, ruin)) return ruin;
         return `map_settlement_${object.settlementId}`;
       }
       case 'find':
@@ -948,7 +962,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Redraws the object on a hex if it has changed (taken, opened...), with its light if it has one. */
   private syncObject(view: HexView): void {
-    const object = view.tile.object;
+    const object = this.shownObject(view);
     const key = this.objectKey(object);
     // A shrine lit again may have a guard of another tier.
     const drawn =
@@ -1043,7 +1057,7 @@ export class MapScene extends Phaser.Scene {
    */
   private drawRaided(view: HexView, object: Extract<MapObject, { kind: 'settlement' }>, key: string, x: number, feet: number): void {
     const image = view.object;
-    if (!image || !isRuin(object) || key.endsWith('_ruin')) return;
+    if (!image || !isRuin(object) || key.endsWith('_ruin') || key.endsWith('_drowned')) return;
     if (object.raided === 'drowned') {
       // Under the ruin, the bog it sank into.
       view.objectExtras.push(this.add.image(x, feet + 2, 'map_bog').setOrigin(0.5, 1).setScale(RAID_LOOK.bogScale).setDepth(DEPTH.decal));
@@ -1062,9 +1076,64 @@ export class MapScene extends Phaser.Scene {
     view.objectExtras.push(this.add.image(x, feet + 1, 'map_ruin_rubble').setOrigin(0.5, 1).setDepth(this.standingDepth(feet + 1)));
   }
 
+  /** What a hex shows: a settlement whose raid is still to be played out stands as it was. */
+  private shownObject(view: HexView): MapObject | null {
+    const object = view.tile.object;
+    if (object?.kind === 'settlement' && object.raided && this.raidsToShow.has(hexKey(view.tile.hex))) return { ...object, raided: undefined };
+    return object;
+  }
+
+  /**
+   * Plays out the next raid waiting (mapRaid.ts), once nothing else is on screen: the map is still, its event panel
+   * closed. The map waits meanwhile (dialogues it started come after). True if one started.
+   */
+  private showNextRaid(): boolean {
+    const { state } = this.run;
+    if (this.animating || state.pendingEvent || this.raidsToShow.size === 0) return false;
+    const [key, raid] = this.raidsToShow.entries().next().value as [string, { at: Hex; mark: RaidMark }];
+    const view = this.views.get(key);
+    const { x, y } = hexToPixel(LAYOUT, raid.at);
+    if (!view || this.layer !== 'surface') {
+      this.raidsToShow.delete(key);
+      return this.showNextRaid();
+    }
+    this.animating = true;
+    this.run.animating = true;
+    this.panTo(raid.at);
+    const data = getContext(this).data;
+    playRaid(
+      {
+        scene: this,
+        x,
+        feet: y + MAP_FEET_BELOW_HEX_CENTER,
+        building: view.object,
+        hydra: this.token,
+        depthAt: (feet) => this.standingDepth(feet),
+        show: data.raidShow,
+        hasPicture: (picture) => hasPicture(this, data, picture),
+        sound: (cue) => playCue(this, 'map', cue),
+        seed: this.hexSeed(raid.at),
+      },
+      raid.mark,
+      () => {
+        this.raidsToShow.delete(key);
+        // The standing picture goes; the ruin is drawn in its place.
+        view.objectKey = null;
+        this.token.setAngle(0).setScale(this.iconScale);
+        this.animating = false;
+        this.run.animating = false;
+        if (!this.showNextRaid()) {
+          this.refresh();
+          this.run.settle();
+        }
+      },
+    );
+    return true;
+  }
+
   /** The tint a raid leaves on a settlement without a ruin picture of its own (white: none). */
   private raidTint(object: MapObject | null, drawn: string | null): number {
-    if (object?.kind !== 'settlement' || !object.raided || drawn?.includes('_ruin#')) return 0xffffff;
+    if (object?.kind !== 'settlement' || !object.raided || /_(ruin|drowned|emptied)#/.test(drawn ?? '')) return 0xffffff;
     return object.raided === 'emptied' ? RAID_LOOK.emptiedTint : object.raided === 'drowned' ? RAID_LOOK.drownedTint : object.raided === 'trampled' ? RAID_LOOK.ruinTint : 0xffffff;
   }
 
@@ -1120,7 +1189,7 @@ export class MapScene extends Phaser.Scene {
       for (const shadow of view.shadows) shadow.setVisible(known);
       for (const glow of view.propGlows) glow.image.setVisible(known && lightProps).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
 
-      const object = view.tile.object;
+      const object = this.shownObject(view);
       const spent = (object?.kind === 'shrine' && object.used) || (object?.kind === 'remains' && object.looted) || (object?.kind === 'curio' && object.done);
       view.whispered = false;
       if (view.object) {
@@ -1134,7 +1203,7 @@ export class MapScene extends Phaser.Scene {
           .setTint(ghost ? WHISPERED_TINT : spent ? SPENT_TINT : home ? 0x929f9d : multiplyTint(tint, this.raidTint(object, view.objectKey)))
           .setAlpha(ghost ? WHISPERED_ALPHA : 1);
       }
-      this.interest.sync(key, view.object, interestOf(object, this.run.rules), known && (view.object?.visible ?? false) && !view.whispered);
+      this.interest.sync(key, view.object, interestOf(view.tile.object, this.run.rules), known && (view.object?.visible ?? false) && !view.whispered);
       for (const extra of view.objectExtras) extra.setVisible(known).setTint(tint);
       for (const shadow of view.objectShadows) shadow.setVisible(known);
       for (const glow of view.objectGlows) glow.image.setVisible(known && !spent).setAlpha(state === 'remembered' ? glow.alpha * 0.4 : glow.alpha);
@@ -1677,6 +1746,8 @@ export class MapScene extends Phaser.Scene {
       this.changeLayer();
       return;
     }
+    // A raid is played out once its panel closes; till then the settlement stands (showNextRaid).
+    for (const e of events) if (e.type === 'settlementRaided' && this.layer === 'surface') this.raidsToShow.set(hexKey(e.at), { at: e.at, mark: e.mark });
     const tunnel = events.find(e => e.type === 'tunnelBored');
     if (tunnel) this.walls?.play(tunnel.at, 'great', true);
     for (const e of events) if (e.type === 'cinderBreakthrough') this.walls?.play(e.at, e.size);
@@ -1818,6 +1889,7 @@ export class MapScene extends Phaser.Scene {
       () => {
         this.animating = false;
         this.run.animating = false;
+        if (this.showNextRaid()) return;
         this.refresh();
         this.run.settle();
       },
@@ -2476,6 +2548,7 @@ export class MapScene extends Phaser.Scene {
           distance: hexDistance(t.hex, hydra.position),
         }));
     });
+    exposeRaidShow(() => this.showNextRaid());
     exposeMapBusy(() => this.animating || this.run.animating || this.cameras.main.panEffect.isRunning || this.storyWaits());
     exposeMapMist(() => this.mist?.count() ?? { hexes: 0, wisps: 0, marsh: 0 });
     exposeMapLoad(() => {

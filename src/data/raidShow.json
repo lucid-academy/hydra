@@ -1,0 +1,44 @@
+{
+  "//": "How a raid on the surface plays out on the map (deeds.json raids), after its event panel closes. Only the look and the sound: what the raid does is in deeds.json and events.json. Times in ms, sizes in screen units (640x360). standAside: she stands on the settlement's hex and would hide it, so first she steps this far to the side (stepMs), and back onto it at the end. Working values by Claude, 2026-12-30; change them freely. Pictures it uses when they exist (docs/ASSETS.md): map_raid_dust (6 frames), map_raid_debris (6 pieces), map_villager_flee (4 frames); until then it draws its own. Sounds: sounds.json cues.map raidHit, raidCollapse, raidSplash, raidScream.",
+  "standAside": 28,
+  "stepMs": 260,
+  "trampled": {
+    "//": "She rears and slams down on it hits times, hitMs apart: rise = how high she rears; each hit shakes the camera (shakeMs, shake = strength), throws dust and debris, and knocks the building lower (squash per hit). People run out from the first hit. Then it burns and smokes for smokeMs; a tall one (a watchtower) topples over on the last hit.",
+    "hits": 3,
+    "hitMs": 460,
+    "rise": 7,
+    "shakeMs": 160,
+    "shake": 0.006,
+    "squash": 0.12,
+    "dust": 16,
+    "debris": 11,
+    "villagers": 6,
+    "embers": 14,
+    "smokeMs": 1700
+  },
+  "drowned": {
+    "//": "She breathes on it: mist rolls in (mist puffs), rings of water spread (ripples), bubbles rise, the building sinks this many units and leans over sinkMs, people wade off.",
+    "sinkMs": 2000,
+    "sink": 6,
+    "lean": 6,
+    "ripples": 5,
+    "bubbles": 16,
+    "mist": 14,
+    "villagers": 3
+  },
+  "emptied": {
+    "//": "A scream: rings go out from her (rings, ringMs apart), the building shudders, and everyone runs.",
+    "rings": 3,
+    "ringMs": 320,
+    "shakeMs": 300,
+    "shake": 0.003,
+    "villagers": 10
+  },
+  "villager": {
+    "//": "A person running away: speed in units a second, for runMs, then gone; hop = how high each step bobs.",
+    "speed": 34,
+    "runMs": 1500,
+    "hop": 1.5
+  },
+  "endMs": 450
+}

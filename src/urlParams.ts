@@ -127,6 +127,8 @@ export interface UrlParams {
   exposed: boolean;
   /** On the surface, the settlements near her already raided so (deeds.json raids), or null. */
   raided: RaidMark | null;
+  /** With raided: the nearest raid is played out on the map (raidShow.json) instead of being there already. */
+  raidShow: boolean;
   /** The castle's gate open and this many parts taken (a test battle: this part of the assault), or null. */
   castle: number | null;
   /** The terrace look on the underground map (only drawn; not a test, so the saved game plays with it). */
@@ -185,6 +187,7 @@ export function parseUrlParams(search: string): UrlParams {
     night: params.get('night') === '1' || params.get('night') === 'true',
     wind: /^[0-5]$/.test(params.get('wind') ?? '') ? Number(params.get('wind')) : null,
     exposed: params.get('exposed') === '1' || params.get('exposed') === 'true',
+    raidShow: params.get('raidShow') === '1',
     raided: (RAID_MARKS as readonly string[]).includes(params.get('raided') ?? '') ? (params.get('raided') as RaidMark) : null,
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
     terraces: params.get('terraces') === '1' || params.get('terraces') === 'true',

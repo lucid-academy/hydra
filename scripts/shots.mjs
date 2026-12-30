@@ -622,6 +622,28 @@ const SHOTS = [
   { name: 'raid-trampled', query: '?seed=123&scene=map&surface=1&near=village&raided=trampled&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'raid-drowned', query: '?seed=123&scene=map&surface=1&near=village&raided=drowned&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'raid-emptied', query: '?seed=123&scene=map&surface=1&near=village&raided=emptied&zoom=2', viewport: DESKTOP, scene: 'map', act: readThrough },
+  // A raid played out (raidShow.json): in the middle of it, and the trampled one also from the real panel.
+  ...['trampled', 'drowned', 'emptied'].map((mark) => ({
+    name: `raid-show-${mark}`, query: `?seed=123&scene=map&surface=1&near=village&raided=${mark}&raidShow=1&zoom=2`, viewport: DESKTOP, scene: 'map', act: async (page) => {
+      await readThrough(page);
+      if (!(await page.evaluate(() => window.__hydra.playRaidShow()))) throw new Error('No raid to show');
+      await page.waitForTimeout(mark === 'trampled' ? 1250 : 900);
+    },
+  })),
+  { name: 'raid-show-panel', query: '?seed=123&scene=map&surface=1&near=village&zoom=2', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const target = points.find((p) => p.object === 'settlement');
+    if (!target) throw new Error('No village next to the hydra');
+    await goTo(page, target);
+    await waitForPanel(page);
+    let panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[0]);
+    await page.waitForTimeout(500);
+    panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.leave);
+    await page.waitForTimeout(1300);
+  } },
   { name: 'surface-passage-panel', query: '?seed=123&scene=map&near=passage', viewport: DESKTOP, scene: 'map', act: stepOntoPassage },
   { name: 'surface-climbed', query: '?seed=123&scene=map&near=passage', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await stepOntoPassage(page);

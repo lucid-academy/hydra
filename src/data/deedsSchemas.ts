@@ -40,3 +40,19 @@ export const deedsSchema = section({
 });
 
 export type DeedsData = z.infer<typeof deedsSchema>;
+
+const ms = z.number().int().min(0);
+const count = z.number().int().min(0);
+const amount = z.number().min(0);
+
+/** How a raid plays out on the map (raidShow.json). Only the look and the sound. */
+export const raidShowSchema = section({
+  standAside: amount,
+  stepMs: ms,
+  trampled: section({ hits: z.number().int().min(1), hitMs: ms, rise: amount, shakeMs: ms, shake: amount, squash: z.number().min(0).max(0.3), dust: count, debris: count, villagers: count, embers: count, smokeMs: ms }),
+  drowned: section({ sinkMs: ms, sink: amount, lean: amount, ripples: count, bubbles: count, mist: count, villagers: count }),
+  emptied: section({ rings: count, ringMs: ms, shakeMs: ms, shake: amount, villagers: count }),
+  villager: section({ speed: amount, runMs: ms, hop: amount }),
+  endMs: ms,
+});
+export type RaidShowData = z.infer<typeof raidShowSchema>;
