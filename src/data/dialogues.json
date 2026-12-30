@@ -1,5 +1,5 @@
 {
-  "//": "TODO(design): first batch of dialogues, written by Claude for M5 (GAME_DESIGN.md §1, §11, §14); change them freely. trigger: when the dialogue can come up: afterBattle, newBiome (first step into a biome), enemyAhead (an encounter is about to start), restInLair (end of a turn in the lair: Old Mother Toad), serpentOnTheWay (end of a turn away from the lair, now and then), serpentInBattle (one short line over the battle, only the first line is used), eventOnly (only when an event's choice asks for it by id), newGeneration (a new generation hatches: Old Mother Toad greets the heiress), ancestorInSleep (now and then when a new generation hatches, lineage.json ancestorVoice), castleOpened, castlePartWon, eternalFlameOut (M7: the castle's gate opens, a part of its assault is taken, the Eternal Flame goes out). Of the dialogues that fit, the one with the highest priority comes up (ties: random). once: said at most once per lineage (default true): an heiress doesn't hear again what her mothers heard, a new lineage does. conditions (all must hold; leave one out to not care): rings, biomes (where the hydra stands, or the new biome), flags, notFlags, minAlert, maxAlert, minTurn, headClasses, minHeads, maxHeads, won, severedAtLeast, grownAtLeast, cauterizedAtLeast (in the battle just fought, or heads grown at rest), newEnemyTypes (met for the first time), minGeneration, maxGeneration (the hydra's generation, 1 = the first of her lineage), mutations (she carries all of these, mutations.json), inheritedAtLeast and motherKilledBy (a new generation: mutations inherited, enemy types that killed her mother). Every flag must be listed in flags.json. speaker: toad, serpent, ancestor (the hydra's mother, through her sleep: no portrait), grandMaster (Grand Master Vell, M7; stands on the right like Old Mother Toad), head:any (any head), head:other (a different head), head:new (a head that just grew), head:<class id> (a head of that class, e.g. head:biter). If the heads can't be found, the dialogue is skipped. In a text {any}, {other}, {new} are those heads' names, {biome} the biome's name, {name} the hydra's name, {lineage} her lineage's, {mother} her mother's and {mutation} one of the mutations she inherited (or carries). setFlags: flags set when said; a choice can set its own and has a reply.",
+  "//": "TODO(design): first batch of dialogues, written by Claude for M5 (GAME_DESIGN.md §1, §11, §14); change them freely. trigger: when the dialogue can come up: afterBattle, newBiome (first step into a biome), enemyAhead (an encounter is about to start), restInLair (end of a turn in the lair: Old Mother Toad), serpentOnTheWay (end of a turn away from the lair, now and then), serpentInBattle (one short line over the battle, only the first line is used), silence (she lies down in a place of silence, world.json conditions with silence: the Serpent cannot be heard there, only the heads), eventOnly (only when an event's choice asks for it by id), newGeneration (a new generation hatches: Old Mother Toad greets the heiress), ancestorInSleep (now and then when a new generation hatches, lineage.json ancestorVoice), castleOpened, castlePartWon, eternalFlameOut (M7: the castle's gate opens, a part of its assault is taken, the Eternal Flame goes out). Of the dialogues that fit, the one with the highest priority comes up (ties: random). once: said at most once per lineage (default true): an heiress doesn't hear again what her mothers heard, a new lineage does. conditions (all must hold; leave one out to not care): rings, biomes (where the hydra stands, or the new biome), flags, notFlags, minAlert, maxAlert, minTurn, headClasses, minHeads, maxHeads, won, severedAtLeast, grownAtLeast, cauterizedAtLeast (in the battle just fought, or heads grown at rest), newEnemyTypes (met for the first time), minGeneration, maxGeneration (the hydra's generation, 1 = the first of her lineage), mutations (she carries all of these, mutations.json), inheritedAtLeast and motherKilledBy (a new generation: mutations inherited, enemy types that killed her mother). Every flag must be listed in flags.json. speaker: toad, serpent, ancestor (the hydra's mother, through her sleep: no portrait), grandMaster (Grand Master Vell, M7; stands on the right like Old Mother Toad), head:any (any head), head:other (a different head), head:new (a head that just grew), head:<class id> (a head of that class, e.g. head:biter). If the heads can't be found, the dialogue is skipped. In a text {any}, {other}, {new} are those heads' names, {biome} the biome's name, {name} the hydra's name, {lineage} her lineage's, {mother} her mother's and {mutation} one of the mutations she inherited (or carries). setFlags: flags set when said; a choice can set its own and has a reply.",
 
   "speakers": { "toad": "Old Mother Toad", "serpent": "The Great Serpent", "ancestor": "An Ancestress", "grandMaster": "Grand Master Vell" },
 
@@ -1035,6 +1035,94 @@
         { "speaker": "toad", "text": "Nothing they made was broken. It was waiting. Now it isn't." },
         { "speaker": "head:other", "text": "Is that bad?" },
         { "speaker": "toad", "text": "I don't know. Nobody does. That was the point of not breaking it." }
+      ]
+    },
+    {
+      "//": "The song counts (GAME_DESIGN.md §1, Piotr 2026-12-30). TODO(design): Claude's draft lines for the four steps of The Count; no Hushed named before songCountedDeep.",
+      "id": "toadCounting",
+      "trigger": "restInLair",
+      "priority": 6,
+      "conditions": {"flags": ["songCounted"]},
+      "lines": [
+        { "speaker": "toad", "text": "Counting it, are you?" },
+        { "speaker": "head:any", "text": "It counts. We only noticed." },
+        { "speaker": "toad", "text": "The ones who built the stairs noticed too. Look where it got them." }
+      ]
+    },
+    {
+      "id": "serpentFour",
+      "trigger": "serpentOnTheWay",
+      "priority": 2,
+      "conditions": {"flags": ["songCounted"]},
+      "lines": [
+        { "speaker": "serpent", "text": "Four is a door that does not open." },
+        { "speaker": "head:any", "text": "Which door?" },
+        { "speaker": "head:other", "text": "The fourth one, presumably." }
+      ]
+    },
+    {
+      "id": "serpentTwoThree",
+      "trigger": "serpentOnTheWay",
+      "priority": 2,
+      "conditions": {"flags": ["songCounted"], "headClasses": ["biter"]},
+      "lines": [
+        { "speaker": "serpent", "text": "Two. Three." },
+        { "speaker": "head:biter", "text": "I count to two. Then I bite." },
+        { "speaker": "head:other", "text": "It went on to three." },
+        { "speaker": "head:biter", "text": "Then I bite twice." }
+      ]
+    },
+    {
+      "id": "serpentShared",
+      "trigger": "serpentOnTheWay",
+      "priority": 3,
+      "conditions": {"flags": ["songCountedDeep"], "headClasses": ["acidSpitter"]},
+      "lines": [
+        { "speaker": "serpent", "text": "Seven. Eleven. Thirteen." },
+        { "speaker": "head:acidSpitter", "text": "It skips every number that can be shared. I find that rude." },
+        { "speaker": "head:other", "text": "Shared with whom?" },
+        { "speaker": "head:acidSpitter", "text": "Exactly." }
+      ]
+    },
+    {
+      "id": "serpentYouHear",
+      "trigger": "serpentOnTheWay",
+      "priority": 4,
+      "conditions": {"flags": ["songFromBelow"]},
+      "lines": [
+        { "speaker": "serpent", "text": "Two. Three. Five. You hear it now." }
+      ]
+    },
+    {
+      "id": "serpentBegan",
+      "trigger": "serpentOnTheWay",
+      "priority": 5,
+      "conditions": {"flags": ["songIsSerpents"]},
+      "lines": [
+        { "speaker": "serpent", "text": "I count. I do not remember when I began." }
+      ]
+    },
+    {
+      "id": "mushroomsGuess",
+      "trigger": "newBiome",
+      "priority": 4,
+      "conditions": {"biomes": ["fungalDeeps"], "flags": ["songCounted"], "headClasses": ["mistBreather", "biter"]},
+      "lines": [
+        { "speaker": "head:mistBreather", "text": "Do you think the mushrooms hear it too?" },
+        { "speaker": "head:biter", "text": "Mushrooms can't count." },
+        { "speaker": "head:mistBreather", "text": "Then they are very good at guessing." }
+      ]
+    },
+    {
+      "//": "The first silence a lineage lies down in (GAME_DESIGN.md §10.1): with nothing else to hear, the heads hear one heart.",
+      "id": "oneHeart",
+      "trigger": "silence",
+      "priority": 5,
+      "lines": [
+        { "speaker": "head:any", "text": "Whose is that?" },
+        { "speaker": "head:other", "text": "Ours." },
+        { "speaker": "head:any", "text": "All of ours?" },
+        { "speaker": "head:other", "text": "There is one heart. There has always been one heart." }
       ]
     }
   ]

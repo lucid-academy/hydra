@@ -64,6 +64,14 @@
       "fromLevel": 4,
       "text": "A heavy, smooth weight, cut to sit in the middle of a song and keep it from moving. It is very heavy.",
       "effects": { "frayingPercent": -30, "movement": -1 }
+    },
+    "feltWedge": {
+      "//": "From A Room With No Echo (events.json roomWithNoEcho): the felt muffles everything, the song and the echoes alike.",
+      "name": "A Felt Wedge",
+      "origin": "hushed",
+      "fromLevel": 5,
+      "text": "Grown, not woven. Meant to be pressed into an ear. You have no ears, and it works anyway.",
+      "effects": { "frayingPercent": -20, "echoRange": -2 }
     }
   },
   "sets": {

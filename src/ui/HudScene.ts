@@ -650,7 +650,9 @@ export class HudScene extends Phaser.Scene {
           this.toast(text.actions.waited, palette.underground.bioluminescence);
           break;
         case 'meditated':
-          this.toast(event.heard ? text.actions.meditated : `${text.actions.meditated} ${text.actions.silent}`, palette.mist);
+          // In a place of silence there is nothing to hear (GAME_DESIGN.md §10.1): she only rests.
+          if (event.silent) this.toast(`${text.actions.meditated} ${madness.texts['silentMeditation'] ?? ''}`.trim(), palette.mist);
+          else this.toast(event.heard ? text.actions.meditated : `${text.actions.meditated} ${text.actions.silent}`, palette.mist);
           if (verseReady(this.run.state, this.run.rules)) this.toast(talk['verseReady']!, SONG_COLOR);
           break;
         case 'evolved':
@@ -692,6 +694,9 @@ export class HudScene extends Phaser.Scene {
         }
         case 'obsessionsCalmed':
           this.toast(madness.texts['calmed']!, SONG_COLOR);
+          break;
+        case 'obsessionEased':
+          this.toast(fill(madness.texts['eased']!, { head: event.headName, obsession: madness.obsessions[event.obsessionId]?.name ?? event.obsessionId }), SONG_COLOR);
           break;
         case 'frayingFull':
           this.toast(fill(madness.texts['full']!, { name: madness.lost.name, does: madness.lost.does, turns: event.turnsLeft ?? '∞' }), '#d06cff');
@@ -877,7 +882,7 @@ export class HudScene extends Phaser.Scene {
       o.reveal > 0 ? effects.reveal : '',
       o.battle ? effects.battle : '',
       o.mutation ? fill(effects.mutation, { name: mutationName(getContext(this).data, o.mutation) }) : '',
-      o.lead ? effects.lead : '',
+      o.lead || o.pointTo ? effects.lead : '',
     ].filter((part) => part);
     return parts.map((part) => (/[.!?]$/.test(part) ? part : `${part}.`)).join(' ');
   }

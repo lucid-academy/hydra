@@ -133,11 +133,25 @@ describe('the depth levels', () => {
       for (const depth of rules.depths.levels) {
         const { map } = makeLevel(state, depth.level, rules);
         if (depth.orderEncounters === 0) expect([...map.tiles.values()].some((t) => t.object?.kind === 'encounter')).toBe(false);
-        for (const site of depth.sites) expect(named(map)).toContain(site.eventId);
+        // A rare one (chance below 1) is only on some maps: tested below.
+        for (const site of depth.sites.filter((s) => s.chance >= 1)) expect(named(map)).toContain(site.eventId);
         const chance = [...map.tiles.values()].filter((t) => t.object?.kind === 'event' && t.object.eventId === null);
         if (depth.randomEventSites !== null) expect(chance.length).toBeLessThanOrEqual(depth.randomEventSites);
       }
     }
+  });
+
+  it('puts a rare named event (chance below 1) on about that share of the maps, the same for the same seed', () => {
+    const city = rules.depths.levels.find((d) => d.sites.some((s) => s.eventId === 'countingSquare'))!;
+    const rare = city.sites.find((s) => s.eventId === 'countingSquare')!;
+    expect(rare.chance).toBeGreaterThan(0);
+    expect(rare.chance).toBeLessThan(1);
+    const has = (seed: number) => [...makeLevel(createRun(seed, rules), city.level, rules).map.tiles.values()].some((t) => t.object?.kind === 'event' && t.object.eventId === 'countingSquare');
+    const seeds = Array.from({ length: 30 }, (_, i) => i);
+    const share = seeds.filter(has).length / seeds.length;
+    expect(share).toBeGreaterThan(rare.chance / 3);
+    expect(share).toBeLessThan(Math.min(1, rare.chance * 2.5));
+    expect(has(7)).toBe(has(7));
   });
 
   it('the stairs down to -3 open with the key of the Discordant', () => {
