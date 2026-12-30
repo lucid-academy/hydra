@@ -60,7 +60,7 @@ const chapters = {
   ...lands, instruments: { name: 'Instruments' }, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, song: { name: 'The Count' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
-  raids: { name: 'Raids' }, playtest: { name: 'Playtest' },
+  raids: { name: 'Raids' }, lost: { name: 'The Lost Order' }, playtest: { name: 'Playtest' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -89,6 +89,7 @@ function plate(key, name, layout = '', description = '') {
   image.alt = description || (layout === 'vista' ? name : '');
   if (!/^(dialogue|codex)_/.test(key) || key.startsWith('codex_seal_')) image.className = 'pixel';
   if (key.startsWith('event_')) image.classList.add('event-art');
+  if (key.startsWith('map_order_')) image.classList.add('lost-figure');
   if (key.startsWith('scene_generationEnd')) image.classList.add('generation-art');
   if (layout === 'talent-icon' || layout === 'seal') image.classList.add('small-icon');
   button.append(image);
@@ -359,6 +360,24 @@ function showInstruments() {
   main.append(intro, pairs);
 }
 
+// TODO(design): the Order below the mines. Event titles follow events.json.
+function showLost() {
+  sceneGroup('The Lost Order', 'Step onto a marker to meet the people who stayed below the mines.', [
+    [3, 'oasisLastLamp', 'The Last Lamp', 'A little camp shares a single lamp in a very large cave.'],
+    [5, 'lostPatrolQuarters', 'Outpost Nine', 'A candle burns beside a stack of reports in a borrowed doorway.'],
+    [7, 'lastKnight', 'The Last Knight', 'A knight rests with his helmet in his lap above a field of lava.'],
+  ].map(eventCard));
+  section('On the map', {
+    map_order_refuge: 'The Last Lamp', map_order_outpostNine: 'Outpost Nine', map_order_lastKnight: 'The Last Knight',
+  }, 3);
+  sceneGroup('Further down the road', 'The map was wrong. The rope has been more useful.', [
+    [3, 'lostPatrolAsh', 'A Patrol, Slightly Lost', 'Four men consult the same map for the ninth day.', 'lostPatrol'],
+    [4, 'lostPatrolChannels', 'Men on a Ledge', 'Three men share a rope and the end of a candle.', 'ropedPatrol'],
+    [5, 'oasisQuietChapel', 'A Chapel in a Round House', 'A brother kneels beside a borrowed bell.', 'refugeChapel'],
+    [6, 'lostPatrolCity', 'A Knight with a Measuring Rope', 'A thin knight measures streets for a thick book.', 'measuringKnight'],
+  ].map(row => ({ ...eventCard(row), key: 'map_order_' + row[4] })));
+}
+
 function showSurface() {
   const intro = document.createElement('div');
   intro.className = 'intro';
@@ -563,6 +582,7 @@ function render() {
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
   if (id === 'instruments') showInstruments();
+  if (id === 'lost') showLost();
   if (id === 'life') showLife();
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();

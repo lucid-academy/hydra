@@ -26,6 +26,8 @@ const EVENT_ART: Readonly<Record<string, string>> = {
   mycelialGarden: 'map_clump_fungalDeeps_myceliummound', slowKnight: 'map_encounter_1',
   lastNote: 'map_place_silentBell', hushedCarving: 'map_threshold_sealedDoor', sealedSarcophagus: 'map_clump_oldCrypts_sarcophagi',
   villageWell: 'map_settlement_village', sunkenStores: 'map_hoard', oldSkull: 'map_remains',
+  lostPatrolAsh: 'map_order_lostPatrol', lostPatrolChannels: 'map_order_ropedPatrol',
+  lostPatrolCity: 'map_order_measuringKnight', oasisQuietChapel: 'map_order_refugeChapel',
   // Raids (deeds.json raids): the place itself, before.
   raidVillage: 'map_settlement_village', raidEmptyVillage: 'map_settlement_village', raidDoubtingVillage: 'map_settlement_village',
   raidVillageBlows: 'map_settlement_village', raidVillageWatch: 'map_settlement_village',
