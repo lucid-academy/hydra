@@ -31,6 +31,7 @@ A picture can look good and still be wrong. Before drawing, answer: what is this
 - **No rails, sleepers or rail tracks anywhere, wood or iron.** Miners use wooden wheelbarrows, sledges, hand carts on plank walkways, baskets on ropes, windlasses and ladders.
 - **Ground, rock and wall textures hold only material (mud, stone, salt, water, cracks, pebbles), never tools, planks, bones or other objects.** Put objects in props and patches, which the game places one by one.
 - **Hydra eggs are pale cream-white**, including their light and reflections.
+- **Hushed devices obey acoustics (Piotr, 2026-12-30).** Every Hushed machine or building catches, carries, amplifies, shows or records sound by a principle that really works: horns, concave mirrors, pipes and speaking tubes, tuned resonator jars, heat-driven singing tubes, vibrating plates with sand, whispering vaults, wind-strung harps, spiral grooves cut by a stylus. Shapes may be strange and serpentine, scale and light may be a little magical, but how the thing works must be believable at a glance, never just pretty.
 
 ## The hydra's body
 
