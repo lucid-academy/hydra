@@ -16,7 +16,7 @@ import { SceneKey } from '../scenes/sceneKeys';
 import type { MapScene } from '../scenes/MapScene';
 import { fitScreenCamera } from '../scenes/view';
 import { hexKey } from '../sim/hex';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import type { Hex } from '../sim/hex';
 import type { Loot } from '../sim/map';
 import {
@@ -237,7 +237,7 @@ export class HudScene extends Phaser.Scene {
 
     const alertX = width - ALERT_BAR_WIDTH - 36;
     // The Alert bar in the seal style: a sunk enamel track in a gilt frame, an ember fill, gilt ticks for the stages.
-    this.add.text(alertX - 5, 2, text.hud.alert.toUpperCase(), { fontFamily: FONT.title, fontSize: '10px', color: '#f3d58e' }).setOrigin(1, 0);
+    this.add.text(alertX - 5, 2, inCapitals(text.hud.alert), { fontFamily: FONT.title, fontSize: '10px', color: '#f3d58e' }).setOrigin(1, 0);
     alertTrack(this, ALERT_BAR_WIDTH, 8).setPosition(alertX + ALERT_BAR_WIDTH / 2, BAR_HEIGHT / 2);
     this.alertFill = this.add.rectangle(alertX + 1, 5, 0, 6, color(palette.order.orange)).setOrigin(0, 0);
     this.alertValue = this.add.text(alertX + ALERT_BAR_WIDTH + 4, 3, '', { ...mono, color: palette.order.gold });

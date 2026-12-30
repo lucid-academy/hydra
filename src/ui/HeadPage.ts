@@ -8,7 +8,7 @@ import type { GameData } from '../data';
 import type { HeadRecord } from '../sim/battle';
 import { SCREEN } from '../scaling';
 import { discoveredCombos } from './codexStore';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { gilt, plate } from './metalwork';
 import { fillText } from './mutationText';
 import { SealButton } from './seal';
@@ -75,7 +75,7 @@ export class HeadPage {
     // Name, epithet and its own words.
     const x0 = left + COLUMNS.left;
     const x1 = x0 + COLUMNS.width + COLUMNS.gap;
-    add(scene.add.text(x0, top + 12, kind.displayName.toUpperCase(), { fontFamily: FONT.title, fontSize: '20px', color: accent }));
+    add(scene.add.text(x0, top + 12, inCapitals(kind.displayName), { fontFamily: FONT.title, fontSize: '20px', color: accent }));
     add(scene.add.text(x0, top + 37, page.epithet, { fontFamily: FONT.story, fontSize: '10px', fontStyle: 'italic', color: '#d8cfb4' }));
     const quote = add(
       scene.add.text(x0, top + 52, `\u201c${page.quote}\u201d`, { fontFamily: FONT.story, fontSize: '10px', color: '#efe0c2', wordWrap: { width: COLUMNS.width * 2 + COLUMNS.gap } }),
@@ -133,7 +133,7 @@ export class HeadPage {
     accent: string,
     bullets = true,
   ): number {
-    const head = add(this.scene.add.text(x, y, heading.toUpperCase(), { fontFamily: FONT.title, fontSize: '9px', color: accent }));
+    const head = add(this.scene.add.text(x, y, inCapitals(heading), { fontFamily: FONT.title, fontSize: '9px', color: accent }));
     const body = add(
       this.scene.add.text(x, y + head.height + 1, lines.map((l) => (bullets ? `\u2022 ${l}` : l)).join('\n'), {
         fontFamily: FONT.text,

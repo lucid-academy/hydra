@@ -10,7 +10,7 @@ import * as Phaser from 'phaser';
 import type { TutorialAnchor, TutorialData } from '../data/tutorialSchemas';
 import { SCREEN } from '../scaling';
 import { Button } from './Button';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { enamelPanel } from './frieze';
 import { alertTrack, resourceIcon } from './metalwork';
 
@@ -158,7 +158,7 @@ export class GuideCard {
     const scene = this.scene;
     const { width } = SCREEN;
     const layer = this.layer!;
-    const title = scene.add.text(width / 2, SHOW.titleY, step.title.toUpperCase(), { fontFamily: FONT.title, fontSize: '20px', color: '#f3d58e' }).setOrigin(0.5);
+    const title = scene.add.text(width / 2, SHOW.titleY, inCapitals(step.title), { fontFamily: FONT.title, fontSize: '20px', color: '#f3d58e' }).setOrigin(0.5);
     const band = scene.add.rectangle(width / 2, SHOW.titleY + 16, 140, 1, GOLD, 0.8);
     layer.add([title, band]);
     title.setAlpha(0);
@@ -173,7 +173,7 @@ export class GuideCard {
       const { picture, scale, half } = this.picture(item.anchor, live);
       picture.setPosition(x, SHOW.pictureY);
       const pictureBottom = SHOW.pictureY + half + 8;
-      const label = scene.add.text(x, pictureBottom, item.label.toUpperCase(), { fontFamily: FONT.title, fontSize: '13px', color: '#f3d58e' }).setOrigin(0.5, 0);
+      const label = scene.add.text(x, pictureBottom, inCapitals(item.label), { fontFamily: FONT.title, fontSize: '13px', color: '#f3d58e' }).setOrigin(0.5, 0);
       const words = scene.add
         .text(x, pictureBottom + 18, item.text, { fontFamily: FONT.text, fontSize: '10px', color: '#e8e0d0', align: 'center', wordWrap: { width: slot - 22 }, lineSpacing: 0 })
         .setOrigin(0.5, 0);
@@ -330,7 +330,7 @@ export class GuideCard {
     const showcase = step.kind === 'showcase';
     let y = showcase || step.toad ? 7 : 17;
     if (!showcase) {
-      const heading = scene.add.text(textX, y, step.label.toUpperCase(), { fontFamily: FONT.title, fontSize: '12px', color: '#f3d58e', wordWrap: { width: textWidth } });
+      const heading = scene.add.text(textX, y, inCapitals(step.label), { fontFamily: FONT.title, fontSize: '12px', color: '#f3d58e', wordWrap: { width: textWidth } });
       panel.add(heading);
       y += heading.height + 2;
     } else {

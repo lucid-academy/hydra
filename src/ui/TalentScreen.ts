@@ -13,7 +13,7 @@ import type { GameData } from '../data';
 import type { RunController } from '../scenes/RunController';
 import { SCREEN } from '../scaling';
 import { canEvolve, canLearnVerse, talentsOf } from '../sim/turn';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { hasArt, plate } from './metalwork';
 import { fillText, mutationEffects, mutationName, mutationWords } from './mutationText';
 import { playCue } from '../audio/SoundBoard';
@@ -144,7 +144,7 @@ export class TalentScreen {
     const tab = (x: number, page: TalentPage, label: string) => {
       const on = this.page === page;
       const color = page === 'flesh' ? COLORS.flesh.accent : COLORS.song.accent;
-      const text = this.add(scene.add.text(x, PANEL.top + (on ? 13 : 16), label.toUpperCase(), { fontFamily: FONT.title, fontSize: on ? '15px' : '12px', color: on ? color : '#8a8070' }));
+      const text = this.add(scene.add.text(x, PANEL.top + (on ? 13 : 16), inCapitals(label), { fontFamily: FONT.title, fontSize: on ? '15px' : '12px', color: on ? color : '#8a8070' }));
       text.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.page === page) return;
         playCue(scene, 'ui', 'button');
@@ -187,7 +187,7 @@ export class TalentScreen {
 
     data.talents.flesh.branches.forEach((branch, b) => {
       const cx = PANEL.left + (FLESH.columns[b] ?? FLESH.columns[0] + b * 104);
-      this.tag(cx, PANEL.top + FLESH.nameY, branch.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '13px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0, false);
+      this.tag(cx, PANEL.top + FLESH.nameY, inCapitals(branch.name), { fontFamily: FONT.title, fontSize: '13px', color: COLORS.flesh.accent, ...EDGE.flesh }, 0.5, 0, false);
       this.tag(cx, PANEL.top + FLESH.nameY + 18, branch.about, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: COLORS.flesh.text, ...EDGE.flesh }, 0.5, 0, false);
       const tiers = branch.tiers.map((pair, t) => ({ pair, y: PANEL.top + (FLESH.tiers[t] ?? FLESH.tiers[FLESH.tiers.length - 1]! - 66 * (t - FLESH.tiers.length + 1)), states: pair.map((id) => this.formState(id)) }));
       // Veins grow from the form she took on one tier (or from the neck, if none yet) up to both forms of the next:
@@ -324,7 +324,7 @@ export class TalentScreen {
     data.talents.song.strands.forEach((strand, s) => {
       const x = PANEL.left + (SONG.columns[s] ?? SONG.columns[0] + s * 78);
       const tint = COLORS.strands[strand.id] ?? COLORS.song.open;
-      this.add(scene.add.text(x, PANEL.top + SONG.headY, strand.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: hex(tint), ...EDGE.song }).setOrigin(0.5));
+      this.add(scene.add.text(x, PANEL.top + SONG.headY, inCapitals(strand.name), { fontFamily: FONT.title, fontSize: '11px', color: hex(tint), ...EDGE.song }).setOrigin(0.5));
       // The strand as one thread running down through the depths, bright as far as she knows it.
       const ys = strand.verses.map((_, i) => PANEL.top + (SONG.rows[i] ?? SONG.rows[SONG.rows.length - 1]! + 58 * (i - SONG.rows.length + 1)));
       // Between verses the strand is a wave of sound: bright, with notes running down it, as far as she knows it;
@@ -346,7 +346,7 @@ export class TalentScreen {
     const dx = PANEL.left + SONG.dissonanceX;
     g.fillStyle(0x07050e, 0.82).fillRoundedRect(PANEL.left + SONG.dividerX + 6, PANEL.top + SONG.headY - 14, 392 - SONG.dividerX - 10, 296 - SONG.headY + 14, 8);
     g.lineStyle(1, COLORS.dissonance, 0.35).lineBetween(PANEL.left + SONG.dividerX, PANEL.top + SONG.headY - 8, PANEL.left + SONG.dividerX, PANEL.top + 296);
-    this.add(scene.add.text(dx, PANEL.top + SONG.headY - 3, words['dissonanceTitle']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: '#9fe6c0', ...EDGE.song }).setOrigin(0.5));
+    this.add(scene.add.text(dx, PANEL.top + SONG.headY - 3, inCapitals(words['dissonanceTitle']!), { fontFamily: FONT.title, fontSize: '11px', color: '#9fe6c0', ...EDGE.song }).setOrigin(0.5));
     this.add(scene.add.text(dx, PANEL.top + SONG.headY + 12, words['dissonanceAbout']!, { fontFamily: FONT.story, fontSize: '8px', fontStyle: 'italic', color: '#7fb89a', ...EDGE.song }).setOrigin(0.5));
     data.talents.song.dissonance.verses.forEach((verse, i) => {
       const y = PANEL.top + (SONG.rows[i] ?? SONG.rows[0] + 58 * i);
@@ -479,7 +479,7 @@ export class TalentScreen {
       }
       // Everything she can take this moment, to press straight from the list.
       y += 8;
-      line(words['readyNow']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '11px', color: palette.accent }, 3);
+      line(inCapitals(words['readyNow']!), { fontFamily: FONT.title, fontSize: '11px', color: palette.accent }, 3);
       const ready = flesh
         ? data.talents.flesh.branches.flatMap((b) => b.tiers.flat()).filter((id) => this.formState(id) === 'ready').map((id) => ({ id, name: mutationName(data, id) }))
         : [...data.talents.song.strands.flatMap((s) => s.verses), ...data.talents.song.dissonance.verses].filter((v) => this.verseState(v.id) === 'ready').map((v) => ({ id: v.id, name: v.name }));
@@ -492,7 +492,7 @@ export class TalentScreen {
     }
     if (flesh) {
       const id = this.selected;
-      line(mutationName(data, id).toUpperCase(), { fontFamily: FONT.title, fontSize: '15px', color: palette.accent }, 4);
+      line(inCapitals(mutationName(data, id)), { fontFamily: FONT.title, fontSize: '15px', color: palette.accent }, 4);
       line(mutationWords(data, id), { fontFamily: FONT.story, fontSize: '9px', fontStyle: 'italic', color: '#d8cfb4' });
       for (const effect of mutationEffects(data, id)) line(effect.text, { fontFamily: FONT.text, fontSize: '10px', color: effect.good ? '#9fd9a0' : '#f0a070' }, 2);
       y += 6;
@@ -510,7 +510,7 @@ export class TalentScreen {
     const verse = [...data.talents.song.strands.flatMap((s) => s.verses), ...data.talents.song.dissonance.verses].find((v) => v.id === this.selected);
     if (!verse) return;
     const check = canLearnVerse(run.state, run.rules, verse.id);
-    line(verse.name.toUpperCase(), { fontFamily: FONT.title, fontSize: '15px', color: palette.accent }, 4);
+    line(inCapitals(verse.name), { fontFamily: FONT.title, fontSize: '15px', color: palette.accent }, 4);
     line(verse.does, { fontFamily: FONT.text, fontSize: '10px', color: '#efe4d2' });
     if (verse.text) line(verse.text, { fontFamily: FONT.story, fontSize: '9px', fontStyle: 'italic', color: '#d8cfb4' });
     if (verse.fraying) line(fillText(words['fraying']!, { n: `+${verse.fraying}` }), { fontFamily: FONT.text, fontSize: '9px', color: '#9fe6c0' });

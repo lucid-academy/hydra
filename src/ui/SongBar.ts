@@ -7,7 +7,7 @@ import * as Phaser from 'phaser';
 import type { GameData } from '../data';
 import { carriedTotal, frayingNow, questLine, setsComplete, songTurnsLeft } from '../sim/turn';
 import type { RunRules, RunState } from '../sim/turn';
-import { FONT } from './fonts';
+import { FONT, inCapitals } from './fonts';
 import { alertTrack } from './metalwork';
 import { fillText } from './mutationText';
 
@@ -41,7 +41,7 @@ export class SongBar {
     onQuest: () => void = () => {},
   ) {
     const mono = { fontFamily: FONT.text, fontSize: '9px' };
-    const label = scene.add.text(left, top, data.madness.texts['bar']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '9px', color: WORDS });
+    const label = scene.add.text(left, top, inCapitals(data.madness.texts['bar']!), { fontFamily: FONT.title, fontSize: '9px', color: WORDS });
     const barX = left + label.width + 4;
     alertTrack(scene, BAR.width, BAR.height).setPosition(barX + BAR.width / 2, top + 6);
     this.fill = scene.add.rectangle(barX + 1, top + 4, 0, BAR.height - 2, FILL).setOrigin(0, 0);
