@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-30:** paczki 4, 5, 6 i 7 są w v2 (PR 106, 107, 138, 153). Czekają paczki 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji), potem 10 (fizyka pieśni: kurz, popiół i woda, miejsca ciszy, Plac Liczenia) i 11 (zagubieni ludzie Zakonu w głębinach). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-30 (12:20 UTC):** paczki 4–9 są w v2 (ostatnio PR 166, 167). Czekają paczki 10 (fizyka pieśni: kurz, popiół i woda, miejsca ciszy, Plac Liczenia) i 11 (zagubieni ludzie Zakonu w głębinach). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
