@@ -21,6 +21,7 @@ import { carveLevelChasms, layStairsDown, lowestLevel, newDepths, placeSites, ta
 import { meetOrderAt, newOrder, orderBlocks, orderTurn, sendMessenger, unitBeaten } from './order';
 import { wormsNoticeHydra, wormsTurn } from './worms';
 import { breakthroughTurn } from './breakthroughs';
+import { worldEventsTurn } from './worldEvents';
 import { eventArrived, meetEnemies, newStory, placeVisitEvent, serpentOnTheWay, storyMoment } from './story';
 import { arriveOnSurface, breathCost, canCrawl, coverIfMisty, exposedNow, hasMist, newSurface, putMist, putOutShrine, surfaceTurn } from './surface';
 import type { BlessingEffects, Heritage, Journey, Reachable, RunEvent, RunRules, RunState } from './types';
@@ -764,6 +765,8 @@ export function endTurn(state: RunState, rules: RunRules): RunEvent[] {
   orderTurn(state, rules, events);
   wormsTurn(state, rules, events);
   breakthroughTurn(state, rules, events);
+  // The world does something by itself now and then (worldEvents.json).
+  worldEventsTurn(state, rules, events);
   scoutsCaught(state, events);
   checkProphecy(state, rules, events);
   events.push({ type: 'turnEnded', turn: state.turn });

@@ -31,6 +31,11 @@ function lastingTiles(map: HexMap): { thresholds: ThresholdTile[]; places: Place
   return found;
 }
 
+/** A threshold or a place was added to a map after it was made (a world event's rubble): they are found again. */
+export function forgetLastingTiles(map: HexMap): void {
+  lasting.delete(map);
+}
+
 /** The hydra is busy: a battle, a shrine or a panel waits for an answer, or she is dead. Nothing else can happen until then. */
 export function isWaiting(state: RunState): boolean {
   return state.over || state.won || state.pendingBattle !== null || state.pendingShrine !== null || state.pendingPlace !== null || state.pendingEvent !== null;

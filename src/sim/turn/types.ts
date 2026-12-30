@@ -3,6 +3,7 @@
 import type { CityPlan } from '../map';
 import type { HeadExperienceRules, HeadRecord } from '../battle';
 import type { Hex } from '../hex';
+import type { WorldEffectOnLevel, WorldEventLine, WorldEventsRules, WorldEventsState } from './worldEventTypes';
 import type { ChasmSettings, HexMap, Layer, Loot, MapObject, RaidMark, SurfaceGeneratorSettings, SurfaceMap, TerrainTable, TerrainType, UndergroundGeneratorSettings, Visibility } from '../map';
 
 
@@ -940,6 +941,8 @@ export interface RunRules {
   prophecies: readonly ProphecyRules[];
   /** Raids on the surface's settlements and what the races remember (deeds.json). */
   deeds: DeedRules;
+  /** What the world does by itself at the start of a turn, by level and biome (worldEvents.json, sim/turn/worldEvents.ts). */
+  worldEvents: WorldEventsRules;
 }
 
 /** Raids and the memory of the races (deeds.json, GAME_DESIGN.md §5.6, §10.3). */
@@ -1032,6 +1035,8 @@ export interface UndergroundLevel {
   holes?: Record<string, 'small' | 'great'>;
   /** The great Cinderkin has come through a wall here (depths.json cinderkinBreakthrough greatOncePerLevel). */
   greatCinderkinCame?: true;
+  /** What world events left here for a while: high water, a cloud of spores (sim/turn/worldEvents.ts). Missing when none. */
+  worldEffects?: WorldEffectOnLevel[];
 }
 
 /**
@@ -1105,6 +1110,8 @@ export interface RunState {
   lair: LairState;
   surface: SurfaceState;
   depths: DepthsState;
+  /** The world events of this life (sim/turn/worldEvents.ts; missing in saves from before them, made at the next world turn). */
+  worldEvents?: WorldEventsState;
   /** The Song and what the trees remember in this life (missing in saves from before them: talentsOf makes it). */
   talents?: TalentsState;
   /** The song in the heads (madness.ts; missing in saves from before it). */
@@ -1164,6 +1171,14 @@ export type RunEvent =
   /** A Cinderkin came up out of the floor at `at`. */
   | { type: 'wormSurfaced'; wormId: string; at: Hex }
   | { type: 'cinderBreakthrough'; at: Hex; size: 'small' | 'great' }
+  /**
+   * A world event (worldEvents.json): announced for a coming turn (where it will happen, if it is a spot), happening
+   * now (hit: it came down where she stands), what it left wearing off, or one announced that came to nothing.
+   */
+  | { type: 'worldEventWarned'; id: string; at: Hex | null; hexes: Hex[]; turns: number; line: WorldEventLine | null }
+  | { type: 'worldEventHappened'; id: string; at: Hex | null; hexes: Hex[]; hit: boolean; line: WorldEventLine | null }
+  | { type: 'worldEventEnded'; id: string; hexes: Hex[] }
+  | { type: 'worldEventFizzled'; id: string }
   /** The hydra walked onto a Cinderkin: its event opens (eventId), or it only lets her by (null). */
   | { type: 'wormMet'; wormId: string; at: Hex; eventId: string | null }
   | { type: 'echoHeard'; echo: HeardEcho }

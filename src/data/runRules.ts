@@ -4,6 +4,7 @@ import type { BiomeSettings, PlaceSettings, SurfaceGeneratorSettings, Undergroun
 import type { LineageRules } from '../sim/lineage';
 import type { DeedRules, DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules, TalentRules } from '../sim/turn';
 import { experienceRulesFrom } from './battleRules';
+import { worldEventRulesFrom } from './worldEventRules';
 import type { GameData } from './index';
 import type { AmountData, Balance, EventChoiceData, EventOutcomeData, OrderData } from './schemas';
 
@@ -278,6 +279,7 @@ export function runRulesFrom(data: GameData): RunRules {
     talents: talentRulesFrom(data),
     ...stakesRulesFrom(data),
     deeds: deedRulesFrom(data),
+    worldEvents: worldEventRulesFrom(data),
   };
 }
 
