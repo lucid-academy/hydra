@@ -69,6 +69,7 @@ import {
   addResourceForTest,
   calmAlertForTest,
   frayForTest,
+  worldEventForTest,
   healForTest,
   quietForTest,
   noFogForTest,
@@ -604,6 +605,16 @@ export class RunController extends Phaser.Events.EventEmitter {
 
   calmAlertForTest(): void {
     this.publish(calmAlertForTest(this.state, this.rules));
+  }
+
+  /**
+   * A world event (worldEvents.json) happens now, here (or, with `announce`, is announced for its turn); with no id,
+   * one is drawn as at the start of a turn. Returns false when it can't happen here (the panel says so).
+   */
+  worldEventForTest(id: string | null, announce = false): boolean {
+    const events = worldEventForTest(this.state, this.rules, id, announce);
+    this.publish(events);
+    return events.length > 0;
   }
 
 

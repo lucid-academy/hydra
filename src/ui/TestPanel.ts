@@ -49,6 +49,8 @@ export class TestPanel {
   private readonly body: Phaser.GameObjects.Container;
   private back: Phaser.GameObjects.Image | null = null;
   private page: Page = 'run';
+  /** The world event picked on the Map page (worldEvents.json), by its place in the list. */
+  private worldEvent = 0;
   private marking: { layer: Phaser.GameObjects.Container; frame: Phaser.GameObjects.Graphics; start: { x: number; y: number } | null } | null = null;
   private busy = false;
 
@@ -270,7 +272,47 @@ export class TestPanel {
       this.body.add(this.scene.add.text(left + 12, y, line, { fontFamily: FONT.text, fontSize: '9px', color: '#efe6d0' }));
       y += 13;
     }
-    return y;
+    return this.drawWorldEvents(left, y + 4, inner);
+  }
+
+  /**
+   * World events (worldEvents.json, Piotr 2026-12-30): pick one with the arrows and make it happen here at once, or
+   * draw one as at the start of a turn. Below the biomes on the Map page.
+   */
+  private drawWorldEvents(left: number, top: number, inner: number): number {
+    const { run } = this.host;
+    const words = getContext(this.scene).data.worldEvents.texts;
+    const events = run.rules.worldEvents.events;
+    if (events.length === 0) return top;
+    this.worldEvent = (this.worldEvent + events.length) % events.length;
+    const picked = events[this.worldEvent]!;
+    let y = top;
+    this.body.add(this.label(left, y, words.testTitle));
+    y += 12 + ROW / 2;
+    const arrow = 18;
+    const middle = inner - 2 * (arrow + GAP);
+    const step = (by: number) => () => {
+      this.worldEvent += by;
+      this.draw();
+    };
+    const levels = picked.levels.map((l) => (l === 0 ? '0' : `-${l}`)).join(', ');
+    this.body.add(this.button(left + arrow / 2, y, arrow, ROW - 2, '<', step(-1)));
+    this.body.add(this.button(left + arrow + GAP + middle / 2, y, middle, ROW - 2, words.testPick.replace('{name}', picked.name).replace('{levels}', levels), step(1), { fontSize: '8px' }));
+    this.body.add(this.button(left + inner - arrow / 2, y, arrow, ROW - 2, '>', step(1)));
+    y += ROW;
+    const third = (inner - 2 * GAP) / 3;
+    const fire = (id: string | null, announce = false) => () => {
+      if (!run.worldEventForTest(id, announce)) this.host.toast(words.testNone);
+    };
+    this.body.add(this.button(left + third / 2, y, third, ROW - 2, words.testNow, fire(picked.id), { on: true, fontSize: '8px' }));
+    const warn = this.button(left + third * 1.5 + GAP, y, third, ROW - 2, words.testWarn, fire(picked.id, true), { fontSize: '8px' });
+    if (!picked.warning) warn.setEnabled(false);
+    this.body.add(warn);
+    this.body.add(this.button(left + third * 2.5 + GAP * 2, y, third, ROW - 2, words.testRandom, fire(null), { fontSize: '8px' }));
+    y += ROW / 2 + 3;
+    const help = this.scene.add.text(left, y, words.testHelp, { fontFamily: FONT.text, fontSize: '8px', color: '#bdb4a0', wordWrap: { width: inner } });
+    this.body.add(help);
+    return y + help.height;
   }
 
   private drawNotes(left: number, top: number, inner: number): number {

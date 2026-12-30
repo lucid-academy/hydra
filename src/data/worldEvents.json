@@ -1,0 +1,477 @@
+{
+  "//": "TODO(design): world events, written by Claude on Piotr's ask (2026-12-30, thread \"Dodaj losowe zdarzenia na początku tury\"): at the start of a turn the world around the hydra sometimes does something by itself, by depth level and biome. Not every turn, never the same one twice in a row, and the serious ones are announced a turn before (warning), so she can react. Texts and numbers are working values, change them freely. Levels: 0 = the surface, 1 = the level with the lair, 2 = the one below it, and so on down to 7. Texts never name a level by number. biomes: only where she stands in one of these (none: anywhere on those levels). weight: how likely among those that can happen (default 1). once: at most once in a hydra's life. cooldownTurns: not again for this many turns (default: rhythm.cooldownTurns). conditions: flags, notFlags, minAlert, maxAlert, minTurn, headClasses, minHeads, maxHeads (as in events.json). warning: { text, turns (default 1), sound }. text: said when it happens. hitText: said instead when rubble comes down where she stands. endText: said when what it left wears off (high water, spores). fizzleText: said when an announced one can no longer happen. heads: lines one head says with it, { class (that head must be there; none: any head), text }. sound: an id from sounds.json, not a looping one. does: what it does. At most one thing on the map: rubble { threshold (world.json thresholds, dug through), within [min, max] hexes from her, in sight, on a narrow tunnel, digs [min, max], hurt (body HP if she stands there), muck [min, max] shaken loose next to it (0: none) }, breach { within, ground: mud, roots or salt } (a thin wall in sight gives way between two open hexes), flood { within (hexes from her), turns, atLeast, most (hexes of mud by the water that go under), moistureLeft { count, amount } (Moisture left when the water falls back) }, spores { within, radius, turns, seenWithin (the Order sees her inside it only this close) }, find { kind: muck, moisture or remains, amount [min, max] (for remains: Bones), count [min, max] (how many), within, pool (remains only: world.json remains.lines) }, lead { event (an event of events.json or of scenes below), distance }, echo { range } (the sound of a place she has not found, this far at most), reveal { distance, radius } (a hall further off becomes known), cinderkin { within } (a Cinderkin comes up out of the floor), patrol: true (the Order sends a patrol to where she was: the surface and the level with the lair only), mist { radius, turns, fromWater } (surface: mist comes up off the nearest water, or round her), clearMist { within, radius } (surface: the mist round a spot is blown away). And besides: condition { id, turns } (world.json conditions), fraying, resonance, alert, bodyHp, muck, moisture, bones.",
+  "rhythm": {
+    "//": "TODO(design): working values. At the start of each turn, once minTurnsBetween turns have passed since the last world event, one happens with chancePerTurn (about one every eight turns). Nothing in the first quietTurnsOnArrival turns of a life or after she comes onto a level. The same event not again for cooldownTurns turns.",
+    "chancePerTurn": 0.25,
+    "minTurnsBetween": 4,
+    "quietTurnsOnArrival": 3,
+    "cooldownTurns": 15
+  },
+  "texts": {
+    "//": "On the card of a world event, and on the Map page of the test panel.",
+    "warned": "Next turn",
+    "fizzled": "It came to nothing.",
+    "testTitle": "WORLD EVENTS",
+    "testNone": "That can't happen here and now.",
+    "testPick": "{name} ({levels})",
+    "testNow": "Happen now",
+    "testWarn": "Announce",
+    "testRandom": "Draw one",
+    "testHelp": "Arrows pick an event. Happen now: at once, here. Announce: its warning now, the event at the end of the turn. Draw one: as at the start of a turn, from those that fit here."
+  },
+  "events": [
+    {
+      "id": "tremor",
+      "name": "A Tremor",
+      "levels": [1, 2, 3, 4],
+      "weight": 2,
+      "warning": { "text": "The roof of a tunnel nearby is shedding grit. It sounds as if it has made up its mind." },
+      "text": "The tunnel comes down. Where there was a way there is a heap, and a heap can be dug.",
+      "hitText": "The roof comes down on you. It hurts, and then it is only gravel, and you shrug it off and keep the tunnel.",
+      "fizzleText": "The grit stops falling. The roof has thought better of it.",
+      "heads": [
+        { "class": "biter", "text": "I'll bite through it. Later. When it stops moving." },
+        { "class": "glutton", "text": "Is gravel food? Asking for me." },
+        { "class": "tender", "text": "Nobody under it? Counting. All here." },
+        { "class": "spare", "text": "I have an idea. Let's not stand under things." },
+        { "text": "The rock moved first. Remember that." }
+      ],
+      "sound": "collapse",
+      "does": { "rubble": { "threshold": "rubbleChoke", "within": [2, 6], "digs": [1, 1], "hurt": 8, "muck": [3, 6] } }
+    },
+    {
+      "id": "wallGives",
+      "name": "The Wall Gives",
+      "levels": [1, 2, 3],
+      "text": "Somewhere close a wall that was only pretending gives up. Two places that never knew each other are suddenly next door.",
+      "heads": [
+        { "class": "acidSpitter", "text": "Water did that. Patiently. I respect it." },
+        { "class": "lantern", "text": "New way. Somebody light it." },
+        { "text": "Shortcut. Nobody touch anything." }
+      ],
+      "sound": "crash",
+      "does": { "breach": { "within": [1, 6], "ground": "mud" } }
+    },
+    {
+      "id": "picksInTheRock",
+      "name": "Picks in the Rock",
+      "levels": [2],
+      "text": "Picks on the far side of a wall, steady as a heartbeat, then a crack, then a hole, then a face in the hole. The face says something holy and leaves. The hole stays.",
+      "heads": [
+        { "class": "biter", "text": "I could have had that face." },
+        { "class": "screamer", "text": "He didn't even scream. Rude." },
+        { "text": "They dig towards the hum. So do we, if we're honest." }
+      ],
+      "sound": "crash",
+      "does": { "breach": { "within": [1, 6], "ground": "mud" } }
+    },
+    {
+      "id": "highWater",
+      "name": "High Water",
+      "levels": [1],
+      "biomes": ["floodedCaves", "oldCrypts", "lairSwamp"],
+      "warning": { "text": "Water is running backwards through the cracks, quietly, the way it does before it comes up." },
+      "text": "The water comes up over the low ground, calm about it, the way water is.",
+      "endText": "The high water falls back and leaves its gifts in the mud.",
+      "fizzleText": "The water thinks about it and stays where it is.",
+      "heads": [
+        { "class": "mistBreather", "text": "...wet... good..." },
+        { "class": "glutton", "text": "Things float up in floods. Things with flavour." },
+        { "text": "Home is getting bigger. Without asking." }
+      ],
+      "sound": "splash",
+      "does": { "flood": { "within": 6, "turns": 4, "atLeast": 3, "most": 14, "moistureLeft": { "count": 2, "amount": [2, 4] } } }
+    },
+    {
+      "id": "channelSwell",
+      "name": "The Channel Swells",
+      "levels": [4],
+      "biomes": ["songChannels"],
+      "warning": { "text": "The water in the channels is breathing: up a finger, down a finger, up two." },
+      "text": "The channel swells over its banks in long slow pulses, as if something far below had breathed in and is taking its time about breathing out.",
+      "endText": "The channel sinks back. The mud it leaves is cold, and full of water.",
+      "fizzleText": "The channel settles. Whatever was breathing has stopped, or turned over.",
+      "heads": [
+        { "class": "tender", "text": "Everybody keep your chins up. Literally." },
+        { "class": "spare", "text": "I can swim. I think. Once I could." },
+        { "text": "Is the water singing, or is that us?" }
+      ],
+      "sound": "splash",
+      "does": { "flood": { "within": 6, "turns": 4, "atLeast": 3, "most": 12, "moistureLeft": { "count": 2, "amount": [3, 5] } } }
+    },
+    {
+      "id": "puffball",
+      "name": "A Puffball Bursts",
+      "levels": [1, 2],
+      "biomes": ["fungalDeeps"],
+      "text": "A puffball the size of a cart splits with a sound like a cough, and the air goes brown and soft for a while. Nobody sees through it. Nobody sees in.",
+      "endText": "The spores settle. Everything is a little furrier than it was.",
+      "heads": [
+        { "class": "mistBreather", "text": "...finally... somebody... who understands..." },
+        { "class": "acidSpitter", "text": "Don't breathe. That's my professional advice." },
+        { "class": "glutton", "text": "It tastes of bread. Old bread. Good bread." },
+        { "text": "We can't see. Excellent. Neither can they." }
+      ],
+      "sound": "hiss",
+      "does": { "spores": { "within": [0, 4], "radius": 2, "turns": 3, "seenWithin": 1 } }
+    },
+    {
+      "id": "mushroomGlow",
+      "name": "The Mushrooms Light Up",
+      "levels": [1, 2],
+      "biomes": ["fungalDeeps"],
+      "cooldownTurns": 25,
+      "text": "The mushrooms round you light up one after another, in a ring that runs off into the dark. For a while you can feel every footstep in the Deeps.",
+      "heads": [
+        { "class": "lantern", "text": "Competition. I don't like it." },
+        { "class": "spare", "text": "They like us. I think they like us." },
+        { "text": "Somebody is walking. Somebody far off. In boots." }
+      ],
+      "sound": "shimmer",
+      "does": { "condition": { "id": "myceliumWhisper", "turns": 3 } }
+    },
+    {
+      "id": "brineSeep",
+      "name": "Brine Seep",
+      "levels": [1, 2],
+      "biomes": ["saltMines"],
+      "text": "A seam of salt sweats, then weeps, then simply leaks. Brine pools in the hollows nearby. Salty, but wet.",
+      "heads": [
+        { "class": "acidSpitter", "text": "Brine. Useful. Unpleasant. Like me." },
+        { "class": "tender", "text": "Good for wounds. Terrible for wounds. Both." },
+        { "text": "The salt is crying. Don't look at it." }
+      ],
+      "sound": "splash",
+      "does": { "find": { "kind": "moisture", "amount": [3, 6], "count": [1, 2], "within": [1, 4] } }
+    },
+    {
+      "id": "bogBelch",
+      "name": "The Bog Belches",
+      "levels": [1],
+      "biomes": ["lairSwamp", "floodedCaves"],
+      "text": "The swamp belches. Up comes a slick of good black Muck, and a smell that has been waiting a long time to get out.",
+      "heads": [
+        { "class": "glutton", "text": "Pardon. Not me. But pardon." },
+        { "class": "mistBreather", "text": "...that... was... beautiful..." },
+        { "text": "Home cooking." }
+      ],
+      "sound": "gulp",
+      "does": { "find": { "kind": "muck", "amount": [4, 8], "count": [1, 2], "within": [1, 4] } }
+    },
+    {
+      "id": "rootsHeave",
+      "name": "The Roots Heave",
+      "levels": [1],
+      "biomes": ["rootTangle"],
+      "text": "The roots shift in their sleep and bring something up with them: bones, and whatever the bones were holding on to.",
+      "heads": [
+        { "class": "strangler", "text": "They held on. I respect that." },
+        { "class": "biter", "text": "Dibs on the femur." },
+        { "text": "The roots keep things. Then they give them back. Like a bank." }
+      ],
+      "sound": "fall",
+      "does": { "find": { "kind": "remains", "amount": [2, 4], "count": [1, 1], "within": [1, 5], "pool": "rootTangle" } }
+    },
+    {
+      "id": "cryptNiche",
+      "name": "A Niche Cracks Open",
+      "levels": [1],
+      "biomes": ["oldCrypts"],
+      "text": "A niche in the wall, sealed since before the Order had a name, cracks open on its own. Somebody was tidied away in there, and has been very patient.",
+      "heads": [
+        { "class": "screamer", "text": "Hello? HELLO? ...Shy." },
+        { "class": "tender", "text": "Too late for me to help. Not too late for the Biter." },
+        { "text": "We should knock, next time." }
+      ],
+      "sound": "fall",
+      "does": { "find": { "kind": "remains", "amount": [2, 4], "count": [1, 1], "within": [1, 5], "pool": "oldCrypts" } }
+    },
+    {
+      "id": "farEcho",
+      "name": "A Far Echo",
+      "levels": [1, 2, 3, 4, 5, 6, 7],
+      "weight": 2,
+      "text": "A sound carries a long way down here. Something with walls and a floor and room in it, off past where you have been, gives a little of it back.",
+      "heads": [
+        { "class": "screamer", "text": "Let me answer it. Let me. Please." },
+        { "class": "lantern", "text": "Something's there. I'll go first. You follow the light." },
+        { "text": "Did you hear that, or was it me?" }
+      ],
+      "sound": "shimmer",
+      "does": { "echo": { "range": 18 } }
+    },
+    {
+      "id": "discordantProcession",
+      "name": "Humming in the Galleries",
+      "levels": [1, 2],
+      "once": true,
+      "text": "Far off, a hundred voices hum the same three notes, coming closer, then holding still. Somebody is holding a service, and it is not for anybody you know.",
+      "heads": [
+        { "class": "screamer", "text": "They're flat. All of them. Every one." },
+        { "class": "glutton", "text": "Services have offerings. Offerings are food." },
+        { "text": "Three notes. We know a fourth." }
+      ],
+      "sound": "shimmer",
+      "does": { "lead": { "event": "processionAtPrayer", "distance": [6, 12] } }
+    },
+    {
+      "id": "hymnThroughRock",
+      "name": "A Hymn through the Rock",
+      "levels": [2],
+      "text": "Through the rock comes a hymn: three notes, then the same three again. The heads start to hum along and have to be told. Now you know which way the singers are.",
+      "heads": [
+        { "class": "screamer", "text": "I wasn't humming. That was a different noise." },
+        { "class": "spare", "text": "Again! From the top!" },
+        { "text": "Stop humming. All of you. Stop it." }
+      ],
+      "sound": "shimmer",
+      "does": { "echo": { "range": 20 }, "fraying": 1 }
+    },
+    {
+      "id": "distantSermon",
+      "name": "A Sermon in the Galleries",
+      "levels": [1, 2],
+      "cooldownTurns": 30,
+      "text": "A sermon carries through the galleries: a man explaining, at length and with examples, that the floor is listening. The heads find it so dull that the song in them goes quiet for a while.",
+      "heads": [
+        { "class": "screamer", "text": "I could end this. One note." },
+        { "class": "spare", "text": "Is the floor listening? I'll ask it." },
+        { "text": "Shh. He's nearly finished. He isn't." }
+      ],
+      "does": { "fraying": -1 }
+    },
+    {
+      "id": "candleStubs",
+      "name": "Tallow and Stubs",
+      "levels": [2],
+      "biomes": ["cultMines"],
+      "text": "A wayside shrine nearby has burned itself down to stubs and puddles of tallow. Tallow is food, if you are not fussy, and you are a swamp.",
+      "heads": [
+        { "class": "glutton", "text": "Holy grease. My favourite kind." },
+        { "class": "lantern", "text": "Somebody let the candles go out. Amateurs." },
+        { "text": "They pray with fat. We eat with it. Everybody wins." }
+      ],
+      "sound": "sizzle",
+      "does": { "find": { "kind": "muck", "amount": [3, 5], "count": [1, 2], "within": [1, 4] } }
+    },
+    {
+      "id": "orderBells",
+      "name": "Bells",
+      "levels": [0, 1],
+      "cooldownTurns": 20,
+      "conditions": { "minAlert": 25 },
+      "warning": { "text": "Bells, far off, ringing the hour that means somebody has been counted and found missing. You." },
+      "text": "A patrol of the Order comes, following the bells, with lanterns and a list. It is going to where you were.",
+      "fizzleText": "The bells stop. Whoever was missing has been found, or has stopped being missed.",
+      "heads": [
+        { "class": "biter", "text": "A list. I want to be on it twice." },
+        { "class": "mistBreather", "text": "...hide... we hide now..." },
+        { "class": "tender", "text": "Nobody be brave. I've only got the one tongue." },
+        { "text": "They counted us. Rude." }
+      ],
+      "does": { "patrol": true }
+    },
+    {
+      "id": "ventBreath",
+      "name": "The Vent Breathes",
+      "levels": [3],
+      "biomes": ["ashVeins"],
+      "text": "A vent in the floor nearby breathes out, long and hot, like something asleep under the rock. You are warm right through, for once.",
+      "heads": [
+        { "class": "glutton", "text": "Warm. Warm is the first course." },
+        { "class": "acidSpitter", "text": "Sulphur. Lovely. Nobody light anything." },
+        { "text": "Warm things will smell this on us. The warm things that eat warm things." }
+      ],
+      "sound": "hiss",
+      "does": { "condition": { "id": "warmed", "turns": 5 } }
+    },
+    {
+      "id": "ashFall",
+      "name": "Ash Falls",
+      "levels": [3],
+      "biomes": ["ashVeins"],
+      "text": "Ash sifts down from cracks in the roof, fine as flour and grey as an old head, and full of something the swamp in you knows for food.",
+      "heads": [
+        { "class": "glutton", "text": "It's snowing dinner." },
+        { "class": "mistBreather", "text": "...cough... no... cough..." },
+        { "text": "Something up there is burning. Something big. Slowly." }
+      ],
+      "sound": "fall",
+      "does": { "find": { "kind": "muck", "amount": [3, 6], "count": [2, 3], "within": [1, 4] } }
+    },
+    {
+      "id": "cinderkinNear",
+      "name": "Something Comes Up",
+      "levels": [3, 4, 5, 6, 7],
+      "weight": 0.7,
+      "cooldownTurns": 30,
+      "warning": { "text": "A patch of floor nearby is warm, and getting warmer, in a circle." },
+      "text": "A Cinderkin comes up out of the floor in a puff of hot stone, looks about, and decides it was meant to be here.",
+      "fizzleText": "The warm patch cools. Whatever was coming up has changed its mind.",
+      "heads": [
+        { "class": "biter", "text": "It's mostly mouth. Like me. I like it." },
+        { "class": "lantern", "text": "It glows. That's my job." },
+        { "class": "tender", "text": "Don't touch it. It's hot, and it's somebody's." },
+        { "text": "Hello. We are also a long thing that eats." }
+      ],
+      "sound": "sizzle",
+      "does": { "cinderkin": { "within": [2, 5] } }
+    },
+    {
+      "id": "songSwell",
+      "name": "The Song Swells",
+      "levels": [4, 5, 6],
+      "text": "The song swells in the channels, and for a moment you can hear the shape of a hall off in the dark, the way you hear the shape of a room by singing in it.",
+      "heads": [
+        { "class": "screamer", "text": "Louder! No. Softer. No. LOUDER." },
+        { "class": "spare", "text": "I knew it was there. I knew it all along. I didn't." },
+        { "text": "It's showing us something. Or showing off." }
+      ],
+      "sound": "shimmer",
+      "does": { "reveal": { "distance": [8, 14], "radius": 2 }, "fraying": 1, "resonance": 1 }
+    },
+    {
+      "id": "hornWakes",
+      "name": "A Horn Wakes",
+      "levels": [5, 6],
+      "text": "Somewhere a horn of the Hushed catches the song and gives it back: one long low note down a pipe nobody has played in a very long time. You know which way it came from.",
+      "heads": [
+        { "class": "screamer", "text": "That's my note. They stole my note." },
+        { "class": "lantern", "text": "Built to be heard. By whom, though." },
+        { "text": "They made things that listen. And things that answer." }
+      ],
+      "sound": "shimmer",
+      "does": { "echo": { "range": 20 }, "fraying": 1, "resonance": 1 }
+    },
+    {
+      "id": "ruinSettles",
+      "name": "The Ruins Settle",
+      "levels": [5, 6],
+      "warning": { "text": "Grit trickles from a lintel nearby. The ruins are settling, the way they have been for a very long time." },
+      "text": "A house of the Hushed that has been falling down for longer than anyone remembers finishes doing it, across the street.",
+      "hitText": "The lintel comes down on you. It was carved, once. It still hurts.",
+      "fizzleText": "The grit stops. The house will finish falling another day.",
+      "heads": [
+        { "class": "biter", "text": "I'll dig. Somebody else dig." },
+        { "class": "acidSpitter", "text": "Good stone. Excellent stone. Everywhere now." },
+        { "text": "Nobody was home. Nobody has been home for ages." }
+      ],
+      "sound": "collapse",
+      "does": { "rubble": { "threshold": "rubbleChoke", "within": [2, 6], "digs": [1, 1], "hurt": 10, "muck": [0, 0] } }
+    },
+    {
+      "id": "oldGrease",
+      "name": "Old Grease",
+      "levels": [5, 6],
+      "text": "Somewhere above, a cracked vat of the Hushed tips over and lets down a slow black grease, older than anything that could have used it. The swamp in you calls it Muck and asks no questions.",
+      "heads": [
+        { "class": "acidSpitter", "text": "Machine fat. They oiled something. What?" },
+        { "class": "glutton", "text": "Vintage." },
+        { "text": "Everything here was made to turn. Nothing does now." }
+      ],
+      "sound": "gulp",
+      "does": { "find": { "kind": "muck", "amount": [4, 8], "count": [1, 2], "within": [1, 4] } }
+    },
+    {
+      "id": "cityWind",
+      "name": "A Draught up the Streets",
+      "levels": [6],
+      "text": "A draught comes up the streets from somewhere lower down, and with it the smell of a square: stone, old water, space.",
+      "heads": [
+        { "class": "mistBreather", "text": "...wind... down here... wrong..." },
+        { "class": "spare", "text": "A square! I love a square. What's a square?" },
+        { "text": "The city breathes. Out, mostly." }
+      ],
+      "sound": "exhale",
+      "does": { "reveal": { "distance": [8, 14], "radius": 3 } }
+    },
+    {
+      "id": "hiveShift",
+      "name": "Something Turns Over",
+      "levels": [7],
+      "text": "Somewhere in the walls something very large turns over in its sleep. A wall that was in the way is not any more.",
+      "heads": [
+        { "class": "strangler", "text": "Big. Very big. Don't hug it." },
+        { "class": "tender", "text": "Shh. Let it sleep. Everyone let it sleep." },
+        { "text": "The walls here are alive. That's worse." }
+      ],
+      "sound": "crash",
+      "does": { "breach": { "within": [1, 6], "ground": "mud" } }
+    },
+    {
+      "id": "hiveHum",
+      "name": "The Hive Hums",
+      "levels": [7],
+      "text": "The hive hums, all of it at once, and for a moment the dark has a shape: galleries, cells, a great hall full of warm sleepers.",
+      "heads": [
+        { "class": "lantern", "text": "So many lights. All asleep." },
+        { "class": "glutton", "text": "A hall full of warm. I'm only saying." },
+        { "text": "It's not the song. It's under the song." }
+      ],
+      "sound": "shimmer",
+      "does": { "reveal": { "distance": [8, 14], "radius": 2 }, "fraying": 1 }
+    },
+    {
+      "id": "heatBloom",
+      "name": "Heat Blooms",
+      "levels": [7],
+      "text": "Heat blooms out of the walls, the slow comfortable heat of a great many things asleep. You soak it up before anyone notices.",
+      "heads": [
+        { "class": "glutton", "text": "Second helping." },
+        { "class": "mistBreather", "text": "...dry... too dry... nice though..." },
+        { "text": "We're warm. They'll know. They always know." }
+      ],
+      "sound": "hiss",
+      "does": { "condition": { "id": "warmed", "turns": 5 }, "bodyHp": 6 }
+    },
+    {
+      "id": "riverFog",
+      "name": "Fog off the River",
+      "levels": [0],
+      "text": "Fog comes up off the river, thick and white, and lies down over the fields as if it owns them.",
+      "heads": [
+        { "class": "mistBreather", "text": "...cousin..." },
+        { "class": "biter", "text": "Good. Now they can't see me coming. Or going. Mostly coming." },
+        { "text": "The river is on our side. Today." }
+      ],
+      "sound": "exhale",
+      "does": { "mist": { "radius": 3, "turns": 4, "fromWater": true } }
+    },
+    {
+      "id": "censerProcession",
+      "name": "A Censer Procession",
+      "levels": [0],
+      "cooldownTurns": 20,
+      "warning": { "text": "Smoke and singing on the road: a procession with censers is coming this way, burning off the mist as it walks." },
+      "text": "The procession passes, swinging its censers and singing about fire, and the mist round about is gone, as if it had been told off.",
+      "fizzleText": "The procession turns off down another road. The singing goes with it, slowly.",
+      "heads": [
+        { "class": "mistBreather", "text": "...they took... my mist..." },
+        { "class": "screamer", "text": "I could out-sing them. I'm just saying." },
+        { "text": "Incense. Why is it always incense." }
+      ],
+      "does": { "clearMist": { "within": [0, 3], "radius": 3 } }
+    }
+  ],
+  "scenes": {
+    "//": "Places a world event leads to (does.lead): events in the shape of events.json, added to its events when the game starts. byLeadOnly: they happen only where the lead puts them.",
+    "events": [
+      {
+        "id": "processionAtPrayer",
+        "title": "A Service in the Galleries",
+        "text": "A gallery full of people in sackcloth with scales sewn on, on their knees, humming three notes at the floor. At the front a man in a better sack conducts with a ladle. Bowls of offerings run along the wall: dried fish, candle ends, and a good deal of Muck that somebody scraped up specially. The floor, they believe, is listening. They may be right.",
+        "once": true,
+        "byLeadOnly": true,
+        "mapFigure": "map_cultists",
+        "conditions": { "levels": [1, 2] },
+        "choices": [
+          { "text": "Lie in the dark and listen.", "outcome": { "text": "Three notes, round and round. Under them, so low it is more in the floor than in the air, is a fourth that nobody in the gallery is singing. You take it away with you. So do the heads, who hum it for an hour.", "fraying": 1, "reveal": 5, "setFlags": ["metDiscordant"] } },
+          { "text": "Help yourself to the offerings.", "chance": 0.6, "success": { "text": "You come along the wall like a tide, and the bowls go into you one after another. The humming falters, then picks up again, louder, as if this is what offerings were for all along.", "muck": [6, 10], "bones": [1, 2], "setFlags": ["metDiscordant"] }, "failure": { "text": "The man with the ladle sees you first. He does not run. He hits you with the ladle, which is so unexpected that you back off, and the whole service runs past you shrieking, with the bowls.", "bodyHp": -6, "setFlags": ["metDiscordant"] } },
+          { "text": "Take the stragglers at the back.", "outcome": { "text": "The back row goes quiet one by one. The front row hums on, eyes shut, closer to the floor than ever. Nobody turns round. Faith is very like deafness.", "bones": [3, 5], "harm": "cultists", "setFlags": ["metDiscordant"] } },
+          { "text": "Hum them the fourth note.", "needsHead": "screamer", "outcome": { "text": "The Screamer finds the note nobody was singing and gives it to them, gently, for once. The service stops. A hundred faces turn to you in the dark, and a hundred people decide at once that they have been heard.", "mercy": "cultists", "fraying": 1, "setFlags": ["metDiscordant"] } },
+          { "text": "Leave them to it.", "outcome": { "text": "They will be at it a while yet. Services down here are long, and nobody has ever told them to stop." } }
+        ]
+      }
+    ]
+  }
+}

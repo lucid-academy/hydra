@@ -34,6 +34,9 @@ import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
 import tutorialJson from './tutorial.json';
+import worldEventsJson from './worldEvents.json';
+import { worldEventsSchema, type WorldEventsData } from './worldEventsSchemas';
+import { worldEventsProblems } from './worldEventsChecks';
 import { tutorialSchema, type TutorialData } from './tutorialSchemas';
 import { codexSchema, type CodexData } from './codexSchemas';
 import { deedsSchema, raidShowSchema, type DeedsData, type RaidShowData } from './deedsSchemas';
@@ -110,6 +113,8 @@ export interface GameData {
   prophecies: PropheciesData;
   codex: CodexData;
   tutorial: TutorialData;
+  /** What the world does by itself at the start of a turn (worldEvents.json); its scenes are among `events`. */
+  worldEvents: WorldEventsData;
 }
 
 export function loadGameData(): GameData {
@@ -126,6 +131,7 @@ export function loadGameData(): GameData {
     world: validateData('src/data/world.json', worldSchema, worldJson),
     dialogues: validateData('src/data/dialogues.json', dialoguesSchema, dialoguesJson),
     events: validateData('src/data/events.json', eventsSchema, eventsJson),
+    worldEvents: validateData('src/data/worldEvents.json', worldEventsSchema, worldEventsJson),
     mutations: validateData('src/data/mutations.json', mutationsSchema, mutationsJson),
     lineage: validateData('src/data/lineage.json', lineageSchema, lineageJson),
     flags: validateData('src/data/flags.json', flagsSchema, flagsJson),
@@ -150,6 +156,8 @@ export function loadGameData(): GameData {
     codex: validateData('src/data/codex.json', codexSchema, codexJson),
     tutorial: validateData('src/data/tutorial.json', tutorialSchema, tutorialJson),
   };
+  // The places world events lead to are events like any other (worldEvents.json scenes).
+  data.events = { ...data.events, events: [...data.events.events, ...data.worldEvents.scenes.events] };
   checkCrossReferences(data);
   return data;
 }
@@ -157,7 +165,7 @@ export function loadGameData(): GameData {
 /** Names that one data file borrows from another must exist there. */
 export function checkCrossReferences(
   data: Pick<GameData, 'heads' | 'combos'> &
-    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'theCount'>>,
+    Partial<Pick<GameData, 'balance' | 'enemies' | 'biomes' | 'manifest' | 'world' | 'dialogues' | 'events' | 'mutations' | 'lineage' | 'flags' | 'shrines' | 'order' | 'surface' | 'depths' | 'castle' | 'sounds' | 'curios' | 'headPages' | 'talents' | 'madness' | 'relics' | 'prophecies' | 'codex' | 'deeds' | 'theCount' | 'worldEvents'>>,
 ): void {
   const statuses = Object.keys(data.combos.statuses);
   const problems: string[] = [];
@@ -263,6 +271,7 @@ export function checkCrossReferences(
   if (data.madness || data.relics || data.prophecies) problems.push(...stakesProblems(data));
   if (data.codex) problems.push(...codexProblems(data));
   if (data.deeds) problems.push(...deedsProblems(data));
+  if (data.worldEvents) problems.push(...worldEventsProblems(data));
   if (problems.length > 0) throw new DataError(`Data files don't match each other:\n${problems.join('\n')}`);
 }
 
@@ -311,6 +320,8 @@ function storyProblems(data: GameData): string[] {
   // And the raids of the surface's settlements (deeds.json raids).
   for (const r of Object.values(data.deeds?.raids.settlements ?? {})) for (const e of [r.event, ...(r.variants ?? []).map((v) => v.event), ...(r.instead ?? []).map((x) => x.event)]) leadTargets.add(e);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
+  // And the places world events lead to (worldEvents.json does.lead).
+  for (const w of data.worldEvents?.events ?? []) if (w.does.lead) leadTargets.add(w.does.lead.event);
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
     if (eventIds.indexOf(e.id) !== i) where('events.json', path, `the id "${e.id}" is used twice`);

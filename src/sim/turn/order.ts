@@ -178,6 +178,27 @@ export function sendPatrolTo(state: RunState, target: Hex, rules: RunRules, even
   return unit;
 }
 
+/**
+ * A patrol comes down at once, by the way in nearest to `target`, and makes for it (a world event: the bells,
+ * worldEvents.json); on level -1 only, where the Order walks. Null when no way in is free or no group fits.
+ */
+export function sendPatrolDownTo(state: RunState, target: Hex, rules: RunRules, events: RunEvent[]): OrderUnit | null {
+  const hydra = hydraOn(state, 'underground');
+  const entrances = orderEntrances(state)
+    .filter((h) => freeFor(state, h, 'underground') && !(hydra && hexEquals(h, hydra)))
+    .sort((a, b) => hexDistance(a, target) - hexDistance(b, target));
+  const at = entrances[0];
+  if (!at) return null;
+  const groups = rules.order.patrols.groups.filter((g) => groupAllowed(state, g, tileOn(state, 'underground', at)!.ring));
+  if (groups.length === 0) return null;
+  const rng = Rng.fromState(state.order.rngState);
+  const unit = addOrderUnit(state, 'patrol', at, rng.weightedPick(groups).groupId, rules, 'underground');
+  state.order.rngState = rng.getState();
+  unit.goal = target;
+  events.push({ type: 'orderArrived', unitId: unit.id, kind: 'patrol', at, seen: seenByHydra(state, unit) });
+  return unit;
+}
+
 /** A free hex at a home of the Order on the surface (the castle, a camp) or next to it, where people can set out; null if none. */
 function setOutSpot(state: RunState, home: Hex): Hex | null {
   const hydra = hydraOn(state, 'surface');
