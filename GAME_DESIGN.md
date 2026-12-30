@@ -120,7 +120,7 @@ Dwie osobne mapy heksagonalne: **Underground** (podziemia) i **Surface** (powier
 **Podziemia aktu 1 to pierścienie** (decyzja Piotra z 2026-10-04): leże w środku i trzy **Rings** wokół niego (roboczo do 15, 28 i 40 heksów od leża; do 2026-11-07 było 8, 14 i 20), każdy groźniejszy od poprzedniego. Pierścienie są umowne: mają nierówny kształt i bywają przesunięte względem leża. Oddzielają je pasy litej skały, przez które prowadzi tylko kilka **Thresholds** (§9). Leże łączy się z pierścieniem 1 kilkoma szerokimi wyjściami. Głębsze warstwy przychodzą z kolejnymi aktami (§4).
 
 **Poziomy głębokości** (decyzja Piotra z 2026-12-22, wariant 1): podziemia mają siedem poziomów, od -1 do -7 (do 2026-12-22 wieczorem było pięć, do 2026-12-29 sześć). Każdy poziom to osobna, wygenerowana mapa, a hydra schodzi na nią w trakcie runu przez Passage w dół (np. The Hushed Stair, §9.4). Obecna mapa z leżem i sześcioma biomami to poziom -1.
-- Leże zostaje na -1. Zakon słabnie z głębokością: im niżej, tym mniej go widać.
+- Leże zostaje na -1. **Zakon tylko na górze** (decyzja Piotra z 2026-12-30): w pełni jest tylko na powierzchni (0) i na -1 i -2. Głębiej są tylko jego zaginione patrole, oazy (małe schronienia zagubionych braci, np. obóz przy ostatniej lampie, kaplica w domu Hushed) i wydarzenia: głównie historie do odkrycia, a nie bitwy. Na -2 zostaje część jego grup z generatora (`depths.json` `orderEncounters`, roboczo 0,3); patrole na mapie, wyprawy i Alert działają jak dotąd. Zaginieni stoją w `depths.json` `sites` (`TODO(design)`).
 - Każde pokolenie zaczyna od -1. Pamięć rodu (§12) odkrywa znane już przejścia w dół.
 - Głębsze mapy mają tę samą skalę co -1 (§5.1, „Skala”). Jeśli to będzie problem z wydajnością, poziomy wczytują się osobno.
 - Zejście nie jest dostępne od razu (§4). Zwykłą drogę na -2 otwiera przetrwany Great Burning; niższe poziomy otwierają klucze z questów na poziomie wyżej (decyzja Piotra z 2026-12-22). Szczegóły kluczy: `TODO(design)`.
@@ -692,7 +692,7 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
 ## 16. Otwarte pytania (decyduje Piotr, nie zgadywać)
 
 - **Tryby gry (pomysł Piotra z 2026-12-22, na później):** 2 lub 3 tryby albo poziomy trudności, np. historia (mało walki) i tryb agresywny (walka, combosy głów). Nie ustalono, ile ich będzie ani czy to tryby, czy poziomy trudności. Na razie nic nie budujemy. Stawkę w trybie z małą liczbą walk dają szaleństwo głów oraz relikty i proroctwo (§10.1, §10.2, decyzja Piotra z 2026-12-28). Hydrę zabija tam pełny pasek Fraying zamiast bitew (decyzja Piotra z 2026-12-28): najpierw osłabia, a zabija dopiero po kilku turach (2026-12-29).
-- **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -7; ile poziomów przeskakuje Cinder Scar; co dokładnie robi Zakon niżej (wiadomo tylko, że słabnie z głębokością).
+- **Poziomy głębokości (§5.1):** klucze z questów, które otwierają -3 do -7; ile poziomów przeskakuje Cinder Scar; ilu zaginionych Zakonu i jakich na każdym poziomie (decyzja z 2026-12-30: pełny Zakon tylko na 0, -1 i -2).
 
 - Ile kapliczek Płomienia trzeba zgasić, żeby zamek stał się celem (roboczo: wszystkie).
 - **Odrost (pomysł Piotra po playteście M1b):** nowe głowy są mniejsze i na początku zadają połowę obrażeń, żeby odrost nie dawał od razu siły. Głowy potem rosną, i dlatego z czasem hydra jest mocna. Do ustalenia: od czego rosną (doświadczenie z walk, błogosławieństwa, czas). Decyzja Piotra z 2026-10-23: jeszcze nie wprowadzamy; najpierw gra z pełnym składem klas.

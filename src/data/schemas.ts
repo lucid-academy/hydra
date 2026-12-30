@@ -1826,6 +1826,7 @@ export const depthsSchema = section({
         opensWithFlag: z.string().min(1).optional(),
         landingBiome: z.string().min(1),
         encounterTierBonus: z.number().int(),
+        orderEncounters: z.number().min(0).max(1).optional(),
         rings: z.array(section({ mainBiomes: z.array(z.string().min(1)).min(1).max(2), patchBiomes: z.record(z.string(), z.number().min(0)) })).min(1),
         sites: z.array(depthSiteSchema).optional(),
         randomEventSites: z.number().int().min(0).optional(),
