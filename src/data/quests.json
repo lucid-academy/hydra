@@ -1,5 +1,5 @@
 {
-  "//": "Small chains of quests (Piotr 2026-12-30, variant \"Zleceniodawcy\", like a Seer's Hut in Heroes 3: Horn of the Abyss): someone waits on the map and asks for something found elsewhere, on another level or on the surface. A chain moves on by story flags (flags.json); its flags' scopes decide what outlives the hydra: lineage = her heiresses keep the steps done (a new lineage starts the chain again), world = once for every lineage. The site of a step still open is put on the heiress's map again, on the same level (GAME_DESIGN.md §9.4). Levels: 0 = the surface, 1 = The Upper Dark (the lair), 2 = The Discordant Workings, 3 = The Ash Veins, 4 = The Song Channels, 5 = The Hushed Quarters. TODO(design): every chain, line and number here is Claude's draft of 2026-12-30, for Piotr to change.",
+  "//": "Small chains of quests (Piotr 2026-12-30, variant \"Zleceniodawcy\", like a Seer's Hut in Heroes 3: Horn of the Abyss): someone waits on the map and asks for something found elsewhere, on another level or on the surface. A chain moves on by story flags (flags.json); its flags' scopes decide what outlives the hydra: world = the steps done stay for good, also for a new lineage (Piotr 2026-12-30: so the player feels continuity; the six chains here are world), lineage = her heiresses keep them but a new lineage starts the chain again. The site of a step still open is put on the heiress's map again, on the same level (GAME_DESIGN.md §9.4). Levels: 0 = the surface, 1 = The Upper Dark (the lair), 2 = The Discordant Workings, 3 = The Ash Veins, 4 = The Song Channels, 5 = The Hushed Quarters. TODO(design): every chain, line and number here is Claude's draft of 2026-12-30, for Piotr to change.",
   "texts": {
     "//": "The journal (a tab of the Codex, key J), the line under the prophecy on the map, and the news. {quest}: a chain's title; {todo}: what to do next; {giver}: who asked; {level}: a level's name; {biome}: a biome's name; {item}: a thing on the shelf. keyHint: the key that opens the journal (said after the news on a computer).",
     "tab": "Unfinished Business",
@@ -74,7 +74,7 @@
               "instead": ["ninthNeckBanner"],
               "near": ["overzealousCamp"],
               "known": true,
-              "mother": "'Your mother had five,' says the Precentor. 'We kept her necks on the banner. You will have to grow into them.'"
+              "mother": "'The last of you had five,' says the Precentor. 'We kept her necks on the banner. You will have to grow into them.'"
             }
           ]
         },
@@ -92,7 +92,7 @@
               "instead": ["ninthNeckSeven"],
               "near": ["overzealousCamp"],
               "known": true,
-              "mother": "'Your mother had seven,' says the Precentor. 'The candles were for her. They are for you now. We are patient.'"
+              "mother": "'The last of you had seven,' says the Precentor. 'The candles were for her. They are for you now. We are patient.'"
             }
           ]
         }
@@ -1082,7 +1082,7 @@
       "priority": 7,
       "conditions": { "minGeneration": 2, "flags": ["lettersTaken"], "notFlags": ["lettersDelivered", "lettersRuin", "lettersLost"] },
       "lines": [
-        { "speaker": "toad", "text": "Your mother left a bundle of letters on my shelf, for a village up top. I have not read them." },
+        { "speaker": "toad", "text": "The one before you left a bundle of letters on my shelf, for a village up top. I have not read them." },
         { "speaker": "toad", "text": "The third one is very sad." }
       ]
     }

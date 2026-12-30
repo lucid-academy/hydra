@@ -247,7 +247,7 @@ describe('the chains on the map', () => {
     expect(first.pendingEvent?.greeting).toBeUndefined();
   });
 
-  it('after a death the steps done stay with the lineage and the open step waits on the heiress map; a new lineage starts again', () => {
+  it('after a death the steps done stay and the open step waits on the heiress map; a new lineage keeps them too', () => {
     const lineageRules = lineageRulesFrom(data);
     const profile = newProfile();
     const lineage = startLineage(profile, 1, lineageRules);
@@ -266,12 +266,14 @@ describe('the chains on the map', () => {
     expect(sitesOf(heiress.depths.levels['3']!.map, 'lampReturn')).toHaveLength(1);
     expect(sitesOf(heiress.depths.levels['3']!.map, 'oasisLastLamp')).toHaveLength(0);
 
+    // Piotr 2026-12-30: the chains keep their progress for good, so a new lineage goes on where the last one stopped.
     lineage.ended = true;
     const other = startLineage(profile, 2, lineageRules);
     const fresh = heritageOf(profile, other).flags;
-    expect(fresh).toContain('lettersHome');
-    expect(fresh).not.toContain('lampRequisition');
-    expect(fresh).not.toContain('lettersCandle');
+    expect(fresh).toEqual(expect.arrayContaining(['lettersHome', 'lampRequisition', 'lampOil', 'lettersCandle', 'titheExempt']));
+    expect(fresh).not.toContain('titheExemptionUsed');
+    const newcomer = createRun(3, rules, { heritage: heritageOf(profile, other) });
+    expect(shelfItems(newcomer.story.flags, quests)).toEqual(['a tin of consecrated lamp oil']);
   });
 
   it('Old Mother Toad asks for things at a rest in the lair, and the next one is put on the map', () => {
