@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-30:** paczki 4, 5 i 6 są w v2 (PR 106, 107, 138). Czeka paczka 7 (miasto Hushed) i paczka 8 (instrumenty Hushed, całe i zrujnowane). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-30:** paczki 4, 5 i 6 są w v2 (PR 106, 107, 138). Czekają paczki 7 (miasto Hushed), 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -281,6 +281,56 @@ A tall narrow gate in a passage where the deep air always moves, with long bronz
 ### 8.8 The Groove Archive: `map_clump_hushedCity_grooveArchive` + `…Ruin`
 *(recording: a stylus cuts sound into a spiral groove; the phonautograph and the gramophone)*
 A squat round hall with an open front showing a great stone disc lying flat on a turning pedestal, a single fine spiral groove over its whole face, a bronze arm with a needle resting in the groove and a small horn on the arm. Two more discs stand on edge in slots in the back wall. This is where the Hushed kept the song (it explains the spiral grooves everywhere). **Ruin:** the roof gone, the big disc broken in three wedges, the arm snapped, discs in the back slots cracked.
+
+## Paczka 9: najazd na wieś, młyn i wieżę, etapami do animacji (2026-12-30)
+
+**Order:** before packs 7 and 8 if Piotr asks for it first; it is small (13 pictures plus 3 small sheets). These replace the three old ruin prompts in `docs/ART_PROMPTS.md`.
+
+**Why:** the hydra can raid a village, a mill or a watchtower on the surface (`src/data/deeds.json` raids), and Piotr finds it flat: you click and the building just turns into a dark copy. He wants the player to feel the destruction. The game will animate it in code (shake, collapse, flying debris, dust, smoke, fire, fleeing people), so you draw **the stages of the same building**, and the code cross-fades between them.
+
+**The one hard rule: the stages must lie exactly on top of each other.** Open the standing sprite (`public/images/map_settlement_village.png`, `map_settlement_mill.png`, `map_settlement_watchtower.png`) and draw each stage **over it**: same canvas size, same camera, same position of every wall that is still standing, same bottom-middle point where it touches the ground, same pixel size, outline and colours. A wall that survives stays pixel for pixel where it was; only what breaks changes. The ground and the water are the game's, so no ground, no floor, no shadow; magenta background. Physical sense as in `AGENTS.md`: what breaks falls down and lies under where it broke, thatch and boards scatter, stone stays heavy, water lies flat.
+
+How it plays: standing → **damaged** (during the raid) → either **trampled ruin** (the hydra smashed it) or **drowned** (the hydra sank it into her bog; mist stays). A village whose people fled before the hydra came is **emptied** (whole, but abandoned).
+
+### 9.1 Damaged, during the raid (3 pictures)
+
+| Key | Size | Subject |
+|---|---|---|
+| `map_settlement_village_damaged` | 38 × 28 | The same village in the middle of the raid: half of one thatched roof caved in with straw hanging into the room, the fence pushed over, a shutter torn off, a crack up the church wall, the steeple leaning slightly. Lit windows still lit. No fire drawn (the game adds fire and smoke). |
+| `map_settlement_mill_damaged` | 32 × 32 | The same watermill: the wheel knocked askew on its axle with two paddles broken off, a hole in the roof tiles, the chimney top fallen. |
+| `map_settlement_watchtower_damaged` | 18 × 38 | The same watchtower: one leg cracked and bent so the whole tower leans a little, two rails of the platform broken, the pennant torn, the roof missing a few tiles. Still standing. |
+
+### 9.2 Trampled ruin, after (3 pictures)
+
+| Key | Size | Subject |
+|---|---|---|
+| `map_settlement_village_ruin` | 38 × 28 | The same village flattened by something huge: cottage roofs collapsed into their walls, thatch spread around, charred rafters sticking up, the fence flat, the church roof fallen in and its steeple lying broken beside it, only the lower walls left standing. Damp, a while after; no fire, no people. |
+| `map_settlement_mill_ruin` | 32 × 32 | The same watermill smashed: the wheel torn off its axle and lying broken against the stone base, the roof caved in, the chimney a stump, timber frame snapped. Its lowest pixels touch the bottom (the game draws the water). |
+| `map_settlement_watchtower_ruin` | **24 × 22** | The watchtower pulled down: legs snapped at the stone feet, the roofed platform lying on its side on the ground, the bell fallen out, the red pennant trampled, a broken ladder. Low and wide now. Bottom middle at the same point as the standing tower's feet. |
+
+### 9.3 Drowned in the bog (3 pictures)
+
+The hydra breaks the ground and the swamp comes up: the building **sinks**, it does not fall. Same canvas size as the standing building, everything below a flat waterline gone under dark bog water.
+
+| Key | Size | Subject |
+|---|---|---|
+| `map_settlement_village_drowned` | 38 × 28 | The same village sunk to the windowsills in flat black-green bog water: roofs and the church still above it, tilted a little as the ground gave way, reeds already in the water, a floating cart wheel. Low pale mist on the water. |
+| `map_settlement_mill_drowned` | 32 × 32 | The same mill sunk to its upper windows, the wheel half under water and still upright, slime on the stones. |
+| `map_settlement_watchtower_drowned` | 18 × 38 | The same tower sunk to the platform, leaning in the bog, the ladder sticking out of the water, mist round it. |
+
+### 9.4 Emptied village (1 picture)
+
+`map_settlement_village_emptied`, 38 × 28: the same village whole and unharmed, but abandoned: doors open, windows dark (no light), no smoke from chimneys, a cart left in the lane with a bundle fallen off, a gate swinging open.
+
+### 9.5 Pieces for the animation (3 small sheets)
+
+Separate pieces in **one row**, evenly spaced, each centred in its cell, magenta between them.
+
+| Key | Cells | Subject |
+|---|---|---|
+| `map_raid_debris` | 6 × (8 × 8) | Things that fly when a building breaks, same style as the buildings: 1. a clump of straw thatch, 2. a broken plank, 3. a charred beam end, 4. a stone, 5. a red roof tile, 6. a cart-wheel spoke. |
+| `map_raid_dust` | 6 frames of 32 × 24 | One cloud of grey-brown dust and splinters, from the burst (small, dense, low) through billowing (biggest) to thinning out and almost gone. Soft pixel clusters, no smooth gradient. |
+| `map_villager_flee` | 4 frames of 8 × 12 | A peasant running to the side (facing right), arms up, a simple run cycle; plain grey-brown clothes, no weapon. The game mirrors it for the other side. |
 
 ## Po każdej paczce (dla Piotra)
 

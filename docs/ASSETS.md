@@ -467,9 +467,19 @@ The same kind of textures as the underground ones (see "Terrain textures" above:
 | map_settlement_village | 38×28 | Straw roofs and a small grey church with a red steeple. |
 | map_settlement_mill | 32×32 | A watermill: a house and its wheel (the water is the map's). |
 | map_settlement_watchtower | 18×38 | A timber watchtower with a red roof, ladder and pennant. |
-| map_settlement_village_ruin | 38×28 | The village after a raid (deeds.json raids): roofs fallen in, charred rafters, thatch scattered, the well still standing. Bottom middle, same footprint as the village. Until it exists the game shows the village darkened, cut off at the top, with `map_ruin_rubble`. |
-| map_settlement_mill_ruin | 32×32 | The watermill after a raid: wheel torn off and broken, roof caved in. Bottom middle. |
-| map_settlement_watchtower_ruin | 24×22 | The watchtower pulled down: legs snapped, the platform on its side, pennant in the mud. Low and wide. Bottom middle. |
+| map_settlement_village_damaged | 38×28 | The village mid-raid: half a roof caved in, fence pushed over, church wall cracked. Drawn over the standing sprite (same canvas, same walls in place) so the game can cross-fade. Prompt: ART_PROMPTS_SCENES.md pack 9. |
+| map_settlement_mill_damaged | 32×32 | The mill mid-raid: wheel askew, hole in the roof. Over the standing sprite. |
+| map_settlement_watchtower_damaged | 18×38 | The tower mid-raid: one leg bent, leaning, rails broken. Over the standing sprite. |
+| map_settlement_village_ruin | 38×28 | Trampled: roofs collapsed into the walls, steeple lying broken, only low walls. Bottom middle, same footprint. Until it exists the game shows the village darkened, cut off at the top, with `map_ruin_rubble`. |
+| map_settlement_mill_ruin | 32×32 | Trampled: wheel torn off and broken, roof caved in. Bottom middle. |
+| map_settlement_watchtower_ruin | 24×22 | Trampled: legs snapped, platform on its side, pennant in the mud. Low and wide. Bottom middle at the standing tower's feet. |
+| map_settlement_village_drowned | 38×28 | Sunk to the windowsills in flat bog water, tilted, reeds, mist. Same canvas as the standing village. |
+| map_settlement_mill_drowned | 32×32 | Sunk to the upper windows, wheel half under. Same canvas. |
+| map_settlement_watchtower_drowned | 18×38 | Sunk to the platform, leaning. Same canvas. |
+| map_settlement_village_emptied | 38×28 | Whole but abandoned: doors open, windows dark, no smoke, cart left in the lane. |
+| map_raid_debris | 6 × 8×8 | Flying pieces in one row: thatch, plank, charred beam, stone, roof tile, spoke. |
+| map_raid_dust | 6 × 32×24 | One dust cloud from burst to gone, six frames in a row. |
+| map_villager_flee | 4 × 8×12 | A peasant running right, arms up; the game mirrors it. |
 | map_ruin_rubble | 30×14 | Drawn in code: stones, charred beams and wet thatch laid over a raided settlement that has no ruin picture yet. |
 | map_tree | 20×20 | A broad oak. Trees in a stand vary in size and position. |
 | map_find | 16×12 | A small wooden chest and sealed scroll. It disappears once taken. |
