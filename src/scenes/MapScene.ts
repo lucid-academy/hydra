@@ -18,7 +18,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, RaidMark, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, silentNow, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, questSealedEvents, silentNow, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -370,6 +370,8 @@ export class MapScene extends Phaser.Scene {
   private journeyTurns!: Phaser.GameObjects.Text;
   private tokenShadow!: Phaser.GameObjects.Image;
   private views = new Map<string, HexView>();
+  /** Events whose sites are steps of a quest waiting for her (quests.json): a wax seal floats over them. */
+  private questSeals: ReadonlySet<string> = new Set();
   /** Hexes skipped when drawing, as off screen; and the view they were worked out for. */
   private culled = new Set<string>();
   private culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
@@ -1007,8 +1009,9 @@ export class MapScene extends Phaser.Scene {
   private syncObject(view: HexView): void {
     const object = this.shownObject(view);
     const key = this.objectKey(object);
+    const sealed = object?.kind === 'event' && !object.done && object.eventId !== null && this.questSeals.has(object.eventId);
     // A shrine lit again may have a guard of another tier.
-    const drawn =
+    const looks =
       object?.kind === 'flameShrine' && object.burning
         ? `${key}#${object.tier}`
         : object?.kind === 'mistSource' && object.awake
@@ -1016,6 +1019,7 @@ export class MapScene extends Phaser.Scene {
           : object?.kind === 'settlement' && object.raided
             ? `${key}#${object.raided}${object.scorched ? '#scorched' : ''}`
             : key;
+    const drawn = sealed && looks ? `${looks}#quest` : looks;
     if (drawn === view.objectKey) return;
     view.object?.destroy();
     for (const shadow of view.objectShadows.splice(0)) shadow.destroy();
@@ -1092,6 +1096,10 @@ export class MapScene extends Phaser.Scene {
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
     if (object.kind === 'settlement' && object.raided) this.drawRaided(view, object, key, x, feet);
     if (object.kind === 'settlement' && object.raided && object.scorched) this.drawScorched(view);
+    // A step of a quest waits here: the wax seal over it (growObject keeps it above the figure at every zoom).
+    if (sealed) {
+      view.objectExtras.push(this.add.image(x, feet, 'map_quest_seal').setOrigin(0.5, 1).setDepth(this.standingDepth(feet) + 0.0002).setData('above', true));
+    }
     this.growObject(view);
   }
 
@@ -1242,6 +1250,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Brings every hex in line with the run state: what is known, what changed, where the hydra can go, and the hints. */
   private refresh(): void {
+    this.questSeals = questSealedEvents(this.run.state, this.run.rules);
     this.syncBiomeOverlay();
     const visibility = this.known;
     const lightProps = !this.onSurface || isNight(this.run.state.turn, this.run.rules);
@@ -2216,7 +2225,10 @@ export class MapScene extends Phaser.Scene {
     const scale = mapObjectScale(image.texture.key, this.iconScale) * ((image.getData('scale') as number | undefined) ?? 1);
     image.setScale(scale);
     this.interest.follow(hexKey(view.tile.hex));
-    for (const extra of view.objectExtras) extra.setScale(mapObjectScale(extra.texture.key, this.iconScale));
+    for (const extra of view.objectExtras) {
+      extra.setScale(mapObjectScale(extra.texture.key, this.iconScale));
+      if (extra.getData('above')) extra.setPosition(image.x, image.y - image.displayHeight - 1);
+    }
     for (const glow of view.objectGlows) glow.image.setPosition(image.x + glow.dx * scale, image.y - glow.height * scale);
   }
 

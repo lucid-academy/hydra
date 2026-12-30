@@ -10,7 +10,10 @@ import { gilt, plate } from './metalwork';
 import type { RunController } from '../scenes/RunController';
 import { hexKey, hexRound } from '../sim/hex';
 import type { Hex } from '../sim/hex';
-import { hasMist, levelOf, mapOf, visibilityOf } from '../sim/turn';
+import { hasMist, levelOf, mapOf, questSealedEvents, visibilityOf } from '../sim/turn';
+
+/** A quest's site on the minimap: the red of the wax seal over it on the map (scenes/questSeal.ts). */
+const QUEST_DOT = 0xd0503c;
 
 /** Size of one hex on the minimap at scale 1, in screen units: across, and from row to row. */
 const DOT = { across: 2.2, down: 1.85 };
@@ -90,6 +93,8 @@ export class Minimap {
     }
     // Things worth finding again: the lair, shrines, passages, places, thresholds, the Order's people, event sites, echoes.
     const { palette } = this.data;
+    // A step of a quest waiting for her (quests.json) shows bigger, in the red of its wax seal.
+    const sealed = questSealedEvents(state, this.run.rules);
     for (const key of visibility.keys()) {
       const tile = map.tiles.get(key);
       const object = tile?.object;
@@ -100,6 +105,7 @@ export class Minimap {
       else if (object.kind === 'place') dot(tile.hex, color(palette.order.gold), 1, 2);
       else if (object.kind === 'threshold' && object.state !== 'hidden') dot(tile.hex, object.state === 'open' ? 0xe8e0d0 : color(palette.order.orange), 1, 2);
       else if (object.kind === 'encounter') dot(tile.hex, color(palette.order.bannerRed), 1, 2);
+      else if (object.kind === 'event' && !object.done && object.eventId !== null && sealed.has(object.eventId)) dot(tile.hex, QUEST_DOT, 1, 3);
       else if (object.kind === 'event' && !object.done) dot(tile.hex, 0x5fd8c8, 1, 2);
       else if (object.kind === 'flameShrine') dot(tile.hex, object.burning ? color(palette.order.fire) : 0x8a9a8a, 1, 2);
       else if (object.kind === 'castle') dot(tile.hex, color(palette.order.gold), 1, 3);

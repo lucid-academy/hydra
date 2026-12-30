@@ -84,7 +84,7 @@
         { "text": "Eat the fish heads.", "outcome": { "text": "The heads count the candles, then each other. They arrive at different numbers.", "bodyHp": 15, "moisture": 4 } },
         { "text": "Leave the offering.", "outcome": { "mercy": "cultists", "text": "Someone will come back and find it untouched. Somehow, that will mean a great deal to them.", "setFlags": ["ninefoldFriend"] } },
         { "text": "Make sure they never light.", "needsObsession": "fearsLight", "outcome": { "text": "Every wick bitten off, every candle eaten, the bowl turned face down. The head sleeps well for the first time in days. Someone will come back and not know what to think.", "alert": -3, "fraying": -2 } },
-        {"text": "Light all nine.", "needsHeads": 9, "outcome": {"text": "Nine heads, nine candles, one each. Nobody tells you how to light them; you just know. The flames lean towards you, all together. Somewhere far off, someone patient stops waiting.", "headsHp": 10, "setFlags": ["ninefoldFriend"]}},
+        {"text": "Light all nine.", "needsHeads": 9, "outcome": {"text": "Nine heads, nine candles, one each. Nobody tells you how to light them; you just know. The flames lean towards you, all together. Somewhere far off, someone patient stops waiting.", "headsHp": 10, "setFlags": ["ninefoldFriend", "ninthNeckLit"]}},
         {"text": "Leave it for now.", "outcome": {"text": "It will keep. Things down here are good at keeping."}}
       ]
     },
@@ -899,7 +899,7 @@
       "conditions": {"levels": [1], "notFlags": ["ninefoldAfraid"]},
       "choices": [
         {"text": "Let them look.", "outcome": {"mercy": "cultists", "fraying": -2, "text": "They look for a long time. One asks if she may touch the third neck from the left, does, and weeps. They leave you everything they were carrying, and a few things they were not.", "bodyHp": [10, 20], "muck": [4, 8], "setFlags": ["ninefoldFriend", "metDiscordant"]}},
-        {"text": "Count your heads for them.", "outcome": {"text": "'Not nine,' says the eldest, disappointed and relieved. 'Not yet,' says the youngest. They argue about it all the way down the tunnel, and you follow the argument to somewhere you hadn't been.", "reveal": 8, "setFlags": ["metDiscordant"]}},
+        {"text": "Count your heads for them.", "outcome": {"text": "'Not nine,' says the eldest, disappointed and relieved. 'Not yet,' says the youngest. They argue about it all the way down the tunnel, and you follow the argument to somewhere you hadn't been.", "reveal": 8, "setFlags": ["metDiscordant", "ninthNeckCounted"]}},
         {"text": "Leave them be.", "outcome": {"text": "Behind you, someone faints again. Late, but sincere."}},
         {"text": "Eat the one who fainted.", "outcome": {"text": "The others watch in silence. Then the eldest unties one knot from her belt, and then, after some thought, a second.", "bones": [3, 5], "harm": "cultists", "setFlags": ["metDiscordant"]}},
         {"text": "Accept a knot.", "outcome": {"text": "The eldest unties a cord of nine knots from her own belt and hangs it on the nearest neck. 'For when it gets loud,' she says. She does not say what.", "relic": "wardensKnot"}}
@@ -2328,6 +2328,7 @@
         {"text": "Rest in the dark beyond the lamp.", "outcome": {"text": "Nobody comes out to you. Somebody, late in the night, sets a bowl of mushroom stew at the edge of the light and goes back in.", "bodyHp": [6, 10], "muck": [3, 5]}},
         {"text": "Leave something at the edge of the light.", "cost": {"bones": 4}, "outcome": {"text": "In the morning your bones are gone and in their place a small tin of lamp oil, and a note: For the large one. The Flame keep you, whatever you are.", "relic": "any"}},
         {"text": "Put the lamp out.", "outcome": {"text": "It takes one breath. In the dark, nobody screams. Somebody simply starts to light it again, as they have before, many times.", "fraying": 2, "bones": [2, 4]}},
+        {"text": "Ask why the lamp is so small.", "outcome": {"//": "Begins The Last Lamp (quests.json). TODO(design).", "text": "Sister Hild, who keeps the rota, looks at the lamp, then at you, and fills in a requisition by its light: OIL, LAMP, ONE. TO BE FETCHED BY THE LARGE ONE, IF THE FLAME PERMITS. She hands you the form and turns the wick down, to make it last.", "setFlags": ["lampRequisition"]}},
         {"text": "Leave them their lamp.", "outcome": {"text": "The light stays small behind you, and steady, and very far from anything."}}
       ]
     },

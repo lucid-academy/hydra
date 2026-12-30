@@ -494,7 +494,7 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
 ### 9.4 Miejsca, podpowiedzi i pamięć świata
 - **Pula miejsc:** landmark widoczny z daleka (jeden na każdy biom główny, zawsze), lokacje biomu (1–2 na biom, losowane z jego puli) i rzadkie miejsca (0–2 na świat, każde z szansą roboczo 10–20%): **Cinder Scar** (stary tunel Cinderkin, darmowy dodatkowy próg), **The Lost Survey** (zwłoki mierników Zakonu i mapa, która pokazuje ukryty próg), **The Hushed Stair** (zamknięte schody w dół, zapowiedź głębszej warstwy).
 - **Podpowiedzi:** przeciąg przy ukrytym progu i echa: na krawędzi znanej mapy jedno zdanie, które zdradza, co jest za zakrętem.
-- **Świat pamięta ród (M6):** miejsca potrzebne do rozpoczętego mini questu pojawiają się na pewno, a miejsca, których ród jeszcze nie widział, mają większą szansę. Ten sam seed i ta sama wiedza rodu dają ten sam świat.
+- **Świat pamięta ród (M6):** miejsca potrzebne do rozpoczętego mini questu pojawiają się na pewno, a miejsca, których ród jeszcze nie widział, mają większą szansę. Ten sam seed i ta sama wiedza rodu dają ten sam świat. Od 2026-12-30 pierwszą część pilnuje kod dla łańcuchów z §10.4: każda nowa mapa dostaje miejsce otwartego kroku na jego poziomie, a test sprawdza to na 1000 seedach.
 - **Świat zmienia się w trakcie gry:** zawał odcina korytarz, woda podtapia przejście, Cinderkin wytapiają nowe. Przyjdzie z eventami (M5) i Zakonem (M3).
 
 ### 9.5 Rozmieszczenie obiektów
@@ -521,7 +521,7 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
 
 - Jak w Tomb Guard: tekst i wybory z ryzykiem i nagrodą. Niektóre wybory wymagają głowy danej klasy, niektóre kosztują zasoby, niektóre to hazard.
 - Eventy żyją w danych (JSON): warunki (warstwa, biom, akt, zakres Alertu, obecne klasy głów), wybory, wyniki (zmiany zasobów, przypadłość, mutacja, nowa głowa, bitwa, dialog, odsłonięcie mapy, przedmiot).
-- **Mini questy** (decyzja Piotra z 2026-10-04): krótkie łańcuchy eventów przypięte do miejsc i postaci. Kolejny krok odblokowuje flaga z poprzedniego, a postęp przechodzi na kolejne pokolenia. Szczegóły: `TODO(design)`.
+- **Mini questy** (decyzja Piotra z 2026-10-04): krótkie łańcuchy eventów przypięte do miejsc i postaci. Kolejny krok odblokowuje flaga z poprzedniego, a postęp przechodzi na kolejne pokolenia. Jak działają: §10.4.
 - **Zdarzenia świata** (decyzja Piotra z 2026-12-30): na początku nowej tury świat czasem sam coś robi wokół hydry, zależnie od poziomu i biomu, np. zawał tunelu, przybierająca woda, chmura zarodników, procesja kultystów, dzwony Zakonu, Cinderkin spod ziemi, mgła znad rzeki. Zdarzenie zmienia mapę albo hydrę, a nie jest samym tekstem. Nie dzieje się co turę i nie powtarza się z rzędu, a groźniejsze najpierw dają znak (turę wcześniej). Zasady świata obowiązują i tu: Zakon tylko na powierzchni i na -1/-2, na -1/-2 nic nie zdradza Hushed, w miejscu ciszy pieśń nic nie dodaje. Liczby i teksty w `src/data/worldEvents.json`, wartości robocze `TODO(design)`.
 - Przykład tonu i struktury:
 
@@ -561,6 +561,20 @@ Decyzja Piotra z 2026-12-30 (wariant 3 z propozycji „Hydra: niszczenie wiosek 
 - Część pamięci przechodzi na córki (flagi rodu, §12): Zakon i kultyści pamiętają matkę. Hydra dostaje w Księdze Rodów przydomek od tego, co robiła najczęściej.
 - Głowy komentują jak chór: jedne chwalą każdą ruinę, inne mają do niej żal.
 - Progi, flagi, przydomki i teksty: `src/data/deeds.json`, `TODO(design)`.
+
+### 10.4 Łańcuchy questów: zleceniodawcy
+
+Decyzja Piotra z 2026-12-30 (wariant 1 „Zleceniodawcy” z propozycji „Hydra: małe łańcuchy questów”, jak chatka wieszcza w Heroes 3: Horn of the Abyss). Łańcuchy, teksty i liczby to szkic Claude w `src/data/quests.json`, `TODO(design)`.
+- Łańcuch zaczyna się i kończy u zleceniodawcy, który czeka na mapie: postaci (obóz Ninefold, poborca dziesięciny, zaginieni Zakonu, Old Mother Toad) albo rzeczy (lustro Hushed). Zleceniodawca prosi o coś, co jest gdzie indziej, często na innym poziomie albo na powierzchni. 3–4 kroki, często dwa zakończenia.
+- **Dziennik „Unfinished Business”** (nazwa robocza): zakładka w kodeksie, jedna linijka pod proroctwem dla śledzonego łańcucha i klawisz J. Wpis: tytuł, zleceniodawca, co zrobione, czego brakuje i gdzie szukać (nazwa poziomu, biom).
+- **Znaczniki:** znane miejsce kroku ma pieczęć na mapie i na minimapie. Nieznane ma tylko podpowiedź w dzienniku (*Somewhere in the Fungal Deeps*), żeby zostało odkrywanie.
+- **Powroty:** krok, do którego się wraca, to widoczny, zablokowany wybór (brak rzeczy, za mało głów, koszt) i darmowe *Leave it for now.* Miejsce czeka na mapie.
+- **Głowy:** najwyżej jeden krok łańcucha wymaga konkretnej klasy głowy i zawsze jest druga droga: koszt, ryzyko albo dłuższa trasa. Kroki z liczbą głów mają progi 5, 7 i 9.
+- **Bez ślepych uliczek:** każdy wpis da się skończyć. Spóźnienie albo zjedzenie zleceniodawcy daje inne zakończenie i reakcję frakcji.
+- **Ile naraz:** 2–3 łańcuchy na poziom, w jednym życiu zwykle 1–3 zaczęte.
+- **Śmierć hydry:** zrobione kroki zostają. Rzeczy z questów stoją na półce Old Mother Toad, więc nic nie przepada i niczego nie trzeba nosić do leża. Miejsce otwartego kroku na pewno wraca na mapę córki, na tym samym poziomie, w innym miejscu (§9.4). Przepada tylko to, co żywe albo na czas; wtedy historia skręca. Zleceniodawcy pamiętają matkę.
+- **Nowy ród (roboczo, pytanie w §16):** łańcuchy fabularne (The Silent Song, The Subterranean Survey, droga w dół z Brother Wax) zostają wiedzą świata, jak mówi §12. Nowe łańcuchy kolorytu trzymają postęp we flagach rodu, więc wracają w każdym nowym rodzie, a strony kodeksu z nich zostają na zawsze. Zakres to przełącznik w `src/data/flags.json`.
+- **Na start** sześć łańcuchów kolorytu: The Ninth Neck (-1 i -2, Ninefold, powroty z 5, 7 i 9 głowami), The Swamp Tithe (-1 i powierzchnia, Brother Osgar, werdykt odwołania przychodzi nawet do córki), The Last Lamp (-3, zaginieni Zakonu, paliwo z innych poziomów), Letters from Below (-4, wieś na powierzchni i z powrotem), The Other Mirror (-5, lustra nasłuchowe Hushed) i Toad's Shelf (leże, krótkie prośby Old Mother Toad). The Silent Song, The Subterranean Survey i droga w dół mają wpisy w dzienniku bez zmian w tekstach.
 
 ## 11. Dialogi (w stylu Hadesa)
 
@@ -719,4 +733,6 @@ Gotowe, gdy: da się rozegrać kilka bitw pod linkiem, testy przechodzą, a zrzu
   - C. W katedrze Wieczny Płomień na planszy: póki płonie, Grand Master Ignatius Vell się leczy i nie spada poniżej 1 HP; gaszą go chmury Mist i umiejętności gaszące kosze żarowe (wariant 2: zwykły boss). Zmiana przy budowie: zamiast zwykłych ataków głów Płomień dusi tułów położony obok niego (i parzy się przy tym), bo tak gracz ma prosty ruch, który działa przy każdym składzie głów.
   - D. Po zwycięstwie dialog, ekran „The Mist Settles”, ród kończy się w Księdze Rodów jako zwycięski, flaga świata zostaje (wariant 2: ród gra dalej w trudniejszym świecie z Płomieniem rozpalonym od nowa).
   - E. Dźwięk generowany w kodzie (efekty i ciche tło każdego miejsca), każdy pod kluczem, który plik może podmienić, bez muzyki (wariant 2: także prosta muzyka z kodu; wariant 3: cisza do czasu plików od Piotra).
+- **Łańcuchy kolorytu w nowym rodzie (§10.4, 2026-12-30):** roboczo wracają w każdym nowym rodzie (flagi rodu), a strony kodeksu z nich zostają. §12 mówi jednak, że postęp każdego mini questu jest wiedzą świata i zostaje po końcu rodu. Co zostaje?
+- **Nagroda The Ninth Neck za siedem głów (§10.4):** roboczo mutacja *Thick-necked*. Nowa głowa z obrzędu Ninefold byłaby zmianą balansu, bo dziś głowy rosną tylko z kikutów i talentów.
 - **Świat dnia:** jeden seed dziennie, ten sam dla wszystkich graczy, jak w Spelunky. Czy go chcemy i kiedy? Propozycja Claude: później, np. po M5, bo łatwo go dodać.

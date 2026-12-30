@@ -8,6 +8,7 @@ import { isLifeStrip } from './density';
 import { fillHex, hexRowSpans } from './drawing';
 import type { PlaceholderDrawer } from './drawing';
 import { mapPlaceholderDrawers, mapPlaceholderFor } from './mapPlaceholders';
+import { drawQuestSeal } from './questSeal';
 import { surfacePlaceholderDrawers } from './surfacePlaceholders';
 import { worldPlaceholderDrawers } from './worldPlaceholders';
 
@@ -461,6 +462,7 @@ export const placeholderDrawers: Readonly<Record<string, PlaceholderDrawer>> = {
   ...mapPlaceholderDrawers,
   ...worldPlaceholderDrawers,
   ...surfacePlaceholderDrawers,
+  map_quest_seal: drawQuestSeal,
   battle_hex_mark: battleHexShape(false),
   battle_hex_fill: battleHexShape(true),
   battle_shadow: battleBlob(false),

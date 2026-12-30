@@ -32,6 +32,7 @@ import { depthNow } from './levels';
 import { wakeSource } from './mistSources';
 import { countDeed, raidEventFor, raidSettlement } from './deeds';
 import { boreTunnel, growHeads, look, mapOf, openThreshold, pendingThreshold, raiseAlert, silentNow, startCondition, tileHere, visibilityOf } from './world';
+import { questEventOpened, questGreeting, syncQuests } from './quests';
 
 /** What happened just now, for the conditions of a dialogue (and the names in its lines). */
 export interface StoryFacts {
@@ -265,7 +266,10 @@ export function eventArrived(state: RunState, at: Hex, rules: RunRules, events: 
 /** Opens the panel of an event, by id, on the hex `at`. */
 export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunRules, events: RunEvent[]): void {
   const { story } = state;
+  // An heiress at a step her mother began: the giver remembers (quests.json sites "mother").
+  const greeting = questGreeting(state, rules, eventId);
   if (!story.seen.includes(eventId)) story.seen.push(eventId);
+  questEventOpened(state, rules, eventId);
   const event = rules.story.events.find((e) => e.id === eventId);
   const object = tileHere(state, at)?.object;
   const site = object?.kind === 'event' || object?.kind === 'curio' ? object : null;
@@ -282,6 +286,7 @@ export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunR
       : drawShown(state, stage);
   const previous = event && path.length > 0 ? outcomeAfter(event, path) : null;
   state.pendingEvent = { at, eventId, path: path.map((s) => ({ ...s })), shown, previous, result: null };
+  if (greeting) state.pendingEvent.greeting = greeting;
   state.pendingEvent.locks = [...path.map(() => []), lockedShown(state, rules)];
   events.push({ type: 'eventReached', at, eventId });
 }
@@ -398,7 +403,7 @@ function drawShown(state: RunState, stage: EventStage): number[] {
   return kept.sort((a, b) => a - b);
 }
 
-export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsHeads' | 'needsCondition' | 'needsVerse' | 'needsObsession' | 'cost' | 'done' };
+export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsHeads' | 'needsCondition' | 'needsFlag' | 'needsVerse' | 'needsObsession' | 'cost' | 'done' };
 
 export function canChooseEventOption(state: RunState, rules: RunRules, index: number): EventChoiceCheck {
   const pending = state.pendingEvent;
@@ -407,6 +412,8 @@ export function canChooseEventOption(state: RunState, rules: RunRules, index: nu
   if (choice.needsHead && !state.hydra.heads.some((h) => h.classId === choice.needsHead && h.hp > 0)) return { can: false, why: 'needsHead' };
   if ((choice.needsHeads ?? 0) > state.hydra.heads.filter((h) => h.hp > 0).length) return { can: false, why: 'needsHeads' };
   if (choice.needsCondition && !state.hydra.conditions.some((c) => c.id === choice.needsCondition)) return { can: false, why: 'needsCondition' };
+  // A thing found for a quest (quests.json items): she has it once its flag is set.
+  if (choice.needsFlag && !state.story.flags.includes(choice.needsFlag)) return { can: false, why: 'needsFlag' };
   if (choice.needsVerse && !knowsVerse(state, choice.needsVerse)) return { can: false, why: 'needsVerse' };
   if (choice.needsObsession && !hasObsession(state, choice.needsObsession)) return { can: false, why: 'needsObsession' };
   const { resources } = state;
@@ -416,7 +423,7 @@ export function canChooseEventOption(state: RunState, rules: RunRules, index: nu
 
 /** A choice anyone can take: nothing needed, nothing paid. */
 function isFreeChoice(c: EventChoiceRules): boolean {
-  return !c.needsHead && !c.needsCondition && !c.needsVerse && !c.needsObsession && !(c.needsHeads ?? 0) && c.cost.muck === 0 && c.cost.moisture === 0 && c.cost.bones === 0;
+  return !c.needsHead && !c.needsCondition && !c.needsFlag && !c.needsVerse && !c.needsObsession && !(c.needsHeads ?? 0) && c.cost.muck === 0 && c.cost.moisture === 0 && c.cost.bones === 0;
 }
 
 /** An outcome with its ranges rolled into plain numbers. */
@@ -461,6 +468,7 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
     pending.previous = outcome;
     pending.shown = drawShown(state, outcome.then);
     (pending.locks ??= []).push(lockedShown(state, rules));
+    syncQuests(state, rules, events);
     return events;
   }
   pending.result = { text: outcome.text, choice: index, success, outcome };
@@ -490,6 +498,8 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
     }
     object.done = !walkedAway && at < 0;
   }
+  // A quest chain may have moved (quests.json): told, and the sites it wants now put on the maps.
+  syncQuests(state, rules, events);
   return events;
 }
 
@@ -646,5 +656,6 @@ export function openSealed(state: RunState, rules: RunRules, way: number): RunEv
   look(state, rules);
   setFlags(state, sealed.setFlags);
   if (sealed.dialogue) storyDialogue(state, rules, sealed.dialogue, events);
+  syncQuests(state, rules, events);
   return events;
 }

@@ -173,6 +173,9 @@ async function wallShots(page, name, fps) {
   await page.clock.runFor(1200); // the regular shot shows the cooled rim
 }
 
+/** Chains under way, one ended and a thing on Toad's shelf: the journal's screenshots. */
+const QUEST_FLAGS = 'shelfAsked,titheMet,titheAppealed,titheErrorFound,lampRequisition,lampOil,hushedCarving,surveyChain,surveyDone,surveyStamped';
+
 const SHOTS = [
   { name: 'life-small', query: '?scene=map&seed=123&near=cinderBreakthrough&zoom=1.5', viewport: DESKTOP, scene: 'map', clock: true,
     act: page => wallShots(page, 'life-small', 8) },
@@ -392,6 +395,36 @@ const SHOTS = [
     const box = await page.locator('canvas').boundingBox();
     const s = box.width / 640;
     await page.mouse.click(box.x + (59 + 45) * s, box.y + (56 + 60) * s);
+    await page.waitForTimeout(400);
+  } },
+  // Quest chains (quests.json): a giver, an heiress greeted for her mother, a locked choice that waits for a thing on
+  // Toad's shelf, the wax seal over a step's site with the line under the prophecy, the journal and a chain's page.
+  { name: 'quest-giver', query: '?seed=123&scene=map&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'quest-heiress', query: '?seed=123&scene=map&flags=titheMet&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'quest-locked', query: '?seed=123&scene=map&depth=3&flags=lampRequisition&event=lampReturn', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  { name: 'quest-seal', query: '?seed=123&scene=map&depth=3&zoom=2&flags=lampRequisition&event=lampReturn', viewport: DESKTOP, scene: 'map', act: readThrough },
+  // Walking away from a giver: the chain begins (news at the top), his site waits under its seal, the line follows it.
+  { name: 'quest-begun', query: '?seed=123&scene=map&zoom=1.5&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await stepOntoEvent(page);
+    const panel = await page.evaluate(() => window.__hydra.placePanel());
+    await tapGame(page, panel.actions[panel.actions.length - 1]); // Leave it for now.
+    await page.waitForTimeout(400);
+    const result = await page.evaluate(() => window.__hydra.placePanel());
+    if (result?.leave) await tapGame(page, result.leave);
+    await page.waitForTimeout(600);
+  } },
+  { name: 'quest-journal', query: `?seed=123&scene=map&flags=${QUEST_FLAGS}`, viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.keyboard.press('j');
+    await page.waitForFunction(() => window.__hydra?.readyScenes.includes('places'), null, { timeout: 10_000 });
+    await page.waitForTimeout(500);
+  } },
+  { name: 'quest-page', query: `?seed=123&scene=map&flags=${QUEST_FLAGS}`, viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await readThrough(page);
+    await page.keyboard.press('j');
+    await page.waitForFunction(() => window.__hydra?.readyScenes.includes('places'), null, { timeout: 10_000 });
+    await page.waitForTimeout(400);
+    await tapGame(page, { x: 320, y: 74 + 44 });
     await page.waitForTimeout(400);
   } },
   { name: 'event-result', query: '?seed=123&scene=map&event=titheBox', viewport: DESKTOP, scene: 'map', act: async (page) => {

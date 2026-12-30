@@ -1223,6 +1223,7 @@ export interface EventChoiceData {
   needsVerse?: string;
   needsObsession?: string;
   needsHeads?: number;
+  needsFlag?: string;
   cost?: { '//'?: string; muck?: number; moisture?: number; bones?: number };
   outcome?: EventOutcomeData;
   chance?: number;
@@ -1290,6 +1291,8 @@ const eventChoiceSchema: z.ZodType<EventChoiceData> = section({
   needsVerse: z.string().min(1).optional(),
   // Only while a head has this obsession (madness.json); hidden otherwise.
   needsObsession: z.string().min(1).optional(),
+  // Needs a thing found for a quest (a flag, quests.json items): shown locked until she has it; the site waits.
+  needsFlag: z.string().min(1).optional(),
   cost: costSchema.optional(),
   outcome: eventOutcomeSchema.optional(),
   chance: share.optional(),

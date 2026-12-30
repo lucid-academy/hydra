@@ -10,6 +10,7 @@ import type { HexMap, MapObject, Tile } from '../map';
 import { Rng } from '../rng';
 import { curiosMade, markEventSites, placeCurios } from './curios';
 import { depthNow, levelOf } from './levels';
+import { placeQuestSitesOnNewMap } from './quests';
 import type { LevelChasmRules, DepthLevelRules, DepthSite, DepthsState, RunEvent, RunRules, RunState, UndergroundLevel } from './types';
 import { tileHere, visibilityOf } from './world';
 import { wormsArrive } from './worms';
@@ -84,11 +85,14 @@ export function makeLevel(state: RunState, level: number, rules: RunRules): Unde
   map.tiles.get(hexKey(stairsUpSpot(map, rules)))!.object = { kind: 'stairs', down: false };
   if (level < lowestLevel(rules)) layStairsDown(map, levelSeed(state.seed, level) ^ 0x57a125, rules);
   placeSites(map, depth.sites, levelSeed(state.seed, level) ^ 0x5173, rules);
+  // The quest chains' sites on this level (GAME_DESIGN.md §10, §9.4): an open step's always, where chains begin.
+  const visibility: UndergroundLevel['visibility'] = new Map();
+  placeQuestSitesOnNewMap(state, rules, level, map, visibility);
   if (depth.randomEventSites !== null) thinEventSites(map, depth.randomEventSites, levelSeed(state.seed, level) ^ 0x7e1);
   placeCurios(map, levelSeed(state.seed, level) ^ 0xc0710, rules, curiosMade(state), state.story.seen);
   markEventSites(map, level, levelSeed(state.seed, level) ^ 0x3a7c, rules);
   carveLevelChasms(map, level, levelSeed(state.seed, level) ^ 0xc4a5, rules);
-  return { map, visibility: new Map(), echoes: [], draughtsFelt: [], hotUntil: {} };
+  return { map, visibility, echoes: [], draughtsFelt: [], hotUntil: {} };
 }
 
 /** The chasm rules of a level (1 = level -1), or null when it has none. */

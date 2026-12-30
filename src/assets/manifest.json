@@ -116,6 +116,7 @@
     "map_flame_shrine": { "file": "images/map_flame_shrine.png", "width": 22, "height": 34 },
     "map_flame_shrine_out": { "file": "images/map_flame_shrine_out.png", "width": 22, "height": 26 },
     "map_find": { "file": "images/map_find.png", "width": 16, "height": 12 },
+    "map_quest_seal": { "file": null, "width": 9, "height": 12 },
     "map_settlement_camp": { "file": "images/map_settlement_camp.png", "width": 32, "height": 26 },
     "map_settlement_village": { "file": "images/map_settlement_village.png", "width": 38, "height": 28 },
     "map_settlement_mill": { "file": "images/map_settlement_mill.png", "width": 32, "height": 32 },

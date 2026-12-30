@@ -5,6 +5,7 @@ import type { LineageRules } from '../sim/lineage';
 import type { DeedRules, DepthSite, EventChoiceRules, EventOutcome, EventStage, OrderGroupRules, OrderRules, PlaceAction, RunRules, StoryRules, SurfaceRules, TalentRules } from '../sim/turn';
 import { experienceRulesFrom } from './battleRules';
 import { worldEventRulesFrom } from './worldEventRules';
+import { questRulesFrom } from './questRules';
 import type { GameData } from './index';
 import type { AmountData, Balance, EventChoiceData, EventOutcomeData, OrderData } from './schemas';
 
@@ -285,6 +286,7 @@ export function runRulesFrom(data: GameData): RunRules {
     ...stakesRulesFrom(data),
     deeds: deedRulesFrom(data),
     worldEvents: worldEventRulesFrom(data),
+    quests: questRulesFrom(data),
   };
 }
 
@@ -490,6 +492,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
     needsHeads: c.needsHeads ?? 0,
     needsVerse: c.needsVerse ?? null,
     needsObsession: c.needsObsession ?? null,
+    needsFlag: c.needsFlag ?? null,
     cost: { muck: c.cost?.muck ?? 0, moisture: c.cost?.moisture ?? 0, bones: c.cost?.bones ?? 0 },
     chance: c.chance ?? null,
     success: outcome((c.outcome ?? c.success)!),
