@@ -1,10 +1,11 @@
 // The song in the heads on the map's screen (GAME_DESIGN.md §10.1, §10.2): the Fraying bar with a notch for each
 // threshold, the Serpent's prophecy for this life, and the relics she carries. Below the top bar, at the left.
-// Hover (or tap) the bar for what it means.
+// Hover (or tap) the bar for what it means. Under them, the quest chain she follows and what to do next
+// (quests.json); a tap opens the journal.
 
 import * as Phaser from 'phaser';
 import type { GameData } from '../data';
-import { carriedTotal, frayingNow, setsComplete, songTurnsLeft } from '../sim/turn';
+import { carriedTotal, frayingNow, questLine, setsComplete, songTurnsLeft } from '../sim/turn';
 import type { RunRules, RunState } from '../sim/turn';
 import { FONT } from './fonts';
 import { alertTrack } from './metalwork';
@@ -22,6 +23,8 @@ export class SongBar {
   private readonly value: Phaser.GameObjects.Text;
   private readonly prophecy: Phaser.GameObjects.Text;
   private readonly relics: Phaser.GameObjects.Text;
+  /** The quest chain followed: its name and what to do next. */
+  private readonly quest: Phaser.GameObjects.Text;
   /** The bar is full: what happens at the end of the turn. */
   private readonly full: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
@@ -34,6 +37,8 @@ export class SongBar {
     /** Upper left corner of the group, on the 640×360 screen. */
     private readonly left: number,
     private readonly top: number,
+    /** A tap on the quest line (opens the journal). */
+    onQuest: () => void = () => {},
   ) {
     const mono = { fontFamily: FONT.text, fontSize: '9px' };
     const label = scene.add.text(left, top, data.madness.texts['bar']!.toUpperCase(), { fontFamily: FONT.title, fontSize: '9px', color: WORDS });
@@ -55,6 +60,12 @@ export class SongBar {
     const band = { ...mono, backgroundColor: '#05090acc', padding: { x: 3, y: 1 }, wordWrap: { width: 150 } };
     this.prophecy = scene.add.text(left, top + 13, '', { ...band, color: WORDS });
     this.relics = scene.add.text(left, top + 26, '', { ...band, color: '#e0c890' });
+    // At most two lines, over the heads' portrait if it must (the journal has the rest).
+    this.quest = scene.add
+      .text(left, top + 39, '', { ...band, color: '#f3e6c4', wordWrap: { width: 220 }, maxLines: 2 })
+      .setDepth(1)
+      .setInteractive({ useHandCursor: true });
+    this.quest.on('pointerup', () => onQuest());
     this.full = scene.add.text(left, top + 13, '', { ...band, color: '#ff9ad8', fontStyle: 'bold' }).setVisible(false);
   }
 
@@ -90,6 +101,13 @@ export class SongBar {
       .setText(names.length > 0 ? `${relics.texts['label']} ${carried.length}/${relics.carryAtOnce}: ${names.join(' · ')}` : '')
       .setY(this.prophecy.visible ? this.prophecy.y + this.prophecy.height + 1 : this.top + 13 + shift)
       .setVisible(names.length > 0);
+
+    const quest = questLine(state, this.rules);
+    const above = this.relics.visible ? this.relics : this.prophecy.visible ? this.prophecy : null;
+    this.quest
+      .setText(quest ? `◆ ${quest}` : '')
+      .setY(above ? above.y + above.height + 1 : this.top + 13 + shift)
+      .setVisible(quest !== null);
   }
 
   /** Does she see an event's chances (a relic shows them)? */

@@ -81,7 +81,8 @@ import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
-import { SONG_DEATH, frayingNow, liveObsessions, nextTip, verseReady } from '../sim/turn';
+import type { CodexStart, CodexTabId } from '../scenes/PlacesScene';
+import { SONG_DEATH, chainStatuses, frayingNow, liveObsessions, nextTip, verseReady } from '../sim/turn';
 import { GuideCard, type AnchorPoints, type GuideLive } from './GuideCard';
 import { TipCard } from './TipCard';
 import { WorldEventCard } from './WorldEventCard';
@@ -333,6 +334,8 @@ export class HudScene extends Phaser.Scene {
       if (event.key === 'z' || event.key === 'Z') this.mapView()?.toggleView();
       if ((event.key === 't' || event.key === 'T') && !this.placePanel.visible) this.openTalents();
       if (event.key === 'k' || event.key === 'K') this.openCodex();
+      // The journal of quests (quests.json): the Codex's last tab.
+      if (event.key === 'j' || event.key === 'J') this.openJournal();
       if ((event.key === 'g' || event.key === 'G') && !this.placePanel.visible) this.openGuide();
       if (event.key === 'f' || event.key === 'F') toggleFullscreen();
       // + and − zoom the map a step (= and _ too, the same keys without Shift).
@@ -343,7 +346,7 @@ export class HudScene extends Phaser.Scene {
       if (event.key === 'Escape' && this.placePanel.visible) this.run.leavePlace();
     });
     // The song in the heads, the prophecy and the relics (GAME_DESIGN.md §10.1, §10.2), below the top bar at the left.
-    this.songBar = new SongBar(this, getContext(this).data, this.run.rules, 6, BAR_BOTTOM + 3);
+    this.songBar = new SongBar(this, getContext(this).data, this.run.rules, 6, BAR_BOTTOM + 3, () => this.openJournal(this.run.state.story.questFollowed ?? undefined));
     this.conditionsText = this.add.text(CONDITIONS_X, BAR_BOTTOM + 2, '', { ...mono, fontSize: '9px', color: '#e0c890', backgroundColor: '#05090acc', padding: { x: 3, y: 1 } });
 
     this.minimap = new Minimap(this, 4, height - 4, this.run, getContext(this).data, (h) => this.lookAt(h));
@@ -584,6 +587,22 @@ export class HudScene extends Phaser.Scene {
         }
         case 'leadLost':
           this.toast(text.hud.leadLost, '#c8c0b0');
+          break;
+        case 'questAdvanced': {
+          // A quest chain moved (quests.json): begun, a step on (what to do now), or ended.
+          const words = getContext(this).data.quests.texts;
+          const status = chainStatuses(this.run.rules.quests, this.run.state.story.flags).find((c) => c.chain.id === event.chainId);
+          if (!status) break;
+          const quest = status.chain.title;
+          const todo = status.open[0]?.todo;
+          const desktop = this.sys.game.device.os.desktop;
+          const message =
+            event.state === 'ended' ? fill(words.finished, { quest }) : event.state === 'advanced' && todo ? fill(words.advanced, { quest, todo }) : fill(words.begun, { quest }) + (desktop ? ` (${words.keyHint})` : '');
+          this.toast(message, '#e0c890');
+          break;
+        }
+        case 'expeditionTurnedBack':
+          this.toast(getContext(this).data.quests.texts.turnedBack, '#e0c890');
           break;
         case 'burned':
           this.toast(fill(text.hud.burned, { n: -event.amount }), palette.order.orange);
@@ -1004,14 +1023,21 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** The Codex over the paused map; Back (or Esc, or K) comes back to it. */
-  private openCodex(entry?: string): void {
+  private openCodex(entry?: string, tab?: CodexTabId): void {
     if (this.run.talking || this.eventScene || this.mapView()?.showingVista) return;
     this.lookCard.close();
     const data = getContext(this).data;
-    const tab = entry ? codexBook(data).entries.find((e) => e.id === entry)?.tab : undefined;
+    const start: CodexStart = { from: 'run', tab: tab ?? (entry ? codexBook(data).entries.find((e) => e.id === entry)?.tab : undefined), entry, run: this.run.state };
     this.scene.pause(SceneKey.Map);
     this.scene.pause();
-    this.scene.launch(SceneKey.Places, { from: 'run', tab, entry });
+    this.scene.launch(SceneKey.Places, start);
+    // The chain followed may have changed there: the line under the prophecy shows it.
+    this.events.once(Phaser.Scenes.Events.RESUME, () => this.refresh());
+  }
+
+  /** The journal of quests: the Codex at its last tab (at a chain's page, when one is given). */
+  private openJournal(chainId?: string): void {
+    this.openCodex(chainId, 'quests');
   }
 
   private toast(message: string, textColor: string): void {
@@ -1532,8 +1558,8 @@ export class HudScene extends Phaser.Scene {
         art: eventArt(event.id, event.conditions.biomes?.[0] ?? tileHere(state, state.hydra.position)!.biome),
         kind: event.quest ? fill(words.questKind, { quest: event.quest }) : tileHere(state, state.pendingEvent.at)?.object?.kind === 'settlement' ? words.raidKind : words.kind,
         name: event.title,
-        // A later scene of the event: what came of the last choice leads on.
-        text: previous ? said(previous) : event.text,
+        // A later scene of the event: what came of the last choice leads on. A giver who remembers her mother says so first.
+        text: previous ? said(previous) : state.pendingEvent.greeting ? `${state.pendingEvent.greeting}\n\n${event.text}` : event.text,
         status: null,
         result: result ? said(result.outcome) : null,
         leave: result ? words.continueButton : null,
@@ -1565,7 +1591,9 @@ export class HudScene extends Phaser.Scene {
                   ? null
                   : check.why === 'cost'
                     ? words.cantAfford
-                    : why(check.why, { class: className(choice.needsHead ?? ''), condition: conditionName(choice.needsCondition ?? ''), count: choice.needsHeads ?? 0 }),
+                    : check.why === 'needsFlag'
+                      ? fill(getContext(this).data.quests.texts.needsItem, { item: rules.quests.items[choice.needsFlag ?? '']?.name ?? choice.needsFlag ?? '' })
+                      : why(check.why, { class: className(choice.needsHead ?? ''), condition: conditionName(choice.needsCondition ?? ''), count: choice.needsHeads ?? 0 }),
               };
             }),
       };
