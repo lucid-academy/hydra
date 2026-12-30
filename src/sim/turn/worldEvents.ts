@@ -16,7 +16,7 @@ import { conditionsHold, placeLead } from './story';
 import { clearMist, hasMist, putMist } from './surface';
 import { gainResonance } from './talents';
 import type { RunEvent, RunRules, RunState, UndergroundLevel } from './types';
-import { forgetLastingTiles, isWaiting, look, mapOf, raiseAlert, startCondition, visibilityOf } from './world';
+import { forgetLastingTiles, isWaiting, look, mapOf, raiseAlert, silentNow, startCondition, visibilityOf } from './world';
 import type { PendingWorldEvent, WorldEventLine, WorldEventRules, WorldEventsState } from './worldEventTypes';
 import { wormsArrive } from './worms';
 
@@ -105,13 +105,21 @@ export function fittingWorldEvents(state: RunState, rules: RunRules): WorldEvent
   const mine = worldEventsOf(state);
   const level = worldLevelNow(state);
   const biome = state.hydra.layer === 'surface' ? 'surface' : levelOf(state).map.tiles.get(hexKey(state.hydra.position))?.biome;
+  // In a place of silence the song can't reach her: nothing that works through it (Fraying, Resonance).
+  const silent = silentNow(state, rules);
   return rules.worldEvents.events.filter((rule) => {
     if (!rule.levels.includes(level) || rule.id === mine.lastId) return false;
+    if (silent && throughTheSong(rule)) return false;
     if (rule.biomes && (!biome || !rule.biomes.includes(biome))) return false;
     const last = mine.happened[rule.id];
     if (last !== undefined && (rule.once || state.turn - last < (rule.cooldownTurns ?? rules.worldEvents.cooldownTurns))) return false;
     return conditionsHold(state, rule.conditions);
   });
+}
+
+/** It works on her through the song: it moves the Fraying bar or gives Resonance. */
+function throughTheSong(rule: WorldEventRules): boolean {
+  return rule.does.fraying !== 0 || rule.does.resonance > 0;
 }
 
 /** An announced event's turn has come: it happens where it said, or somewhere else that fits, or comes to nothing. */
@@ -577,6 +585,8 @@ function happen(state: RunState, rules: RunRules, rule: WorldEventRules, plan: P
   if (does.alert !== 0) raiseAlert(state, does.alert, rules);
   if (does.bodyHp !== 0) state.hydra.bodyHp = Math.max(1, Math.min(state.hydra.bodyMaxHp, state.hydra.bodyHp + does.bodyHp));
   if (does.condition) startCondition(state, does.condition.id, does.condition.turns, rules, events);
+  // Lying in a place of silence, the song adds nothing (the test panel can still make one happen there).
+  if (silentNow(state, rules)) return;
   if (does.fraying !== 0) fray(state, rules, does.fraying, events);
   if (does.resonance > 0) gainResonance(state, does.resonance, events);
 }

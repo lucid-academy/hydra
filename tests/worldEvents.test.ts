@@ -17,6 +17,8 @@ import {
   look,
   moveHydra,
   inspect,
+  startCondition,
+  talentsOf,
   workThreshold,
   worldEventForTest,
   worldEventsOf,
@@ -139,6 +141,20 @@ describe('world events: the rhythm', () => {
     jumpToLevelForTest(state, 4, rules);
     for (const e of fittingWorldEvents(state, rules)) expect(e.levels).toContain(4);
     expect(fittingWorldEvents(state, rules).some((e) => e.id === 'orderBells')).toBe(false);
+  });
+
+  it('nothing that works through the song reaches her in a place of silence', () => {
+    const state = realRun(5);
+    jumpToLevelForTest(state, 4, rules);
+    const throughSong = (e: WorldEventRules): boolean => e.does.fraying !== 0 || e.does.resonance > 0;
+    expect(fittingWorldEvents(state, rules).some(throughSong)).toBe(true);
+    startCondition(state, 'stillLine', 3, rules, []);
+    expect(fittingWorldEvents(state, rules).some(throughSong)).toBe(false);
+    // Made to happen there all the same (the test panel), it leaves the Fraying and the Resonance alone.
+    const song = (): { fraying: number; resonance: number } => ({ fraying: talentsOf(state).fraying, resonance: talentsOf(state).resonance });
+    const before = song();
+    expect(worldEventForTest(state, rules, 'songSwell').length).toBeGreaterThan(0);
+    expect(song()).toEqual(before);
   });
 });
 
@@ -291,13 +307,16 @@ describe('world events: on the map', () => {
     expect(worldEventForTest(state, r, 'orderBells')).toEqual([]);
   });
 
-  it('a Cinderkin comes up near her on the deep levels', () => {
+  it('a Cinderkin comes up near her on the deep levels, where she can see it', () => {
     const state = createRun(4, rules);
     jumpToLevelForTest(state, 5, rules);
+    look(state, rules);
     const r = only(['cinderkinNear']);
     const before = (levelOf(state).worms ?? []).length;
     const events = worldEventForTest(state, r, 'cinderkinNear');
-    expect(ofType(events, 'wormSurfaced')).toHaveLength(1);
+    const surfaced = ofType(events, 'wormSurfaced');
+    expect(surfaced).toHaveLength(1);
+    expect(levelOf(state).visibility.get(hexKey(surfaced[0]!.at))).toBe('visible');
     expect(levelOf(state).worms!.length).toBe(before + 1);
   });
 
