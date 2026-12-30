@@ -302,6 +302,8 @@ export class TestPanel {
     y += ROW;
     const third = (inner - 2 * GAP) / 3;
     const fire = (id: string | null, announce = false) => () => {
+      // Happen now shows the event's picture again (when it has one), even if it played earlier in this run.
+      if (id && !announce) run.worldEventPicturesShown.delete(id);
       if (!run.worldEventForTest(id, announce)) this.host.toast(words.testNone);
     };
     this.body.add(this.button(left + third / 2, y, third, ROW - 2, words.testNow, fire(picked.id), { on: true, fontSize: '8px' }));

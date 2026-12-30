@@ -105,6 +105,8 @@ const HEADS_ABOVE_MINIMAP = { dx: 10, fromTop: 1 / 3 } as const;
 /** The line of the hydra's conditions starts right of the heads. */
 const CONDITIONS_X = 164;
 const MENU_DEPTH = 1000;
+/** The world-event card: over the toasts (80), under the place panels (90) and the full-screen pictures (95). */
+const WORLD_EVENT_CARD_DEPTH = 85;
 /** The guide points at the middle seal of the arc. */
 const ACTION_ORDER_MIDDLE = 2;
 /** Action id of the one thing to do at a threshold (dig, or open it with a head). */
@@ -181,6 +183,8 @@ export class HudScene extends Phaser.Scene {
   /** The full-screen picture an illustrated event opens with, while it is up; which events have had theirs. */
   private eventScene: (() => void) | null = null;
   private eventScenesShown = new Set<string>();
+  /** The world event whose picture is playing full screen now. */
+  private worldEventOnScreen: string | null = null;
   private menu!: GameMenu;
   /** The test panel (balance.json testTools.panel), or null when it is turned off. */
   private testPanel: TestPanel | null = null;
@@ -381,7 +385,7 @@ export class HudScene extends Phaser.Scene {
     this.toasts = [];
     this.placeResult = null;
     // A queued panel isn't clickable while a discovery or a dialogue covers the map.
-    exposeIllustratedEvent(() => this.eventScene ? this.run.state.pendingEvent?.eventId ?? null : null);
+    exposeIllustratedEvent(() => (this.eventScene ? (this.worldEventOnScreen ? `world:${this.worldEventOnScreen}` : this.run.state.pendingEvent?.eventId ?? null) : null));
     exposePlacePanel(() => (this.input.enabled && !this.run.talking && !this.mapView()?.showingVista && !this.eventScene && this.placePanel.visible ? this.placePanel.buttons : null));
     this.menu = new GameMenu(this, MENU_DEPTH, {
       seed: lineages(this).lineage()?.seed ?? getContext(this).seed,
@@ -435,7 +439,7 @@ export class HudScene extends Phaser.Scene {
     });
 
     this.setUpTutorial();
-    this.worldEventCard = new WorldEventCard(this, MENU_DEPTH - 6, (h) => this.mapView()?.hexOnScreen(h) ?? null);
+    this.worldEventCard = new WorldEventCard(this, WORLD_EVENT_CARD_DEPTH, (h) => this.mapView()?.hexOnScreen(h) ?? null);
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -781,10 +785,12 @@ export class HudScene extends Phaser.Scene {
         this.worldEventCard.show({ title: rule.name, text: rule.warning?.text ?? rule.text, tag: words.warned, line, hexes: spotsOf(event) });
         if (rule.warning?.sound) playSound(this, rule.warning.sound);
         break;
-      case 'worldEventHappened':
-        this.worldEventCard.show({ title: rule.name, text: event.hit && rule.hitText ? rule.hitText : rule.text, tag: null, line, hexes: spotsOf(event) });
+      case 'worldEventHappened': {
+        const card = { title: rule.name, text: event.hit && rule.hitText ? rule.hitText : rule.text, tag: null, line, hexes: spotsOf(event) };
         if (rule.sound) playSound(this, rule.sound);
+        if (!this.playWorldEventScene(rule.id, rule.picture, rule.name, () => this.worldEventCard.show(card))) this.worldEventCard.show(card);
         break;
+      }
       case 'worldEventEnded':
         if (rule.endText) this.toast(rule.endText, '#a8c8d8');
         break;
@@ -792,6 +798,35 @@ export class HudScene extends Phaser.Scene {
         this.toast(rule.fizzleText ?? words.fizzled, '#c8c0b0');
         break;
     }
+  }
+
+  /**
+   * A world event with its own picture (worldEvents.json `picture`, Astra's pack 12) opens full screen like an
+   * illustrated event, with its living light from eventScenes.json, the first time it happens in this run; its card
+   * comes after, and later times only the card (the test panel's Happen now shows it again). Not over a dialogue, a
+   * vista or another scene. Automated browsers skip it unless the URL asks for it (?eventScene=1). False when it
+   * doesn't play.
+   */
+  private playWorldEventScene(id: string, picture: string, name: string, then: () => void): boolean {
+    const { manifest, eventScenes } = getContext(this).data;
+    const shown = this.run.worldEventPicturesShown;
+    // A picture not drawn yet is a blank placeholder: nothing to show.
+    if (!manifest.images[picture]?.file || !this.textures.exists(picture) || shown.has(id)) return false;
+    if (this.eventScene || this.run.talking || this.mapView()?.showingVista || !this.cameras.main.visible) return false;
+    const forced = new URLSearchParams(window.location.search).get('eventScene') === '1';
+    if (navigator.webdriver && !forced) return false;
+    shown.add(id);
+    // The picture needs the whole screen: the test panel (Happen now) steps aside.
+    if (this.testPanel?.visible) this.testPanel.close();
+    this.worldEventOnScreen = id;
+    const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.eventScene = playEventScene(this, eventScenes, { key: picture, name, added: null }, motion, () => {
+      this.eventScene = null;
+      this.worldEventOnScreen = null;
+      then();
+      this.refresh();
+    });
+    return true;
   }
 
   /** A verse's words from talents.json. */

@@ -5,6 +5,11 @@ import { WORLD_EFFECTS } from '../sim/turn/worldEventTypes';
 import type { WorldEventDoes, WorldEventsRules } from '../sim/turn/worldEventTypes';
 import type { WorldEventData, WorldEventsData } from './worldEventsSchemas';
 
+/** The picture a world event has unless it names another: `event_world_<id>` (docs/ASSETS.md, Astra's pack 12). */
+export function worldEventPicture(id: string): string {
+  return `event_world_${id}`;
+}
+
 export function worldEventRulesFrom(data: { worldEvents: WorldEventsData }): WorldEventsRules {
   const { rhythm, events } = data.worldEvents;
   return {
@@ -28,6 +33,7 @@ export function worldEventRulesFrom(data: { worldEvents: WorldEventsData }): Wor
       fizzleText: e.fizzleText ?? null,
       heads: (e.heads ?? []).map((h) => ({ classId: h.class ?? null, text: h.text })),
       sound: e.sound ?? null,
+      picture: e.picture ?? worldEventPicture(e.id),
       does: doesFrom(e.does),
       effect: WORLD_EFFECTS.find((kind) => e.does[kind] !== undefined) ?? null,
     })),

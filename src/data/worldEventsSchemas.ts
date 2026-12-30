@@ -71,6 +71,7 @@ const worldEventSchema = section({
   fizzleText: name.optional(),
   heads: z.array(section({ class: name.optional(), text: name })).optional(),
   sound: name.optional(),
+  picture: name.optional(),
   does: doesSchema,
 });
 
