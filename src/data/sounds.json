@@ -29,6 +29,13 @@
       "cultMines": "music_cultMines", "ashVeins": "music_ashVeins", "songChannels": "music_songChannels", "hushedRuins": "music_hushedRuins", "hiveCathedrals": "music_hiveCathedrals"
     }
   },
+  "silence": {
+    "//": "A place of silence (GAME_DESIGN.md §10.1, the conditions with silence in world.json): while the hydra lies in one, the music fades out, the background sinks to backgroundShare of its volume, and only a heart beats (heartbeat, a looped sound below, at heartbeatVolume). fadeSeconds: how slowly it all goes quiet, and comes back after her first step. TODO(design): working numbers, tune by ear.",
+    "heartbeat": "heartbeat",
+    "heartbeatVolume": 0.8,
+    "backgroundShare": 0.25,
+    "fadeSeconds": 2.5
+  },
   "sounds": {
     "ui_tap": { "file": null, "volume": 0.3, "layers": [
       { "wave": "noise", "from": 2500, "to": 600, "delay": 0, "seconds": 0.035, "volume": 0.6, "attack": 0.001 },
@@ -274,6 +281,24 @@
       { "wave": "sine", "from": 330, "to": 330, "delay": 0.6, "seconds": 1.8, "volume": 0.1, "attack": 0.5 },
       { "wave": "triangle", "from": 660, "to": 660, "delay": 0.9, "seconds": 1.4, "volume": 0.05, "attack": 0.3 },
       { "wave": "sine", "from": 880, "to": 990, "delay": 1.1, "seconds": 1.5, "volume": 0.04, "attack": 0.4 }
+    ] },
+    "bellToll": { "file": null, "volume": 0.32, "layers": [
+      { "wave": "noise", "from": 1800, "to": 500, "delay": 0, "seconds": 0.05, "volume": 0.18, "attack": 0.001 },
+      { "wave": "sine", "from": 73.42, "to": 73.42, "delay": 0, "seconds": 2.9, "volume": 0.45, "attack": 0.01 },
+      { "wave": "sine", "from": 146.83, "to": 146.83, "delay": 0, "seconds": 2.6, "volume": 0.5, "attack": 0.005 },
+      { "wave": "sine", "from": 174.61, "to": 174.61, "delay": 0, "seconds": 2.1, "volume": 0.24, "attack": 0.005 },
+      { "wave": "sine", "from": 220, "to": 220, "delay": 0, "seconds": 1.4, "volume": 0.12, "attack": 0.005 },
+      { "wave": "sine", "from": 293.66, "to": 293.66, "delay": 0, "seconds": 1.7, "volume": 0.22, "attack": 0.004 },
+      { "wave": "sine", "from": 367, "to": 367, "delay": 0, "seconds": 0.8, "volume": 0.08, "attack": 0.003 },
+      { "wave": "sine", "from": 440, "to": 440, "delay": 0, "seconds": 0.6, "volume": 0.06, "attack": 0.003 }
+    ] },
+    "heartbeat": { "file": null, "volume": 0.55, "loop": true, "beatSeconds": 1.15, "beats": 1, "layers": [
+      { "wave": "sine", "from": 62, "to": 44, "delay": 0, "seconds": 0.22, "volume": 0.9, "attack": 0.008 },
+      { "wave": "triangle", "from": 120, "to": 80, "delay": 0, "seconds": 0.16, "volume": 0.3, "attack": 0.006 },
+      { "wave": "noise", "from": 180, "to": 90, "delay": 0, "seconds": 0.09, "volume": 0.35, "attack": 0.004 },
+      { "wave": "sine", "from": 58, "to": 42, "delay": 0.3, "seconds": 0.18, "volume": 0.65, "attack": 0.008 },
+      { "wave": "triangle", "from": 110, "to": 75, "delay": 0.3, "seconds": 0.13, "volume": 0.2, "attack": 0.006 },
+      { "wave": "noise", "from": 160, "to": 80, "delay": 0.3, "seconds": 0.07, "volume": 0.25, "attack": 0.004 }
     ] },
     "shimmer": { "file": null, "volume": 0.2, "layers": [
       { "wave": "sine", "from": 220, "to": 220, "delay": 0, "seconds": 1.4, "volume": 0.35, "attack": 0.35 },

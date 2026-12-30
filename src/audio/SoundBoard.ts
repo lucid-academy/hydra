@@ -6,6 +6,8 @@
 // Over the background, music: a looped track per biome and on the title screen (sounds.json music), written as notes
 // and made only when it is first needed (a track is long, so they aren't all made at the start), then thrown away
 // again when it fades out. The player can turn the music off on its own (the menu's Music button).
+// In a place of silence (GAME_DESIGN.md §10.1, `setSilence`) the music fades out, the background sinks, and a heart
+// beats under it all until the hydra's first step (sounds.json silence).
 // Without Web Audio (an old browser) the game is simply silent.
 
 import * as Phaser from 'phaser';
@@ -39,6 +41,9 @@ export class SoundBoard {
   /** Makes the music tracks away from the game (made the first time one is needed); the tracks being made. */
   private worker: Worker | null = null;
   private readonly making = new Set<string>();
+  /** The hydra lies in a place of silence; the heart that beats there meanwhile. */
+  private silent = false;
+  private heart: Phaser.Sound.BaseSound | null = null;
 
   constructor(
     private readonly game: Phaser.Game,
@@ -50,6 +55,8 @@ export class SoundBoard {
     exposeMusic(() => ({
       wanted: this.wantedTrack,
       playing: this.looped.music?.id ?? null,
+      silent: this.silent,
+      heartbeat: this.heart !== null,
       made: Object.keys(this.data.sounds).filter((id) => this.data.sounds[id]!.notes && this.game.cache.audio.exists(soundKey(id))),
     }));
   }
@@ -81,7 +88,9 @@ export class SoundBoard {
   ambience(place: AmbiencePlace | null, biome?: string): void {
     const ofBiome = place === 'underground' && biome !== undefined ? this.data.ambience.biomes?.[biome] : undefined;
     const id = ofBiome !== undefined ? ofBiome : place === 'title' ? null : place ? this.data.ambience[place] : null;
-    this.loop('ambience', id, this.data.ambience.volume);
+    // Silence lasts only while the hydra lies still underground.
+    if (place !== 'underground') this.setSilence(false);
+    this.loop('ambience', id, this.ambienceVolume());
     // The biome's music (or the title's) plays over its background; anywhere without a track, the music fades away.
     const music = this.data.music;
     const ofPlace = place === 'title' ? (music?.title ?? null) : place === 'underground' && biome !== undefined ? (music?.biomes?.[biome] ?? null) : null;
@@ -104,7 +113,44 @@ export class SoundBoard {
       this.makeMusic(track);
       return;
     }
-    this.loop('music', track, this.data.music?.volume ?? 0);
+    this.loop('music', track, this.musicVolume());
+  }
+
+  /** The music's volume now: none in a place of silence. */
+  private musicVolume(): number {
+    return this.silent ? 0 : (this.data.music?.volume ?? 0);
+  }
+
+  /** The background's volume now: sunk in a place of silence. */
+  private ambienceVolume(): number {
+    return this.data.ambience.volume * (this.silent ? (this.data.silence?.backgroundShare ?? 1) : 1);
+  }
+
+  /**
+   * A place of silence (GAME_DESIGN.md §10.1): the music fades out, the background sinks and a heart beats, slowly;
+   * all of it comes back the same way once she is out of it.
+   */
+  setSilence(on: boolean): void {
+    const silence = this.data.silence;
+    if (on === this.silent || !silence) return;
+    this.silent = on;
+    const seconds = silence.fadeSeconds;
+    if (this.looped.music) this.fade(this.looped.music.sound, this.musicVolume(), false, undefined, seconds);
+    if (this.looped.ambience) this.fade(this.looped.ambience.sound, this.ambienceVolume(), false, undefined, seconds);
+    if (!on) {
+      if (this.heart) this.fade(this.heart, 0, true, undefined, seconds);
+      this.heart = null;
+      return;
+    }
+    if (!this.game.cache.audio.exists(soundKey(silence.heartbeat))) return;
+    try {
+      const heart = this.game.sound.add(soundKey(silence.heartbeat), { loop: true, volume: 0 });
+      heart.play();
+      this.fade(heart, silence.heartbeatVolume, false, undefined, seconds);
+      this.heart = heart;
+    } catch {
+      // No heart, then: the quiet is enough.
+    }
   }
 
   /** Has a track made in the worker (or here, where there are no workers), then plays it if it is still wanted. */
@@ -159,14 +205,14 @@ export class SoundBoard {
     }
   }
 
-  /** Slides a sound's own volume to `to`; when `thenEnd`, it is thrown away once silent. */
-  private fade(sound: Phaser.Sound.BaseSound, to: number, thenEnd: boolean, thenForget?: string): void {
+  /** Slides a sound's own volume to `to` over `seconds`; when `thenEnd`, it is thrown away once silent. */
+  private fade(sound: Phaser.Sound.BaseSound, to: number, thenEnd: boolean, thenForget?: string, seconds = AMBIENCE_FADE_SECONDS): void {
     if (sound instanceof Phaser.Sound.WebAudioSound) {
       const gain = sound.volumeNode.gain;
       const now = (this.game.sound as Phaser.Sound.WebAudioSoundManager).context.currentTime;
       gain.cancelScheduledValues(now);
       gain.setValueAtTime(gain.value, now);
-      gain.linearRampToValueAtTime(to, now + AMBIENCE_FADE_SECONDS);
+      gain.linearRampToValueAtTime(to, now + seconds);
     } else if ('setVolume' in sound && typeof sound.setVolume === 'function') {
       sound.setVolume(to);
     }
@@ -175,7 +221,7 @@ export class SoundBoard {
       setTimeout(() => {
         sound.destroy();
         if (thenForget !== undefined && this.looped.music?.id !== thenForget && this.wantedTrack !== thenForget) this.game.cache.audio.remove(soundKey(thenForget));
-      }, AMBIENCE_FADE_SECONDS * 1000 + 100);
+      }, seconds * 1000 + 100);
   }
 
   setVolume(volume: number): void {
@@ -234,4 +280,9 @@ export function playCue(scene: Phaser.Scene, group: keyof SoundsData['cues'], na
 /** The background sound of a place (sounds.json ambience), from any scene; null: silence. */
 export function setAmbience(scene: Phaser.Scene, place: AmbiencePlace | null, biome?: string): void {
   soundBoard(scene, getContext(scene).data.sounds).ambience(place, biome);
+}
+
+/** Is the hydra lying in a place of silence (GAME_DESIGN.md §10.1)? The music fades and a heart beats while she is. */
+export function setSilence(scene: Phaser.Scene, on: boolean): void {
+  soundBoard(scene, getContext(scene).data.sounds).setSilence(on);
 }

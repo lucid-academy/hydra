@@ -11,11 +11,13 @@ import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE } from './mapLight';
 import { HD_DENSITY, useDensity } from './view';
 import { artDensity } from '../assets/density';
 import { depthMotion } from './depthMotion';
+import { hornCount, type HornCount } from './theCount';
+import type { TheCountData } from '../data/countSchemas';
 import { getContext } from './context';
 
 // Animate in the original PNG coordinates, before mirroring and zoom.
 type Ink = Phaser.GameObjects.Graphics;
-type Detail = (g: Ink, frame: number) => void;
+type Detail = (g: Ink, frame: number, clock?: number) => void;
 
 // Cuts through the transparent gaps between the groups of seed heads in each 128 × 112 picture.
 const REEDS: Readonly<Record<string, { splitY: number; cuts: number[] }>> = {
@@ -23,6 +25,14 @@ const REEDS: Readonly<Record<string, { splitY: number; cuts: number[] }>> = {
   map_clump_floodedCaves_reedbed: { splitY: 30, cuts: [0, 44, 94, 128] },
 };
 const REED_FRAMES = 32;
+
+// When the Hushed horns ring (theCount.json): worked out once for the game's data.
+const hornsMade = new WeakMap<TheCountData, HornCount>();
+function hornsOf(count: TheCountData): HornCount {
+  let horns = hornsMade.get(count);
+  if (!horns) hornsMade.set(count, horns = hornCount(count));
+  return horns;
+}
 
 /** Once per picture, make a shared sheet. Roots and lilies stay still. The stems bend in pixel steps
  * and carry intact crowns, each catching the breeze a little later than the one before. */
@@ -298,7 +308,8 @@ export class MapLife {
     }
     if (!image) return;
     const name = image.texture.key;
-    const depth = depthMotion(getContext(this.scene).data.mapEffects, name, Number(image.frame.name));
+    const data = getContext(this.scene).data;
+    const depth = depthMotion(data.mapEffects, name, Number(image.frame.name), hornsOf(data.theCount));
     const draw = depth ?? DETAILS[name];
     if (!draw) return;
     // Older drawings use a fixed 2× grid. Depths anchors are measured on the shipped PNGs.
@@ -321,7 +332,7 @@ export class MapLife {
       ink.setScale(sx / density, image.scaleY / density).setAlpha(image.alpha);
       if (frame !== this.frame || !ink.visible) {
         if (reeds) image.setTexture(reedSheet(this.scene, reeds), (frame + phase) % REED_FRAMES);
-        draw(ink.clear().setVisible(true), frame + phase);
+        draw(ink.clear().setVisible(true), frame + phase, frame);
       }
     }
     this.frame = frame;

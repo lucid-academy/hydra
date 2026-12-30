@@ -2093,6 +2093,12 @@ export const mapEffectSchema = z.discriminatedUnion('effect', [
   section({ effect: z.literal('lava'), width: z.number().positive(), speed: z.number(), path: z.array(z.tuple([pixel, pixel])).min(2), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('candles'), at: z.array(z.tuple([pixel, pixel])).min(1), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('lampGust'), lamps: z.array(z.tuple([pixel, pixel, z.number().positive()])).min(1), delayStep: z.number(), delay: z.number().min(0).optional() }),
+  // The Counting Square (GAME_DESIGN.md §5.1): x, y its top-left corner, size its side; side slabs a side, counted from start.
+  section({
+    effect: z.literal('countingSquare'), ...fxBase, size: z.number().positive(),
+    side: z.number().int().min(3).refine((n) => n % 2 === 1, 'an odd number of slabs, so the square has a middle slab'),
+    start: z.number().int().min(1),
+  }),
 ]);
 export const mapEffectsSchema = section({
   /** Whole pictures by manifest key. */
@@ -2167,6 +2173,8 @@ export const soundsSchema = section({
     title: z.string().min(1).nullable().optional(),
     biomes: z.record(z.string(), z.string().min(1).nullable()).optional(),
   }).optional(),
+  // A place of silence (GAME_DESIGN.md §10.1): the music fades out, the background sinks, a heart beats.
+  silence: section({ heartbeat: z.string().min(1), heartbeatVolume: share, backgroundShare: share, fadeSeconds: z.number().min(0) }).optional(),
   sounds: entries(
     section({
       file: z.string().min(1).nullable(),

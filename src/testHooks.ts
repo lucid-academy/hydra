@@ -75,7 +75,7 @@ declare global {
         flame: { x: number; y: number; strength: number; out: boolean } | null;
       };
       /** The music: the track the place asks for, the one playing, and the tracks made so far (in the sound cache). */
-      music?: () => { wanted: string | null; playing: string | null; made: string[] };
+      music?: () => { wanted: string | null; playing: string | null; made: string[]; silent: boolean; heartbeat: boolean };
       /** Buttons on the screen now (the title, the generation screen, the Book of Lineages), by name: where they are (game pixels). */
       buttons?: () => Record<string, { x: number; y: number }>;
       /** Short summary of the current run. */
