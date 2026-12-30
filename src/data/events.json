@@ -563,7 +563,8 @@
               "choices": [
                 { "text": "Let him count you in.", "outcome": { "text": "He enters you in the ledger, carefully, as three assets. The books balance. He thanks you and leaves, and the Order will find nothing wrong.", "alert": [-6, -3] } },
                 { "text": "Take the three missing ones yourselves.", "outcome": { "text": "The books will never balance now, which keeps him busy for the rest of his life.", "bones": [4, 7] } },
-                { "text": "Eat the abacus.", "needsHead": "glutton", "outcome": { "text": "The Glutton eats the abacus, bead by bead. The friar watches the last of his arithmetic go down and resigns on the spot.", "bones": 2, "alert": -4, "bodyHp": 10 } }
+                { "text": "Eat the abacus.", "needsHead": "glutton", "outcome": { "text": "The Glutton eats the abacus, bead by bead. The friar watches the last of his arithmetic go down and resigns on the spot.", "bones": 2, "alert": -4, "bodyHp": 10 } },
+                { "text": "Come back when the count is clearer.", "outcome": { "text": "He nods without looking up. Four thousand and eleven. He will still be here. Where else would he be?" } }
               ]
             }
           }
