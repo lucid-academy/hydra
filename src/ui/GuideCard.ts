@@ -28,12 +28,12 @@ const BOX_AT: Record<TutorialAnchor, { x: number; y: number; width: number }> = 
   bones: { x: 498, y: ROW_TOP, width: NARROW },
   alert: { x: 588, y: ROW_TOP, width: NARROW },
   heads: { x: 222, y: 176, width: WIDE },
-  map: { x: 322, y: 100, width: WIDE },
+  map: { x: 334, y: 96, width: 150 },
   land: { x: 566, y: 76, width: WIDE },
   minimap: { x: 186, y: 232, width: WIDE },
   actions: { x: 520, y: 172, width: WIDE },
   endTurn: { x: 466, y: 262, width: WIDE },
-  seals: { x: 196, y: 74, width: WIDE },
+  seals: { x: 184, y: 74, width: WIDE },
 };
 /** Boxes whose `y` is their top, not their middle (the first page's row). */
 const TOP_ALIGNED = new Set<TutorialAnchor>(['fraying', 'moves', 'body', 'muck', 'moisture', 'bones', 'alert']);

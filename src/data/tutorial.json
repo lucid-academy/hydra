@@ -20,7 +20,7 @@
         "title": "Your turn",
         "toad": "One step at a time. You have the legs for it. Several, in fact.",
         "callouts": [
-          { "anchor": "map", "label": "The map", "text": "Click a hex to see the way, click again to go. Right-click, or hold a finger, to look closer." },
+          { "anchor": "map", "label": "The map", "text": "Click a hex to see the way, click again to go, or step with the arrows or the number pad. Drag the map, or rest the mouse at the edge, to look around. Right-click, or hold a finger, to look closer." },
           { "anchor": "land", "label": "The land", "text": "Where you are, and the land's own rule." },
           { "anchor": "minimap", "label": "Minimap", "text": "All you have seen. The small seal switches the near and far view (Z)." },
           { "anchor": "actions", "label": "Seals", "text": "Go on (Space), Wait (W), Meditate (Q), the way to the Lair (H), Find the hydra (C)." },
