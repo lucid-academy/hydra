@@ -522,6 +522,7 @@ Na granicy pierścieni stoją 2–4 progi, co najmniej 1/5 obwodu od siebie. Zaw
 - Jak w Tomb Guard: tekst i wybory z ryzykiem i nagrodą. Niektóre wybory wymagają głowy danej klasy, niektóre kosztują zasoby, niektóre to hazard.
 - Eventy żyją w danych (JSON): warunki (warstwa, biom, akt, zakres Alertu, obecne klasy głów), wybory, wyniki (zmiany zasobów, przypadłość, mutacja, nowa głowa, bitwa, dialog, odsłonięcie mapy, przedmiot).
 - **Mini questy** (decyzja Piotra z 2026-10-04): krótkie łańcuchy eventów przypięte do miejsc i postaci. Kolejny krok odblokowuje flaga z poprzedniego, a postęp przechodzi na kolejne pokolenia. Szczegóły: `TODO(design)`.
+- **Zdarzenia świata** (decyzja Piotra z 2026-12-30): na początku nowej tury świat czasem sam coś robi wokół hydry, zależnie od poziomu i biomu, np. zawał tunelu, przybierająca woda, chmura zarodników, procesja kultystów, dzwony Zakonu, Cinderkin spod ziemi, mgła znad rzeki. Zdarzenie zmienia mapę albo hydrę, a nie jest samym tekstem. Nie dzieje się co turę i nie powtarza się z rzędu, a groźniejsze najpierw dają znak (turę wcześniej). Zasady świata obowiązują i tu: Zakon tylko na powierzchni i na -1/-2, na -1/-2 nic nie zdradza Hushed, w miejscu ciszy pieśń nic nie dodaje. Liczby i teksty w `src/data/worldEvents.json`, wartości robocze `TODO(design)`.
 - Przykład tonu i struktury:
 
 > *A novice of the Order of the Eternal Flame is inspecting your swamp for heresy. He has a checklist.*
