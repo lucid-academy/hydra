@@ -1,4 +1,5 @@
 // The art catalogue is independent of the run. Only links into the game load Phaser.
+// TODO(design): names and descriptions follow depths.json and the biome discovery pages.
 const lands = {
   cultMines: {
     name: 'Discordant Workings', level: 2, seed: 9, near: 'markedStones',
@@ -20,19 +21,33 @@ const lands = {
     line: 'Shafts as wide as cathedrals, cut to carry a sound upwards. Somebody built this. Somebody very patient, and very loud.',
     landmark: 'The Throat',
     clumps: { ledgeHouse: 'Cliff dwelling', brokenBridge: 'Broken bridge', mouth: 'Channel mouth' },
+    ruins: { buriedHouse: 'Buried house', pipeRun: 'Speaking tube', fallenDome: 'Fallen listening dome' },
     terrain: { mud: 'Grooved stone', salt: 'Scree', water: 'Shallow current' },
     finds: { map_place_overlook: 'The overlook', map_place_songMouth: 'Song mouth' },
   },
   hushedRuins: {
-    name: 'Hushed Ruins', level: 5, seed: 9, near: 'larvaClutch',
+    name: 'Hushed Quarters', level: 5, seed: 9, near: 'larvaClutch',
     line: 'Streets. Doors at the wrong height. Nobody home for a very long time.',
     landmark: 'The silent engine',
     clumps: { organ: 'Organ pipes', aqueduct: 'Broken aqueduct', houses: 'Empty houses' },
+    ruins: { buriedStreet: 'Half-buried street', brokenTower: 'Broken tower', meltedCorner: 'Melted corner' },
     terrain: { mud: 'Worn paving', salt: 'Broken stone', water: 'Condensation' },
     finds: { map_place_hushedMask: 'Mask of the Hushed', map_place_quietRoom: 'The quiet room' },
   },
+  hushedCity: {
+    name: 'The Hushed City', level: 6, seed: 123,
+    line: 'Every street leads to a listening post. Nothing answers.',
+    plans: { spokes: 'The Spoked City', canals: 'The City of Canals', longStreets: 'The City of Long Streets' },
+    landmark: 'Resonance tower',
+    clumps: { organHall: 'Organ hall', amphitheatre: 'Amphitheatre' },
+    houses: {
+      tallHouse: 'Tall house', drumHouse: 'Drum house', bridgedHouses: 'Bridged houses',
+      workshop: 'Pipe workshop', listeningDome: 'Listening dome', meltedHouse: 'Melted house',
+    },
+    terrain: { mud: 'Worn flagstones', salt: 'Salt-dusted paving', water: 'Flooded street' },
+  },
   hiveCathedrals: {
-    name: 'Hive Cathedrals', level: 6, seed: 2026, near: 'sealedDoor',
+    name: 'Hive Cathedrals', level: 7, seed: 2026, near: 'sealedDoor',
     line: 'Vaults of cooled lava, built by something that has never seen a cathedral and got it right anyway.',
     landmark: 'Heart of the hive',
     clumps: { spires: 'Black glass spires', nursery: 'Nursery', melted: 'Devoured engine' },
@@ -129,8 +144,9 @@ const lineages = [
 ];
 
 function eventCard([level, id, title, description]) {
+  const label = Object.values(lands).find(land => land.level === level)?.name ?? 'Upper Dark';
   return {
-    key: 'event_' + id, title, description, label: 'Level −' + level, action: 'Open map',
+    key: 'event_' + id, title, description, label, action: 'Open map',
     query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
   };
 }
@@ -169,10 +185,10 @@ function showEvents() {
     [3, 'hushedFootnote', 'A Door at the Wrong Height', 'A square door sits high in the cave wall.'],
     [4, 'channelEdge', 'The Edge', 'Steps descend into a vast shaft above rows of distant lights.'],
     [4, 'hushedBalcony', 'A Balcony Over Nothing', 'A tuning fork lies on a stone bench overlooking a chasm.'],
-    [5, 'firstHushedCity', 'The Hushed City', 'Bridges and towers rise over the empty streets of the Hushed.'],
     [5, 'streetOfInstruments', 'A Street of Instruments', 'A half-filed tuning fork still stands in the vice of an abandoned workshop.'],
-    [6, 'firstHiveCity', 'The Hive', 'Countless Cinderkin cross the glowing vaults of their city.'],
-    [6, 'hiveBuilders', 'Builders', 'Each worker carries a drop of molten rock up the wall in its jaws.'],
+    [6, 'firstHushedCity', 'The Hushed City', 'Bridges and towers rise over the empty streets of the Hushed.'],
+    [7, 'firstHiveCity', 'The Hive', 'Countless Cinderkin cross the glowing vaults of their city.'],
+    [7, 'hiveBuilders', 'Builders', 'Each worker carries a drop of molten rock up the wall in its jaws.'],
   ]);
 }
 
@@ -227,7 +243,8 @@ function showMist() {
 }
 
 function landMap(land) {
-  return `../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}&near=${land.near}`;
+  const map = `../?scene=map&seed=${land.seed ?? 123}&depth=${land.level}`;
+  return land.near ? map + '&near=' + land.near : map;
 }
 
 function showLand(id, land) {
@@ -236,21 +253,34 @@ function showLand(id, land) {
   const intro = document.createElement('div');
   intro.className = 'intro';
   const map = landMap(land);
-  intro.innerHTML = `<div><span class="depth">Level −${land.level}</span><h2>${land.name}</h2><p>${land.line}</p></div>
+  intro.innerHTML = `<div><h2>${land.name}</h2><p>${land.line}</p></div>
     <div class="map-links">
       <a class="play" href="${map}&zoom=1.6&vista=${id}">Explore this map ↗</a>
-      <a href="${map}&zoom=1&reveal=1">View the whole map ↗</a>
+      ${land.plans ? '' : `<a href="${map}&zoom=1&reveal=1">View the whole map ↗</a>`}
     </div>`;
   main.append(intro);
-  const buildings = { ['map_landmark_' + id]: land.landmark };
-  for (const [key, title] of Object.entries(land.clumps)) buildings['map_clump_' + id + '_' + key] = title;
-  section('Landmarks & scenery', buildings, 4);
+  if (land.plans) {
+    const plans = document.createElement('div');
+    plans.className = 'city-plans';
+    for (const [plan, name] of Object.entries(land.plans)) {
+      const link = document.createElement('a');
+      link.href = `${map}&city=${plan}&reveal=1&zoom=0.45`;
+      link.textContent = name + ' ↗';
+      plans.append(link);
+    }
+    main.append(plans);
+  }
+  const clumps = group => Object.fromEntries(Object.entries(group).map(([key, title]) => ['map_clump_' + id + '_' + key, title]));
+  const buildings = { ['map_landmark_' + id]: land.landmark, ...clumps(land.clumps) };
+  section(land.plans ? 'Grand buildings' : 'Landmarks & scenery', buildings, Object.keys(buildings).length);
+  if (land.houses) section('Along the street', clumps(land.houses), 3);
+  if (land.ruins) section('Remains of the Hushed', clumps(land.ruins), 3);
   if (land.finds) section('In the depths', land.finds, Object.keys(land.finds).length);
   const tiles = {};
   for (const [key, title] of Object.entries(land.terrain)) tiles['texture_ground_' + id + '_' + key] = title;
-  tiles['texture_rock_' + id] = 'Bedrock';
-  tiles['texture_wall_' + id] = 'Rock face';
-  section('Terrain', tiles, Object.keys(tiles).length);
+  tiles['texture_rock_' + id] = land.plans ? 'Rooftops' : 'Bedrock';
+  tiles['texture_wall_' + id] = land.plans ? 'Street fronts' : 'Rock face';
+  section(land.plans ? 'Street and stone' : 'Terrain', tiles, Object.keys(tiles).length);
   section('Small details', { ['map_props_' + id]: 'Objects', ['map_patches_' + id]: 'Ground details' }, 1, 'wide');
 }
 
@@ -486,9 +516,9 @@ function render() {
   if (id === 'codex') {
     section('Leaves from the codex', {
       codex_songChannelSection: 'A song channel in section', codex_tuningForks: 'Tuning forks of the Hushed',
-      codex_hushedCityPlan: 'Plan of a Hushed city', codex_cinderkinLifecycle: 'Life cycle of a Cinderkin',
+      codex_hushedCityPlan: 'Plan of a Hushed quarter', codex_cinderkinLifecycle: 'Life cycle of a Cinderkin',
       codex_hiveVault: 'The hive vault', codex_orderSurveyMap: 'The Order’s survey',
-      codex_depthsMap: 'The six depths', codex_discordantScrawl: 'A miner’s scrawl', codex_oneCoilTract: 'One Coil tract',
+      codex_depthsMap: 'The depths, as far as anyone knows', codex_discordantScrawl: 'A miner’s scrawl', codex_oneCoilTract: 'One Coil tract',
       codex_ninefoldProphecy: 'The Ninefold prophecy', codex_cinderTunnel: 'Through the rock',
       codex_cinderkinAnatomy: 'Anatomy of a Cinderkin', codex_hushedMask: 'The mask',
     }, 2, 'page');

@@ -12,6 +12,15 @@ Jak czytać tabele:
 
 Klatki jednej animacji: osobne pliki `art/raw/<klucz>_frame1.png`, `_frame2.png`... albo kilka figur obok siebie na jednym obrazku. Skrypt `npm run art` przycina wszystkie klatki jednym wspólnym prostokątem, żeby postać nie skakała, i składa je w jeden pasek.
 
+## Ruiny Hushed
+
+| Obrazy | Rodzaj | Klatki | Rozmiar | FPS | Zaczepienie | Kierunek |
+|---|---|---|---|---|---|---|
+| `map_clump_songChannels_buriedHouse`, `pipeRun`, `fallenDome` | kod, odbłyski na brązie | 1 | 64×56 | 10 | krawędzie kopuł i wylot rury | w miejscu |
+| `map_clump_hushedRuins_buriedStreet`, `brokenTower`, `meltedCorner` | kod, poświata i odbłyski | 1 | 64×56 | 10 | przewód, pęknięty pierścień i zastygłe szkło | w miejscu |
+
+Współrzędne w `src/data/mapEffects.json` odnoszą się do plików 256×224 px.
+
 ## Sceny wydarzeń
 
 Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowego pliku 672×224. Współrzędne liczymy od lewego górnego rogu.

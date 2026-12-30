@@ -17,6 +17,11 @@ describe('city editor', () => {
       expect(kinds.filter((k) => k === 'block').length, t.id).toBeGreaterThan(50);
       expect(kinds.filter((k) => k === 'street' || k === 'square').length, t.id).toBeGreaterThan(200);
       expect(city.pieces.length, t.id).toBeGreaterThan(10);
+      for (const piece of city.pieces) {
+        expect(piece.image).toMatch(/^map_(landmark|clump)_hushedCity/);
+        expect(data.manifest.images[piece.image]?.file).toBeTruthy();
+        if (piece.far) expect(piece.image).toMatch(/(landmark_hushedCity|_organHall|_amphitheatre)$/);
+      }
     }
   });
 

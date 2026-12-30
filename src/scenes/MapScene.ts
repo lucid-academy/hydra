@@ -9,6 +9,8 @@
 // and the light follows the day and the night.
 
 import * as Phaser from 'phaser';
+import type { GameData } from '../data';
+import { cityArt, HUSHED_CITY, landBiome } from '../assets/cityArt';
 import { MAP_COLUMN_WIDTH, MAP_FEET_BELOW_HEX_CENTER, MAP_GATE_FEET_BELOW_HEX_CENTER, MAP_ROW_HEIGHT, MAP_TILE } from '../assets/mapArt';
 import type { DecorationKind } from '../assets/mapArt';
 import { HEX_DIRECTIONS, hex, hexAdd, hexDistance, hexEquals, hexKey, hexNeighbors, hexToPixel, pixelToHex } from '../sim/hex';
@@ -429,6 +431,8 @@ export class MapScene extends Phaser.Scene {
   private chamberGlows: ChamberGlow[] = [];
   /** The map drawn: the one the hydra was on when the scene started. */
   private layer: Layer = 'underground';
+  private city: GameData['depths']['levels'][number]['city'];
+  private artData!: GameData;
   /** Clouds of mist over the surface, by hex key. */
   private mist: MapMist | null = null;
   private spores = new Map<string, Phaser.GameObjects.Image[]>();
@@ -474,6 +478,9 @@ export class MapScene extends Phaser.Scene {
     if (firstTime && event) this.run.eventForTest(event);
     if (firstTime && say) this.run.sayForTest(say, lineages(this).motherFacts());
     this.layer = this.run.state.hydra.layer;
+    const { data } = getContext(this);
+    this.city = this.layer === 'deep' ? data.depths.levels.find((l) => l.level === depthNow(this.run.state))?.city : undefined;
+    this.artData = this.city ? cityArt(data) : data;
     this.views = new Map();
     this.culled = new Set();
     this.culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
@@ -494,7 +501,14 @@ export class MapScene extends Phaser.Scene {
     this.lastBiome = null;
     this.cardBiome = null;
     // Preview only the artwork. Never record the land in the hydra's story or her Book.
-    if (firstTime && vista && getContext(this).data.biomes.biomes[vista]) this.biomeNames.push({ biome: vista, returning: false });
+    if (firstTime && vista && landBiome(data, vista)) this.biomeNames.push({ biome: vista, returning: false });
+    // A resumed run already knows its visited city, even if saved on another level. Gallery links open on the streets.
+    if (!this.run.lastEvents.length && data.depths.levels.some((l) => l.city && this.run.state.depths.levels[String(l.level)])) {
+      this.run.knownBiomes.add(HUSHED_CITY);
+    } else if (this.city && !this.run.knownBiomes.has(HUSHED_CITY)) {
+      this.run.knownBiomes.add(HUSHED_CITY);
+      if (this.run.lastEvents.some((e) => e.type === 'climbed')) this.biomeNames.push({ biome: HUSHED_CITY, returning: false });
+    }
     this.card = null;
     this.endBiomeName = null;
     this.leaving = false;
@@ -586,14 +600,19 @@ export class MapScene extends Phaser.Scene {
     return this.layer === 'surface';
   }
 
+  private get cityArtId(): string | null {
+    return this.city ? HUSHED_CITY : null;
+  }
+
   private drawMap(): void {
     this.scenery = new Map();
     makeLaneTextures(this);
     this.chamberGlows = this.onSurface ? [] : this.planChamberGlows();
     const carried = this.onSurface ? new Map<string, Hex>() : this.carriedAlong();
-    const { data } = getContext(this);
+    const data = this.artData;
     const kits = new Map<string, SceneryKit>();
-    const kitOf = (biome: string): SceneryKit => {
+    const kitOf = (district: string): SceneryKit => {
+      const biome = this.cityArtId ?? district;
       if (!kits.has(biome)) kits.set(biome, sceneryKit(this, data, biome, this.onSurface ? 1 : depthNow(this.run.state)));
       return kits.get(biome)!;
     };
@@ -611,6 +630,7 @@ export class MapScene extends Phaser.Scene {
       { ground: DEPTH.ground, darkness: DEPTH.darkness, standing: (y) => this.standingDepth(y) },
       getContext(this).params.terraces,
       this.onSurface ? null : (data.depths.chasms.levels.find((c) => c.level === depthNow(this.run.state))?.glow ?? null),
+      this.cityArtId,
     );
     this.light = new MapLight(this, this.ground.area, DEPTH.light);
     this.reach = new MapReach(this, DEPTH.mark, DEPTH.reachOver, getContext(this).data.palette.underground.bioluminescence);
@@ -653,10 +673,9 @@ export class MapScene extends Phaser.Scene {
 
   /** On a city level (depths.json levels[].city), a building on each block between the streets (cityBuildings.ts). */
   private drawCityBuildings(): void {
+    if (!this.city) return;
     const { data } = getContext(this);
-    const city = data.depths.levels.find((l) => l.level === depthNow(this.run.state))?.city;
-    if (!city || this.layer !== 'deep') return;
-    const classes = city.buildings.map((b) => ({ ...b, images: b.images.filter((key) => hasPicture(this, data, key)) }));
+    const classes = this.city.buildings.map((b) => ({ ...b, images: b.images.filter((key) => hasPicture(this, data, key)) }));
     const widthOf = (key: string) => (data.manifest.images[key] as { width?: number } | undefined)?.width ?? 64;
     const buildings = planCityBuildings(this.level.map.tiles, this.run.state.seed, { classes }, (h) => hexToPixel(LAYOUT, h), widthOf);
     for (const b of buildings) {
@@ -672,7 +691,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The chambers' own lights (and the lair swamp's), in their biome's glow colour. */
   private planChamberGlows(): ChamberGlow[] {
-    const { biomes } = getContext(this).data;
+    const { biomes } = this.artData;
     const map = this.level.map;
     const lairSwamp = [...map.tiles.values()].filter((t) => t.region === 'lair' && t.terrain !== 'rock').map((t) => t.hex);
     return [...map.layout.chambers.map((c) => c.hexes), lairSwamp].flatMap((hexes) => {
@@ -681,7 +700,7 @@ export class MapScene extends Phaser.Scene {
       const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
       const y = points.reduce((sum, p) => sum + p.y, 0) / points.length;
       const center = pixelToHex(LAYOUT, x, y);
-      const biome = map.tiles.get(hexKey(hexes[0]!))?.biome ?? '';
+      const biome = this.cityArtId ?? map.tiles.get(hexKey(hexes[0]!))?.biome ?? '';
       const glow = biomes.biomes[biome]?.colors.glow;
       if (!glow) return [];
       return [
@@ -751,7 +770,7 @@ export class MapScene extends Phaser.Scene {
   private ambientTint(biome: string): number {
     let tint = this.tints.get(biome);
     if (tint === undefined) {
-      const ground = getContext(this).data.biomes.biomes[biome]?.colors.ground;
+      const ground = this.artData.biomes.biomes[biome]?.colors.ground;
       tint = ground ? gradeTint(AMBIENT_TINT, ground, BIOME_GRADE) : AMBIENT_TINT;
       this.tints.set(biome, tint);
     }
@@ -762,7 +781,7 @@ export class MapScene extends Phaser.Scene {
   private sceneryOf(biome: string): BiomeScenery {
     let scenery = this.scenery.get(biome);
     if (!scenery) {
-      scenery = biomeScenery(this, getContext(this).data, biome);
+      scenery = biomeScenery(this, this.artData, biome);
       this.scenery.set(biome, scenery);
     }
     return scenery;
@@ -770,7 +789,7 @@ export class MapScene extends Phaser.Scene {
 
   /** One piece of the scenery laid out by sceneryPlan.ts: a flat patch, a prop, or a big clump against the back wall. */
   private drawPiece(view: HexView, x: number, y: number, piece: ScenePiece): void {
-    const { data } = getContext(this);
+    const data = this.artData;
     if (piece.layer === 'patch') {
       view.props.push(
         this.add.image(x + piece.dx, y + piece.dy, softPatchesKey(this, piece.image), piece.frame).setScale(piece.scale).setFlipX(piece.flip).setAlpha(data.biomes.sceneryLayout.patchAlpha).setDepth(DEPTH.decal),
@@ -791,8 +810,9 @@ export class MapScene extends Phaser.Scene {
     view.props.push(prop);
     if (!piece.flat) view.shadows.push(this.contactShadow(px, py, prop.displayWidth));
     if (piece.glow) {
-      const biome = data.biomes.biomes[view.tile.biome];
-      const { propGlow } = this.sceneryOf(view.tile.biome);
+      const id = this.cityArtId ?? view.tile.biome;
+      const biome = data.biomes.biomes[id];
+      const { propGlow } = this.sceneryOf(id);
       // The lantern hangs off one side of the post. Follow it when the sprite is flipped.
       const lantern = piece.image === 'map_props_surface' && piece.frame === 2;
       const gx = lantern ? px + (piece.flip ? -1 : 1) * prop.displayWidth * (26 / 144) : px;
@@ -1204,7 +1224,7 @@ export class MapScene extends Phaser.Scene {
     for (const [key, view] of this.views) {
       const state = visibility.get(key);
       const known = state !== undefined;
-      const tint = state === 'remembered' ? REMEMBERED_TINT : this.ambientTint(view.tile.biome);
+      const tint = state === 'remembered' ? REMEMBERED_TINT : this.ambientTint(this.cityArtId ?? view.tile.biome);
       view.groundKey = this.groundKey(view.tile);
       this.syncObject(view);
       for (const image of view.props) image.setVisible(known).setTint(tint);
@@ -1607,6 +1627,12 @@ export class MapScene extends Phaser.Scene {
    * Only lands of this map (the surface has its own).
    */
   private announceNewBiomes(): void {
+    if (this.city) {
+      // Do not defer the districts' own discovery cards until she has left the city.
+      for (const id of this.run.state.story.biomesEntered) this.run.knownBiomes.add(id);
+      this.showNextBiomeName();
+      return;
+    }
     const { biomes } = getContext(this).data;
     const here = new Set([...this.shown.tiles.values()].map((t) => t.biome));
     const fresh: string[] = [];
@@ -1634,7 +1660,7 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const { biome: biomeId, returning } = next;
-    const biome = getContext(this).data.biomes.biomes[biomeId];
+    const biome = landBiome(getContext(this).data, biomeId);
     if (!biome) return;
     const keeper = lineages(this);
     const firstEver = !returning && !(keeper.profile.knowledge.landsFound ?? []).some((l) => l.biome === biomeId);
@@ -1727,7 +1753,7 @@ export class MapScene extends Phaser.Scene {
     const ground = [...this.known]
       .flatMap(([key, seen]) => {
         const tile = seen === 'visible' ? this.shown.tiles.get(key) : undefined;
-        return tile && tile.biome === biomeId && tile.terrain !== 'rock' ? [tile] : [];
+        return tile && (this.cityArtId ?? tile.biome) === biomeId && tile.terrain !== 'rock' ? [tile] : [];
       })
       .map((tile) => ({ tile, distance: hexDistance(here, tile.hex) }))
       .sort((a, b) => a.distance - b.distance)

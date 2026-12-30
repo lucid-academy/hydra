@@ -1288,7 +1288,9 @@ export class HudScene extends Phaser.Scene {
     // Below level -1 the line starts with the level (GAME_DESIGN.md §5.1).
     const { depths } = getContext(this).data;
     const level = state.hydra.layer === 'deep' ? fillText(depths.texts.levelLabel, { name: levelName(depths, state.depths.level) }) : null;
-    this.landText.setText([level, biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
+    // The entire city shares one name. Keep the underlying district's rule visible.
+    const city = level && depths.levels.find(l => l.level === state.depths.level)?.city;
+    this.landText.setText([level, city ? null : biome.displayName, hidden ?? biomeRuleHere(state, rules)?.short].filter((part) => part).join('  ·  '));
     this.landText.setColor(hidden ? palette.underground.bioluminescence : '#e8e0c0');
   }
 

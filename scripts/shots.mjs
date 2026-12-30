@@ -343,10 +343,10 @@ const SHOTS = [
   { name: 'map-event-site', query: '?seed=123&scene=map&near=event', viewport: DESKTOP, scene: 'map' },
   { name: 'event-panel', query: '?seed=123&scene=map&event=noviceChecklist', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   ...[
-    ['channelEdge', 4], ['firstHiveCity', 6], ['firstHushedCity', 5], ['overzealousCamp', 2],
+    ['channelEdge', 4], ['firstHiveCity', 7], ['firstHushedCity', 6], ['overzealousCamp', 2],
     ['discordantOutskirts', 1], ['oneCoilCheckpoint', 2], ['deafBrother', 2], ['lonelyCinderkin', 3],
     ['cinderEggs', 3], ['meltedTunnel', 3], ['hushedFootnote', 3], ['hushedBalcony', 4],
-    ['streetOfInstruments', 5], ['hiveBuilders', 6],
+    ['streetOfInstruments', 5], ['hiveBuilders', 7],
   ].map(([event, depth]) => ({
     name: 'illustration-' + event, viewport: DESKTOP, scene: 'map', act: stepOntoEvent,
     query: '?scene=map&seed=123&event=' + event + (depth > 1 ? '&depth=' + depth : ''),
@@ -581,6 +581,10 @@ const SHOTS = [
   { name: 'depth-5-close', query: '?seed=123&scene=map&depth=5&reveal=1&zoom=1.3', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-6-close', query: '?seed=123&scene=map&depth=6&reveal=1&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-6-world', query: '?seed=123&scene=map&depth=6&reveal=1&zoom=0.45', viewport: DESKTOP, scene: 'map', act: readThrough },
+  { name: 'city-discovery', query: '?scene=map&seed=123&depth=6&vista=hushedCity', viewport: DESKTOP, scene: 'map', act: page => page.waitForTimeout(1700) },
+  ...['spokes', 'canals', 'longStreets'].map(city => ({
+    name: 'city-' + city, query: `?scene=map&depth=6&city=${city}&seed=123&reveal=1&zoom=1.1`, viewport: DESKTOP, scene: 'map', act: readThrough,
+  })),
   // The Discordant and the Cinderkin (2026-12-22): a camp on -2 and its panel, a fight with the One Coil, a Cinderkin shaft.
   { name: 'depth-camp-map', query: '?seed=123&scene=map&depth=2&event=overzealousCamp&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'depth-camp-panel', query: '?seed=123&scene=map&depth=2&event=overzealousCamp', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
