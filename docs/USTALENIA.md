@@ -7,7 +7,7 @@ Kopia bezpieczeństwa ustaleń z rozmów w projekcie Hydra w aplikacji Claude: c
 - **Kto zdecydował.** Punkt bez dopisku to decyzja Piotra: wybór na karcie albo jego własne słowa. „Hurtem” znaczy, że Piotr zatwierdził cały plan z polecanymi odpowiedziami. *Roboczo (Claude)* albo *roboczo (koordynator)* to wybór, na którym zbudowano grę, zanim Piotr odpowiedział. Takie wybory są zebrane w sekcji 3 i Piotr może je zmienić.
 - `§` wskazuje sekcję `GAME_DESIGN.md`, w której decyzja już jest. **[brak w GD]** oznacza ustalenie z rozmowy, którego `GAME_DESIGN.md` nie zawiera.
 - Rozmowy sprzed 2026-10-03 (osobny projekt i praca na serwerze) nie są tu dostępne. Ich wynik jest w `GAME_DESIGN.md`, `docs/HANDOFF.md` i `CLAUDE.md`.
-- Repozytorium jest publiczne, więc są tu tylko sprawy gry. Linki do prywatnych stron w aplikacji Claude pominąłem. Dokumenty Claude nazywam tak jak `GAME_DESIGN.md`, np. „Hydra M4: powierzchnia”.
+- Repozytorium jest publiczne, więc są tu tylko sprawy gry. Linki do prywatnych stron w aplikacji Claude pominąłem. Ukryte lore (spoilery) jest w prywatnych notatkach projektu, nie tutaj (decyzja Piotra z 2026-12-30). Dokumenty Claude nazywam tak jak `GAME_DESIGN.md`, np. „Hydra M4: powierzchnia”.
 
 Spis treści:
 1. Sposób pracy
@@ -51,12 +51,7 @@ Spis treści:
 - 2026-10-04 (jego słowa, §1): Wąż mówi do każdej głowy trochę inaczej, stąd ich niezgoda. Komunikaty są niejasne i oniryczne. Old Mother Toad pomaga je tłumaczyć, ale do niej Wąż od dawna nie mówi. Hushed podtrzymywali rytm i melodię Węża. The Discordant słyszą strzępki pieśni i od kakofonii wariują. Cinderkin przetapiają się między warstwami i zachowują jak rój. Grzybnia jest przewodnikiem po częstotliwościach: daje bliss, ale kakofonia innych wymiarów doprowadza do szaleństwa. Wymiary i istoty z nich pojawiają się bardzo oszczędnie.
 - 2026-10-04, karty: kultyści to **mała frakcja** (tylko w podziemiach, bez Alertu i wypraw, głównym wrogiem zostaje Zakon) o nazwie **The Discordant** (§1, §3).
 - 2026-10-04: Hushed widać tylko na niewyraźnych grafikach, jak ryciny ze starych ksiąg (§13).
-- 2026-10-25, **kierunek ukrytej prawdy** (długa wiadomość Piotra, „żeby nadać kierunek reszcie”). SPOILER: gracz w części 1 dostaje z tego najwyżej strzępy. **[brak w GD, czeka na pytania z sekcji 5.1]**
-  - Wąż śpi albo żyje, nikt nie wie. Bardzo rzadko lekko się przesuwa, może wysiaduje jajo. Oplata wnętrze planety i korzysta z jej ciepła. **Sam z siebie nie śpiewa.**
-  - W planecie pojawiły się osobliwe grzyby, nie wiadomo skąd. Część doszła do skóry Węża i **stąd wzięła się pieśń**: prawie bez słów, niskie częstotliwości jak ambient, dostrojone do węża.
-  - Hushed mieli w sobie więcej z węża niż z człowieka. Usłyszeli pieśń i dostali obsesji, żeby ją wzmacniać i nieść dalej, stąd maszyny zasilane ciepłem planety. Ich zniknięcie to wielka tajemnica: gracz powoli odkrywa, że w ogóle istnieli, jak Dwemerów w Morrowind. Niewielka część przeżyła, bo odmówiła Transcendencji.
-  - **Transcendencja (materiał na część 2):** pieśń to sygnał od cywilizacji z innego wymiaru, istot, które żyją w dźwięku. Grzybnia z nimi współpracuje i swoimi związkami dostraja odbiorców. Najbardziej podatni Hushed zostali nauczycielami: oficjalnie czcili Węża, a po cichu przygotowywali przejście, dlatego zostało mało zapisów. Prawie wszyscy przeszli i porzucili niesienie pieśni, bo uznali inne rasy za niegodne. Ocaleni próbowali utrzymać maszyny, ale Cinderkin zniszczyły resztki cywilizacji w poszukiwaniu ciepła.
-  - *Roboczo (Claude):* wymiar dźwięku nigdy nie dostaje pełnego wykładu, także w części 2, tylko strzępy i sprzeczne relacje. Własna nazwa Hushed to może „Hushan”.
+- 2026-10-25: Piotr opisał ukrytą prawdę świata, czyli kierunek dla części 1 i 2 („żeby nadać kierunek reszcie”). Gracz w części 1 dostaje z niej najwyżej strzępy. To spoiler, więc treść jest w prywatnych notatkach projektu, a nie w publicznym repozytorium (decyzja Piotra z 2026-12-30). Czeka na pytania z 5.1 **[brak w GD]**.
 - 2026-12-22 (odpowiedzi na pytania A–G i wiadomości z wieczoru, §1, §5.1):
   - robale z głębin to Cinderkin. Ciepło to dla nich życie, więc ich ule leżą najbliżej jądra;
   - Hushed luźno jak Dwemerowie. Dla gracza zniknęli nie wiadomo dlaczego, a gra daje tylko wskazówki, czy byli rasą mieszaną. Może kiedyś gracz spotka jednego z nich;
@@ -69,7 +64,7 @@ Spis treści:
   - szkice w stylu notatnika da Vinci to strony kodeksu i ekrany odkrycia, nie grafika mapy. Maszyny ze szkiców to dzieło Hushed.
 - 2026-12-24: zwykły Cinderkin jest mniejszy od hydry, więc jego otwór w skale nigdy nie jest przejściem. Przejście daje tylko rzadkie zdarzenie, w którym wynurza się **wielki** Cinderkin (§5.1).
 - 2026-12-30: urządzenia Hushed działają według prawdziwej akustyki: rogi, lustra wklęsłe, rury i tuby głosowe, dzbany rezonansowe, piasek na drgającej płycie, sklepienia szeptów, harfy wiatrowe, rowki rylca. Mogą być dziwne i trochę magiczne, ale zasada działania ma być wiarygodna na pierwszy rzut oka (`AGENTS.md`) **[brak w GD]**.
-- 2026-12-30: więcej „mistycznej fizyki”: budowa fali, także dźwiękowej, i wzory liczb pierwszych. Koordynator zaproponował trzy rzeczy: liczby pierwsze jako podpis pieśni, widoczne fale i miejsca ciszy (tam szaleństwo nie rośnie) oraz spiralę Ulama w mieście Hushed jako rzadkie odkrycie. Piotr: „świetne, tak rozpisz”. Plan z wątku „Rozpisz fizykę pieśni i liczby pierwsze” jest gotowy i czeka na Piotra (5.1, pytanie 12) **[brak w GD]**.
+- 2026-12-30: więcej „mistycznej fizyki”: budowa fali, także dźwiękowej, i wzory liczb pierwszych. Koordynator zaproponował trzy rzeczy: liczby pierwsze jako podpis pieśni, widoczne fale i miejsca ciszy (tam szaleństwo nie rośnie) oraz spiralę Ulama w mieście Hushed jako rzadkie odkrycie. Piotr: „świetne, tak rozpisz”. Plan z wątku „Rozpisz fizykę pieśni i liczby pierwsze” jest gotowy i czeka na Piotra (5.1, pytanie 7) **[brak w GD]**.
 
 ### 2.3 Poziomy i zejście
 
@@ -81,14 +76,15 @@ Spis treści:
   - **głębsze mapy mają tę samą skalę co -1** (w razie kłopotów z wydajnością wczytywane osobno);
   - zmiana generatora od Astry zostaje („leże jest ok”): szersze bagno wokół leża, pierwszy biom dalej od niego.
 - 2026-12-22, „numery się zgadzają”: powrót wyżej tym samym przejściem; zwykłą drogę na -2 otwiera przetrwany Great Burning, niższe poziomy klucze z questów; skrót Cinder Scar (zwabić Cinderkin czymś gorącym, a rój przetapia skałę w dół); każdy poziom ma główny biom, a biomy zazębiają się między poziomami (Fungal Deeps na -1 i -2, Salt Mines także na -2), ale zostają duże i spójne (§5.1).
-- 2026-12-22 wieczorem: rycerzy Zakonu wyrzucić z dolnych poziomów, na dole są kultyści i robale. Walka rzadka: z kultystami częściej, z robalami mało. Zobacz sekcję 6, punkty 1 i 2, bo dokument mówi tu co innego.
-- 2026-12-22 wieczorem, plan kultystów od Claude z polecanymi odpowiedziami (Piotr: „ok”, „ok jak wolisz”, „ok”): trzy rodzaje kultystów (One Coil, naśladowcy, Ninefold); bitwy z nimi od razu, na zastępczej grafice, choć model bitwy trzeba będzie zmienić, bo walka nie jest główną osią; Zakon znika poniżej -1; na -1 tylko małe obozy bez patroli, główna siła na -2, a łańcuch zadań w obozie na -2 daje klucz do -3; robale na -3 są pojedyncze i same nie atakują **[brak w GD, §1 ma tu `TODO(design)`]**.
+- 2026-12-22 wieczorem: rycerzy Zakonu wyrzucić z dolnych poziomów, na dole są kultyści i robale (co do Zakonu zmienione 2026-12-30, niżej). Walka rzadka: z kultystami częściej, z robalami mało. Zobacz sekcję 6, punkty 1 i 2, bo dokument mówi tu co innego.
+- 2026-12-22 wieczorem, plan kultystów od Claude z polecanymi odpowiedziami (Piotr: „ok”, „ok jak wolisz”, „ok”): trzy rodzaje kultystów (One Coil, naśladowcy, Ninefold); bitwy z nimi od razu, na zastępczej grafice, choć model bitwy trzeba będzie zmienić, bo walka nie jest główną osią; Zakon znika poniżej -1 (zmienione 2026-12-30); na -1 tylko małe obozy bez patroli, główna siła na -2, a łańcuch zadań w obozie na -2 daje klucz do -3; robale na -3 są pojedyncze i same nie atakują **[brak w GD, §1 ma tu `TODO(design)`]**.
 - 2026-12-22: sześć poziomów (-4 kanały pieśni, -5 miasta Hushed, -6 ule). **Zastąpione 2026-12-29 siedmioma.**
 - 2026-12-24, „ok A”: żywe głębiny, czyli robale wędrujące po mapie oraz urwiska i kaniony.
 - 2026-12-24: małe rozpadliny zostają też na -1; krawędź rozpadliny daje +1 do wzroku; talent do chodzenia po krawędziach (dawny Wall-Crawler) czeka, aż Piotr pogra z rozpadlinami (§5.1).
 - 2026-12-29, wizja zejścia do miasta Hushed: ok. -3/-4 pierwsze pojedyncze elementy (rury, tuby, fragmenty mechanizmów), klikalne, a każdy dokłada coś do lore; niżej więcej takich rzeczy i fragmenty budowli, zniszczone albo zasypane; potem fragmenty miasta, budynki bliżej siebie, coś widać z oddali; ostatni poziom Hushed to w całości jedno zniszczone miasto. Gracz ma czuć, że odkrywa ogromną cywilizację, jej budowle i kulturę. Źle było, gdy pięć zaworów stało obok siebie, a budynki leżały bez ładu (§5.1).
 - 2026-12-29, karta: **siedem poziomów**: -1 bagno leża i wstęp do The Discordant, -2 kopalnie kultystów, -3 Ash Veins z pierwszymi drobiazgami Hushed, -4 Song Channels z rozbitymi i zasypanymi budynkami, -5 The Hushed Quarters, -6 The Hushed City (cały poziom), -7 ule Cinderkin (§5.1).
 - 2026-12-29: teksty w grze podają **nazwy** poziomów, nigdy numery, bo poziomy będą jeszcze przebudowywane (§5.1).
+- 2026-12-30: **Zakon tylko na powierzchni (0), na -1 i na -2.** Głębiej tylko „jakieś zaginione patrole, oazy i eventy”. To zastępuje ustalenie z 2026-12-22, po którym Zakon był tylko na powierzchni i na -1 (sekcja 6, punkt 1) **[brak w GD]**.
 
 ### 2.4 Mapa podziemi, biomy, ruch
 
@@ -234,7 +230,7 @@ Z powodem, jeśli Piotr go podał. „Nie wybrane” znaczy, że Piotr wybrał i
 - 2026-10-06, paleta z okładki albo z okładki i gry. Powód (§13): paleta okładki zabierała podziemiom turkus i fiolet, a rycerzom czerwone płaszcze, a pełniejsza zdejmowała z głów kolory klas.
 - 2026-10-23, warianty 2 w M2a (sześć klas od startu, odrost 6 s, od razu słabsze nowe głowy): na razie nie.
 - 2026-12-22, mapy głębszych poziomów o połowę mniejsze. Powód: skala zostaje taka sama, w razie potrzeby poziomy wczytują się osobno.
-- 2026-12-22, Zakon na niższych poziomach: rycerze tylko na -1.
+- 2026-12-22, Zakon na wszystkich niższych poziomach: wtedy rycerze tylko na -1. Od 2026-12-30 Zakon jest na powierzchni, -1 i -2, a głębiej zostają tylko zaginione patrole, oazy i eventy.
 - 2026-12-22, kultyści z trąbami i maszynami dźwiękowymi albo budujący miasta. Powód: nic nie wiedzą o głosie, to domena Hushed. Siedem grafik z tym błędem leży w `art/archive/2026-12-22-lore/`.
 - 2026-12-22, ktokolwiek poza Ninefold czci hydrę.
 - 2026-12-22, głowa Węża na rycinach i mapach.
@@ -262,18 +258,13 @@ Sprawdzone z późniejszymi rozmowami 2026-12-30. Pytania już spisane w §16 i 
 
 ### 5.1 Lore
 
-1. **Kto mówi do głów**, skoro Wąż sam nie śpiewa (2026-10-25)? Claude polecał: pieśń nie ma słów, a głowy same dokładają słowa. Inne opcje: Wąż naprawdę śni na głos, osobno od pieśni, albo mówią istoty z dźwięku przebrane za Węża. 2026-12-22 Piotr napisał, że kultyści słyszą „myśli Węża”, ale wprost tego nie rozstrzygnął.
-2. Czy Hushed sami nazywali się Hushan, a „the Hushed” to nazwa z zewnątrz (w grze zostaje the Hushed)?
-3. Dlaczego hydra słyszy pieśń dopiero teraz? Propozycja Claude: niedawno ostygła ostatnia maszyna Hushed i pieśń wróciła do surowej, wężowej częstotliwości.
-4. Ocaleni Hushed: gracz trafia na nich pod koniec części 1 (np. ocalały z mini questem) czy dopiero w części 2? 2026-12-22 Piotr napisał tylko „może kiedyś jakiegoś spotkamy” (§1, `TODO(design)`).
-5. Czy pieśń przestała docierać do Ropuchy, bo nie jest wężowata i słyszała ją tylko dzięki maszynom Hushed? Czy zostawić to w całkowitej tajemnicy?
-6. Jak wpisać kierunek z 2026-10-25 do §1 (sekcja 6, punkt 4). Szkic nowego §1 w dwóch warstwach, dla gracza i ukrytej prawdy, jest w dokumencie Claude „Hydra: lore podziemnych frakcji” i czeka na odpowiedzi 1–5.
-7. Które z pięciu dopisków Claude do grzybni skreślić? Pytanie z 2026-10-04 bez odpowiedzi.
-8. Odpowiedzi na tajemnice z §1 i zakończenia gry (§16).
-9. Czy Cinderkin walczą w bitwach (§1; sekcja 6, punkt 2).
-10. Kultyści pomagający rozprzestrzeniać mgłę na powierzchni (pomysł Piotra z 2026-12-29). Wymaga zmiany §1, bo kultyści są tylko w podziemiach.
-11. Herb Zakonu: złoty płomień czy lew z okładki?
-12. Fizyka pieśni (plan z 2026-12-30: 11 wydarzeń, w tym miejsca ciszy i rzadki Plac Liczenia ze spiralą w mieście, oraz 12 promptów dla Astry): czy budować i co wyrzucić. Na karcie: skąd w pieśni biorą się liczby pierwsze. Opcje: obie warstwy (polecane przez Claude), tylko inżynieria Hushed albo pieśń jako sygnał z innego wymiaru, co wymaga zmiany §1. Do tego: czy miejsca ciszy mają szaleństwo także obniżać, a nie tylko zatrzymywać.
+1. Pięć pytań do ukrytego lore z 2026-10-25 i to, jak wpisać ten kierunek do §1 (sekcja 6, punkt 4). Treść, propozycje Claude i szkic nowego §1 są w prywatnych notatkach projektu i w dokumencie Claude „Hydra: lore podziemnych frakcji”.
+2. Które z pięciu dopisków Claude do grzybni skreślić? Pytanie z 2026-10-04 bez odpowiedzi.
+3. Odpowiedzi na tajemnice z §1 i zakończenia gry (§16).
+4. Czy Cinderkin walczą w bitwach (§1; sekcja 6, punkt 2).
+5. Kultyści pomagający rozprzestrzeniać mgłę na powierzchni (pomysł Piotra z 2026-12-29). Wymaga zmiany §1, bo kultyści są tylko w podziemiach.
+6. Herb Zakonu: złoty płomień czy lew z okładki?
+7. Fizyka pieśni (plan z 2026-12-30: 11 wydarzeń, w tym miejsca ciszy i rzadki Plac Liczenia ze spiralą w mieście, oraz 12 promptów dla Astry): czy budować i co wyrzucić. Na karcie: skąd w pieśni biorą się liczby pierwsze (trzy opcje, a jedna z nich zależy od ukrytego lore z prywatnych notatek). Do tego: czy miejsca ciszy mają szaleństwo także obniżać, a nie tylko zatrzymywać.
 
 ### 5.2 Poziomy i miasto Hushed
 
@@ -285,6 +276,7 @@ Sprawdzone z późniejszymi rozmowami 2026-12-30. Pytania już spisane w §16 i 
 - Czy 23 wydarzenia na -4…-7 budzą ciekawość i nie zdradzają za wcześnie.
 - Talent „The Hushed Measure” ma w nazwie „Hushed”, a ta nazwa ma się pojawiać dopiero od -3.
 - Talent do chodzenia po krawędziach (dawny Wall-Crawler), po graniu z rozpadlinami.
+- Zakon w głębi (2026-12-30): co robi na -2 i jak wyglądają „zaginione patrole, oazy i eventy” poniżej -2.
 
 ### 5.3 Mapa, ruch, interfejs
 
@@ -338,10 +330,10 @@ Sprawdzone z późniejszymi rozmowami 2026-12-30. Pytania już spisane w §16 i 
 
 Nic tu nie jest zmienione. Każdy punkt czeka na decyzję Piotra, który plik poprawić.
 
-1. **Zakon poniżej -1.** §5.1 („Zakon słabnie z głębokością”), §16 („co dokładnie robi Zakon niżej”) i `AGENTS.md` mówią, że Zakon słabnie z głębokością. Piotr 2026-12-22 wieczorem: „wywalić rycerzy z dolnych poziomów”. W grze Zakon nie schodzi niżej niż -1 (`depths.json`).
+1. **Zakon w głębi.** §5.1 („Zakon słabnie z głębokością”), §16 („co dokładnie robi Zakon niżej”) i `AGENTS.md` mówią, że Zakon słabnie z głębokością. Piotr 2026-12-30: Zakon tylko na powierzchni, -1 i -2, a głębiej tylko zaginione patrole, oazy i eventy (wcześniej, 2026-12-22: „wywalić rycerzy z dolnych poziomów”). W grze Zakon nie schodzi dziś niżej niż -1 (`depths.json`), więc na -2 go brakuje.
 2. **Bitwy z Cinderkin.** §1: „na razie kontakt tylko przez eventy i dialogi, bez bitew”, a czy walczą: `TODO(design)`. Piotr 2026-12-22 wieczorem: walka rzadka, z kultystami częściej, z robalami mało. W grze dwa wydarzenia mogą skończyć się bitwą z Cinderkin (`cinderSwarmAngry`, `cinderDroneAlone` w `events.json`).
 3. **Ekran krainy.** §9.2 opisuje dużą planszę przy pierwszym kroku w biom, którego ta hydra jeszcze nie widziała. Piotr 2026-12-29: ekran przy każdej zmianie biomu. W grze nowa kraina ma pełny ekran, a powrót do znanej krótki.
-4. **Pieśń i głos Węża.** §1 i §3: Wąż przez sen mówi do głów, a grzybnia to „ścieżka obok Węża, nie bezpośrednio z nim związana”. Kierunek Piotra z 2026-10-25: Wąż sam nie śpiewa, a pieśń powstała z grzybni przy jego skórze. Czeka na pytania z 5.1.
+4. **Ukryte lore.** Kierunek Piotra z 2026-10-25 przeczy w kilku miejscach §1 i §3. Szczegóły są w prywatnych notatkach projektu, bo to spoiler. Czeka na pytania z 5.1.
 5. **Kultyści.** §1 ma `TODO(design)` przy jednostkach, spotkaniach i eventach kultystów, a Piotr zatwierdził plan 2026-12-22 (2.3). §1 wymienia trzy odłamy: Wakers, the Ninefold i the One Coil. Zatwierdzony plan mówił o One Coil, naśladowcach (ubierają się jak wąż) i Ninefold, a w grze są też obozy Wakers i krawcy łusek. Warto ujednolicić.
 6. **Księga Miejsc.** §12 opisuje osobny ekran obok Księgi Rodów. W grze to zakładki Scenes i Pages w kodeksie (wybór roboczy z 2026-12-29).
 7. **Cel balansu w §8** (40–80 heksów) pochodzi sprzed dużej mapy (promień 40, wzrok 5).
