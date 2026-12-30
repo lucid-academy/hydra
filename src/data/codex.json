@@ -63,7 +63,8 @@
         { "event": "oasisLastLamp", "text": "Its lost keep together where they can, round one lamp, with a garden and a rota. Nobody up there knows they are alive." },
         { "event": "lostPatrolQuarters", "text": "A patrol that finds a city too large to burn will, given time, move into it and file reports." },
         { "event": "oasisQuietChapel", "text": "Its lost brothers hold services in the houses of the builders below. The houses hum along." },
-        { "event": "lastKnight", "text": "One of them walked all the way down to the brightest fire there is, sure it was the Eternal Flame. It was warmer than he was told." }
+        { "event": "lastKnight", "text": "One of them walked all the way down to the brightest fire there is, sure it was the Eternal Flame. It was warmer than he was told." },
+        { "flag": "lettersHome", "text": "Some of them write home from the deep places. The letters say the same thing, more or less: I am well, it is dark, keep a candle in the window. One candle came back down." }
       ],
       "chorus": ["They smell of smoke and paperwork.", "Fire. Why is it always fire.", "I could take the small one."]
     },
@@ -177,7 +178,8 @@
         { "event": "tableLaid", "text": "They left in the middle of a meal, all at once, all turning towards the middle of the city." },
         { "event": "greatPipe", "text": "Great pipes run from the walls of their city to its middle, still carrying one note." },
         { "event": "smoothedStatue", "text": "They did not keep faces on their statues. Only the shape: long, leaning forward, listening." },
-        { "event": "pipeInTheHive", "text": "Below their city, the Cinderkin have built a vault round one of their pipes, and hum in its key." }
+        { "event": "pipeInTheHive", "text": "Below their city, the Cinderkin have built a vault round one of their pipes, and hum in its key." },
+        { "flag": "mirrorSentence", "text": "Their listening mirrors still carry one sentence across a quarter: '...and if it stops, do not start it again alone.' Nobody is left to say what it was." }
       ],
       "chorus": []
     },

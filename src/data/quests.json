@@ -1,0 +1,1088 @@
+{
+  "//": "Small chains of quests (Piotr 2026-12-30, variant \"Zleceniodawcy\", like a Seer's Hut in Heroes 3: Horn of the Abyss): someone waits on the map and asks for something found elsewhere, on another level or on the surface. A chain moves on by story flags (flags.json); its flags' scopes decide what outlives the hydra: lineage = her heiresses keep the steps done (a new lineage starts the chain again), world = once for every lineage. The site of a step still open is put on the heiress's map again, on the same level (GAME_DESIGN.md §9.4). Levels: 0 = the surface, 1 = The Upper Dark (the lair), 2 = The Discordant Workings, 3 = The Ash Veins, 4 = The Song Channels, 5 = The Hushed Quarters. TODO(design): every chain, line and number here is Claude's draft of 2026-12-30, for Piotr to change.",
+  "texts": {
+    "//": "The journal (a tab of the Codex, key J), the line under the prophecy on the map, and the news. {quest}: a chain's title; {todo}: what to do next; {giver}: who asked; {level}: a level's name; {biome}: a biome's name; {item}: a thing on the shelf.",
+    "tab": "Unfinished Business",
+    "giver": "Asked by {giver}",
+    "ended": "Ended",
+    "known": "Marked on your map, on {level}.",
+    "somewhereOn": "Somewhere on {level}.",
+    "somewhereIn": "Somewhere in the {biome}, on {level}.",
+    "surface": "the surface",
+    "shelf": "On Old Mother Toad's shelf",
+    "shelfEmpty": "Nothing on the shelf yet.",
+    "needsItem": "Needs {item}. Come back with it.",
+    "follow": "Follow on the map",
+    "following": "Followed on the map",
+    "hudLine": "{quest}: {todo}",
+    "begun": "Unfinished business: {quest}. (J)",
+    "advanced": "{quest}: {todo}",
+    "finished": "{quest}: that is the end of it.",
+    "turnedBack": "An expedition of the Order turned back before it set out. The matter is under appeal.",
+    "keyHint": "J"
+  },
+  "items": {
+    "//": "Things found for a quest sit on Old Mother Toad's shelf, so nothing has to be carried home and nothing is lost when the hydra dies (shown in the journal). until: the flags that use the thing up.",
+    "lampOil": { "name": "A tin of consecrated lamp oil", "until": ["lampLit", "lampDark"] },
+    "lampEmber": { "name": "An ember in a clay pot, still warm", "until": ["lampLit", "lampDark"] },
+    "lettersTaken": { "name": "A bundle of letters to Hollin's Ford", "until": ["lettersDelivered", "lettersRuin", "lettersLost"] },
+    "lettersDelivered": { "name": "A candle from Hollin's Ford, unlit", "until": ["lettersCandle"] },
+    "shelfCandle": { "name": "A candle of the Order, unlit, shorter than expected" },
+    "shelfMushroom": { "name": "A mushroom that is only pretending" },
+    "shelfHum": { "name": "A sliver of metal that hums (she takes your word for it)" }
+  },
+  "expeditionTurnsBack": {
+    "//": "The Swamp Tithe's exemption: once in each life of a lineage with titheExempt, the next expedition of the Order turns back. TODO(design).",
+    "flag": "titheExempt",
+    "usedFlag": "titheExemptionUsed"
+  },
+  "chains": [
+    {
+      "//": "A new chain. The Ninefold count her necks against their banner (it begins when she comes to the Overzealous camp, or lets the pilgrims of The Upper Dark count her heads); more necks, more of the banner painted. The Nine Candles found by chance (events.json nineCandles) end it too. TODO(design): the thresholds 5, 7, 9 and the rite's mutation.",
+      "id": "ninthNeck",
+      "title": "The Ninth Neck",
+      "giver": "the Precentor of the Ninefold",
+      "picture": "map_cultists_ninefold",
+      "start": [{ "event": "overzealousCamp", "level": 2, "rings": [1], "begins": "ninthNeckCounted" }],
+      "steps": [
+        {
+          "id": "counted",
+          "done": ["ninthNeckCounted"],
+          "todo": "Let the Ninefold count your necks.",
+          "did": "The Ninefold counted your necks against their banner. Not nine. Not yet."
+        },
+        {
+          "id": "five",
+          "after": "counted",
+          "done": ["ninthNeckFive"],
+          "todo": "Show the Ninefold's banner five necks.",
+          "did": "Five necks on the banner, the new ones in a darker colour.",
+          "sites": [{ "event": "ninthNeckBanner", "level": 2, "rings": [1], "near": ["overzealousCamp"] }]
+        },
+        {
+          "id": "seven",
+          "after": "five",
+          "done": ["ninthNeckSeven"],
+          "todo": "Come back to the banner with seven necks.",
+          "did": "Seven necks: the choir sang the rite in seven voices.",
+          "sites": [
+            {
+              "event": "ninthNeckSeven",
+              "level": 2,
+              "rings": [1],
+              "instead": ["ninthNeckBanner"],
+              "near": ["overzealousCamp"],
+              "known": true,
+              "mother": "'Your mother had five,' says the Precentor. 'We kept her necks on the banner. You will have to grow into them.'"
+            }
+          ]
+        },
+        {
+          "id": "nine",
+          "after": "seven",
+          "done": ["ninthNeckLit"],
+          "todo": "Light the nine candles under the banner. One for each neck.",
+          "did": "Nine candles lit.",
+          "sites": [
+            {
+              "event": "ninthNeckCandles",
+              "level": 2,
+              "rings": [1],
+              "instead": ["ninthNeckSeven"],
+              "near": ["overzealousCamp"],
+              "known": true,
+              "mother": "'Your mother had seven,' says the Precentor. 'The candles were for her. They are for you now. We are patient.'"
+            }
+          ]
+        }
+      ],
+      "endings": [
+        { "flag": "ninthNeckLit", "text": "Nine candles for nine necks. The Ninefold have declared your line the Serpent made flesh. They are still working out what that means for the rota." },
+        { "flag": "ninthNeckEaten", "text": "You ate the Precentor. Nobody has painted the banner since." },
+        { "flag": "ninefoldAfraid", "text": "The Ninefold have fled your line. They left the banner behind, facing the wall." }
+      ]
+    },
+    {
+      "//": "A new chain. The Order's paperwork reaches the swamp and outlives the hydra: the verdict of an appeal can come to her heiress. TODO(design): the tithe's amounts and the exemption.",
+      "id": "swampTithe",
+      "title": "The Swamp Tithe",
+      "giver": "Brother Osgar, Collector of Tithes",
+      "picture": "map_messenger",
+      "start": [{ "event": "titheAssessment", "level": 1, "rings": [1, 2], "begins": "titheMet" }],
+      "steps": [
+        {
+          "id": "met",
+          "done": ["titheMet"],
+          "todo": "Hear out the Collector of Tithes.",
+          "did": "Brother Osgar, Collector of Tithes, assessed the swamp: one tenth of everything."
+        },
+        {
+          "id": "answer",
+          "after": "met",
+          "done": ["titheAppealed"],
+          "todo": "Answer Brother Osgar: pay the tithe, or appeal.",
+          "did": "You appealed the assessment.",
+          "didIf": [{ "flag": "titheErrorFound", "text": "Your Acid Spitter found an error in Brother Osgar's sums, and he sent the matter to appeal." }],
+          "sites": [
+            {
+              "event": "titheAssessment",
+              "level": 1,
+              "rings": [1, 2],
+              "mother": "'There was another one before you,' says Brother Osgar, opening the ledger at a bookmark. 'She never answered. The assessment stands. Assessments do.'"
+            }
+          ]
+        },
+        {
+          "id": "appeal",
+          "after": "answer",
+          "done": ["titheAppealFiled"],
+          "todo": "Post the appeal at the tithe barn by the village, up on the surface.",
+          "did": "You posted the appeal through the slot of the tithe barn.",
+          "sites": [{ "event": "titheBarn", "level": 0, "near": ["village"], "known": true }]
+        },
+        {
+          "id": "verdict",
+          "after": "appeal",
+          "done": ["titheExempt", "tithePaid", "titheEaten"],
+          "todo": "Wait for the verdict on The Upper Dark. It will find its way to you.",
+          "did": "The verdict came down the stairs with a lamp.",
+          "sites": [
+            {
+              "event": "titheVerdictWon",
+              "level": 1,
+              "rings": [1, 2],
+              "known": true,
+              "when": { "flags": ["titheErrorFound"] },
+              "mother": "'The appeal has been reviewed,' he reads. 'The appellant is deceased. The exemption passes to her heir.' He reads it again, to be sure."
+            },
+            {
+              "event": "titheVerdictLost",
+              "level": 1,
+              "rings": [1, 2],
+              "known": true,
+              "when": { "notFlags": ["titheErrorFound"] },
+              "mother": "'The appeal has been reviewed,' he reads. 'The appellant is deceased. The debt passes to her heir, with interest.' He looks up. 'That is you.'"
+            }
+          ]
+        }
+      ],
+      "endings": [
+        { "flag": "titheExempt", "text": "Exempt from tithe until further notice. Once in each life, an expedition of the Order turns back before it sets out: the matter is under appeal." },
+        { "flag": "tithePaid", "text": "Paid in full, stamped twice. The receipt is the only thing the Order has ever given your line." },
+        { "flag": "titheEaten", "text": "You ate the Collector. His successor will be along shortly." },
+        { "flag": "titheBarnFlattened", "text": "You flattened the tithe barn. Appeals are temporarily relocated." }
+      ]
+    },
+    {
+      "//": "A new chain on the camp of the Order's lost (events.json oasisLastLamp): fetch fuel from another level, two endings. TODO(design): the refuge's rest and the Fraying it takes away.",
+      "id": "lastLamp",
+      "title": "The Last Lamp",
+      "giver": "Sister Hild of the Last Lamp",
+      "picture": "map_settlement_camp",
+      "steps": [
+        {
+          "id": "asked",
+          "done": ["lampRequisition"],
+          "todo": "Ask Sister Hild about the lamp.",
+          "did": "Sister Hild filled in a requisition: OIL, LAMP, ONE. TO BE FETCHED BY THE LARGE ONE, IF THE FLAME PERMITS."
+        },
+        {
+          "id": "fuel",
+          "after": "asked",
+          "done": ["lampOil", "lampEmber"],
+          "todo": "Find fuel for the lamp: the Order's oil from the levels above, or an ember where the Cinderkin have been.",
+          "did": "You found a tin of the Order's consecrated oil.",
+          "didIf": [{ "flag": "lampEmber", "text": "You found an ember the Cinderkin left, still warm. It is not oil." }],
+          "sites": [
+            { "event": "lampOrderOil", "level": 2, "rings": [1, 2] },
+            { "event": "lampEmber", "level": 3, "rings": [2, 3] }
+          ]
+        },
+        {
+          "id": "back",
+          "after": "asked",
+          "done": ["lampLit", "lampDark"],
+          "todo": "Bring the fuel to the Last Lamp on The Ash Veins. Bone fat will do, at a price.",
+          "did": "You came back to the lamp.",
+          "sites": [
+            {
+              "event": "lampReturn",
+              "level": 3,
+              "rings": [2],
+              "instead": ["oasisLastLamp"],
+              "known": true,
+              "mother": "'There was another one before you,' says Sister Hild. 'She promised oil. We kept her a place by the lamp.'"
+            }
+          ]
+        }
+      ],
+      "endings": [
+        {
+          "flag": "lampLit",
+          "text": "The Last Lamp burns. Its keepers let your line rest by it.",
+          "leaves": {
+            "event": "lampRefuge",
+            "level": 3,
+            "rings": [2],
+            "instead": ["lampReturn", "oasisLastLamp"],
+            "known": true,
+            "mother": "'You have her necks,' says Sister Hild. 'Your place is by the lamp.'"
+          }
+        },
+        {
+          "flag": "lampDark",
+          "text": "You told them nobody is coming. They folded up their garden and walked off towards the song.",
+          "leaves": { "event": "lampCold", "level": 3, "rings": [2], "instead": ["lampReturn", "oasisLastLamp"] }
+        }
+      ]
+    },
+    {
+      "//": "A new chain through three layers: a lost Brother's letters from The Song Channels to a village up top, and a candle back down. A village her line has terrified ends it otherwise (deeds.json villagesInDread). TODO(design).",
+      "id": "lettersBelow",
+      "title": "Letters from Below",
+      "giver": "a Brother on a ledge",
+      "picture": "map_patrol",
+      "start": [{ "event": "lettersLedge", "level": 4, "rings": [2, 3], "begins": "lettersMet" }],
+      "steps": [
+        {
+          "id": "met",
+          "done": ["lettersMet"],
+          "todo": "Speak to the Brother on the ledge.",
+          "did": "A Brother on a ledge over The Song Channels has letters for his mother, at Hollin's Ford."
+        },
+        {
+          "id": "take",
+          "after": "met",
+          "done": ["lettersTaken"],
+          "todo": "Take the Brother's letters.",
+          "did": "You took the letters. 'Leave them on the step,' he said.",
+          "sites": [
+            {
+              "event": "lettersLedge",
+              "level": 4,
+              "rings": [2, 3],
+              "mother": "'There was another one before you,' says the Brother. 'She said she would come back. I said I would wait. One of us has kept their word.'"
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "after": "take",
+          "done": ["lettersDelivered"],
+          "todo": "Leave the letters on the step at Hollin's Ford, a village up on the surface.",
+          "did": "You left the letters on the step. At dawn there was honey, a candle and a note.",
+          "sites": [
+            { "event": "lettersDoorstep", "level": 0, "near": ["village"], "known": true, "when": { "notFlags": ["villagesInDread"] } },
+            { "event": "lettersRuined", "level": 0, "near": ["village"], "known": true, "when": { "flags": ["villagesInDread"] } }
+          ]
+        },
+        {
+          "id": "candle",
+          "after": "deliver",
+          "done": ["lettersCandle"],
+          "todo": "Put the candle where the Brother is, on The Song Channels.",
+          "did": "You lit the candle beside him.",
+          "sites": [{ "event": "lettersCandleLit", "level": 4, "rings": [2, 3], "instead": ["lettersLedge"], "known": true }]
+        }
+      ],
+      "endings": [
+        { "flag": "lettersCandle", "text": "The letters reached Hollin's Ford, and a candle burns on a ledge over the channel. It is the only warm colour down there." },
+        { "flag": "lettersRuin", "text": "The step at Hollin's Ford was still there. The house was not." },
+        { "flag": "lettersLost", "text": "You ate the Brother. The letters went down the channel, wherever the song goes." }
+      ]
+    },
+    {
+      "//": "A new chain with a thing for a giver, like a Quest Guard: two listening mirrors of the Hushed, a quarter apart, carry one sentence between them (real acoustics: two dishes facing each other carry a whisper from one focus to the other). TODO(design): the art (listeningMirror, Astra's pack 8) and the sentence.",
+      "id": "otherMirror",
+      "title": "The Other Mirror",
+      "giver": "a listening mirror",
+      "picture": "map_event_old",
+      "start": [{ "event": "mirrorFirst", "level": 5, "rings": [2, 3], "begins": "mirrorFound" }],
+      "steps": [
+        {
+          "id": "found",
+          "done": ["mirrorFound"],
+          "todo": "Listen to the stone dish.",
+          "did": "A listening mirror in The Hushed Quarters whispers half a sentence."
+        },
+        {
+          "id": "follow",
+          "after": "found",
+          "done": ["mirrorHeard"],
+          "todo": "Find out where the listening mirror is pointing.",
+          "did": "You followed the mirror's stare across the quarter.",
+          "sites": [
+            {
+              "event": "mirrorFirst",
+              "level": 5,
+              "rings": [2, 3],
+              "mother": "Someone has stood in the dish's focus before you: the dust there is scraped in long strokes, like claws."
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "after": "follow",
+          "done": ["mirrorCleaned"],
+          "todo": "Clean the other mirror. An Acid Spitter would help; so would a great deal of effort.",
+          "did": "You cleaned the other mirror.",
+          "sites": [{ "event": "mirrorSecond", "level": 5, "rings": [2, 3], "known": true }]
+        },
+        {
+          "id": "listen",
+          "after": "clean",
+          "done": ["mirrorWhole"],
+          "todo": "Stand in the first mirror's focus again.",
+          "did": "The two mirrors spoke the whole sentence.",
+          "sites": [{ "event": "mirrorTogether", "level": 5, "rings": [2, 3], "instead": ["mirrorFirst"], "known": true }]
+        }
+      ],
+      "endings": [
+        { "flag": "mirrorWhole", "text": "The listening mirrors said it whole: '...and if it stops, do not start it again alone.'" },
+        { "flag": "mirrorBroken", "text": "You broke the listening mirror. The quarter is quieter, and so are your heads." }
+      ]
+    },
+    {
+      "//": "A new chain of short errands, like the list of requests at one hut in HotA 1.7, which also shows why nothing found for a quest is lost: Old Mother Toad keeps it on her shelf. TODO(design): more rounds of requests ('She has more shelves than you thought').",
+      "id": "toadsShelf",
+      "title": "Toad's Shelf",
+      "giver": "Old Mother Toad",
+      "steps": [
+        {
+          "id": "asked",
+          "done": ["shelfAsked"],
+          "todo": "Rest in the lair.",
+          "did": "Old Mother Toad showed you a shelf you had never noticed."
+        },
+        {
+          "id": "candle",
+          "after": "asked",
+          "done": ["shelfCandle"],
+          "todo": "Bring Old Mother Toad a candle of the Order. Unlit.",
+          "did": "You found a candle of the Order, unlit.",
+          "sites": [{ "event": "shelfCandle", "level": 1, "rings": [1, 2] }]
+        },
+        {
+          "id": "candleHome",
+          "after": "candle",
+          "done": ["shelfAskedMushroom"],
+          "todo": "Rest in the lair: Old Mother Toad wants to see the candle.",
+          "did": "'Shorter than I expected,' said Toad. 'They always are.'",
+          "where": "In the lair."
+        },
+        {
+          "id": "mushroom",
+          "after": "candleHome",
+          "done": ["shelfMushroom"],
+          "todo": "Bring Old Mother Toad a mushroom that is looking at you.",
+          "did": "You found a mushroom that was looking at you.",
+          "sites": [{ "event": "shelfMushroom", "level": 1, "biomes": ["fungalDeeps"] }]
+        },
+        {
+          "id": "mushroomHome",
+          "after": "mushroom",
+          "done": ["shelfAskedHum"],
+          "todo": "Rest in the lair: Old Mother Toad wants to see the mushroom.",
+          "did": "'Not that one,' said Toad. 'That one is only pretending.' She kept it anyway.",
+          "where": "In the lair."
+        },
+        {
+          "id": "hum",
+          "after": "mushroomHome",
+          "done": ["shelfHum"],
+          "todo": "Bring Old Mother Toad something from below that still hums.",
+          "did": "You found something in the ash that still hums.",
+          "sites": [{ "event": "shelfHum", "level": 3, "rings": [2, 3] }]
+        },
+        {
+          "id": "humHome",
+          "after": "hum",
+          "done": ["shelfFull"],
+          "todo": "Rest in the lair: Old Mother Toad wants to hear it hum.",
+          "did": "'It hums, you say,' said Toad. 'I'll take your word for it.'",
+          "where": "In the lair."
+        }
+      ],
+      "endings": [{ "flag": "shelfFull", "text": "Three things on Toad's shelf. She has more shelves than you thought." }]
+    },
+    {
+      "//": "An existing mini quest (events.json hushedCarving, coldMachine, lastNote; the Sealed Door of world.json), now in the journal, its texts as they were. Remembered by the world.",
+      "id": "silentSong",
+      "title": "The Silent Song",
+      "giver": "a carving in the rock",
+      "picture": "map_event_old",
+      "steps": [
+        {
+          "id": "carving",
+          "done": ["hushedCarving"],
+          "todo": "Study the carving.",
+          "did": "You studied a carving of long figures round a coiled shape, singing a song written down without sound."
+        },
+        {
+          "id": "machine",
+          "after": "carving",
+          "done": ["hushedMachine", "hushedMachineWoke"],
+          "todo": "Find the cold machine the carving speaks of.",
+          "did": "You found a cold machine of brass pipes and stone bellows.",
+          "didIf": [{ "flag": "hushedMachineWoke", "text": "You found a cold machine of brass pipes and stone bellows, and it woke." }],
+          "sites": [{ "event": "coldMachine", "level": 1, "rings": [2, 3] }]
+        },
+        {
+          "id": "note",
+          "after": "machine",
+          "done": ["hushedSongHeard", "hushedMaskTaken"],
+          "todo": "Find the last note.",
+          "did": "You heard the last note.",
+          "didIf": [{ "flag": "hushedMaskTaken", "text": "You took the mask with no mouth instead of the last note." }],
+          "sites": [{ "event": "lastNote", "level": 1, "rings": [2, 3] }]
+        },
+        {
+          "id": "door",
+          "after": "note",
+          "done": ["hushedDoorOpened"],
+          "todo": "A Sealed Door will open for you now.",
+          "did": "A Sealed Door opened for you.",
+          "where": "Wherever there is a Sealed Door."
+        }
+      ],
+      "endings": [{ "flag": "hushedDoorOpened", "text": "The Sealed Door opened. Whatever was behind it had been waiting longer than you." }]
+    },
+    {
+      "//": "An existing mini quest (events.json surveyStake, surveyors, surveyOffice), now in the journal, its texts as they were. Remembered by the world.",
+      "id": "survey",
+      "title": "The Subterranean Survey",
+      "giver": "the Order's surveyors",
+      "picture": "map_patrol",
+      "steps": [
+        {
+          "id": "stake",
+          "done": ["surveyChain"],
+          "todo": "Follow the surveyor's chain.",
+          "did": "You followed a surveyor's chain: this cave is the property of the Order, pending survey."
+        },
+        {
+          "id": "surveyors",
+          "after": "stake",
+          "done": ["surveyDone"],
+          "todo": "Find the surveyors at the end of the chain.",
+          "did": "You dealt with the surveyors.",
+          "sites": [{ "event": "surveyors", "level": 1, "rings": [1, 2, 3] }]
+        },
+        {
+          "id": "office",
+          "after": "surveyors",
+          "done": ["surveyStamped"],
+          "todo": "Find the Subterranean Survey Office.",
+          "did": "You were officially surveyed.",
+          "sites": [{ "event": "surveyOffice", "level": 1, "rings": [2, 3] }]
+        }
+      ],
+      "endings": [{ "flag": "surveyStamped", "text": "You are officially surveyed. Somewhere there is a map with you on it, to scale." }]
+    },
+    {
+      "//": "An existing way down (events.json overzealousCamp, deafBrother, oneCoilReliquary; depths.json opensWithFlag discordantKey), now in the journal.",
+      "id": "wayDown",
+      "title": "The Way Down",
+      "giver": "the Precentor of the Ninefold",
+      "picture": "map_cultists_ninefold",
+      "steps": [
+        {
+          "id": "heard",
+          "done": ["heardOfTheKey", "discordantKey"],
+          "todo": "Find out who keeps the stairs down shut.",
+          "did": "The Precentor told you that Brother Wax keeps the key to the stairs down."
+        },
+        {
+          "id": "key",
+          "after": "heard",
+          "done": ["discordantKey"],
+          "todo": "Get the key from Brother Wax, who has stopped his ears.",
+          "did": "You have the key of the Discordant.",
+          "sites": [{ "event": "deafBrother", "level": 2, "rings": [1, 2, 3], "known": true }]
+        }
+      ],
+      "endings": [{ "flag": "discordantKey", "text": "The stairs down from The Discordant Workings open for your line." }]
+    }
+  ],
+  "scenes": {
+    "events": [
+      {
+        "id": "ninthNeckBanner",
+        "title": "The Banner of Nine Necks",
+        "text": "Behind the Overzealous camp, on poles taller than the Brothers, hangs the banner: nine necks on red cloth, a few painted in, the rest in a lighter colour, waiting. The Precentor stands under it with a pot of paint. 'For later,' she says. 'Come back when you have them. We have plenty of paint.'",
+        "byLeadOnly": true,
+        "mapFigure": "map_cultists_ninefold",
+        "conditions": { "levels": [2], "notFlags": ["ninthNeckFive", "ninthNeckEaten"] },
+        "choices": [
+          {
+            "text": "Show them five necks.",
+            "needsHeads": 5,
+            "outcome": {
+              "text": "They count twice, out loud, in nine parts. The Precentor paints in the new necks in a darker colour, steps back, and paints the last one again. The choir brings what the choir has.",
+              "muck": [6, 10],
+              "bodyHp": 20,
+              "setFlags": ["ninthNeckFive"]
+            }
+          },
+          {
+            "text": "Eat the Precentor.",
+            "outcome": {
+              "text": "The paint pot rolls to your feet. The choir stops on a note that has no end. By the next turn the camp is empty, and the banner faces the wall.",
+              "bones": [4, 6],
+              "harm": "cultists",
+              "setFlags": ["ninthNeckEaten"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "'We have plenty of paint,' she calls after you." } }
+        ]
+      },
+      {
+        "id": "ninthNeckSeven",
+        "title": "The Seventh Neck",
+        "text": "The banner again: five necks dark, four still pale. The choir has been practising. 'Seven,' says the Precentor, 'is when the rite can be sung. Six is when it can be hummed. Nobody wants it hummed.'",
+        "byLeadOnly": true,
+        "mapFigure": "map_cultists_ninefold",
+        "conditions": { "levels": [2], "notFlags": ["ninthNeckSeven", "ninthNeckEaten"] },
+        "choices": [
+          {
+            "//": "TODO(design): the rite's reward (a mutation for now; a head would be a change of balance, GAME_DESIGN.md §6).",
+            "text": "Let them sing the seventh neck.",
+            "needsHeads": 7,
+            "outcome": {
+              "text": "They sing in seven voices, one to a neck, and each head hears only its own part. When it ends the Precentor paints in the sixth and seventh necks, and something under your scales has changed its mind about what you are.",
+              "mutation": "thickNecked",
+              "setFlags": ["ninthNeckSeven"]
+            }
+          },
+          {
+            "text": "Eat the Precentor.",
+            "outcome": {
+              "text": "The paint pot rolls to your feet. The choir stops on a note that has no end. By the next turn the camp is empty, and the banner faces the wall.",
+              "bones": [4, 6],
+              "harm": "cultists",
+              "setFlags": ["ninthNeckEaten"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "'Six is when it can be hummed,' she reminds you." } }
+        ]
+      },
+      {
+        "id": "ninthNeckCandles",
+        "title": "Nine Candles Under the Banner",
+        "text": "Under the banner, seven necks dark and two still pale, the Ninefold have set nine candles in a circle round a bowl of fish heads. Nobody is holding a light. 'One for each,' says the Precentor. 'When you have nine. We are patient.'",
+        "byLeadOnly": true,
+        "mapFigure": "map_cultists_ninefold",
+        "conditions": { "levels": [2], "notFlags": ["ninthNeckLit", "ninthNeckEaten"] },
+        "choices": [
+          {
+            "text": "Light all nine.",
+            "needsHeads": 9,
+            "outcome": {
+              "text": "Nine heads, nine candles, one each. The choir does not sing. The Precentor paints in the last two necks with her eyes shut, and gets them exactly right.",
+              "headsHp": 20,
+              "fraying": -4,
+              "setFlags": ["ninthNeckLit"]
+            }
+          },
+          {
+            "text": "Eat the Precentor.",
+            "outcome": {
+              "text": "The candles go over. The choir stops on a note that has no end. By the next turn the camp is empty, and the banner faces the wall.",
+              "bones": [4, 6],
+              "harm": "cultists",
+              "setFlags": ["ninthNeckEaten"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "'We are patient,' she says, which is no longer entirely true." } }
+        ]
+      },
+      {
+        "id": "titheAssessment",
+        "title": "Brother Osgar, Collector of Tithes",
+        "text": "A Brother in a clean tabard, with a ledger, a measuring rope and no visible fear. He has measured the swamp. He has measured you, approximately. 'One tenth of everything,' he says. 'Muck, moisture, bones. Heads are assessed separately.'",
+        "byLeadOnly": true,
+        "mapFigure": "map_messenger",
+        "conditions": { "levels": [1], "notFlags": ["titheAppealed", "tithePaid", "titheEaten"] },
+        "choices": [
+          {
+            "text": "Pay the tithe.",
+            "cost": { "muck": 6, "moisture": 4, "bones": 3 },
+            "outcome": {
+              "text": "He counts it twice and stamps the receipt twice. The nearest head eats the receipt. He writes you another without a word. 'Keep this one,' he says.",
+              "relic": "titheReceipt",
+              "setFlags": ["tithePaid"]
+            }
+          },
+          {
+            "text": "Check his sums.",
+            "needsHead": "acidSpitter",
+            "outcome": {
+              "text": "The Spitter reads the ledger upside down, then spits once, precisely, on a seven that should be a one. Osgar looks at it for a long time. 'This,' he says, 'will have to go to appeal.' He gives you the form. It is very long.",
+              "setFlags": ["titheErrorFound", "titheAppealed"]
+            }
+          },
+          {
+            "text": "Appeal.",
+            "outcome": {
+              "text": "'An appeal,' says Osgar, pleased for the first time. 'Appeals are heard at the tithe barn by the village, up top. In writing.' He gives you the form. It is very long.",
+              "setFlags": ["titheAppealed"]
+            }
+          },
+          {
+            "text": "Eat him.",
+            "outcome": {
+              "text": "The ledger survives. Ledgers always do. On the last page, in a careful hand: Collector deceased in the course of duty. His successor will be along shortly.",
+              "bones": [3, 5],
+              "alert": 6,
+              "setFlags": ["titheEaten"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "'I will wait,' says Osgar, and sits down on his ledger." } }
+        ]
+      },
+      {
+        "id": "titheBarn",
+        "title": "The Tithe Barn",
+        "text": "A barn at the edge of the village with a slot in the door and a notice nailed over it: APPEALS HEARD ON THE SECOND THURSDAY. BRING A WITNESS WHO IS NOT ON FIRE. Nobody inside. The slot is exactly the width of the form.",
+        "byLeadOnly": true,
+        "conditions": { "biomes": ["surface"], "notFlags": ["titheAppealFiled", "titheBarnFlattened"] },
+        "choices": [
+          {
+            "text": "Post the appeal.",
+            "outcome": {
+              "text": "It takes some time; the form is very long. Somewhere inside a bell rings once, which means it has been received, or that you have been seen.",
+              "setFlags": ["titheAppealFiled"]
+            }
+          },
+          {
+            "text": "Flatten the barn.",
+            "outcome": {
+              "text": "It comes down the way barns do, all at once and then a little more. By morning a new notice is nailed to the nearest tree: Appeals are temporarily relocated.",
+              "alert": 8,
+              "setFlags": ["titheBarnFlattened"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The notice flaps. It is Tuesday, probably." } }
+        ]
+      },
+      {
+        "id": "titheVerdictLost",
+        "title": "The Verdict",
+        "text": "A young Brother with a sealed letter and a lamp has been waiting at the edge of the swamp for some time. He reads the letter aloud, all of it. The appeal has been reviewed. The assessment stands, with interest for the time the appeal took.",
+        "byLeadOnly": true,
+        "mapFigure": "map_messenger",
+        "conditions": { "levels": [1], "flags": ["titheAppealFiled"], "notFlags": ["tithePaid", "titheEaten"] },
+        "choices": [
+          {
+            "text": "Pay, with interest.",
+            "cost": { "muck": 9, "moisture": 6, "bones": 4 },
+            "outcome": {
+              "text": "He counts it three times. The receipt has a second page, for the interest.",
+              "relic": "titheReceipt",
+              "setFlags": ["tithePaid"]
+            }
+          },
+          {
+            "text": "Eat the messenger.",
+            "outcome": {
+              "text": "The letter survives. On the back, in a careful hand: Messenger deceased in the course of duty. His successor will be along shortly.",
+              "bones": [2, 4],
+              "alert": 6,
+              "setFlags": ["titheEaten"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "He sits down to wait. His lamp goes out, and he goes on waiting." } }
+        ]
+      },
+      {
+        "id": "titheVerdictWon",
+        "title": "The Verdict",
+        "text": "A young Brother with a sealed letter and a lamp. He reads it aloud, all of it, twice. The appeal has been reviewed. An error was found in the Collector's sums. The assessment is void, and this line is exempt from tithe until further notice. He seems as surprised as you.",
+        "byLeadOnly": true,
+        "mapFigure": "map_messenger",
+        "conditions": { "levels": [1], "flags": ["titheAppealFiled", "titheErrorFound"], "notFlags": ["titheExempt", "titheEaten"] },
+        "choices": [
+          {
+            "text": "Take the exemption.",
+            "outcome": {
+              "text": "He stamps it, hands it over and leaves walking backwards, as the Order teaches for occasions like this. From now on, once in each of your lives, an expedition of the Order will turn back before it sets out: the matter is under appeal.",
+              "alert": -10,
+              "setFlags": ["titheExempt"]
+            }
+          },
+          {
+            "text": "Eat the messenger.",
+            "outcome": {
+              "text": "The letter survives. On the back, in a careful hand: Messenger deceased in the course of duty. His successor will be along shortly.",
+              "bones": [2, 4],
+              "alert": 6,
+              "setFlags": ["titheEaten"]
+            }
+          }
+        ]
+      },
+      {
+        "id": "lampOrderOil",
+        "title": "A Chapel Pantry",
+        "text": "A cupboard of the Order's, wedged into the rock where a patrol made camp and did not leave: candles, a hymnal with its pages stuck together, and a sealed tin stamped LAMP OIL, CONSECRATED.",
+        "byLeadOnly": true,
+        "mapFigure": "map_find",
+        "conditions": { "levels": [2], "flags": ["lampRequisition"], "notFlags": ["lampOil"] },
+        "choices": [
+          {
+            "text": "Take the oil.",
+            "outcome": {
+              "text": "Consecrated, it says. It smells like any other oil. Old Mother Toad will keep it on her shelf until the lamp needs it.",
+              "setFlags": ["lampOil"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The tin will keep. Tins do." } }
+        ]
+      },
+      {
+        "id": "lampEmber",
+        "title": "A Warm Hole",
+        "text": "A hole the Cinderkin left in the wall, still warm at the bottom. In the ash lies one ember the size of a fist, not quite out.",
+        "byLeadOnly": true,
+        "mapFigure": "map_cinder_hole_small",
+        "conditions": { "levels": [3], "flags": ["lampRequisition"], "notFlags": ["lampEmber"] },
+        "choices": [
+          {
+            "text": "Carry the ember.",
+            "outcome": {
+              "text": "It is warm. It is not oil. It will do, for a while. Old Mother Toad keeps it in a clay pot on her shelf; she says it is good for her feet.",
+              "setFlags": ["lampEmber"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "It glows at you as you go." } }
+        ]
+      },
+      {
+        "id": "lampReturn",
+        "title": "The Last Lamp",
+        "text": "The lamp is smaller than when you left it. Sister Hild is reading her requisition again, as if it might have changed. Nobody else looks at you; they are all looking at the flame.",
+        "byLeadOnly": true,
+        "mapFigure": "map_settlement_camp",
+        "conditions": { "levels": [3], "flags": ["lampRequisition"], "notFlags": ["lampLit", "lampDark"] },
+        "choices": [
+          {
+            "text": "Give them the Order's oil.",
+            "needsFlag": "lampOil",
+            "outcome": {
+              "text": "Hild pours it in herself, with a prayer that is mostly about measures. The flame stands up straight. 'You will rest here,' she says, 'whenever you pass. That is not a request.'",
+              "fraying": -3,
+              "setFlags": ["lampLit"]
+            }
+          },
+          {
+            "text": "Give them the ember.",
+            "needsFlag": "lampEmber",
+            "outcome": {
+              "text": "Hild looks at it for a long time, then sets it in the bowl under the wick. It is warm. It is not oil. It will do, for a while. 'Rest here when you pass,' she says. 'While it lasts.'",
+              "fraying": -2,
+              "setFlags": ["lampLit"]
+            }
+          },
+          {
+            "text": "Render bone fat for it.",
+            "cost": { "bones": 8 },
+            "outcome": {
+              "text": "It burns. It smells of what it was. Nobody complains out loud, and the flame stands up.",
+              "setFlags": ["lampLit"]
+            }
+          },
+          {
+            "text": "Tell them nobody is coming.",
+            "outcome": {
+              "text": "Hild listens, nods, and puts the lamp out herself. They fold up their garden, put it in their pockets and walk off into the dark, towards the song, singing something that is not a hymn. Where the lamp stood they have left you their map of the level.",
+              "reveal": 20,
+              "fraying": 6,
+              "setFlags": ["lampDark"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "Hild turns the wick down a little further, to make it last." } }
+        ]
+      },
+      {
+        "id": "lampRefuge",
+        "title": "By the Last Lamp",
+        "text": "The lamp burns. Someone has kept a place for you at the edge of the light, and swept it.",
+        "byLeadOnly": true,
+        "mapFigure": "map_settlement_camp",
+        "conditions": { "levels": [3], "flags": ["lampLit"] },
+        "choices": [
+          {
+            "text": "Rest by the lamp.",
+            "outcome": {
+              "text": "You sleep at the warm edge of the light. Somebody sings very quietly, slightly off the note, and the heads do not mind.",
+              "bodyHp": [15, 25],
+              "headsHp": 10,
+              "fraying": -4
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The place will be swept again tomorrow." } }
+        ]
+      },
+      {
+        "id": "lampCold",
+        "title": "A Cold Lamp",
+        "text": "Where the Last Lamp stood: the lamp, cold, a rota with every name crossed out in the same hand, and an arrow scratched on the rock, pointing down.",
+        "byLeadOnly": true,
+        "mapFigure": "map_remains",
+        "conditions": { "levels": [3], "flags": ["lampDark"] },
+        "choices": [
+          {
+            "text": "Sit where the lamp was.",
+            "outcome": { "text": "Nobody comes. It is very quiet for a while, and then the song comes back, from the direction of the arrow.", "fraying": -2 }
+          },
+          { "text": "Leave it be.", "outcome": { "text": "The arrow goes on pointing." } }
+        ]
+      },
+      {
+        "id": "lettersLedge",
+        "title": "The Brother on the Ledge",
+        "text": "On a ledge above the channel sits a Brother of the Order who stopped climbing some time ago. He is thin, polite and not going anywhere. In his lap lies a bundle of letters tied with tabard thread. The top one reads: To Mother, at Hollin's Ford, if the Flame permits.",
+        "byLeadOnly": true,
+        "mapFigure": "map_patrol",
+        "conditions": { "levels": [4], "notFlags": ["lettersTaken", "lettersLost"] },
+        "choices": [
+          {
+            "text": "Take the letters up.",
+            "outcome": {
+              "text": "He hands them over with both hands, like something hot. 'She will not come to the door,' he says. 'Nobody does, for things like you. Leave them on the step.' Old Mother Toad will keep them on her shelf until you go up.",
+              "setFlags": ["lettersTaken"]
+            }
+          },
+          {
+            "text": "Eat him.",
+            "outcome": {
+              "text": "He does not resist. The letters fall into the channel and go wherever the song goes.",
+              "bones": [2, 4],
+              "setFlags": ["lettersLost"]
+            }
+          },
+          { "text": "Leave him be.", "outcome": { "text": "'I will be here,' he says. It is not a promise. It is a description." } }
+        ]
+      },
+      {
+        "id": "lettersDoorstep",
+        "title": "Hollin's Ford",
+        "text": "A cottage at the end of the village, with a step worn hollow in the middle and a light in the window. You cannot knock. You leave them on the step and wait in the mist.",
+        "byLeadOnly": true,
+        "conditions": { "biomes": ["surface"], "flags": ["lettersTaken"], "notFlags": ["lettersDelivered", "lettersRuin"] },
+        "choices": [
+          {
+            "text": "Leave the letters on the step.",
+            "outcome": {
+              "text": "Nobody comes out while it is dark. At dawn, at the edge of the mist, there is a jar of honey, a candle and a note: For whoever brought them. Put the candle where he is. Do not come closer.",
+              "bodyHp": 10,
+              "mercy": "villagers",
+              "setFlags": ["lettersDelivered"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The light in the window goes out, and then, after a while, on again." } }
+        ]
+      },
+      {
+        "id": "lettersRuined",
+        "title": "Hollin's Ford",
+        "text": "The step is still there. The house is not. Your line came up through the mist once too often, and the village has gone wherever villages go.",
+        "byLeadOnly": true,
+        "conditions": { "biomes": ["surface"], "flags": ["lettersTaken", "villagesInDread"], "notFlags": ["lettersDelivered", "lettersRuin"] },
+        "choices": [
+          {
+            "text": "Leave the letters on the step anyway.",
+            "outcome": { "text": "Nobody will read them. The rain will, a little.", "setFlags": ["lettersRuin"] }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The step waits. Steps are good at that." } }
+        ]
+      },
+      {
+        "id": "lettersCandleLit",
+        "title": "The Candle",
+        "text": "The ledge. The Brother is where you left him, and further away than that. Put the candle where he is.",
+        "byLeadOnly": true,
+        "mapFigure": "map_patrol",
+        "conditions": { "levels": [4], "flags": ["lettersDelivered"], "notFlags": ["lettersCandle"] },
+        "choices": [
+          {
+            "text": "Light the candle beside him.",
+            "outcome": {
+              "text": "It takes three heads and some patience. The flame is very small. It is the only warm colour on this level, and somewhere down the channel someone of the Order sees it and does not know what to think.",
+              "fraying": -4,
+              "setFlags": ["lettersCandle", "lettersHome"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The candle stays on Toad's shelf. He stays on the ledge." } }
+        ]
+      },
+      {
+        "id": "mirrorFirst",
+        "title": "A Listening Mirror",
+        "text": "A stone dish taller than you, polished smooth inside, turned on its stand to face across the whole quarter. Stand in its focus and you hear a whisper, cut off in the middle of a word. It is half of something. The other half is wherever it is pointing.",
+        "byLeadOnly": true,
+        "mapFigure": "map_event_old",
+        "conditions": { "levels": [5], "notFlags": ["mirrorHeard", "mirrorBroken"] },
+        "choices": [
+          {
+            "text": "Follow its stare.",
+            "outcome": {
+              "text": "You look along the dish's stare, over roofs and channels, to a dark place you could walk to. You will know it when you see it.",
+              "setFlags": ["mirrorHeard"]
+            }
+          },
+          {
+            "text": "Break it.",
+            "outcome": {
+              "text": "It takes a long time; they built it to last. When it falls the quarter is quieter, and so are your heads.",
+              "fraying": -4,
+              "harm": "hushed",
+              "setFlags": ["mirrorBroken"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The whisper starts again from the beginning, and stops in the same place." } }
+        ]
+      },
+      {
+        "id": "mirrorSecond",
+        "title": "The Other Mirror",
+        "text": "The other dish, facing back the way you came, choked with fungus and fallen stone. Whatever it hears, it hears through a mouthful.",
+        "byLeadOnly": true,
+        "mapFigure": "map_event_old",
+        "conditions": { "levels": [5], "flags": ["mirrorHeard"], "notFlags": ["mirrorCleaned"] },
+        "choices": [
+          {
+            "text": "Dissolve the crust.",
+            "needsHead": "acidSpitter",
+            "outcome": { "text": "The Spitter works carefully, for once. Underneath, the stone is as smooth as the day it was finished.", "setFlags": ["mirrorCleaned"] }
+          },
+          {
+            "text": "Scrape it clean.",
+            "cost": { "muck": 6 },
+            "outcome": { "text": "It takes the rest of the day and a good deal of your strength. The fungus does not go quietly.", "setFlags": ["mirrorCleaned"] }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "It goes on listening through its mouthful." } }
+        ]
+      },
+      {
+        "id": "mirrorTogether",
+        "title": "Two Mirrors",
+        "text": "You stand in the focus of the first dish again. Across the quarter the second one, clean now, faces you. This time the whisper is whole.",
+        "byLeadOnly": true,
+        "mapFigure": "map_event_old",
+        "conditions": { "levels": [5], "flags": ["mirrorCleaned"], "notFlags": ["mirrorWhole"] },
+        "choices": [
+          {
+            "text": "Listen to the end.",
+            "outcome": {
+              "text": "'...and if it stops, do not start it again alone.' Then nothing; and then, because the mirrors hear everything, the whole quarter at once: every street, every channel, every empty room.",
+              "reveal": 24,
+              "mercy": "hushed",
+              "setFlags": ["mirrorWhole", "mirrorSentence"]
+            }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The whisper waits in the dish for you." } }
+        ]
+      },
+      {
+        "id": "shelfCandle",
+        "title": "An Unlit Candle",
+        "text": "A box of the Order's candles, dropped by someone in a hurry: tall, white, stamped with the Flame. Unlit, as requested.",
+        "byLeadOnly": true,
+        "mapFigure": "map_find",
+        "conditions": { "levels": [1], "flags": ["shelfAsked"], "notFlags": ["shelfCandle"] },
+        "choices": [
+          {
+            "text": "Take one for Toad.",
+            "outcome": { "text": "You carry it in your mouth like a stick. Somewhere a Brother is counting his candles and coming up one short.", "setFlags": ["shelfCandle"] }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "The candles wait. They have the patience of things that have never been lit." } }
+        ]
+      },
+      {
+        "id": "shelfMushroom",
+        "title": "A Mushroom That Is Looking at You",
+        "text": "A ring of pale mushrooms. One of them is looking at you. The others are looking at it.",
+        "byLeadOnly": true,
+        "mapFigure": "map_event_wild",
+        "conditions": { "levels": [1], "biomes": ["fungalDeeps"], "flags": ["shelfAskedMushroom"], "notFlags": ["shelfMushroom"] },
+        "choices": [
+          { "text": "Take the one that is looking.", "outcome": { "text": "It goes on looking, all the way home.", "setFlags": ["shelfMushroom"] } },
+          { "text": "Leave it for now.", "outcome": { "text": "It watches you go. They all do, now." } }
+        ]
+      },
+      {
+        "id": "shelfHum",
+        "title": "Something That Still Hums",
+        "text": "A sliver of grey metal in the ash, no longer than a tooth, humming one note under its breath.",
+        "byLeadOnly": true,
+        "mapFigure": "map_event_old",
+        "conditions": { "levels": [3], "flags": ["shelfAskedHum"], "notFlags": ["shelfHum"] },
+        "choices": [
+          {
+            "text": "Take it to Toad.",
+            "outcome": { "text": "It hums in your mouth all the way up. The heads take turns holding it, to have some peace.", "fraying": 1, "setFlags": ["shelfHum"] }
+          },
+          { "text": "Leave it for now.", "outcome": { "text": "It goes on humming to nobody." } }
+        ]
+      }
+    ]
+  },
+  "dialogues": [
+    {
+      "id": "toadShelfAsk",
+      "trigger": "restInLair",
+      "priority": 4,
+      "conditions": { "minTurn": 8, "notFlags": ["shelfAsked"] },
+      "lines": [
+        { "speaker": "toad", "text": "There is a shelf in this lair you have never noticed. I keep it where you don't look." },
+        { "speaker": "toad", "text": "It is for things. Bring me a candle of the Order. Unlit. I want to see what they are so proud of." }
+      ],
+      "setFlags": ["shelfAsked"]
+    },
+    {
+      "id": "toadShelfCandle",
+      "trigger": "restInLair",
+      "priority": 6,
+      "conditions": { "flags": ["shelfCandle"], "notFlags": ["shelfAskedMushroom"] },
+      "lines": [
+        { "speaker": "toad", "text": "Shorter than I expected. They always are." },
+        { "speaker": "toad", "text": "Next, a mushroom that is looking at you. You will know it. It will already know you." }
+      ],
+      "setFlags": ["shelfAskedMushroom"]
+    },
+    {
+      "id": "toadShelfMushroom",
+      "trigger": "restInLair",
+      "priority": 6,
+      "conditions": { "flags": ["shelfMushroom"], "notFlags": ["shelfAskedHum"] },
+      "lines": [
+        { "speaker": "toad", "text": "Not that one. That one is only pretending." },
+        { "speaker": "head:any", "text": "It was looking at me." },
+        { "speaker": "toad", "text": "Leave it. It has nowhere else to go. Now: something from below that still hums. From the ash, or deeper." }
+      ],
+      "setFlags": ["shelfAskedHum"]
+    },
+    {
+      "id": "toadShelfHum",
+      "trigger": "restInLair",
+      "priority": 6,
+      "conditions": { "flags": ["shelfHum"], "notFlags": ["shelfFull"] },
+      "lines": [
+        { "speaker": "toad", "text": "It hums, you say. Put it on the shelf. I'll take your word for it." },
+        { "speaker": "toad", "text": "There. Three things. I have more shelves than you think." }
+      ],
+      "setFlags": ["shelfFull"]
+    },
+    {
+      "id": "toadLetters",
+      "trigger": "restInLair",
+      "priority": 7,
+      "conditions": { "minGeneration": 2, "flags": ["lettersTaken"], "notFlags": ["lettersDelivered", "lettersRuin", "lettersLost"] },
+      "lines": [
+        { "speaker": "toad", "text": "Your mother left a bundle of letters on my shelf, for a village up top. I have not read them." },
+        { "speaker": "toad", "text": "The third one is very sad." }
+      ]
+    }
+  ]
+}
