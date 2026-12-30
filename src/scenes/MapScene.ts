@@ -20,7 +20,7 @@ import { depthNow, encountersRevealed, hiddenUnlessWithin, interestOf, isNight, 
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
-import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
+import { exposeInspectable, exposeMapBusy, exposeMapLoad, exposeMapMist, exposeReachable, exposeRunSummary, markReady } from '../testHooks';
 import { color, getContext } from './context';
 import { hexOutlines } from './hexOutline';
 import { biomeTestColor } from '../ui/testColors';
@@ -47,6 +47,7 @@ import { planScenery, planSurfaceScenery } from './sceneryPlan';
 import type { ScenePiece, SceneryKit } from './sceneryPlan';
 import { LIGHT_TEXTURE, LIGHT_TEXTURE_SIZE, MapLight, SHADOW_TEXTURE, SHADOW_TEXTURE_WIDTH, SURFACE_AMBIENT, makeSoftTextures } from './mapLight';
 import type { Light } from './mapLight';
+import { MapMist } from './mapMist';
 import { lineages } from './LineageKeeper';
 import { getRun, startNewRun } from './RunController';
 import type { RunController } from './RunController';
@@ -267,11 +268,6 @@ const BIG_CLUMP_SHADOW = 0.7;
 /** On the surface: trees on every forest hex (from, to), and how often an open hex gets a lone decoration. */
 const SURFACE_DECOR = { trees: [2, 3] as const, loneChance: 0.12 };
 /**
- * Mist on the surface (GAME_DESIGN.md §5.6): a soft cloud over each hex that has it, more opaque the longer it lasts
- * (`alpha` from thin to thick), drifting a little; the size of a cloud, times a hex's width.
- */
-const MIST = { size: 2.1, tint: '#d3e2da', alpha: [0.23, 0.5] as const, drift: 3, driftMs: 2600 } as const;
-/**
  * Spore clouds of the Fungal Deeps (GAME_DESIGN.md §9.2), drawn over the hexes the hydra sees now: a few soft puffs
  * per hex, of the biome's glow greyed (`grey` of the way to `greyTint`), each a little bigger or smaller (`sizes`, times
  * a hex's width) and off the hex's middle by up to `spread` px, drifting sideways.
@@ -417,7 +413,7 @@ export class MapScene extends Phaser.Scene {
   /** The map drawn: the one the hydra was on when the scene started. */
   private layer: Layer = 'underground';
   /** Clouds of mist over the surface, by hex key. */
-  private mist = new Map<string, Phaser.GameObjects.Image>();
+  private mist: MapMist | null = null;
   private spores = new Map<string, Phaser.GameObjects.Image[]>();
 
   constructor() {
@@ -440,6 +436,7 @@ export class MapScene extends Phaser.Scene {
     if (firstTime && !surface && startDepth !== null) this.run.depthForTest(startDepth);
     if (firstTime && getContext(this).params.castle !== null) this.run.castleForTest(getContext(this).params.castle!);
     if (firstTime && night) this.run.nightForTest();
+    if (firstTime && getContext(this).params.wind !== null) this.run.windForTest(getContext(this).params.wind!);
     if (firstTime && getContext(this).params.mutations.length > 0) this.run.mutationsForTest(getContext(this).params.mutations);
     if (firstTime && (getContext(this).params.verses.length > 0 || getContext(this).params.resonance !== null)) this.run.songForTest(getContext(this).params.verses, getContext(this).params.resonance);
     const stakes = getContext(this).params;
@@ -458,7 +455,7 @@ export class MapScene extends Phaser.Scene {
     this.views = new Map();
     this.culled = new Set();
     this.culledFor = { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
-    this.mist = new Map();
+    this.mist = null;
     this.spores = new Map();
     this.zoomSave = null;
     this.zoomGoal = null;
@@ -1320,41 +1317,14 @@ export class MapScene extends Phaser.Scene {
     return isNight(this.run.state.turn, this.run.rules) ? SURFACE_AMBIENT.night : SURFACE_AMBIENT.day;
   }
 
-  /** Clouds of mist over the known surface hexes that have it, thicker the longer it will last. */
+  /** Mist over the known surface hexes that have it: drawn and moved by MapMist (mapMist.ts). */
   private refreshMist(): void {
-    if (!this.onSurface) return;
-    const { state, rules } = this.run;
-    const visibility = this.known;
-    const wanted = new Set<string>();
-    const most = rules.surface.mist.maxTurns;
-    for (const tile of this.shown.tiles.values()) {
-      const key = hexKey(tile.hex);
-      const turns = mistAt(state, tile.hex, rules);
-      if (turns <= 0 || !visibility.has(key)) continue;
-      wanted.add(key);
-      const alpha = MIST.alpha[0] + (MIST.alpha[1] - MIST.alpha[0]) * Math.min(1, turns / most);
-      let cloud = this.mist.get(key);
-      if (!cloud) {
-        const { x, y } = hexToPixel(LAYOUT, tile.hex);
-        cloud = this.add
-          .image(x, y, LIGHT_TEXTURE)
-          .setTint(color(MIST.tint))
-          .setScale((MIST.size * MAP_COLUMN_WIDTH) / LIGHT_TEXTURE_SIZE, (MIST.size * MAP_COLUMN_WIDTH * 0.7) / LIGHT_TEXTURE_SIZE)
-          // Keep overlapping banks at ground level so the hydra and sentries remain legible.
-          .setDepth(DEPTH.decal)
-          .setAlpha(0);
-        const seed = Math.abs(tile.hex.q * 7 + tile.hex.r * 13) % 7;
-        this.tweens.add({ targets: cloud, x: x + MIST.drift, duration: MIST.driftMs + seed * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: seed * 150 });
-        this.mist.set(key, cloud);
-      }
-      this.tweens.add({ targets: cloud, alpha, duration: 400 });
+    if (!this.onSurface) {
+      this.mist?.clear();
+      return;
     }
-    for (const [key, cloud] of this.mist) {
-      if (wanted.has(key)) continue;
-      this.tweens.killTweensOf(cloud);
-      this.mist.delete(key);
-      this.tweens.add({ targets: cloud, alpha: 0, duration: 400, onComplete: () => cloud.destroy() });
-    }
+    this.mist ??= new MapMist(this, LAYOUT, { ground: DEPTH.decal, standing: (feetY) => this.standingDepth(feetY) });
+    this.mist.sync(this.run.state, this.run.rules, this.known, this.shown.tiles.values());
   }
 
   /** Hidden in the roots or a spore cloud, the hydra fades a little, so the player sees she is. */
@@ -1865,6 +1835,7 @@ export class MapScene extends Phaser.Scene {
     this.tracks.update(delta);
     this.interest.update(delta);
     this.life?.update(delta);
+    this.mist?.update(this.time.now);
     this.cullOffScreen(false);
   }
 
@@ -2449,6 +2420,7 @@ export class MapScene extends Phaser.Scene {
         }));
     });
     exposeMapBusy(() => this.animating || this.run.animating || this.cameras.main.panEffect.isRunning || this.storyWaits());
+    exposeMapMist(() => this.mist?.count() ?? { hexes: 0, wisps: 0, marsh: 0 });
     exposeMapLoad(() => {
       const list = this.children.list;
       const camera = this.cameras.main;
