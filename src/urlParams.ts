@@ -51,7 +51,9 @@
 //                 here, whatever its level (its warning skipped); ?worldEvent=warn:tremor: it is announced for the next
 //                 turn instead; ?worldEvent=draw: one is drawn as at the start of a turn
 //   ?terraces=1   a look to try: the ground of the underground map rises in terraces (only drawn, see mapGround.ts)
-// A URL with any of these but seed, debug, speed, zoom, terraces and tutorial is a test: the saved game is neither loaded nor saved
+//   ?fonts=order  a look to try: the game's texts in another font set (src/ui/fonts.ts FONT_SETS: order, seal, scribe;
+//                 read there, not here)
+// A URL with any of these but seed, debug, speed, zoom, terraces, fonts and tutorial is a test: the saved game is neither loaded nor saved
 // (testUrl). ?seed= alone picks the world of a lineage started from the title.
 
 import { RAID_MARKS } from './sim/map/types';
