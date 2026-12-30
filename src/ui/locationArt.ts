@@ -28,7 +28,8 @@ const EVENT_ART: Readonly<Record<string, string>> = {
   villageWell: 'map_settlement_village', sunkenStores: 'map_hoard', oldSkull: 'map_remains',
   // Raids (deeds.json raids): the place itself, before.
   raidVillage: 'map_settlement_village', raidEmptyVillage: 'map_settlement_village', raidDoubtingVillage: 'map_settlement_village',
-  raidMill: 'map_settlement_mill', raidWatchtower: 'map_settlement_watchtower',
+  raidVillageBlows: 'map_settlement_village', raidVillageWatch: 'map_settlement_village',
+  raidMill: 'map_settlement_mill', raidWatchtower: 'map_settlement_watchtower', raidWatchtowerManned: 'map_settlement_watchtower',
 };
 
 export function eventArt(id: string, biome: string): LocationArt {

@@ -550,7 +550,13 @@ export function deedRulesFrom(data: GameData): DeedRules {
       drownedMistRadius: raids.drownedMistRadius,
       patrolAfter: raids.patrolAfter,
       ruins: raids.ruins,
-      settlements: Object.fromEntries(Object.entries(raids.settlements).map(([id, r]) => [id, { eventId: r.event, instead: (r.instead ?? []).map((x) => ({ flag: x.flag, eventId: x.event })) }])),
+      settlements: Object.fromEntries(
+        Object.entries(raids.settlements).map(([id, r]) => [
+          id,
+          { eventId: r.event, variants: (r.variants ?? []).map((v) => ({ eventId: v.event, chance: v.chance })), instead: (r.instead ?? []).map((x) => ({ flag: x.flag, eventId: x.event })) },
+        ]),
+      ),
+      streak: raids.streak,
     },
     races: Object.fromEntries(
       Object.entries(races).map(([id, r]) => [id, { steps: r.steps.map((s) => ({ deed: s.deed, atLeast: s.atLeast, setFlags: s.setFlags ?? [], dialogue: s.dialogue ?? null })) }]),

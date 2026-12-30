@@ -9,10 +9,18 @@ import { codexBook } from '../src/ui/codexEntries';
 import type { Hex } from '../src/sim/hex';
 import { CAMP } from '../src/sim/map';
 import type { SurfaceMap, Tile } from '../src/sim/map';
-import { bynameOf, chooseEventOption, fray, frayingNow, closeEvent, countDeed, interestOf, moveHydra, pendingEventRules, reachableHexes } from '../src/sim/turn';
+import { bynameOf, chooseEventOption, fray, frayingNow, closeEvent, countDeed, currentEventStage, interestOf, moveHydra, pendingEventRules, reachableHexes } from '../src/sim/turn';
 import type { RunState } from '../src/sim/turn';
 import { loadGameData } from '../src/data';
-import { flatMap, rules, runOn } from './runHelpers';
+import { flatMap, rules as allRules, runOn } from './runHelpers';
+import { raidEventFor, raidSettlement } from '../src/sim/turn';
+import type { RunEvent } from '../src/sim/turn';
+
+// Most tests here want the plain raid every time: the variants (a raid in steps, a guarded village) are tested on their own.
+const rules = {
+  ...allRules,
+  deeds: { ...allRules.deeds, raids: { ...allRules.deeds.raids, settlements: Object.fromEntries(Object.entries(allRules.deeds.raids.settlements).map(([k, v]) => [k, { ...v, variants: [] }])) } },
+};
 
 const data = loadGameData();
 
@@ -46,7 +54,7 @@ function upThere(): RunState {
 }
 
 const settlementAt = (state: RunState, h: Hex) => state.surface.map.tiles.get(hexKey(h))!.object as Extract<Tile['object'], { kind: 'settlement' }>;
-const choiceIndex = (state: RunState, text: string) => pendingEventRules(state, rules)!.choices.findIndex((c) => c.text === text);
+const choiceIndex = (state: RunState, text: string) => currentEventStage(state, rules)!.choices.findIndex((c) => c.text === text);
 
 describe('raids on the surface', () => {
   it('stepping onto a village opens its raid; camps stay shut', () => {
@@ -116,6 +124,56 @@ describe('raids on the surface', () => {
     state.story.flags.push('villagesInDread');
     moveHydra(state, VILLAGE, rules);
     expect(state.pendingEvent?.eventId).toBe('raidEmptyVillage');
+  });
+});
+
+describe('raids with action (GAME_DESIGN.md §5.6, Piotr 2026-12-30)', () => {
+  it('not every raid is the same: a variant comes up by its chance', () => {
+    const state = upThere();
+    const village = settlementAt(state, VILLAGE);
+    expect(raidEventFor(state, village, allRules, () => 0)).toBe(allRules.deeds.raids.settlements.village!.variants[0]!.eventId);
+    expect(raidEventFor(state, village, allRules, () => 0.99)).toBe('raidVillage');
+  });
+
+  it('a guarded village starts with a battle, and falls', () => {
+    const state = upThere();
+    state.surface.map.tiles.get(hexKey(VILLAGE))!.object = { kind: 'settlement', settlementId: 'village' };
+    const at = VILLAGE;
+    moveHydra(state, at, rules);
+    state.pendingEvent = { ...state.pendingEvent!, eventId: 'raidVillageWatch' };
+    chooseEventOption(state, rules, choiceIndex(state, 'Go through them.'));
+    closeEvent(state);
+    expect(settlementAt(state, VILLAGE).raided).toBe('trampled');
+    expect(state.pendingBattle?.groupId).toBe('villageWatch');
+  });
+
+  it('a raid in steps: where to start, then what finishes it', () => {
+    const state = upThere();
+    moveHydra(state, VILLAGE, rules);
+    state.pendingEvent = { ...state.pendingEvent!, eventId: 'raidVillageBlows' };
+    chooseEventOption(state, rules, choiceIndex(state, 'Start with the granary.'));
+    expect(settlementAt(state, VILLAGE).raided).toBeUndefined();
+    chooseEventOption(state, rules, choiceIndex(state, 'Bring the body down on what is left.'));
+    expect(settlementAt(state, VILLAGE).raided).toBe('trampled');
+  });
+
+  it('a rampage: a second raid in the same turn gives more and burns the fields round it', () => {
+    const state = upThere();
+    const other = hex(-2, 2);
+    state.surface.map.tiles.get(hexKey(other))!.object = { kind: 'settlement', settlementId: 'mill' };
+    const events: RunEvent[] = [];
+    raidSettlement(state, VILLAGE, 'trampled', allRules, events);
+    expect(events.some((e) => e.type === 'raidStreak')).toBe(false);
+    const before = { ...state.resources };
+    const moves = state.hydra.movementLeft;
+    raidSettlement(state, other, 'trampled', allRules, events);
+    const streak = allRules.deeds.raids.streak;
+    expect(state.resources.bones).toBe(before.bones + streak.bones);
+    expect(state.hydra.movementLeft).toBe(moves + streak.movementBack);
+    expect(settlementAt(state, other).scorched).toBe(true);
+    // The next turn starts a new streak.
+    state.turn += streak.withinTurns + 1;
+    expect(state.story.raidStreak?.count).toBe(2);
   });
 });
 

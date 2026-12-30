@@ -387,6 +387,8 @@ export interface ShownDialogue {
 
 export interface StoryState {
   flags: string[];
+  /** The rampage under way: the turn of the last raid, and how many raids in a row (deeds.json raids.streak). */
+  raidStreak?: { turn: number; count: number };
   /** Dialogues and events that happened (ids), for `once`: dialogues of the whole lineage, events of this life. */
   seen: string[];
   enemyTypesMet: string[];
@@ -940,7 +942,13 @@ export interface RunRules {
 export interface DeedRules {
   raids: {
     /** By settlement kind: the event its raid opens, or another one while a flag is set (the first that fits). */
-    settlements: Readonly<Record<string, { eventId: string; instead: ReadonlyArray<{ flag: string; eventId: string }> }>>;
+    settlements: Readonly<Record<string, { eventId: string; variants: ReadonlyArray<{ eventId: string; chance: number }>; instead: ReadonlyArray<{ flag: string; eventId: string }> }>>;
+    /**
+     * A rampage (GAME_DESIGN.md §5.6): a raid within `withinTurns` turns of the last one adds to the streak (up to
+     * `upTo`); from the second, each raid gives so many more Bones and Muck and this much more Fraying (negative) per
+     * raid in the streak beyond the first, and movementBack moves back. From scorchFrom the fields round it burn.
+     */
+    streak: { withinTurns: number; upTo: number; bones: number; muck: number; fraying: number; movementBack: number; scorchFrom: number };
     /** A drowned settlement keeps mist that never fades this many hexes round it. */
     drownedMistRadius: number;
     /** After a raid that leaves one of these marks, a patrol of the Order sets out to the place from its nearest home. */
@@ -1269,6 +1277,8 @@ export type RunEvent =
   | { type: 'sourceDried'; at: Hex }
   /** A village, a mill or a watchtower raided (deeds.json raids): left a ruin, or empty. */
   | { type: 'settlementRaided'; at: Hex; settlementId: string; mark: RaidMark }
+  /** A raid in a rampage (deeds.json raids.streak): the streak so far and what it added. */
+  | { type: 'raidStreak'; at: Hex; count: number; bones: number; muck: number; movement: number }
   | { type: 'becameBog'; at: Hex }
   /** Bellows Brothers set out from `at` to dry the source at `source`. */
   | { type: 'bellowsSent'; unitId: string; at: Hex; source: Hex }

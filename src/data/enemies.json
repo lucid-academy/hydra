@@ -189,6 +189,8 @@
     { "id": "oneCoilWardens", "tier": 2, "weight": 1, "eventOnly": true, "members": ["oneCoilZealot", "oneCoilZealot", "discordantBrother"] },
     { "id": "oneCoilReliquary", "tier": 2, "weight": 1, "eventOnly": true, "members": ["oneCoilZealot", "oneCoilZealot", "oneCoilZealot", "discordantBrother", "discordantBrother"] },
     { "id": "cinderSwarmAngry", "tier": 2, "weight": 1, "eventOnly": true, "members": ["cinderMite", "cinderMite", "cinderMite", "cinderMite"] },
+    { "id": "villageWatch", "tier": 1, "weight": 1, "eventOnly": true, "members": ["manAtArms", "manAtArms", "torchbearer"] },
+    { "id": "towerWatch", "tier": 1, "weight": 1, "eventOnly": true, "members": ["crossbowman", "manAtArms"] },
     { "id": "cinderDroneAlone", "tier": 3, "weight": 1, "eventOnly": true, "members": ["cinderDrone", "cinderMite", "cinderMite"] }
   ]
 }

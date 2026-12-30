@@ -10,6 +10,7 @@ import type { MapObject, RaidMark } from '../map';
 import type { RunEvent, RunRules, RunState } from './types';
 import { mapOf } from './world';
 import { sendPatrolTo } from './order';
+import { fray } from './madness';
 
 type Settlement = Extract<MapObject, { kind: 'settlement' }>;
 
@@ -23,11 +24,14 @@ function settlementAt(state: RunState, at: Hex): Settlement | null {
  * The raid event a settlement opens now (deeds.json raids.settlements): its own, or the first `instead` whose flag is
  * set. Null when it can't be raided (a camp, a kind left out) or has been already.
  */
-export function raidEventFor(state: RunState, settlement: Settlement, rules: RunRules): string | null {
+export function raidEventFor(state: RunState, settlement: Settlement, rules: RunRules, roll: () => number = () => 1): string | null {
   if (settlement.raided) return null;
   const raid = rules.deeds.raids.settlements[settlement.settlementId];
   if (!raid) return null;
-  return raid.instead.find((x) => state.story.flags.includes(x.flag))?.eventId ?? raid.eventId;
+  const instead = raid.instead.find((x) => state.story.flags.includes(x.flag));
+  if (instead) return instead.eventId;
+  // Not every raid is the same (GAME_DESIGN.md §5.6): a raid in steps, a guarded village... each by its chance, in order.
+  return raid.variants.find((v) => roll() < v.chance)?.eventId ?? raid.eventId;
 }
 
 /** A settlement the hydra can still raid: she stops on it, and it glows like everything else that gives something. */
@@ -52,8 +56,30 @@ export function raidSettlement(state: RunState, at: Hex, mark: RaidMark, rules: 
     }
   }
   events.push({ type: 'settlementRaided', at, settlementId: settlement.settlementId, mark });
+  if (mark !== 'spared') rampage(state, at, settlement, rules, events);
   // The Order comes to see what happened (raids.patrolAfter).
   if (state.hydra.layer === 'surface' && rules.deeds.raids.patrolAfter.includes(mark)) sendPatrolTo(state, at, rules, events);
+}
+
+/**
+ * A raid in a rampage (deeds.json raids.streak, GAME_DESIGN.md §5.6): one soon after the last adds to the streak, and
+ * from the second each gives more loot, calms the song more and gives some movement back; the fields round it burn.
+ */
+function rampage(state: RunState, at: Hex, settlement: Settlement, rules: RunRules, events: RunEvent[]): void {
+  const s = rules.deeds.raids.streak;
+  const last = state.story.raidStreak;
+  const count = last && state.turn - last.turn <= s.withinTurns ? Math.min(s.upTo, last.count + 1) : 1;
+  state.story.raidStreak = { turn: state.turn, count };
+  if (count < 2) return;
+  const more = count - 1;
+  const bones = s.bones * more;
+  const muck = s.muck * more;
+  state.resources.bones += bones;
+  state.resources.muck += muck;
+  state.hydra.movementLeft += s.movementBack;
+  if (s.fraying !== 0) fray(state, rules, s.fraying * more, events, { quiet: true });
+  if (count >= s.scorchFrom) settlement.scorched = true;
+  events.push({ type: 'raidStreak', at, count, bones, muck, movement: s.movementBack });
 }
 
 /** What the races remember of her so far (missing in saves from before it). */

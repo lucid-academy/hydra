@@ -17,6 +17,9 @@ function entries<T extends z.ZodType>(value: T) {
 }
 
 const name = z.string().min(1);
+const ms = z.number().int().min(0);
+const count = z.number().int().min(0);
+const amount = z.number().min(0);
 export const DEEDS = ['harm', 'mercy'] as const;
 const ruinText = section({ name, text: name });
 
@@ -25,7 +28,8 @@ export const deedsSchema = section({
     drownedMistRadius: z.number().int().min(0),
     patrolAfter: z.array(z.enum(RAID_MARKS)),
     ruins: entries(section({ trampled: ruinText.optional(), drowned: ruinText.optional(), emptied: ruinText.optional(), spared: ruinText.optional() })),
-    settlements: entries(section({ event: name, instead: z.array(section({ flag: name, event: name })).optional() })),
+    settlements: entries(section({ event: name, variants: z.array(section({ event: name, chance: z.number().min(0).max(1) })).optional(), instead: z.array(section({ flag: name, event: name })).optional() })),
+    streak: section({ withinTurns: z.number().int().min(0), upTo: z.number().int().min(2), bones: count, muck: count, fraying: z.number().int().max(0), movementBack: count, scorchFrom: z.number().int().min(2) }),
   }),
   races: entries(
     section({
@@ -41,9 +45,6 @@ export const deedsSchema = section({
 
 export type DeedsData = z.infer<typeof deedsSchema>;
 
-const ms = z.number().int().min(0);
-const count = z.number().int().min(0);
-const amount = z.number().min(0);
 
 /** How a raid plays out on the map (raidShow.json). Only the look and the sound. */
 export const raidShowSchema = section({

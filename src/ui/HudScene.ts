@@ -627,6 +627,9 @@ export class HudScene extends Phaser.Scene {
           if (event.kind === 'patrol' && this.run.state.order.units.find((u) => u.id === event.unitId)?.layer === 'surface') this.announceSurface(event);
           else if (event.kind === 'patrol') this.toast(getContext(this).data.order.patrols.arrived, palette.order.gold);
           break;
+        case 'raidStreak':
+          this.toast(fill(text.hud.raidStreak, { n: event.count, bones: event.bones, muck: event.muck, moves: event.movement }), palette.order.orange);
+          break;
         case 'messengerSent':
           this.toast(getContext(this).data.order.messengers.sent, palette.order.gold);
           break;

@@ -77,8 +77,9 @@ export type MapObject =
   /**
    * A village, a mill, a watchtower or a camp of the Order (surface.json settlements). Camps send the Order out.
    * raided (GAME_DESIGN.md §5.6, deeds.json raids): what the hydra did to it; missing while it stands untouched.
+   * scorched: it fell in a rampage, and the fields round it burned (deeds.json raids.streak scorchFrom).
    */
-  | { kind: 'settlement'; settlementId: string; raided?: RaidMark }
+  | { kind: 'settlement'; settlementId: string; raided?: RaidMark; scorched?: true }
   /**
    * A mist source on the surface (surface.json mistSources): a pond, a mill dam, a well... Stepping on one asleep opens
    * its event; a choice there wakes it, and from then on mist lies round it for good and spreads at night, until the

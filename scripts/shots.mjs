@@ -641,10 +641,13 @@ const SHOTS = [
     if (!target) throw new Error('No village next to the hydra');
     await goTo(page, target);
     await waitForPanel(page);
+    // The first choice at each step (a raid may have steps) until the panel can be closed.
     let panel = await page.evaluate(() => window.__hydra.placePanel());
-    await tapGame(page, panel.actions[0]);
-    await page.waitForTimeout(500);
-    panel = await page.evaluate(() => window.__hydra.placePanel());
+    for (let step = 0; step < 4 && panel?.actions.some((a) => a.enabled); step++) {
+      await tapGame(page, panel.actions.find((a) => a.enabled));
+      await page.waitForTimeout(500);
+      panel = await page.evaluate(() => window.__hydra.placePanel());
+    }
     await tapGame(page, panel.leave);
     await page.waitForTimeout(1300);
   } },
