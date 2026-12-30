@@ -2,6 +2,8 @@
 // map, the event pictures and the codex pages the player's hydras have found, all kept across lineages
 // (src/ui/loreStore.ts, placesStore.ts). What is not known yet is a dark leaf. A leaf found opens large; a tap or Esc
 // puts it back. Opened from the Book of Lineages, or during a run from the menu or with K, over the paused map.
+// Its last tab is the journal of quests, "Unfinished Business" (quests.json; key J in a run): the chains begun, what
+// is still to do and where, and what sits on Old Mother Toad's shelf.
 // Data: src/data/codex.json (entries), eventScenes.json (pages), events.json (pictures, titles and words).
 
 import * as Phaser from 'phaser';
@@ -19,9 +21,13 @@ import { onKeyDown } from '../ui/keys';
 import { loreFacts } from '../ui/loreStore';
 import { metEvents } from '../ui/placesStore';
 import { knownLines, knownName, type CodexEntry, type LoreFacts } from '../sim/codex';
+import { followQuest, questJournal, shelfItems } from '../sim/turn';
+import type { QuestEntry, RunState } from '../sim/turn';
 
-export type CodexTabId = 'who' | 'lands' | 'things' | 'scenes' | 'pages';
-const TABS: readonly CodexTabId[] = ['who', 'lands', 'things', 'scenes', 'pages'];
+export type CodexTabId = 'who' | 'lands' | 'things' | 'scenes' | 'pages' | 'quests';
+const TABS: readonly CodexTabId[] = ['who', 'lands', 'things', 'scenes', 'pages', 'quests'];
+/** The journal's list: rows per page, where the first starts, how tall each is. */
+const JOURNAL = { rows: 6, top: 54, height: 40, left: 56, width: 528 } as const;
 interface Leaf { key: string | null; title: string; caption: string; found: boolean; entry?: CodexEntry; seal?: string | null }
 
 /** How the leaves sit on a page, per kind of tab. */
@@ -38,6 +44,8 @@ export interface CodexStart {
   from?: 'book' | 'run';
   tab?: CodexTabId;
   entry?: string;
+  /** During a run: the living hydra's, for the journal (her flags, her maps, the chain she follows). */
+  run?: RunState;
 }
 
 export class PlacesScene extends Phaser.Scene {
@@ -52,6 +60,7 @@ export class PlacesScene extends Phaser.Scene {
   private tabs!: Record<CodexTabId, Button>;
   private start: CodexStart = {};
   private facts!: LoreFacts;
+  private journal: QuestEntry[] = [];
 
   constructor() {
     super(SceneKey.Places);
@@ -93,16 +102,17 @@ export class PlacesScene extends Phaser.Scene {
     this.facts = lookAll.get('book') !== null && lookAll.get('all') === '1' ? this.allKnown() : this.knownFacts();
 
     const look = { width: 44, height: 24, fill: 0x101618, border: 0x5a6a6a, textColor: '#e8e0d0', fontSize: '14px' };
-    const tabLook = { ...look, width: 100, height: 18, fontSize: '10px' };
-    const tabX = (i: number): number => width / 2 + (i - (TABS.length - 1) / 2) * 110;
-    this.tabs = Object.fromEntries(TABS.map((tab, i) => [tab, new Button(this, tabX(i), TAB_Y, words.tabs[tab], tabLook, () => this.show(tab))])) as Record<CodexTabId, Button>;
+    const tabLook = { ...look, width: 96, height: 18, fontSize: '9px' };
+    const tabX = (i: number): number => width / 2 + (i - (TABS.length - 1) / 2) * 101;
+    const tabName = (tab: CodexTabId): string => (tab === 'quests' ? getContext(this).data.quests.texts.tab : words.tabs[tab]);
+    this.tabs = Object.fromEntries(TABS.map((tab, i) => [tab, new Button(this, tabX(i), TAB_Y, tabName(tab), tabLook, () => this.show(tab))])) as Record<CodexTabId, Button>;
     this.previous = new Button(this, 40, BUTTONS_Y, '‹', look, () => this.turn(-1));
     this.next = new Button(this, width - 40, BUTTONS_Y, '›', look, () => this.turn(1));
     new Button(this, width / 2, BUTTONS_Y, words.back, { ...look, width: 120, fill: color(palette.underground.deepTeal), border: color(palette.underground.bioluminescence), fontSize: '11px' }, () => this.back());
     onKeyDown(this, (event) => {
       if (event.key === 'ArrowLeft') this.turn(-1);
       if (event.key === 'ArrowRight') this.turn(1);
-      if (event.key === 'Escape' || event.key === 'Backspace' || (event.key.toLowerCase() === 'k' && this.start.from === 'run')) this.back();
+      if (event.key === 'Escape' || event.key === 'Backspace' || (['k', 'j'].includes(event.key.toLowerCase()) && this.start.from === 'run')) this.back();
     });
     exposeButtons(() => ({
       ...Object.fromEntries(TABS.map((tab, i) => [tab, { x: tabX(i), y: TAB_Y }])),
@@ -116,6 +126,8 @@ export class PlacesScene extends Phaser.Scene {
     if (this.start.entry) {
       const leaf = this.leaves.find((l) => l.entry?.id === this.start.entry);
       if (leaf?.found) this.reveal(leaf);
+      const quest = this.tab === 'quests' ? this.journal.find((e) => e.id === this.start.entry) : undefined;
+      if (quest) this.revealQuest(quest);
     }
     markReady(SceneKey.Places);
   }
@@ -177,7 +189,8 @@ export class PlacesScene extends Phaser.Scene {
   private show(tab: CodexTabId): void {
     this.tab = tab;
     this.page = 0;
-    this.leaves = this.leavesOf(tab);
+    this.leaves = tab === 'quests' ? [] : this.leavesOf(tab);
+    if (tab === 'quests') this.journal = this.journalNow();
     for (const t of TABS) this.tabs[t].setAlpha(t === tab ? 1 : 0.55);
     this.draw();
   }
@@ -192,6 +205,7 @@ export class PlacesScene extends Phaser.Scene {
   }
 
   private pages(): number {
+    if (this.tab === 'quests') return Math.max(1, Math.ceil(this.journal.length / JOURNAL.rows));
     const grid = this.grid();
     return Math.max(1, Math.ceil(this.leaves.length / (grid.columns * grid.rows)));
   }
@@ -199,6 +213,7 @@ export class PlacesScene extends Phaser.Scene {
   private draw(): void {
     for (const thing of this.drawn) thing.destroy();
     this.drawn = [];
+    if (this.tab === 'quests') return this.drawJournal();
     const { palette, codex } = getContext(this).data;
     const grid = this.grid();
     const perPage = grid.columns * grid.rows;
@@ -226,6 +241,121 @@ export class PlacesScene extends Phaser.Scene {
     });
     this.previous.setEnabled(this.page > 0).setVisible(this.pages() > 1);
     this.next.setEnabled(this.page < this.pages() - 1).setVisible(this.pages() > 1);
+  }
+
+  /** The chains begun, as the living hydra knows them (in a run), or as her lineage and the world do (from the Book). */
+  private journalNow(): QuestEntry[] {
+    const keeper = lineages(this);
+    const run = this.start.run ?? null;
+    return questJournal(keeper.runRules, this.journalFlags(), run);
+  }
+
+  private journalFlags(): readonly string[] {
+    const keeper = lineages(this);
+    if (this.start.run) return this.start.run.story.flags;
+    const lineage = keeper.lineage();
+    return [...keeper.profile.knowledge.flags, ...(lineage?.flags ?? [])];
+  }
+
+  /** The journal: one row a chain (under way first), what to do next, and Old Mother Toad's shelf below. */
+  private drawJournal(): void {
+    const { palette, quests } = getContext(this).data;
+    const words = quests.texts;
+    const total = quests.chains.length;
+    this.pageNumber.setText(`${this.journal.length} / ${total}` + (this.pages() > 1 ? `   ${this.page + 1} / ${this.pages()}` : ''));
+    if (this.journal.length === 0) {
+      this.drawn.push(this.add.text(SCREEN.width / 2, 150, words.none, { fontFamily: FONT.story, fontStyle: 'italic', fontSize: '12px', color: palette.mist }).setOrigin(0.5));
+    }
+    this.journal.slice(this.page * JOURNAL.rows, (this.page + 1) * JOURNAL.rows).forEach((entry, i) => {
+      const y = JOURNAL.top + i * (JOURNAL.height + 4);
+      const active = entry.state === 'active';
+      const frame = this.add
+        .rectangle(JOURNAL.left, y, JOURNAL.width, JOURNAL.height, 0x0a1012)
+        .setOrigin(0)
+        .setStrokeStyle(1, entry.followed ? 0xe0c890 : active ? 0x917040 : 0x2c3434)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.revealQuest(entry));
+      this.drawn.push(frame);
+      const picture = entry.picture && this.textures.exists(pictureRef(entry.picture)[0]) ? entry.picture : null;
+      if (picture) this.drawn.push(this.fitPicture(picture, JOURNAL.left + 20, y + JOURNAL.height / 2, 30, JOURNAL.height - 6).setAlpha(active ? 1 : 0.55));
+      else this.drawn.push(this.add.text(JOURNAL.left + 20, y + JOURNAL.height / 2, '§', { fontFamily: FONT.title, fontSize: '20px', color: '#917040' }).setOrigin(0.5));
+      const textX = JOURNAL.left + 42;
+      this.drawn.push(
+        this.add.text(textX, y + 4, entry.title, { fontFamily: FONT.title, fontSize: '12px', color: active ? palette.order.gold : '#8a8070' }),
+        this.add.text(JOURNAL.left + JOURNAL.width - 6, y + 5, active ? (entry.followed ? words.following : '') : words.ended, { fontFamily: FONT.text, fontSize: '8px', color: active ? '#e0c890' : '#5c6866' }).setOrigin(1, 0),
+      );
+      const todo = entry.lines.find((l) => l.kind === 'todo');
+      const ending = entry.lines.find((l) => l.kind === 'ending');
+      const line = todo ? todo.text + (todo.where ? `  ${todo.where}` : '') : (ending?.text ?? '');
+      this.drawn.push(
+        this.add.text(textX, y + 20, line, { fontFamily: FONT.text, fontSize: '8px', color: todo ? '#e8e0d0' : '#7c8886', wordWrap: { width: JOURNAL.width - 50 }, maxLines: 2 }),
+      );
+    });
+    // Things found for a quest wait on Old Mother Toad's shelf: nothing to carry home, nothing lost with a life.
+    const shelf = shelfItems(this.journalFlags(), lineages(this).runRules.quests);
+    this.drawn.push(
+      this.add
+        .text(SCREEN.width / 2, BUTTONS_Y - 26, `${words.shelf}: ${shelf.length > 0 ? shelf.join(' · ') : words.shelfEmpty}`, {
+          fontFamily: FONT.text,
+          fontSize: '8px',
+          color: '#e0c890',
+          align: 'center',
+          wordWrap: { width: 520 },
+        })
+        .setOrigin(0.5, 0.5),
+    );
+    this.previous.setEnabled(this.page > 0).setVisible(this.pages() > 1);
+    this.next.setEnabled(this.page < this.pages() - 1).setVisible(this.pages() > 1);
+  }
+
+  /** A chain's page: who asked, what was done, what is still to do and where, how it ended; follow it on the map. */
+  private revealQuest(entry: QuestEntry): void {
+    if (this.open) return;
+    const { palette, quests } = getContext(this).data;
+    const words = quests.texts;
+    const { width, height } = SCREEN;
+    const layer = this.add.container(0, 0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, width, height, 0x02080a, 0.94).setOrigin(0).setInteractive();
+    shade.on('pointerdown', () => this.close());
+    layer.add(shade);
+    const picture = entry.picture && this.textures.exists(pictureRef(entry.picture)[0]) ? entry.picture : null;
+    if (picture) layer.add(this.fitPicture(picture, 110, 150, 120, 160));
+    const textX = picture ? 200 : 80;
+    const textWidth = width - textX - 40;
+    const title = this.add.text(textX, 30, entry.title, { fontFamily: FONT.title, fontSize: '16px', color: palette.order.gold, wordWrap: { width: textWidth } });
+    const giver = this.add.text(textX, title.y + title.height + 2, words.giver.replace('{giver}', entry.giver), { fontFamily: FONT.text, fontSize: '9px', color: '#917040' });
+    layer.add([title, giver]);
+    let y = giver.y + giver.height + 10;
+    for (const line of entry.lines) {
+      const look =
+        line.kind === 'todo'
+          ? { fontFamily: FONT.text, fontSize: '10px', color: '#f3e6c4' }
+          : line.kind === 'ending'
+            ? { fontFamily: FONT.story, fontStyle: 'italic', fontSize: '11px', color: '#e8e0d0' }
+            : { fontFamily: FONT.story, fontStyle: 'italic', fontSize: '10px', color: '#9aa6a2' };
+      const text = this.add.text(textX, y, (line.kind === 'todo' ? '◆ ' : '') + line.text, { ...look, wordWrap: { width: textWidth }, lineSpacing: 1 });
+      layer.add(text);
+      y += text.height + 2;
+      if (line.where) {
+        const where = this.add.text(textX + 10, y, line.where, { fontFamily: FONT.text, fontSize: '8px', color: '#7fc8b8', wordWrap: { width: textWidth - 10 } });
+        layer.add(where);
+        y += where.height + 2;
+      }
+      y += 4;
+    }
+    // In a run: the chain the line on the map follows (the one that moved last, until she picks another).
+    const run = this.start.run;
+    if (run && entry.state === 'active') {
+      const look = { width: 150, height: 20, fill: 0x101618, border: 0x917040, textColor: '#e8e0d0', fontSize: '10px' };
+      const follow = new Button(this, textX + 75, Math.min(y + 16, BUTTONS_Y - 30), entry.followed ? words.following : words.follow, look, () => {
+        followQuest(run, entry.id);
+        this.close();
+        this.journal = this.journalNow();
+        this.draw();
+      }).setEnabled(!entry.followed);
+      layer.add(follow);
+    }
+    this.open = layer;
   }
 
   /** A picture (or one frame of a sheet) scaled to fit a box, centred on x, y. */

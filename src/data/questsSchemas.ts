@@ -101,6 +101,7 @@ export const questsSchema = section({
     finished: name,
     turnedBack: name,
     keyHint: name,
+    none: name,
   }),
   // Things kept on Old Mother Toad's shelf (by flag): shown in the journal while the flag is set and none of `until`
   // is. A choice that needs one (needsFlag) names it.

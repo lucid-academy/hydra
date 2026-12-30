@@ -1,7 +1,7 @@
 {
   "//": "Small chains of quests (Piotr 2026-12-30, variant \"Zleceniodawcy\", like a Seer's Hut in Heroes 3: Horn of the Abyss): someone waits on the map and asks for something found elsewhere, on another level or on the surface. A chain moves on by story flags (flags.json); its flags' scopes decide what outlives the hydra: lineage = her heiresses keep the steps done (a new lineage starts the chain again), world = once for every lineage. The site of a step still open is put on the heiress's map again, on the same level (GAME_DESIGN.md §9.4). Levels: 0 = the surface, 1 = The Upper Dark (the lair), 2 = The Discordant Workings, 3 = The Ash Veins, 4 = The Song Channels, 5 = The Hushed Quarters. TODO(design): every chain, line and number here is Claude's draft of 2026-12-30, for Piotr to change.",
   "texts": {
-    "//": "The journal (a tab of the Codex, key J), the line under the prophecy on the map, and the news. {quest}: a chain's title; {todo}: what to do next; {giver}: who asked; {level}: a level's name; {biome}: a biome's name; {item}: a thing on the shelf.",
+    "//": "The journal (a tab of the Codex, key J), the line under the prophecy on the map, and the news. {quest}: a chain's title; {todo}: what to do next; {giver}: who asked; {level}: a level's name; {biome}: a biome's name; {item}: a thing on the shelf. keyHint: the key that opens the journal (said after the news on a computer).",
     "tab": "Unfinished Business",
     "giver": "Asked by {giver}",
     "ended": "Ended",
@@ -15,21 +15,22 @@
     "follow": "Follow on the map",
     "following": "Followed on the map",
     "hudLine": "{quest}: {todo}",
-    "begun": "Unfinished business: {quest}. (J)",
+    "begun": "Unfinished business: {quest}.",
     "advanced": "{quest}: {todo}",
     "finished": "{quest}: that is the end of it.",
     "turnedBack": "An expedition of the Order turned back before it set out. The matter is under appeal.",
-    "keyHint": "J"
+    "keyHint": "J",
+    "none": "Nothing unfinished. Yet."
   },
   "items": {
     "//": "Things found for a quest sit on Old Mother Toad's shelf, so nothing has to be carried home and nothing is lost when the hydra dies (shown in the journal). until: the flags that use the thing up.",
-    "lampOil": { "name": "A tin of consecrated lamp oil", "until": ["lampLit", "lampDark"] },
-    "lampEmber": { "name": "An ember in a clay pot, still warm", "until": ["lampLit", "lampDark"] },
-    "lettersTaken": { "name": "A bundle of letters to Hollin's Ford", "until": ["lettersDelivered", "lettersRuin", "lettersLost"] },
-    "lettersDelivered": { "name": "A candle from Hollin's Ford, unlit", "until": ["lettersCandle"] },
-    "shelfCandle": { "name": "A candle of the Order, unlit, shorter than expected" },
-    "shelfMushroom": { "name": "A mushroom that is only pretending" },
-    "shelfHum": { "name": "A sliver of metal that hums (she takes your word for it)" }
+    "lampOil": { "name": "a tin of consecrated lamp oil", "until": ["lampLit", "lampDark"] },
+    "lampEmber": { "name": "an ember in a clay pot, still warm", "until": ["lampLit", "lampDark"] },
+    "lettersTaken": { "name": "a bundle of letters to Hollin's Ford", "until": ["lettersDelivered", "lettersRuin", "lettersLost"] },
+    "lettersDelivered": { "name": "a candle from Hollin's Ford, unlit", "until": ["lettersCandle"] },
+    "shelfCandle": { "name": "a candle of the Order, unlit, shorter than expected" },
+    "shelfMushroom": { "name": "a mushroom that is only pretending" },
+    "shelfHum": { "name": "a sliver of metal that hums (she takes your word for it)" }
   },
   "expeditionTurnsBack": {
     "//": "The Swamp Tithe's exemption: once in each life of a lineage with titheExempt, the next expedition of the Order turns back. TODO(design).",
@@ -347,6 +348,7 @@
       "id": "toadsShelf",
       "title": "Toad's Shelf",
       "giver": "Old Mother Toad",
+      "picture": "portrait_oldMotherToad",
       "steps": [
         {
           "id": "asked",
@@ -759,7 +761,7 @@
       },
       {
         "id": "lampReturn",
-        "title": "The Last Lamp",
+        "title": "Back at the Last Lamp",
         "text": "The lamp is smaller than when you left it. Sister Hild is reading her requisition again, as if it might have changed. Nobody else looks at you; they are all looking at the flame.",
         "byLeadOnly": true,
         "mapFigure": "map_settlement_camp",

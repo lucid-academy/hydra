@@ -133,9 +133,9 @@ describe('where a chain stands', () => {
   });
 
   it('things found sit on Old Mother Toad shelf until used up', () => {
-    expect(shelfItems(['lampOil'], quests)).toEqual(['A tin of consecrated lamp oil']);
+    expect(shelfItems(['lampOil'], quests)).toEqual(['a tin of consecrated lamp oil']);
     expect(shelfItems(['lampOil', 'lampLit'], quests)).toEqual([]);
-    expect(shelfItems(['lettersTaken', 'shelfCandle'], quests)).toEqual(['A bundle of letters to Hollin\'s Ford', 'A candle of the Order, unlit, shorter than expected']);
+    expect(shelfItems(['lettersTaken', 'shelfCandle'], quests)).toEqual(['a bundle of letters to Hollin\'s Ford', 'a candle of the Order, unlit, shorter than expected']);
   });
 
   it('the journal: under way first, done steps, what to do and where, how it ended', () => {
@@ -259,7 +259,7 @@ describe('the chains on the map', () => {
     expect(next.flags).not.toContain('titheExemptionUsed');
 
     const heiress = createRun(2, rules, { heritage: next });
-    expect(shelfItems(heiress.story.flags, quests)).toEqual(['A tin of consecrated lamp oil']);
+    expect(shelfItems(heiress.story.flags, quests)).toEqual(['a tin of consecrated lamp oil']);
     const lamp = questJournal(rules, heiress.story.flags, heiress).find((e) => e.id === 'lastLamp')!;
     expect(lamp.lines.map((l) => l.kind)).toEqual(['did', 'did', 'todo']);
     jumpToLevelForTest(heiress, 3, rules);

@@ -84,6 +84,7 @@ export interface QuestTexts {
   finished: string;
   turnedBack: string;
   keyHint: string;
+  none: string;
 }
 
 /** Where a chain stands: not begun (hidden in the journal), under way, or ended (and how). */
