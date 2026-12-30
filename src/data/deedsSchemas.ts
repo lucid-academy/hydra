@@ -51,7 +51,7 @@ export const raidShowSchema = section({
   standAside: amount,
   stepMs: ms,
   trampled: section({ hits: z.number().int().min(1), hitMs: ms, rise: amount, shakeMs: ms, shake: amount, squash: z.number().min(0).max(0.3), dust: count, debris: count, villagers: count, embers: count, smokeMs: ms }),
-  drowned: section({ sinkMs: ms, sink: amount, lean: amount, ripples: count, bubbles: count, mist: count, villagers: count }),
+  drowned: section({ sinkMs: ms, sink: amount, lean: amount, ripples: count, bubbles: count, mist: count, villagers: count, waterlines: entries(count) }),
   emptied: section({ rings: count, ringMs: ms, shakeMs: ms, shake: amount, villagers: count }),
   villager: section({ speed: amount, runMs: ms, hop: amount }),
   endMs: ms,

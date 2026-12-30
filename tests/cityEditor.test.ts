@@ -17,6 +17,8 @@ describe('city editor', () => {
       expect(kinds.filter((k) => k === 'block').length, t.id).toBeGreaterThan(50);
       expect(kinds.filter((k) => k === 'street' || k === 'square').length, t.id).toBeGreaterThan(200);
       expect(city.pieces.length, t.id).toBeGreaterThan(10);
+      expect(city.pieces.some(p => p.image.endsWith('Ruin')), t.id).toBe(true);
+      expect(city.pieces.some(p => data.manifest.images[p.image + 'Ruin']?.file), t.id).toBe(true);
       for (const piece of city.pieces) {
         expect(piece.image).toMatch(/^map_(landmark|clump)_hushedCity/);
         expect(data.manifest.images[piece.image]?.file).toBeTruthy();

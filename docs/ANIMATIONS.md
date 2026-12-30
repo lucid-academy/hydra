@@ -1,5 +1,7 @@
 # Animacje
 
+The intact Singing Furnace and Wind Harp Gate (Scenes 8) use the map's 10 fps detail pass. The 64×56 sprites stand at bottom centre and can mirror with the street. The hot grate pulses and a shimmer rises above the longest tube. Two highlights catch the moving strings. Their anchors are in `mapEffects.json`. Ruins have no heat or moving highlights.
+
 Zasada (CLAUDE.md): wszystko, co się da, animujemy w kodzie z pojedynczych obrazków. Klatki rysujemy tylko tam, gdzie kod nie wystarczy, głównie dla ludzi Zakonu (chód, atak, śmierć), prawdopodobnie w PixelLab.
 
 Jak czytać tabele:
@@ -224,3 +226,12 @@ W Ash Veins trzy siarkowe otwory wokół żarzącego się krateru wypuszczają p
 Mały otwór jest dekoracją. W grze `breakthroughs.ts` zapisuje otwory na poziomie i otwiera drogę po przejściu wielkiego owada. Wielki owad towarzyszy też zdarzeniu `tunnelBored`. Do podglądu wystarczy zakończyć turę przy `?scene=map&depth=4&near=cinderBreakthrough&zoom=1.5` lub `?scene=map&depth=4&near=greatCinderkin&zoom=1.3`. Oba podglądy pozostawiają nieprzechodni ślad.
 
 `campMotion.ts` dobiera pierwszą klatkę według heksu. Przy braku paska lub ograniczeniu ruchu (`prefers-reduced-motion`) obóz zachowuje obraz statyczny. Ograniczenie ruchu pomija też animacje chodu i przebicia.
+## Surface raids (Scenes 9)
+
+The map uses the original settlement's bottom centre throughout the raid. The first hit reveals the damaged painting. The last impact cross-fades to the collapsed building. A drowning changes the anchor to the waterline in `raidShow.json`. A frightened village stays whole and its windows go dark. All changes are visual.
+
+| Key | Frames | Layout per frame | Timing | Anchor | Direction |
+|---|---|---|---|---|---|
+| `map_raid_dust` | 6 | 32×24 | 70 ms per frame, once per impact | bottom centre | expanding |
+| `map_raid_debris` | 6 pieces | 8×8 | one piece per arc, 450–700 ms | centre | thrown by code |
+| `map_villager_flee` | 4 | 8×12 | 90 ms per frame | feet | right, mirrored to run left |

@@ -35,6 +35,11 @@ nav a { padding: 13px 0; text-align: center; }
 .city-plans a { padding: 12px 0; }
 .city-plans a + a { border-inline-start: 1px solid var(--line); }
 .city-plans a:hover { background: #d6ad641a; }
+.instrument-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 0 4vw; }
+.instrument-pairs section { display: flex; flex-direction: column; min-width: 0; }
+.instrument-pairs h3 { margin-bottom: 4px; }
+.instrument-pairs p { margin-bottom: 18px; }
+.instrument-pairs .grid { margin-top: auto; gap: 12px; }
 .surface-links { grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
 .surface-links .play { grid-column: 1 / -1; width: 100%; text-align: center; }
 .surface-links a:not(.play) { padding: 12px 0; }
@@ -45,6 +50,7 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .plate { display: flex; flex-direction: column; justify-content: end; gap: 12px; align-items: center; cursor: zoom-in; min-width: 0; }
 .plate img { max-width: 100%; max-height: 245px; object-fit: contain; }
 .plate:hover img { filter: brightness(1.13); }
+.raid-stage img { width: auto; height: auto; max-height: 200px; }
 .vista { width: 100%; border: 1px solid var(--line); }
 .vista img { width: 100%; aspect-ratio: 16/9; max-height: none; }
 .wide img, .page img, .portrait img { max-height: none; }
