@@ -363,6 +363,73 @@ const SURFACE_GROUND: readonly string[] = ['field', 'forest', 'hill'];
 /** A range of scales, from smaller to bigger (1 = the picture's own size). */
 const range01 = z.tuple([z.number().positive(), z.number().positive()]);
 
+const biomeSchema = section({
+  displayName: z.string().min(1),
+  // Under its name when a hydra first finds it (the Big World, GAME_DESIGN.md §9.2).
+  discoveryLine: z.string().min(1).optional(),
+  decorations: z.array(z.enum(DECORATION_KINDS)),
+  ground: z.partialRecord(z.enum(GROUND_TYPES), share),
+  // How likely encounters are here compared with other biomes (1 = normal, 1.5 = half as many again).
+  encounterDensity: z.number().positive().optional(),
+  // How its Big World pictures are used once they exist (map_props_, map_clump_; GAME_DESIGN.md §13).
+  scenery: section({
+    clumps: z.array(z.string().min(1)),
+    clumpsInWater: z.array(z.string().min(1)),
+    // Prop numbers as in the prompt: 1 is the sheet's first.
+    propsInWater: z.array(z.number().int().min(1).max(12)),
+    glowingProps: z.array(z.number().int().min(1).max(12)),
+    // Man-made or odd props (a helmet, a cart): never a clump's favourite, at most one in a clump.
+    rareProps: z.array(z.number().int().min(1).max(12)).optional(),
+    // Tall props (a spire, a reed, a column): they lead a group, stand against walls, and are drawn smallest.
+    tallProps: z.array(z.number().int().min(1).max(12)).optional(),
+    // Small fillers (pebbles, a crumb of salt): scattered round a group's edge. The rest of the props are bushes.
+    smallProps: z.array(z.number().int().min(1).max(12)).optional(),
+    // Patches (numbers as in the prompt) that may lie on water, and on dry ground (default: none on water, all on land).
+    patchesInWater: z.array(z.number().int().min(1).max(12)).optional(),
+    patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
+    // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
+    storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
+    // Props and patches never laid out (2026-12-29, Piotr: no rail tracks, the world is roughly medieval).
+    unusedProps: z.array(z.number().int().min(1).max(12)).optional(),
+    unusedPatches: z.array(z.number().int().min(1).max(12)).optional(),
+    // Size of each prop against its role's usual size, by prop number ("6": 0.45 draws the helmet at under half).
+    propScales: z.record(z.string().regex(/^\d+$/, 'a prop number, like "6"'), z.number().positive()).optional(),
+    // Size of each big clump against the usual, by its name.
+    clumpScales: z.record(z.string(), z.number().positive()).optional(),
+    // Props that look good together: a group takes one of these, the first prop leads it.
+    propCombos: z.array(z.array(z.number().int().min(1).max(12)).min(2)).optional(),
+    // The light its glowing props give (size and strength override the usual 0.55 / 0.5): tighter and dimmer in a biome that drowned in light.
+    propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
+    // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
+    chamberLight: z.number().min(0).max(2).optional(),
+    // Hexes in one of its groups (from, to), instead of sceneryLayout.groupSize: smaller for loose finds.
+    groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+    // Its leading prop stands once in a group, not in every core hex (things that were made, not things that grow).
+    leaderOnce: z.boolean().optional(),
+  }).optional(),
+  // Its ground textures made darker or greyer on the map, by kind (mud, salt, water, roots, rock): brightness 1 and
+  // saturation 1 = as drawn. For art brighter or more colourful than the rest of the underground.
+  textureTone: z.partialRecord(z.enum([...GROUND_TYPES, 'rock']), section({ brightness: z.number().positive().max(2), saturation: z.number().min(0).max(2).optional() })).optional(),
+  // grounds: a colour for each kind of ground, for its placeholder until its texture exists (else ground or water).
+  colors: section({ ground: hexColor, detail: hexColor, water: hexColor, rock: hexColor, glow: hexColor, grounds: z.partialRecord(z.enum(GROUND_TYPES), hexColor).optional() }),
+  // Its own rule on the map (GAME_DESIGN.md §9.2): what the player is told, and the numbers (all optional).
+  mapRule: section({
+    text: z.string().min(1),
+    short: z.string().min(1),
+    sight: z.number().int().optional(),
+    seenFrom: z.number().int().optional(),
+    echoRangeTimes: z.number().positive().optional(),
+    battleAlertPercent: z.number().optional(),
+    hiding: section({ grounds: z.array(z.enum(GROUND_TYPES)).min(1), seenWithin: z.number().int().min(0) }).optional(),
+    sporeClouds: section({
+      size: z.number().positive(),
+      thickerThan: z.number().min(-1).max(1),
+      driftPerTurn: z.number().min(0),
+      seenWithin: z.number().int().min(0),
+    }).optional(),
+  }).optional(),
+});
+
 export const biomesSchema = section({
   lairBiome: z.string().min(1),
   // The land above (M4): laid out by surface.json, not by the rings.
@@ -382,75 +449,9 @@ export const biomesSchema = section({
     scale: section({ tall: range01, bush: range01, small: range01, story: range01, patch: range01, clump: range01 }),
     clumps: section({ oneFrom: z.number().int().min(1), twoFrom: z.number().int().min(1), awayFromLair: z.number().int().min(0), spacing: z.number().int().min(0) }),
   }),
-  biomes: z.record(
-    z.string(),
-    section({
-      displayName: z.string().min(1),
-      // Under its name when a hydra first finds it (the Big World, GAME_DESIGN.md §9.2).
-      discoveryLine: z.string().min(1).optional(),
-      decorations: z.array(z.enum(DECORATION_KINDS)),
-      ground: z.partialRecord(z.enum(GROUND_TYPES), share),
-      // How likely encounters are here compared with other biomes (1 = normal, 1.5 = half as many again).
-      encounterDensity: z.number().positive().optional(),
-      // How its Big World pictures are used once they exist (map_props_, map_clump_; GAME_DESIGN.md §13).
-      scenery: section({
-        clumps: z.array(z.string().min(1)),
-        clumpsInWater: z.array(z.string().min(1)),
-        // Prop numbers as in the prompt: 1 is the sheet's first.
-        propsInWater: z.array(z.number().int().min(1).max(12)),
-        glowingProps: z.array(z.number().int().min(1).max(12)),
-        // Man-made or odd props (a helmet, a cart): never a clump's favourite, at most one in a clump.
-        rareProps: z.array(z.number().int().min(1).max(12)).optional(),
-        // Tall props (a spire, a reed, a column): they lead a group, stand against walls, and are drawn smallest.
-        tallProps: z.array(z.number().int().min(1).max(12)).optional(),
-        // Small fillers (pebbles, a crumb of salt): scattered round a group's edge. The rest of the props are bushes.
-        smallProps: z.array(z.number().int().min(1).max(12)).optional(),
-        // Patches (numbers as in the prompt) that may lie on water, and on dry ground (default: none on water, all on land).
-        patchesInWater: z.array(z.number().int().min(1).max(12)).optional(),
-        patchesOnLand: z.array(z.number().int().min(1).max(12)).optional(),
-        // Patches that tell something (footprints, a spilled sack): at most one in a chamber, never near a copy.
-        storyPatches: z.array(z.number().int().min(1).max(12)).optional(),
-        // Props and patches never laid out (2026-12-29, Piotr: no rail tracks, the world is roughly medieval).
-        unusedProps: z.array(z.number().int().min(1).max(12)).optional(),
-        unusedPatches: z.array(z.number().int().min(1).max(12)).optional(),
-        // Size of each prop against its role's usual size, by prop number ("6": 0.45 draws the helmet at under half).
-        propScales: z.record(z.string().regex(/^\d+$/, 'a prop number, like "6"'), z.number().positive()).optional(),
-        // Size of each big clump against the usual, by its name.
-        clumpScales: z.record(z.string(), z.number().positive()).optional(),
-        // Props that look good together: a group takes one of these, the first prop leads it.
-        propCombos: z.array(z.array(z.number().int().min(1).max(12)).min(2)).optional(),
-        // The light its glowing props give (size and strength override the usual 0.55 / 0.5): tighter and dimmer in a biome that drowned in light.
-        propGlow: section({ scale: z.number().positive(), alpha: z.number().min(0).max(1) }).optional(),
-        // The chamber light of this biome, against BIOME_LIGHT.strength (1 = as other biomes).
-        chamberLight: z.number().min(0).max(2).optional(),
-        // Hexes in one of its groups (from, to), instead of sceneryLayout.groupSize: smaller for loose finds.
-        groupSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
-        // Its leading prop stands once in a group, not in every core hex (things that were made, not things that grow).
-        leaderOnce: z.boolean().optional(),
-      }).optional(),
-      // Its ground textures made darker or greyer on the map, by kind (mud, salt, water, roots, rock): brightness 1 and
-      // saturation 1 = as drawn. For art brighter or more colourful than the rest of the underground.
-      textureTone: z.partialRecord(z.enum([...GROUND_TYPES, 'rock']), section({ brightness: z.number().positive().max(2), saturation: z.number().min(0).max(2).optional() })).optional(),
-      // grounds: a colour for each kind of ground, for its placeholder until its texture exists (else ground or water).
-      colors: section({ ground: hexColor, detail: hexColor, water: hexColor, rock: hexColor, glow: hexColor, grounds: z.partialRecord(z.enum(GROUND_TYPES), hexColor).optional() }),
-      // Its own rule on the map (GAME_DESIGN.md §9.2): what the player is told, and the numbers (all optional).
-      mapRule: section({
-        text: z.string().min(1),
-        short: z.string().min(1),
-        sight: z.number().int().optional(),
-        seenFrom: z.number().int().optional(),
-        echoRangeTimes: z.number().positive().optional(),
-        battleAlertPercent: z.number().optional(),
-        hiding: section({ grounds: z.array(z.enum(GROUND_TYPES)).min(1), seenWithin: z.number().int().min(0) }).optional(),
-        sporeClouds: section({
-          size: z.number().positive(),
-          thickerThan: z.number().min(-1).max(1),
-          driftPerTurn: z.number().min(0),
-          seenWithin: z.number().int().min(0),
-        }).optional(),
-      }).optional(),
-    }),
-  ),
+  // A visual layer for city streets. Keep it out of the generator and the list of discoverable lands.
+  cityBiome: biomeSchema,
+  biomes: z.record(z.string(), biomeSchema),
 }).superRefine((data, ctx) => {
   if (!(data.lairBiome in data.biomes)) {
     ctx.addIssue({ code: 'custom', path: ['lairBiome'], message: `unknown biome "${data.lairBiome}"; known: ${Object.keys(data.biomes).join(', ')}` });

@@ -96,6 +96,7 @@ export class MapGround {
     terraces = false,
     /** The light down in this map's chasms, "#rrggbb" (what lies below shows through). */
     abyss: string | null = null,
+    private readonly terrainBiome: string | null = null,
   ) {
     if (painted?.map !== map || painted.terraces !== terraces) {
       if (painted) forget(scene, painted);
@@ -136,7 +137,7 @@ export class MapGround {
     for (const tile of p.map.tiles.values()) {
       const { q, r } = tile.hex;
       // The first time, the looks are only noted: nothing has been painted yet.
-      if (p.grid.setLook(q, r, lookOf(tile, p.textureIndex, p.terraces ? p.painter.seed : null)) && p.started) {
+      if (p.grid.setLook(q, r, lookOf(tile, this.terrainBiome ?? tile.biome, p.textureIndex, p.terraces ? p.painter.seed : null)) && p.started) {
         dirty.push(p.painter.changedRect(q, r));
         reshaped.push(p.grid.index(q, r));
         for (const h of [tile.hex, ...hexNeighbors(tile.hex)]) rockToCheck.add(p.grid.index(h.q, h.r));
@@ -517,10 +518,10 @@ function forget(scene: Phaser.Scene, p: Painted): void {
 }
 
 /** How a hex looks: a closed threshold shows the floor it will have (its obstacle stands on it); a hidden one is rock. */
-function lookOf(tile: Tile, textureIndex: Map<string, number>, terraceSeed: number | null): HexLook {
+function lookOf(tile: Tile, biome: string, textureIndex: Map<string, number>, terraceSeed: number | null): HexLook {
   const object = tile.object;
   const terrain = object?.kind === 'threshold' && object.state !== 'hidden' ? object.floor : tile.terrain;
-  const key = terrain === 'rock' ? rockTextureKey(tile.biome) : groundTextureKey(tile.biome, terrain);
+  const key = terrain === 'rock' ? rockTextureKey(biome) : groundTextureKey(biome, terrain);
   // A chasm is rock that is not there: flat, painted as a drop (its texture is its walls' rock).
   const chasm = terrain === 'rock' && tile.chasm === true;
   const look: HexLook = { texture: textureIndex.get(key) ?? 0, rock: terrain === 'rock' && !chasm, ...(chasm ? { chasm } : {}) };

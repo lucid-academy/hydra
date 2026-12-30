@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { artDensity } from '../src/assets/density';
 import { loadGameData } from '../src/data';
 
-const { manifest, biomes } = loadGameData();
+const { manifest, biomes, depths } = loadGameData();
 
 async function check(key: string, width: number, height: number, frames = 1) {
   const entry = manifest.images[key];
@@ -36,10 +36,31 @@ it.each(['cultMines', 'ashVeins', 'songChannels', 'hushedRuins', 'hiveCathedrals
   await check('texture_wall_' + id, 96, 32);
   await check('map_props_' + id, 24, 28, 8);
   await check('map_patches_' + id, 40, 20, 6);
-  expect(new Set(biome.scenery?.clumps).size).toBe(3);
+  expect(new Set(biome.scenery?.clumps).size).toBe(['songChannels', 'hushedRuins'].includes(id) ? 6 : 3);
   for (const clump of biome.scenery!.clumps) await check(`map_clump_${id}_${clump}`, 64, 56);
   await check('map_landmark_' + id, 88, 96);
   await check('discovery_' + id, 640, 360);
+});
+
+it('gives every plan of the Hushed City a street kit and buildings at the right density', async () => {
+  const city = depths.levels.find(l => l.city)?.city!;
+  expect(city.versions.map(v => v.id)).toEqual(['spokes', 'canals', 'longStreets']);
+  const classes = city.buildings;
+  expect(classes.filter(c => c.far).flatMap(c => c.images).sort()).toEqual([
+    'map_clump_hushedCity_amphitheatre', 'map_clump_hushedCity_organHall', 'map_landmark_hushedCity',
+  ]);
+  const keys = new Set(classes.flatMap(c => c.images));
+  expect(keys.size).toBe(9);
+  for (const key of keys) {
+    if (key === 'map_landmark_hushedCity') await check(key, 88, 96);
+    else await check(key, 64, 56);
+  }
+  for (const terrain of Object.keys(biomes.cityBiome.ground)) await check('texture_ground_hushedCity_' + terrain, 96, 67);
+  await check('texture_rock_hushedCity', 96, 67);
+  await check('texture_wall_hushedCity', 96, 32);
+  await check('map_props_hushedCity', 24, 28, 8);
+  await check('map_patches_hushedCity', 40, 20, 6);
+  await check('discovery_hushedCity', 640, 360);
 });
 
 it('provides six event markers and the mouths of the channels', async () => {
