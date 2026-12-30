@@ -57,7 +57,7 @@ const lands = {
 };
 
 const chapters = {
-  ...lands, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
+  ...lands, instruments: { name: 'Instruments' }, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
   playtest: { name: 'Playtest' },
@@ -92,7 +92,7 @@ function plate(key, name, layout = '', description = '') {
   if (key.startsWith('scene_generationEnd')) image.classList.add('generation-art');
   if (layout === 'talent-icon' || layout === 'seal') image.classList.add('small-icon');
   button.append(image);
-  if (layout !== 'vista') button.append(name);
+  if (layout !== 'vista' && layout !== 'instrument') button.append(name);
   button.onclick = () => {
     selected = button;
     large.src = caption.href = image.src;
@@ -256,7 +256,7 @@ function showLand(id, land) {
   intro.innerHTML = `<div><h2>${land.name}</h2><p>${land.line}</p></div>
     <div class="map-links">
       <a class="play" href="${map}&zoom=1.6&vista=${id}">Explore this map ↗</a>
-      ${land.plans ? '' : `<a href="${map}&zoom=1&reveal=1">View the whole map ↗</a>`}
+      ${land.plans ? '<a href="#instruments">Instruments and ruins →</a>' : `<a href="${map}&zoom=1&reveal=1">View the whole map ↗</a>`}
     </div>`;
   main.append(intro);
   if (land.plans) {
@@ -282,6 +282,40 @@ function showLand(id, land) {
   tiles['texture_wall_' + id] = land.plans ? 'Street fronts' : 'Rock face';
   section(land.plans ? 'Street and stone' : 'Terrain', tiles, Object.keys(tiles).length);
   section('Small details', { ['map_props_' + id]: 'Objects', ['map_patches_' + id]: 'Ground details' }, 1, 'wide');
+}
+
+// TODO(design): acoustic notes and damage descriptions.
+function showInstruments() {
+  const intro = document.createElement('div');
+  intro.className = 'intro';
+  intro.innerHTML = `<div><h2>Instruments of the Hushed</h2><p>The city kept listening long after the last listener left.</p></div>
+    <div class="map-links">
+      <a class="play" href="${landMap(lands.hushedCity)}&city=spokes&zoom=1.1&reveal=1">Walk the streets ↗</a>
+      <a href="../city-editor/?template=spokes&seed=123">Open the city editor ↗</a>
+    </div>`;
+  const pairs = document.createElement('div');
+  pairs.className = 'instrument-pairs';
+  for (const [id, name, principle, damage] of [
+    ['listeningMirror', 'Listening Mirror', 'The dish gathers distant sounds at the ear rest.', 'Fallen slabs have buried the seat.'],
+    ['jarWall', 'Jar Wall', 'Each bronze jar answers a different note.', 'The broken jars have lost their pitch.'],
+    ['singingFurnace', 'Singing Furnace', 'Air rises through hot mesh and sets each pipe singing.', 'Ash has sealed the vent.'],
+    ['speakingExchange', 'Speaking Exchange', 'Bronze pipes carry a voice from street to street.', 'The pipes end in dust.'],
+    ['sandTable', 'Sand Table', 'A horn vibrates the plate. Sand settles along the lines that stay still.', 'The sand has slipped off the tilted plate.'],
+    ['whisperingVault', 'Whispering Vault', 'The curve of the vault reflects a whisper from seat to seat.', 'The seats remain. The curve is gone.'],
+    ['windHarpGate', 'Wind Harp Gate', 'A draught sets the strings humming above the wooden soundbox.', 'Slack wires curl beneath the broken frame.'],
+    ['grooveArchive', 'Groove Archive', 'Sound entering the horn moves a needle that cuts a spiral into a turning disc.', 'A crack interrupts every turn.'],
+  ]) {
+    const key = 'map_clump_hushedCity_' + id;
+    const pair = document.createElement('section');
+    pair.innerHTML = `<h3>${name}</h3><p>${principle} ${damage}</p>`;
+    const row = document.createElement('div');
+    row.className = 'grid';
+    row.style.setProperty('--columns', 2);
+    row.append(plate(key, name, 'instrument', principle), plate(key + 'Ruin', name + ' in ruins', 'instrument', damage));
+    pair.append(row);
+    pairs.append(pair);
+  }
+  main.append(intro, pairs);
 }
 
 function showSurface() {
@@ -487,6 +521,7 @@ function render() {
   link.href = '#' + next;
   link.textContent = chapters[next].name + ' →';
   if (lands[id]) showLand(id, lands[id]);
+  if (id === 'instruments') showInstruments();
   if (id === 'life') showLife();
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();

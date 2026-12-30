@@ -50,7 +50,13 @@ it('gives every plan of the Hushed City a street kit and buildings at the right 
     'map_clump_hushedCity_amphitheatre', 'map_clump_hushedCity_organHall', 'map_landmark_hushedCity',
   ]);
   const keys = new Set(classes.flatMap(c => c.images));
-  expect(keys.size).toBe(9);
+  expect(keys.size).toBe(25);
+  const ruins = [...keys].filter(k => k.endsWith('Ruin'));
+  expect(ruins).toHaveLength(8);
+  for (const ruin of ruins) {
+    const intact = ruin.slice(0, -'Ruin'.length);
+    expect(classes.some(c => !c.far && c.images.includes(intact) && c.images.includes(ruin)), ruin).toBe(true);
+  }
   for (const key of keys) {
     if (key === 'map_landmark_hushedCity') await check(key, 88, 96);
     else await check(key, 64, 56);
