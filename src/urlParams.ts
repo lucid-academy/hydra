@@ -47,6 +47,9 @@
 //                 are taken (with ?surface=1&near=castle she starts at its walls)
 //   ?depth=2      with ?scene=map: the hydra starts on that depth level (2 = level -2, GAME_DESIGN.md §5.1), where she
 //                 comes down its stairs (with ?near=, next to the nearest of that kind down there, e.g. stairs)
+//   ?worldEvent=tremor  with ?scene=map: that world event (worldEvents.json) happens a moment after the map opens,
+//                 here, whatever its level (its warning skipped); ?worldEvent=warn:tremor: it is announced for the next
+//                 turn instead; ?worldEvent=draw: one is drawn as at the start of a turn
 //   ?terraces=1   a look to try: the ground of the underground map rises in terraces (only drawn, see mapGround.ts)
 // A URL with any of these but seed, debug, speed, zoom, terraces and tutorial is a test: the saved game is neither loaded nor saved
 // (testUrl). ?seed= alone picks the world of a lineage started from the title.
@@ -135,6 +138,8 @@ export interface UrlParams {
   terraces: boolean;
   /** The tutorial on a test URL (?tutorial=1): the guide and the tips as to a new player (otherwise off on test URLs). */
   tutorial: boolean;
+  /** A world event (worldEvents.json) to happen when the map opens, 'draw' for one drawn as at a turn's start, or null. */
+  worldEvent: string | null;
 }
 
 export function parseUrlParams(search: string): UrlParams {
@@ -192,6 +197,7 @@ export function parseUrlParams(search: string): UrlParams {
     castle: (params.get('castle') ?? '').trim() !== '' && Number.isInteger(Number(params.get('castle'))) && Number(params.get('castle')) >= 0 ? Number(params.get('castle')) : null,
     terraces: params.get('terraces') === '1' || params.get('terraces') === 'true',
     tutorial: params.get('tutorial') === '1' || params.get('tutorial') === 'true',
+    worldEvent: (params.get('worldEvent') ?? '').trim() || null,
   };
 }
 
@@ -235,6 +241,7 @@ export function testUrl(params: UrlParams): boolean {
     params.wind !== null ||
     params.exposed ||
     params.raided !== null ||
-    params.castle !== null
+    params.castle !== null ||
+    params.worldEvent !== null
   );
 }

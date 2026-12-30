@@ -32,6 +32,7 @@ import { onKeyDown } from '../ui/keys';
 import { MapGround } from './mapGround';
 import { OrderTokens } from './mapOrder';
 import { WormTokens } from './mapWorms';
+import { WorldEventMarks } from './mapWorldEvents';
 import { WallMotion } from './wallMotion';
 import { holesHere } from '../sim/turn/breakthroughs';
 import { setCampMotion } from './campMotion';
@@ -173,12 +174,17 @@ const multiplyTint = (a: number, b: number) =>
 /** Burnt fields round a settlement that fell in a rampage. */
 const SCORCH = { alpha: 0.7 } as const;
 const isRuin = (object: Extract<MapObject, { kind: 'settlement' }>) => object.raided === 'trampled' || object.raided === 'drowned';
+/** ?worldEvent=: how long after the map opens the event happens (game time, which runs slow in a headless browser). */
+const WORLD_EVENT_TEST_DELAY_MS = 400;
+
 const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 10, reachOver: 20, light: 29, glow: 30, hint: 40 } as const;
 /**
  * The hydra is sorted as if its feet were this much further forward, so it stands over everything on its own hex
  * (the rim of its lair's pool is 6 px in front of its feet) but still behind the next row (MAP_ROW_HEIGHT further).
  */
 const TOKEN_IN_FRONT = 7;
+/** A world event this many hexes away or farther: the camera goes to show it. */
+const WORLD_EVENT_PAN_FROM = 7;
 
 /**
  * With a mouse: the way to the hex under the pointer, as dots this far apart (starting this far from the hydra),
@@ -426,6 +432,8 @@ export class MapScene extends Phaser.Scene {
   /** The Order's people walking the map. */
   private order!: OrderTokens;
   private worms!: WormTokens;
+  /** Signs of world events announced here, and their short effects (mapWorldEvents.ts). */
+  private worldMarks!: WorldEventMarks;
   /** Animated scenery, fireflies, drips and spores (underground only). */
   private life: MapLife | null = null;
   private chamberGlows: ChamberGlow[] = [];
@@ -535,6 +543,11 @@ export class MapScene extends Phaser.Scene {
       glow: (x, y, tint, size, alpha) =>
         this.add.image(x, y, LIGHT_TEXTURE).setTint(tint).setScale(size / LIGHT_TEXTURE_SIZE).setBlendMode(Phaser.BlendModes.ADD).setAlpha(alpha).setDepth(DEPTH.decal + 0.6),
     });
+    this.worldMarks = new WorldEventMarks(this, {
+      centre: (h) => hexToPixel(LAYOUT, h),
+      known: (h) => this.known.has(hexKey(h)),
+      depth: { ground: DEPTH.decal + 0.7, glow: DEPTH.glow, hint: DEPTH.hint },
+    });
     this.token = this.add.image(0, 0, 'map_hydra').setOrigin(0.5, 1).setTint(color(getContext(this).data.palette.hydraMapTint));
     this.walls = this.onSurface ? undefined : new WallMotion(
       this, this.shown, this.known, h => this.tokenPosition(h), y => this.standingDepth(y), this.run.state.turn,
@@ -570,12 +583,19 @@ export class MapScene extends Phaser.Scene {
       this.ground.destroy();
       this.light.destroy();
       this.reach.destroy();
+      this.worldMarks.destroy();
     });
 
     this.refresh();
     // Dripping caves below (each biome its own), wind up there (the scene starts again after a Passage).
     this.playAmbience();
     this.scene.launch(SceneKey.Hud);
+    // ?worldEvent=: a world event happens just after the map opens, once the view has settled on her.
+    const worldEvent = getContext(this).params.worldEvent;
+    if (firstTime && worldEvent) {
+      const id = worldEvent.replace(/^warn:/, '');
+      this.time.delayedCall(WORLD_EVENT_TEST_DELAY_MS, () => this.run.worldEventForTest(id === 'draw' ? null : id, worldEvent.startsWith('warn:')));
+    }
     this.exposeTestHooks();
     markReady(SceneKey.Map);
   }
@@ -1262,6 +1282,7 @@ export class MapScene extends Phaser.Scene {
     this.showHidden();
     this.order.sync(this.run.state);
     this.worms.sync(this.run.state);
+    this.worldMarks.sync(this.run.state, this.run.rules);
     const { turn, seed, hydra } = this.run.state;
     this.walls?.sync(turn, seed, hydra.position);
     this.walls?.showHoles(holesHere(this.run.state));
@@ -1807,8 +1828,17 @@ export class MapScene extends Phaser.Scene {
       if (event.type === 'moved' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: onFoot.stepMs, onFoot: true, sway: 0 });
       if (event.type === 'carried' && event.path.length > 0) legs.push({ hexes: event.path, stepMs: carried.stepMs, onFoot: false, sway: carried.swayDegrees });
     }
-    // Something far off opened: the camera goes to show it.
-    const revealed = events.find((e) => e.type === 'thresholdRevealed' || e.type === 'tunnelBored' || e.type === 'leadPlaced') as { at: Hex } | undefined;
+    this.worldMarks.play(events, this.run.rules);
+    // Something far off opened: the camera goes to show it (a hall a world event made known, too).
+    const here = this.run.state.hydra.position;
+    const revealed = events.find(
+      (e) =>
+        e.type === 'thresholdRevealed' ||
+        e.type === 'tunnelBored' ||
+        e.type === 'leadPlaced' ||
+        // Only to something she can see there now: a pan into the dark shows nothing.
+        (e.type === 'worldEventHappened' && e.at !== null && hexDistance(e.at, here) > WORLD_EVENT_PAN_FROM && this.known.has(hexKey(e.at))),
+    ) as { at: Hex } | undefined;
     if (legs.length === 0) {
       // Even if the camera is still settling on the hydra (a lead appears right after she steps on an event).
       if (revealed) this.panTo(revealed.at, true);
@@ -2552,6 +2582,11 @@ export class MapScene extends Phaser.Scene {
   /** Where the hydra is on the 640×360 screen (the tutorial's guide points at her). */
   hydraOnScreen(): { x: number; y: number } {
     return this.onScreen(this.run.state.hydra.position);
+  }
+
+  /** Where a hex is on the 640×360 screen (the world-event card keeps clear of where the event happens). */
+  hexOnScreen(h: Hex): { x: number; y: number } {
+    return this.onScreen(h);
   }
 
   /** Where a hex is on the 640×360 screen (for tests, which tap in screen units). */

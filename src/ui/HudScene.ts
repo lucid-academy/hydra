@@ -54,7 +54,7 @@ import {
 import type { LairCheck } from '../sim/turn';
 import type { EventOutcome } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
-import { playCue } from '../audio/SoundBoard';
+import { playCue, playSound } from '../audio/SoundBoard';
 import { ActionBar } from './ActionBar';
 import { HeadCluster } from './HeadCluster';
 import { HeadPage } from './HeadPage';
@@ -84,6 +84,7 @@ import { SongBar } from './SongBar';
 import { SONG_DEATH, frayingNow, liveObsessions, nextTip, verseReady } from '../sim/turn';
 import { GuideCard, type AnchorPoints, type GuideLive } from './GuideCard';
 import { TipCard } from './TipCard';
+import { WorldEventCard } from './WorldEventCard';
 import { markGuideSeen, markTipShown, resetTutorial, setTipsOn, tutorialForTest, tutorialSeen } from '../save/tutorialStore';
 import { testUrl } from '../urlParams';
 import { ACTION_BAR, sealCentre } from './ActionBar';
@@ -185,6 +186,8 @@ export class HudScene extends Phaser.Scene {
   /** The tutorial (tutorial.json): the big guide card, and the tips during play. */
   private guide!: GuideCard;
   private tipCard!: TipCard;
+  /** What the world does by itself at the start of a turn (worldEvents.json): its card at the bottom. */
+  private worldEventCard!: WorldEventCard;
   private lastTipAt = 0;
   private openedAt = 0;
   /** A closer look at a hex (right click, or a finger held): the Codex's card. */
@@ -429,6 +432,7 @@ export class HudScene extends Phaser.Scene {
     });
 
     this.setUpTutorial();
+    this.worldEventCard = new WorldEventCard(this, MENU_DEPTH - 6, (h) => this.mapView()?.hexOnScreen(h) ?? null);
 
     const onChanged = (): void => this.refresh();
     const onZoomed = (): void => this.showView();
@@ -726,10 +730,43 @@ export class HudScene extends Phaser.Scene {
           this.toast(fillText(text.lineages.mutationGained, { name: mutationName(data, event.id), text: mutationWords(data, event.id) }), MUTATION_COLOR);
           break;
         }
+        case 'worldEventWarned':
+        case 'worldEventHappened':
+        case 'worldEventEnded':
+        case 'worldEventFizzled':
+          this.announceWorldEvent(event);
+          break;
         default:
           this.announceSurface(event);
           break;
       }
+    }
+  }
+
+  /**
+   * The world did something by itself (worldEvents.json): announced or happening, on the card at the bottom with a
+   * head's line; what it left wearing off, or one that came to nothing, as a short message.
+   */
+  private announceWorldEvent(event: Extract<RunEvent, { type: 'worldEventWarned' | 'worldEventHappened' | 'worldEventEnded' | 'worldEventFizzled' }>): void {
+    const rule = this.run.rules.worldEvents.events.find((e) => e.id === event.id);
+    if (!rule) return;
+    const words = getContext(this).data.worldEvents.texts;
+    const line = this.run.testSettings.quietHeads ? null : 'line' in event ? event.line : null;
+    switch (event.type) {
+      case 'worldEventWarned':
+        this.worldEventCard.show({ title: rule.name, text: rule.warning?.text ?? rule.text, tag: words.warned, line, hexes: spotsOf(event) });
+        if (rule.warning?.sound) playSound(this, rule.warning.sound);
+        break;
+      case 'worldEventHappened':
+        this.worldEventCard.show({ title: rule.name, text: event.hit && rule.hitText ? rule.hitText : rule.text, tag: null, line, hexes: spotsOf(event) });
+        if (rule.sound) playSound(this, rule.sound);
+        break;
+      case 'worldEventEnded':
+        if (rule.endText) this.toast(rule.endText, '#a8c8d8');
+        break;
+      case 'worldEventFizzled':
+        this.toast(rule.fizzleText ?? words.fizzled, '#c8c0b0');
+        break;
     }
   }
 
@@ -1195,6 +1232,7 @@ export class HudScene extends Phaser.Scene {
       !this.headPage.visible &&
       !this.lookCard.visible &&
       !(this.testPanel?.visible ?? false) &&
+      !this.worldEventCard.visible &&
       !this.run.state.over
     );
   }
@@ -1600,4 +1638,9 @@ export class HudScene extends Phaser.Scene {
     }
     return null;
   }
+}
+
+/** Where a world event happens on the map, for its card to keep clear of. */
+function spotsOf(event: { at: Hex | null; hexes: Hex[] }): Hex[] {
+  return event.at ? [event.at, ...event.hexes] : event.hexes;
 }
