@@ -256,8 +256,9 @@ export function followQuest(state: RunState, chainId: string): void {
 // ---------------------------------------------------------------- an heiress comes back
 
 /**
- * What a giver says to an heiress who comes to a step her mother began (quests.json sites "mother"), or null. Said
- * the first time in her life that she comes to anything of the chain; call before the event counts as seen.
+ * What a giver says to a hydra who comes to a step that one before her began (quests.json sites "mother": her mother,
+ * or a hydra of an earlier lineage when the chain's flags are world), or null. Said the first time in her life that she
+ * comes to anything of the chain; call before the event counts as seen.
  */
 export function questGreeting(state: RunState, rules: RunRules, eventId: string): string | null {
   const { story } = state;
