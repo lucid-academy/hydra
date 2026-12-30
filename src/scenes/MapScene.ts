@@ -16,7 +16,7 @@ import type { Hex, HexLayout } from '../sim/hex';
 import { laneFlow } from '../sim/map';
 import type { Layer, LayerMap, MapObject, Tile, Visibility } from '../sim/map';
 import { Rng } from '../sim/rng';
-import { depthNow, encountersRevealed, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
+import { depthNow, encountersRevealed, hasMist, hiddenUnlessWithin, interestOf, isNight, knownDraughts, levelOf, mapOf, mistAt, sporeCloudKeys, visibilityOf } from '../sim/turn';
 import type { UndergroundLevel } from '../sim/turn';
 import type { RunEvent } from '../sim/turn';
 import { SCREEN } from '../scaling';
@@ -1888,7 +1888,11 @@ export class MapScene extends Phaser.Scene {
     this.tracks.update(delta);
     this.interest.update(delta);
     this.life?.update(delta);
-    this.mist?.update(this.time.now);
+    if (this.mist && this.onSurface) {
+      this.mist.update(this.time.now);
+      const { state } = this.run;
+      this.mist.updateVeil({ x: this.token.x, y: this.token.y }, this.token.depth, hasMist(state, state.hydra.position), this.time.now, delta);
+    }
     this.cullOffScreen(false);
   }
 

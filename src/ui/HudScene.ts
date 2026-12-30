@@ -81,8 +81,8 @@ import type { PlacePanelView } from './PlacePanel';
 import { ShrinePanel } from './ShrinePanel';
 import { TalentScreen } from './TalentScreen';
 import { SongBar } from './SongBar';
-import { SONG_DEATH, liveObsessions, nextTip, verseReady } from '../sim/turn';
-import { GuideCard, type AnchorPoints } from './GuideCard';
+import { SONG_DEATH, frayingNow, liveObsessions, nextTip, verseReady } from '../sim/turn';
+import { GuideCard, type AnchorPoints, type GuideLive } from './GuideCard';
 import { TipCard } from './TipCard';
 import { markGuideSeen, markTipShown, resetTutorial, setTipsOn, tutorialForTest, tutorialSeen } from '../save/tutorialStore';
 import { testUrl } from '../urlParams';
@@ -209,6 +209,8 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.run = requireRun(this);
     fitScreenCamera(this);
+    // On a test URL the tutorial is off and remembers nothing, unless the URL asks for it (?tutorial=1).
+    if (testUrl(getContext(this).params)) tutorialForTest(getContext(this).params.tutorial);
     const { palette, text } = getContext(this).data;
     const { width, height } = SCREEN;
     const mono = { fontFamily: FONT.text, fontSize: '10px' };
@@ -405,7 +407,8 @@ export class HudScene extends Phaser.Scene {
 
     this.lookCard = new LookCard(this, MENU_DEPTH - 1, () => this.openCodex(this.lookedAt ?? undefined));
     // Until any hydra has looked closer at anything, say how.
-    if (loreFacts().inspected.size === 0) {
+    // (Not while the tutorial's guide is still to come: it teaches the same.)
+    if (loreFacts().inspected.size === 0 && (tutorialSeen().guide || !tutorialSeen().tipsOn)) {
       const words = getContext(this).data.codex.texts;
       this.time.delayedCall(2500, () => this.toast(this.sys.game.device.input.touch && !this.sys.game.device.os.desktop ? words.hintTouch : words.hint, '#9fe8d8'));
     }
@@ -1113,10 +1116,8 @@ export class HudScene extends Phaser.Scene {
   // ---------------------------------------------------------------- the tutorial (tutorial.json)
 
   private setUpTutorial(): void {
-    const { params, data } = getContext(this);
-    if (testUrl(params)) tutorialForTest(params.tutorial);
-    const { tutorial } = data;
-    this.guide = new GuideCard(this, MENU_DEPTH + 2, tutorial.guide, tutorial.texts, () => this.tutorialAnchors(), () => {
+    const { tutorial } = getContext(this).data;
+    this.guide = new GuideCard(this, MENU_DEPTH + 2, tutorial.guide, tutorial.texts, () => this.tutorialAnchors(), () => this.guideLive(), () => {
       markGuideSeen();
       // The first tip waits a little after the guide.
       this.lastTipAt = this.time.now;
@@ -1129,7 +1130,7 @@ export class HudScene extends Phaser.Scene {
       }
     });
     this.openedAt = this.time.now;
-    exposeTutorial(() => this.guide.openPage, () => this.tipCard.shownId);
+    exposeTutorial(() => this.guide.openPage, () => this.tipCard.shownId, () => this.guide.flying);
     this.time.addEvent({ delay: TUTORIAL_TICK_MS, loop: true, callback: () => this.tutorialTick() });
   }
 
@@ -1161,6 +1162,19 @@ export class HudScene extends Phaser.Scene {
       actions: { x: meditate.x, y: meditate.y },
       endTurn: { x: ACTION_BAR.endTurn.x, y: ACTION_BAR.endTurn.y },
       seals: { x: (MENU_SEAL.x + TALENTS_SEAL.x) / 2, y: MENU_SEAL.y },
+    };
+  }
+
+  /** What the guide's big pictures show of the run now. */
+  private guideLive(): GuideLive {
+    const { hydra, alert } = this.run.state;
+    const { balance, madness } = getContext(this).data;
+    return {
+      moves: `${hydra.movementLeft}/${hydra.movementPerTurn}`,
+      body: `${Math.ceil(hydra.bodyHp)}/${hydra.bodyMaxHp}`,
+      heads: hydra.heads.map((h) => h.classId),
+      alert: (alert - balance.alert.min) / (balance.alert.max - balance.alert.min),
+      fraying: frayingNow(this.run.state) / madness.fraying.max,
     };
   }
 

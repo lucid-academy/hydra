@@ -682,13 +682,25 @@ const SHOTS = [
     await page.waitForTimeout(400);
   } },
   // The tutorial (tutorial.json): the guide's two pages at the start of the first run, and a tip during play.
-  { name: 'tutorial-guide-1', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: openGuide },
-  { name: 'tutorial-guide-2', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+  { name: 'tutorial-guide-1', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await openGuide(page);
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1800);
   } },
-  { name: 'tutorial-guide-phone', query: '?seed=123&scene=map&tutorial=1', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'map', act: openGuide },
+  { name: 'tutorial-guide-flight', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.waitForTimeout(1800);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(350);
+  } },
+  { name: 'tutorial-guide-2', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => guideStep(page, 1) },
+  { name: 'tutorial-guide-3', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => guideStep(page, 2) },
+  { name: 'tutorial-guide-4', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => guideStep(page, 3) },
+  { name: 'tutorial-guide-5', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => guideStep(page, 4) },
+  { name: 'tutorial-guide-9', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => guideStep(page, 8) },
+  { name: 'tutorial-guide-phone', query: '?seed=123&scene=map&tutorial=1', viewport: { width: 844, height: 390 }, dpr: 2, scene: 'map', act: async (page) => {
+    await openGuide(page);
+    await page.waitForTimeout(1800);
+  } },
   { name: 'tutorial-tip', query: '?seed=123&scene=map&tutorial=1', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await openGuide(page);
     await page.keyboard.press('Escape');
@@ -718,6 +730,17 @@ const SHOTS = [
     await page.waitForTimeout(300);
   } },
 ];
+
+/** Opens the guide and presses Next until step `n` (from 0) is up and has come in. */
+async function guideStep(page, n) {
+  await openGuide(page);
+  for (let i = 0; i < n; i++) {
+    await page.waitForFunction(() => !window.__hydra.guideBusy?.(), null, { timeout: 10_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((step) => window.__hydra.guidePage?.() === step, i + 1, { timeout: 10_000 });
+  }
+  await page.waitForTimeout(1800);
+}
 
 /** Waits for the tutorial's guide to open by itself (after the first dialogue, read through). */
 async function openGuide(page) {
