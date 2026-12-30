@@ -28,6 +28,13 @@ nav a { padding: 13px 0; text-align: center; }
 .play { padding: 12px 20px; border: 1px solid #cfa56587; }
 .play:hover { background: #d6ad641a; border-color: var(--gold); }
 .map-links { display: grid; justify-items: center; gap: 10px; font: 16px Sans, sans-serif; }
+.city-plans {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px;
+  text-align: center; border-block: 1px solid var(--line); color: var(--gold);
+}
+.city-plans a { padding: 12px 0; }
+.city-plans a + a { border-inline-start: 1px solid var(--line); }
+.city-plans a:hover { background: #d6ad641a; }
 .surface-links { grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
 .surface-links .play { grid-column: 1 / -1; width: 100%; text-align: center; }
 .surface-links a:not(.play) { padding: 12px 0; }
@@ -96,11 +103,11 @@ dialog:has(#large.small-icon) { max-width: 480px; }
 #close, .controls button { width: 50px; height: 50px; font: 26px Georgia, serif; background: #10191ad9; }
 #close { position: absolute; right: 0; top: 0; }
 .controls { text-align: center; padding: 4px; border-top: 1px solid var(--line); }
-@media (min-width: 700px) and (max-width: 1179px) {
-  /* Keep the five lands together, with the other chapters on a second line. */
-  nav { justify-content: center; column-gap: 3vw; }
+@media (min-width: 700px) {
+  /* The six regions in descent order, followed by the other chapters. */
+  nav { justify-content: center; column-gap: clamp(8px, 2.2vw, 40px); row-gap: 0; }
   nav::before { content: ''; flex-basis: 100%; order: 1; }
-  nav a:nth-child(n+6) { order: 2; }
+  nav a:nth-child(n+7) { order: 2; }
 }
 @media (max-width: 1000px) {
   .talent-icons:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -109,6 +116,7 @@ dialog:has(#large.small-icon) { max-width: 480px; }
   header { grid-template-columns: auto auto; }
   header span { display: none; }
   nav a { padding: 8px 0; }
+  nav { font-size: 16px; column-gap: 1.5vw; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid:has(.page) { gap: 20px 4vw; }
   .surface-order:first-child { grid-column: 1 / -1; }
@@ -123,8 +131,9 @@ dialog:has(#large.small-icon) { max-width: 480px; }
 }
 @media (max-width: 699px) {
   nav { align-items: stretch; gap: 0; font-size: 16px; }
-  nav a { display: grid; place-items: center; flex: 0 0 25%; min-height: 44px; line-height: 1.1; text-wrap: balance; }
-  nav a:nth-child(-n+5) { flex-basis: 20%; }
+  nav a { display: grid; place-items: center; flex: 0 0 33.333%; min-height: 44px; line-height: 1.1; text-wrap: balance; }
+  .city-plans { grid-template-columns: 1fr; }
+  .city-plans a + a { border-inline-start: 0; border-top: 1px solid var(--line); }
   .event-grid { grid-template-columns: 1fr; gap: 24px; }
   .event-grid h3 { font-size: 22px; }
 }
@@ -133,7 +142,6 @@ dialog:has(#large.small-icon) { max-width: 480px; }
   .life-row figcaption a { width: 100%; }
 }
 @media (max-width: 540px) {
-  nav a:nth-child(-n+9) { flex-basis: 33.333%; }
   .surface-links { width: 100%; }
   .grid:has(.page) { grid-template-columns: 1fr; }
   .life-intro button { width: 100%; }

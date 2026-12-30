@@ -137,7 +137,8 @@ export function importArt(
     // The thin trails of mist above the event markers have the backing
     // colour mixed into them. Despill before shrinking, retaining the
     // red of the hot vent and the violet caps of the fairy ring.
-    if (key.startsWith('map_event_') || key === 'map_mist_source_oldWell' || key === 'map_fungal_chimney') {
+    if (key.startsWith('map_event_') || key === 'map_mist_source_oldWell' || key === 'map_fungal_chimney'
+        || /^map_(landmark|props|patches|clump)_hushedCity(?:_|$)/.test(key)) {
       const { data } = cutout;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i + 3]) continue;

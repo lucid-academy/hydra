@@ -2,6 +2,7 @@
 // a painting of its light), its name drawing itself together, its line and rule. A land no hydra has found yet
 // adds the Book's promise; a land the Book already knows says so instead. Coming back into a land shows it again, briefly.
 import * as Phaser from 'phaser';
+import { HUSHED_CITY, landBiome } from '../assets/cityArt';
 import { SCREEN } from '../scaling';
 import { FONT } from '../ui/fonts';
 import { color, getContext } from './context';
@@ -109,7 +110,7 @@ export type LandEntry = 'new' | 'known' | 'return';
 
 export function landCard(scene: Phaser.Scene, biomeId: string, entry: LandEntry, motion: boolean) {
   const data = getContext(scene).data;
-  const biome = data.biomes.biomes[biomeId]!;
+  const biome = landBiome(data, biomeId)!;
   const vista = `discovery_${biomeId}`;
   const layer = scene.add.container(0, 0).setDepth(100).setScrollFactor(0).setAlpha(0);
   const label = (line: string, y: number, style: Phaser.Types.GameObjects.Text.TextStyle) => {
@@ -139,7 +140,7 @@ export function landCard(scene: Phaser.Scene, biomeId: string, entry: LandEntry,
     // Balance long rules over two lines, keeping short ones intact.
     if (caption.width > 440) caption.setWordWrapWidth(Math.ceil(caption.width * 0.58));
   }
-  if (entry !== 'return') label(entry === 'new' ? data.text.lineages.landDiscovered : data.text.lineages.landKnown, 327, {
+  if (entry !== 'return' && biomeId !== HUSHED_CITY) label(entry === 'new' ? data.text.lineages.landDiscovered : data.text.lineages.landKnown, 327, {
     fontFamily: FONT.text, fontSize: '9px', color: entry === 'new' ? '#e3b763' : '#b9c4b4', shadow,
   });
   return { full: true, layer, title };

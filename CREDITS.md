@@ -2,6 +2,8 @@
 
 ## Graphics
 
+- The [Hushed City architecture and buried quarters](art/raw/v2/city/) and five [city materials](art/raw/v2/materials/) were made with OpenAI ImageGen in Codex for [Scenes, pack 7](docs/ART_PROMPTS_SCENES.md). Piotr’s [architectural studies](art/concept/codex/) informed the listening chambers, bridges and skyline.
+
 - [Scenes, pack 6](docs/ART_PROMPTS_SCENES.md) was drawn with OpenAI ImageGen in Codex. It includes the two nests, Hushed valve, mine and salt works, [repeating materials](art/raw/v2/materials/), seven faction seals, surface mist and its nine map sprites. The [archive](art/archive/2026-12-29-play/) preserves earlier versions, including the interim mine floors.
 
 - The [seven places, six moments in the depths and three views of the lair](art/raw/v2/scenes/) were created in Codex with OpenAI ImageGen for [Scenes, pack 5](docs/ART_PROMPTS_SCENES.md), using the existing Hushed Footnote panorama as a style reference. Light, water, airborne dust and heat effects are drawn in the game.

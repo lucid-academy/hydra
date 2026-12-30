@@ -5,6 +5,7 @@
 
 import { loadGameData } from '../data';
 import type { GameData } from '../data';
+import { cityArt, HUSHED_CITY } from '../assets/cityArt';
 import { GroundPainter, HexGrid } from '../assets/groundPainter';
 import type { GroundTexture, PixelRect } from '../assets/groundPainter';
 import { MAP_FEET_BELOW_HEX_CENTER, MAP_ROCK_LIFT } from '../assets/mapArt';
@@ -153,8 +154,7 @@ let ground: Ground | null = null;
 async function makeGround(radius: number): Promise<Ground> {
   const textures: GroundTexture[] = [];
   const textureIndex = new Map<string, number>();
-  for (const [biome, def] of Object.entries(data.biomes.biomes)) {
-    if (biome === data.biomes.surfaceBiome) continue;
+  for (const [biome, def] of Object.entries(cityArt(data).biomes.biomes)) {
     const keys: Array<[string, GroundTexture['kind'], string]> = [
       ...Object.keys(def.ground).map((t): [string, GroundTexture['kind'], string] => [groundTextureKey(biome, t), t === 'water' ? 'water' : 'ground', t]),
       [rockTextureKey(biome), 'rock', 'rock'],
@@ -207,19 +207,18 @@ function plain(colour: string): Pixels {
   return { width: size, height: size, data: out };
 }
 
-function textureOf(kind: CityHexKind, biome: string): number {
+function textureOf(kind: CityHexKind): number {
   const g = ground!;
-  const def = data.biomes.biomes[biome];
-  const pick = (terrain: string) => g.textureIndex.get(groundTextureKey(biome, terrain));
+  const pick = (terrain: string) => g.textureIndex.get(groundTextureKey(HUSHED_CITY, terrain));
   switch (kind) {
     case 'water':
       return pick('water') ?? 0;
     case 'square':
       return pick('salt') ?? pick('mud') ?? 0;
     case 'street':
-      return pick('mud') ?? pick(Object.keys(def?.ground ?? {})[0] ?? 'mud') ?? 0;
+      return pick('mud') ?? 0;
     default:
-      return g.textureIndex.get(rockTextureKey(biome)) ?? 0;
+      return g.textureIndex.get(rockTextureKey(HUSHED_CITY)) ?? 0;
   }
 }
 
@@ -230,9 +229,8 @@ function syncGround(hexes: Iterable<Hex>): void {
   for (const h of hexes) {
     const key = hexKey(h);
     const kind = layout.kinds.get(key) ?? 'outside';
-    const biome = layout.biomes.get(key) ?? 'hushedRuins';
     const rock = kind === 'block' || kind === 'wall' || kind === 'outside';
-    const changed = g.grid.setLook(h.q, h.r, { texture: textureOf(kind, biome), rock });
+    const changed = g.grid.setLook(h.q, h.r, { texture: textureOf(kind), rock });
     g.grid.setKnown(h.q, h.r, true);
     if (changed) rects.push(g.painter.changedRect(h.q, h.r));
   }
@@ -881,7 +879,7 @@ async function openLayout(next: CityLayout, keepUndo: boolean): Promise<void> {
     status.textContent = 'Wczytuję tekstury…';
     ground = await makeGround(next.radius);
     syncGround(borderHexes(next.radius).map((h) => h));
-    for (const h of borderHexes(next.radius)) ground.grid.setLook(h.q, h.r, { texture: textureOf('outside', next.biomes.values().next().value ?? 'hushedRuins'), rock: true });
+    for (const h of borderHexes(next.radius)) ground.grid.setLook(h.q, h.r, { texture: textureOf('outside'), rock: true });
   }
   syncGround([...layout.kinds.keys()].map(parseHexKey));
   for (const p of layout.pieces) picture(p.image);

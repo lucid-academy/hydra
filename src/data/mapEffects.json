@@ -1,6 +1,24 @@
 {
   "//": "Living light, heat, steam and song drawn over the depth scenery (src/scenes/depthMotion.ts draws them). Positions are in pixels of the shipped PNG: a single image, or one frame of a strip (frames counted from 0). Redraw a picture -> move its numbers here, no code change. 'delay' shifts an effect in time so neighbours don't pulse together. Glow: strength + pulse*sin(frame*speed + phase); radiusPulse makes the size breathe too. Angles are radians (0 = right, -1.57 = up).",
   "pictures": {
+    "map_clump_songChannels_buriedHouse": [
+      {"effect":"glint", "x":69, "y":58, "width":6, "height":3, "colour":"#c2ffdf", "strength":0.29, "pulse":0.25, "speed":0.19}
+    ],
+    "map_clump_songChannels_pipeRun": [
+      {"effect":"glint", "x":107, "y":143, "width":9, "height":2, "colour":"#ffdc87", "strength":0.36, "pulse":0.32, "speed":0.25}
+    ],
+    "map_clump_songChannels_fallenDome": [
+      {"effect":"glint", "x":144, "y":74, "width":6, "height":3, "colour":"#93e7d2", "strength":0.38, "pulse":0.31, "speed":0.21}
+    ],
+    "map_clump_hushedRuins_buriedStreet": [
+      {"effect":"glow", "x":68, "y":54, "radius":18, "colour":"#60dfd0", "strength":0.26, "pulse":0.22, "speed":0.23}
+    ],
+    "map_clump_hushedRuins_brokenTower": [
+      {"effect":"glint", "x":63, "y":67, "width":6, "height":3, "colour":"#b9f1ce", "strength":0.34, "pulse":0.29, "speed":0.18}
+    ],
+    "map_clump_hushedRuins_meltedCorner": [
+      {"effect":"glint", "x":151, "y":178, "width":8, "height":2, "colour":"#a2d8ff", "strength":0.4, "pulse":0.32, "speed":0.27}
+    ],
     "map_clump_songChannels_ledgeHouse": [
       {"effect": "song", "x": 162, "y": 43, "reach": 80, "angle": -0.6},
       {"effect": "glow", "x": 113, "y": 113, "radius": 26, "colour": "#68efe2", "strength": 0.5, "pulse": 0.3, "speed": 0.4}

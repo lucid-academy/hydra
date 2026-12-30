@@ -810,6 +810,23 @@ Use `npm run art -- talent_sheet_body` for one sheet, `npm run art -- talent_lon
 
 For a redraw of one cell, keep the shared sheet intact for its other icons. An individual `art/raw/v2/<key>.png` takes precedence over that cell on both sheet and single-key imports. [Scenes, pack 4](ART_PROMPTS_SCENES.md) uses this for Thick Hide, Adaptive Strain, Open Ear, Hum, Ear to the Stone, Many Choirs and Chrysalis. The [archive](../art/archive/2026-12-29-sense/) also holds copies of the five shared sheets.
 
+## The Hushed City (Scenes 7)
+
+[Buildings and street details](../art/raw/v2/city/) share the map camera and a common baseline. The [gallery](../public/gallery/) chapter `#hushedCity` links to the discovery vista and all three city plans. The editor uses the same building classes in `depths.json`. The city has a visual biome of its own. Existing saves keep their original terrain, encounters and biome history.
+
+| Key or suffix | Layout | PNG per frame | Frames |
+|---|---|---|---|
+| `map_clump_hushedCity_` + `tallHouse`, `drumHouse`, `bridgedHouses`, `workshop`, `listeningDome`, `meltedHouse` | 64×56 | 256×224 | 1 |
+| `map_landmark_hushedCity` | 88×96 | 352×384 | 1 |
+| `map_clump_hushedCity_organHall`, `map_clump_hushedCity_amphitheatre` | 64×56 | 256×224 | 1 |
+| `map_clump_songChannels_` + `buriedHouse`, `pipeRun`, `fallenDome` | 64×56 | 256×224 | 1 |
+| `map_clump_hushedRuins_` + `buriedStreet`, `brokenTower`, `meltedCorner` | 64×56 | 256×224 | 1 |
+| `texture_ground_hushedCity_` + `mud`, `salt`, `water`, and `texture_rock_hushedCity` | 96×67 | 192×134 | 1 |
+| `texture_wall_hushedCity` | 96×32 | 192×64 | 1 |
+| `map_props_hushedCity` | 24×28 | 144×168 | 8 |
+| `map_patches_hushedCity` | 40×20 | 240×120 | 6 |
+| `discovery_hushedCity` | 640×360 | 1280×720 | 1 |
+
 ## Faction seals, materials and surface mist (Scenes 6)
 
 [Playtest gallery](../public/gallery/) (`#playtest`) and [archived originals](../art/archive/2026-12-29-play/). Sizes below are per frame.

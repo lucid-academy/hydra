@@ -185,8 +185,9 @@ describe('the Hushed come in pieces before they come whole (depths.json levels[]
     expect(kitAt(3).props.map((p) => p.frame! + 1).sort()).toEqual([1, 3, 7, 8].filter((n) => kitAt(6).props.some((p) => p.frame === n - 1)));
     expect(kitAt(3).clumps).toEqual([]);
     expect(kitAt(4).clumps.map((c) => c.image)).toEqual(['map_clump_hushedRuins_aqueduct']);
-    expect(kitAt(5).clumps.map((c) => c.image).sort()).toEqual(['map_clump_hushedRuins_aqueduct', 'map_clump_hushedRuins_houses']);
-    expect(kitAt(6).clumps.length).toBe(3);
+    expect(kitAt(5).clumps.map((c) => c.image).sort()).toEqual(
+      ['aqueduct', 'brokenTower', 'buriedStreet', 'houses', 'meltedCorner'].map(n => 'map_clump_hushedRuins_' + n));
+    expect(kitAt(6).clumps.length).toBe(6);
     expect(kitAt(3).groupSize).toEqual([1, 2]);
     expect(kitAt(6).leaderOnce).toBe(true);
   });
