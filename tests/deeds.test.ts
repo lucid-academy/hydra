@@ -3,13 +3,18 @@
 // camps stay shut, deeds counted per race set flags at their steps, and a hydra gets a byname in the Book of Lineages.
 
 import { describe, expect, it } from 'vitest';
-import { hex, hexKey, hexesInRange } from '../src/sim/hex';
+import { hex, hexDistance, hexKey, hexesInRange } from '../src/sim/hex';
+import { entriesFor, subjectKeys } from '../src/sim/codex';
+import { codexBook } from '../src/ui/codexEntries';
 import type { Hex } from '../src/sim/hex';
 import { CAMP } from '../src/sim/map';
 import type { SurfaceMap, Tile } from '../src/sim/map';
 import { bynameOf, chooseEventOption, fray, frayingNow, closeEvent, countDeed, interestOf, moveHydra, pendingEventRules, reachableHexes } from '../src/sim/turn';
 import type { RunState } from '../src/sim/turn';
+import { loadGameData } from '../src/data';
 import { flatMap, rules, runOn } from './runHelpers';
+
+const data = loadGameData();
 
 const PASSAGE = hex(0, 0);
 const VILLAGE = hex(2, 0);
@@ -80,6 +85,30 @@ describe('raids on the surface', () => {
     chooseEventOption(state, rules, choiceIndex(state, 'Drown it.'));
     expect(settlementAt(state, VILLAGE).raided).toBe('drowned');
     for (const h of hexesInRange(VILLAGE, rules.deeds.raids.drownedMistRadius)) expect(state.surface.lastingMist[hexKey(h)]).toBeDefined();
+  });
+
+  it('after a raid the Order sends a patrol from its nearest home to the place', () => {
+    const state = upThere();
+    moveHydra(state, VILLAGE, rules);
+    const before = state.order.units.length;
+    chooseEventOption(state, rules, choiceIndex(state, 'Trample it.'));
+    const sent = state.order.units.slice(before);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.kind).toBe('patrol');
+    expect(sent[0]!.layer).toBe('surface');
+    expect(sent[0]!.goal).toEqual(VILLAGE);
+    // From the camp (2 hexes away), not the castle (7 away).
+    expect(hexDistance(sent[0]!.at, CAMP_AT)).toBeLessThanOrEqual(1);
+  });
+
+  it('a raided village is looked at as its ruin', () => {
+    const state = upThere();
+    moveHydra(state, VILLAGE, rules);
+    chooseEventOption(state, rules, choiceIndex(state, 'Trample it.'));
+    const book = codexBook(data);
+    const [main] = entriesFor(subjectKeys(state.surface.map.tiles.get(hexKey(VILLAGE))!), book.byKey);
+    expect(main?.id).toBe('raided.village.trampled');
+    expect(main?.name).toBe(rules.deeds.raids.ruins.village!.trampled!.name);
   });
 
   it('once the villages dread her, a raid finds the village empty', () => {

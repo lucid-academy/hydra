@@ -159,6 +159,25 @@ function sendSurfacePatrol(state: RunState, rules: RunRules, rng: Rng, events: R
   events.push({ type: 'orderArrived', unitId: unit.id, kind: 'patrol', at, seen: seenByHydra(state, unit) });
 }
 
+/**
+ * A patrol sets out from the home of the Order nearest to `target` on the surface and walks there to see what
+ * happened (a raided village, deeds.json raids.patrol); there it goes on as any patrol. Not counted against the
+ * Alert stage's limit: the Order answers a raid whatever else it is doing. Returns the patrol, or null if no home has
+ * room to set out.
+ */
+export function sendPatrolTo(state: RunState, target: Hex, rules: RunRules, events: RunEvent[]): OrderUnit | null {
+  const rng = Rng.fromState(state.order.rngState);
+  const groups = rules.surface.order.patrols.groups.filter((g) => groupAllowed(state, g, 0));
+  const homes = [...orderHomes(state)].sort((a, b) => hexDistance(a, target) - hexDistance(b, target));
+  const at = homes.map((h) => setOutSpot(state, h)).find((h): h is Hex => h !== null);
+  if (groups.length === 0 || !at) return null;
+  const unit = addOrderUnit(state, 'patrol', at, rng.weightedPick(groups).groupId, rules, 'surface');
+  unit.goal = target;
+  state.order.rngState = rng.getState();
+  events.push({ type: 'orderArrived', unitId: unit.id, kind: 'patrol', at, seen: seenByHydra(state, unit) });
+  return unit;
+}
+
 /** A free hex at a home of the Order on the surface (the castle, a camp) or next to it, where people can set out; null if none. */
 function setOutSpot(state: RunState, home: Hex): Hex | null {
   const hydra = hydraOn(state, 'surface');

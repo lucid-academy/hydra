@@ -943,6 +943,10 @@ export interface DeedRules {
     settlements: Readonly<Record<string, { eventId: string; instead: ReadonlyArray<{ flag: string; eventId: string }> }>>;
     /** A drowned settlement keeps mist that never fades this many hexes round it. */
     drownedMistRadius: number;
+    /** After a raid that leaves one of these marks, a patrol of the Order sets out to the place from its nearest home. */
+    patrolAfter: readonly RaidMark[];
+    /** What a raided settlement says when the hydra looks closer, by settlement kind and mark (Codex). */
+    ruins: Readonly<Record<string, Readonly<Partial<Record<RaidMark, { name: string; text: string }>>>>>;
   };
   /** By race: steps reached when the harm (or mercy) counted reaches `atLeast`: flags set, a dialogue said. */
   races: Readonly<Record<string, { steps: ReadonlyArray<{ deed: 'harm' | 'mercy'; atLeast: number; setFlags: readonly string[]; dialogue: string | null }> }>>;

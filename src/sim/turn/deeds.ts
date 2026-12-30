@@ -9,6 +9,7 @@ import type { Hex } from '../hex';
 import type { MapObject, RaidMark } from '../map';
 import type { RunEvent, RunRules, RunState } from './types';
 import { mapOf } from './world';
+import { sendPatrolTo } from './order';
 
 type Settlement = Extract<MapObject, { kind: 'settlement' }>;
 
@@ -51,6 +52,8 @@ export function raidSettlement(state: RunState, at: Hex, mark: RaidMark, rules: 
     }
   }
   events.push({ type: 'settlementRaided', at, settlementId: settlement.settlementId, mark });
+  // The Order comes to see what happened (raids.patrolAfter).
+  if (state.hydra.layer === 'surface' && rules.deeds.raids.patrolAfter.includes(mark)) sendPatrolTo(state, at, rules, events);
 }
 
 /** What the races remember of her so far (missing in saves from before it). */

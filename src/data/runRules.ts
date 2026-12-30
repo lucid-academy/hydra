@@ -548,6 +548,8 @@ export function deedRulesFrom(data: GameData): DeedRules {
   return {
     raids: {
       drownedMistRadius: raids.drownedMistRadius,
+      patrolAfter: raids.patrolAfter,
+      ruins: raids.ruins,
       settlements: Object.fromEntries(Object.entries(raids.settlements).map(([id, r]) => [id, { eventId: r.event, instead: (r.instead ?? []).map((x) => ({ flag: x.flag, eventId: x.event })) }])),
     },
     races: Object.fromEntries(
