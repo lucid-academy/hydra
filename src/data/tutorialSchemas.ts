@@ -16,15 +16,19 @@ export const tutorialSchema = z
     '//': z.string().optional(),
     guide: z
       .object({
-        pages: z
+        steps: z
           .array(
-            z
-              .object({
-                title: line,
-                toad: line.optional(),
-                callouts: z.array(z.object({ anchor, label: line, text: line }).strict()).min(1).max(9),
-              })
-              .strict(),
+            z.discriminatedUnion('kind', [
+              z
+                .object({
+                  kind: z.literal('showcase'),
+                  title: line,
+                  toad: line.optional(),
+                  items: z.array(z.object({ anchor, label: line, text: line }).strict()).min(1).max(4),
+                })
+                .strict(),
+              z.object({ kind: z.literal('spot'), anchor, label: line, text: line, toad: line.optional() }).strict(),
+            ]),
           )
           .min(1),
       })
@@ -52,6 +56,7 @@ export const tutorialSchema = z
       next: line,
       back: line,
       done: line,
+      skip: line,
       page: line,
       gotIt: line,
       noMore: line,

@@ -81,10 +81,13 @@ export function bezel(scene: Phaser.Scene, width: number, height: number, primar
  * The resource counters' icons in the seal style (Piotr 2026-12-23): a small teal seal in a gilt rim with a glowing
  * gold sign, like the action seals. Muck: a heap of swamp mud; moisture: a drop over ripples; bones: a bone.
  */
-export function resourceIcon(scene: Phaser.Scene, resource: 'muck' | 'moisture' | 'bones'): Phaser.GameObjects.Image {
-  const r = 6.6;
+/** A resource's small seal, as on the top bar; `r` bigger draws a bigger copy of its own (the tutorial's guide). */
+export function resourceIcon(scene: Phaser.Scene, resource: 'muck' | 'moisture' | 'bones', r = 6.6): Phaser.GameObjects.Image {
   const size = r * 2 + 4;
-  return plate(scene, 'ui_res_' + resource, size, size, (c) => {
+  const key = 'ui_res_' + resource;
+  // Art under the top bar's key is shown at any size; a bigger drawn copy needs its own plate to stay sharp.
+  if (r !== 6.6 && hasArt(scene, key)) return scene.add.image(0, 0, key).setDisplaySize(size, size);
+  return plate(scene, r === 6.6 ? key : `${key}_${r}`, size, size, (c) => {
     paintSeal(c, r, false);
     paintIcon(c, r, RESOURCE_SIGNS[resource]);
   });

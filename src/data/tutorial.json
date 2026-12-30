@@ -1,54 +1,208 @@
 {
-  "//": "TODO(design): the tutorial, written by Claude 2026-12-30 for Piotr to change freely. Voice (working choice, not yet his): plain instructions, with one line of Old Mother Toad on top. guide: the big card at the start of the first run (again from the Menu, or key G). Each page has callouts: anchor = what the line points at on the screen (moves, body, muck, moisture, bones, alert, fraying, heads, map, land, minimap, actions, endTurn, seals), label = the name in gold, text = one or two short sentences. tips: small cards during play, each shown once per player (not again for her daughters), in this order when two could come at once. when = the moment it waits for: outOfMoves, atPlace, firstResource, alertStage, fraying, obsession, orderSighted, newLand, hurt, canLayEgg, talentReady, deeper, surface. anchor: what its arrow points at (or none). toad: her line (may be left out). texts: the buttons and the Menu's words.",
+  "//": "TODO(design): the tutorial, written by Claude 2026-12-30 for Piotr to change freely. Voice (working choice, not yet his): plain instructions, with one line of Old Mother Toad on top. guide: the guide at the start of the first run (again from the Menu, or key G), one step at a time (Piotr 2026-12-30: slower, visual, one thing after another). A step of kind showcase fills the screen with big pictures of its items (resources, the body's numbers, the heads, the Alert and Fraying bars) and their words; on Next the pictures fly to their places on the HUD. A step of kind spot points at one thing on the screen with a line. anchor = what an item or a spot is (moves, body, muck, moisture, bones, alert, fraying, heads, map, land, minimap, actions, endTurn, seals), label = its name in gold, text = one or two short sentences, toad = Old Mother Toad's line under the step's title (may be left out). tips: small cards during play, each shown once per player (not again for her daughters), in this order when two could come at once. when = the moment it waits for: outOfMoves, atPlace, firstResource, alertStage, fraying, obsession, orderSighted, newLand, hurt, canLayEgg, talentReady, deeper, surface. anchor: what its arrow points at (or none). toad: her line (may be left out). texts: the buttons and the Menu's words.",
   "guide": {
-    "pages": [
+    "steps": [
       {
-        "title": "Your body and your stores",
-        "toad": "Listen. The last one didn't, and I buried her under the good reeds.",
-        "callouts": [
-          { "anchor": "moves", "label": "Moves", "text": "Steps left this turn. Roots and salt cost more. All back next turn." },
-          { "anchor": "body", "label": "Body", "text": "Your life. At 0 she dies and an egg takes over. The lair heals." },
-          { "anchor": "muck", "label": "Muck", "text": "Mud and rot. With Bones, it pays for eggs." },
-          { "anchor": "moisture", "label": "Moisture", "text": "Breath for Mist on the surface, and for spores below." },
-          { "anchor": "bones", "label": "Bones", "text": "Eggs, and forms of The Flesh. From remains, finds and the Order." },
-          { "anchor": "alert", "label": "Alert", "text": "The Order's worry. Each notch sends more: patrols, expeditions, the Great Burning." },
-          { "anchor": "fraying", "label": "Fraying", "text": "The Serpent's song in the heads. Full: she weakens, then follows it. The lair quiets it." },
-          { "anchor": "heads", "label": "Heads", "text": "Up to nine. Each is good at something and bad at something else. Tap one to read it." }
+        "kind": "showcase",
+        "title": "Your stores",
+        "toad": "Three things worth hoarding. Everything else is decoration.",
+        "items": [
+          {
+            "anchor": "muck",
+            "label": "Muck",
+            "text": "Mud and rot. With Bones, it pays for eggs."
+          },
+          {
+            "anchor": "moisture",
+            "label": "Moisture",
+            "text": "Breath for Mist on the surface, and for spores below."
+          },
+          {
+            "anchor": "bones",
+            "label": "Bones",
+            "text": "Eggs, and new forms of The Flesh. From remains, finds and the Order."
+          }
         ]
       },
       {
-        "title": "Your turn",
-        "toad": "One step at a time. You have the legs for it. Several, in fact.",
-        "callouts": [
-          { "anchor": "map", "label": "The map", "text": "Click a hex to see the way, click again to go, or step with the arrows or the number pad. Drag the map, or rest the mouse at the edge, to look around. Right-click, or hold a finger, to look closer." },
-          { "anchor": "land", "label": "The land", "text": "Where you are, and the land's own rule." },
-          { "anchor": "minimap", "label": "Minimap", "text": "All you have seen. The small seal switches the near and far view (Z)." },
-          { "anchor": "actions", "label": "Seals", "text": "Go on (Space), Wait (W), Meditate (Q), the way to the Lair (H), Find the hydra (C)." },
-          { "anchor": "endTurn", "label": "End Turn", "text": "Enter. The world moves: the Order, the eggs, the song." },
-          { "anchor": "seals", "label": "Menu and trees", "text": "Menu (Esc), the talent trees (T). The Codex (K) keeps all you learn." }
+        "kind": "showcase",
+        "title": "Your body",
+        "toad": "Mind the legs. Mind the rest of you too.",
+        "items": [
+          {
+            "anchor": "moves",
+            "label": "Moves",
+            "text": "Steps left this turn. Roots and salt cost more than mud and water. All back when the turn ends."
+          },
+          {
+            "anchor": "body",
+            "label": "Body",
+            "text": "Your life. At 0 she dies and an egg takes over. Rest in the lair to heal."
+          }
         ]
+      },
+      {
+        "kind": "showcase",
+        "title": "Your heads",
+        "toad": "Count them every morning. I do.",
+        "items": [
+          {
+            "anchor": "heads",
+            "label": "Heads",
+            "text": "Up to nine, on one body. Each is good at something and bad at something else. Tap one to read it."
+          }
+        ]
+      },
+      {
+        "kind": "showcase",
+        "title": "What hunts you",
+        "toad": "Two kinds of trouble. One carries torches. The other hums.",
+        "items": [
+          {
+            "anchor": "alert",
+            "label": "Alert",
+            "text": "How worried the Order is. Each notch sends more: patrols, then expeditions to your lair, then the Great Burning. Putting out Flame Shrines lowers it."
+          },
+          {
+            "anchor": "fraying",
+            "label": "Fraying",
+            "text": "The Serpent's song in the heads. Now and then it settles on a head. Full: she weakens, and a few turns later follows it. The lair quiets it."
+          }
+        ]
+      },
+      {
+        "kind": "spot",
+        "anchor": "map",
+        "label": "The map",
+        "toad": "One step at a time. You have the legs for it. Several, in fact.",
+        "text": "Click a hex to see the way, click again to go, or step with the arrows or the number pad. Drag the map, or rest the mouse at the edge, to look around. Right-click, or hold a finger, to look closer."
+      },
+      {
+        "kind": "spot",
+        "anchor": "land",
+        "label": "The land",
+        "text": "Where you are, and the land's own rule. Every land hides its own things."
+      },
+      {
+        "kind": "spot",
+        "anchor": "minimap",
+        "label": "Minimap",
+        "text": "All you have seen. The small seal switches the near and far view (Z)."
+      },
+      {
+        "kind": "spot",
+        "anchor": "actions",
+        "label": "Seals",
+        "text": "Go on (Space), Wait (W), Meditate (Q), the way to the Lair (H), Find the hydra (C)."
+      },
+      {
+        "kind": "spot",
+        "anchor": "endTurn",
+        "label": "End Turn",
+        "text": "Enter. The world moves: the Order, the eggs, the song."
+      },
+      {
+        "kind": "spot",
+        "anchor": "seals",
+        "label": "Menu and trees",
+        "toad": "That's all. Off you go. Come back alive, it saves digging.",
+        "text": "Menu (Esc), the talent trees (T). The Codex (K) keeps all you learn."
       }
     ]
   },
   "tips": [
-    { "id": "outOfMoves", "when": "outOfMoves", "anchor": "endTurn", "toad": "Tired already.", "text": "No moves left. End the turn (Enter) and the world takes its turn." },
-    { "id": "atPlace", "when": "atPlace", "anchor": "none", "text": "A place. Pick what to do in its panel, or walk away. Most choices cost nothing but nerve." },
-    { "id": "firstResource", "when": "firstResource", "anchor": "muck", "toad": "Bring it home. All of it.", "text": "Your stores are on the top bar. Eggs cost Muck and Bones, and are laid in the lair." },
-    { "id": "orderSighted", "when": "orderSighted", "anchor": "alert", "toad": "Torches. Always torches.", "text": "The Order is near. Stepping onto them starts a battle. Wait (W) sinks you in the muck so they see you only from next to you." },
-    { "id": "newLand", "when": "newLand", "anchor": "land", "text": "A new land. Its rule is on the line at the top right. Each land hides its own things." },
-    { "id": "fraying", "when": "fraying", "anchor": "fraying", "toad": "You're humming. Stop it.", "text": "The Fraying rose: the Serpent's song is in the heads. Rest in the lair to quiet it." },
-    { "id": "obsession", "when": "obsession", "anchor": "heads", "text": "The song settled on a head (the violet dot). Its choices in events are odd now. The lair takes it away." },
-    { "id": "alertStage", "when": "alertStage", "anchor": "alert", "toad": "They've started a list. You're on it.", "text": "The Alert passed a notch: the Order sends more now. Putting out a Flame Shrine lowers it." },
-    { "id": "hurt", "when": "hurt", "anchor": "body", "toad": "You're leaking.", "text": "Half the Body is gone. Lair (H) marks the way home; End Turn there rests and heals." },
-    { "id": "canLayEgg", "when": "canLayEgg", "anchor": "none", "text": "You can lay an egg here. Eggs are the next generations: when she dies, one of them hatches into the next hydra." },
-    { "id": "talentReady", "when": "talentReady", "anchor": "seals", "text": "A talent can be taken: open the trees (T). Forms of The Flesh are grown in the lair." },
-    { "id": "deeper", "when": "deeper", "anchor": "land", "toad": "Deeper. Of course.", "text": "A deeper level is a new map. The stairs you came by lead back up." },
-    { "id": "surface", "when": "surface", "anchor": "none", "toad": "Up there. With the sun. Wear something.", "text": "The surface. Out of Mist she is slow, seen from afar, and hurt at the end of the turn. Exhale Mist (M) costs Moisture; woken mist springs keep it for good." }
+    {
+      "id": "outOfMoves",
+      "when": "outOfMoves",
+      "anchor": "endTurn",
+      "toad": "Tired already.",
+      "text": "No moves left. End the turn (Enter) and the world takes its turn."
+    },
+    {
+      "id": "atPlace",
+      "when": "atPlace",
+      "anchor": "none",
+      "text": "A place. Pick what to do in its panel, or walk away. Most choices cost nothing but nerve."
+    },
+    {
+      "id": "firstResource",
+      "when": "firstResource",
+      "anchor": "muck",
+      "toad": "Bring it home. All of it.",
+      "text": "Your stores are on the top bar. Eggs cost Muck and Bones, and are laid in the lair."
+    },
+    {
+      "id": "orderSighted",
+      "when": "orderSighted",
+      "anchor": "alert",
+      "toad": "Torches. Always torches.",
+      "text": "The Order is near. Stepping onto them starts a battle. Wait (W) sinks you in the muck so they see you only from next to you."
+    },
+    {
+      "id": "newLand",
+      "when": "newLand",
+      "anchor": "land",
+      "text": "A new land. Its rule is on the line at the top right. Each land hides its own things."
+    },
+    {
+      "id": "fraying",
+      "when": "fraying",
+      "anchor": "fraying",
+      "toad": "You're humming. Stop it.",
+      "text": "The Fraying rose: the Serpent's song is in the heads. Rest in the lair to quiet it."
+    },
+    {
+      "id": "obsession",
+      "when": "obsession",
+      "anchor": "heads",
+      "text": "The song settled on a head (the violet dot). Its choices in events are odd now. The lair takes it away."
+    },
+    {
+      "id": "alertStage",
+      "when": "alertStage",
+      "anchor": "alert",
+      "toad": "They've started a list. You're on it.",
+      "text": "The Alert passed a notch: the Order sends more now. Putting out a Flame Shrine lowers it."
+    },
+    {
+      "id": "hurt",
+      "when": "hurt",
+      "anchor": "body",
+      "toad": "You're leaking.",
+      "text": "Half the Body is gone. Lair (H) marks the way home; End Turn there rests and heals."
+    },
+    {
+      "id": "canLayEgg",
+      "when": "canLayEgg",
+      "anchor": "none",
+      "text": "You can lay an egg here. Eggs are the next generations: when she dies, one of them hatches into the next hydra."
+    },
+    {
+      "id": "talentReady",
+      "when": "talentReady",
+      "anchor": "seals",
+      "text": "A talent can be taken: open the trees (T). Forms of The Flesh are grown in the lair."
+    },
+    {
+      "id": "deeper",
+      "when": "deeper",
+      "anchor": "land",
+      "toad": "Deeper. Of course.",
+      "text": "A deeper level is a new map. The stairs you came by lead back up."
+    },
+    {
+      "id": "surface",
+      "when": "surface",
+      "anchor": "none",
+      "toad": "Up there. With the sun. Got a Mist Breather? Let it breathe. The mist spreads wider.",
+      "text": "The surface. Out of Mist she is slow, seen from afar, and hurt at the end of the turn. Exhale Mist (M) costs Moisture; woken mist springs keep it for good."
+    }
   ],
   "texts": {
     "next": "Next",
     "back": "Back",
     "done": "Got it",
+    "skip": "Skip",
     "page": "{n} of {of}",
     "gotIt": "Got it",
     "noMore": "No more tips",

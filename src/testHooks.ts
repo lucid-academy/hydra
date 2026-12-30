@@ -44,6 +44,8 @@ declare global {
       illustratedEvent?: () => string | null;
       /** The tutorial's guide: the page open (from 0), or null when it is closed. */
       guidePage?: () => number | null;
+      /** The tutorial's guide is playing a flight to the HUD. */
+      guideBusy?: () => boolean;
       /** The tutorial's tip on screen (its id), or null. */
       tip?: () => string | null;
       /** The open place or threshold panel: where its buttons are (game pixels), or null when none is open. */
@@ -164,8 +166,9 @@ export function exposeIllustratedEvent(probe: NonNullable<Window['__hydra']>['il
   hooks().illustratedEvent = probe;
 }
 
-export function exposeTutorial(guidePage: () => number | null, tip: () => string | null): void {
+export function exposeTutorial(guidePage: () => number | null, tip: () => string | null, guideBusy: () => boolean): void {
   hooks().guidePage = guidePage;
+  hooks().guideBusy = guideBusy;
   hooks().tip = tip;
 }
 
