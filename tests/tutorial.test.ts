@@ -11,14 +11,17 @@ import { rules } from './runHelpers';
 const { tutorial } = loadGameData();
 
 describe('tutorial data', () => {
-  it('has a guide with pages and a tip for every moment', () => {
-    expect(tutorial.guide.pages.length).toBeGreaterThan(0);
+  it('has a guide with steps and a tip for every moment', () => {
+    expect(tutorial.guide.steps.length).toBeGreaterThan(0);
     const moments = new Set(tutorial.tips.map((t) => t.when));
     for (const moment of TIP_MOMENTS) expect(moments, moment).toContain(moment);
   });
 
-  it('explains every resource and the Alert on the guide', () => {
-    const anchors = tutorial.guide.pages.flatMap((p) => p.callouts.map((c) => c.anchor));
+  it('explains every resource and the Alert on the guide, the resources first, together', () => {
+    const first = tutorial.guide.steps[0]!;
+    expect(first.kind).toBe('showcase');
+    if (first.kind === 'showcase') expect(first.items.map((i) => i.anchor)).toEqual(['muck', 'moisture', 'bones']);
+    const anchors = tutorial.guide.steps.flatMap((s) => (s.kind === 'showcase' ? s.items.map((i) => i.anchor) : [s.anchor]));
     for (const needed of ['muck', 'moisture', 'bones', 'alert', 'moves', 'body', 'endTurn'] as const) expect(anchors).toContain(needed);
   });
 });
