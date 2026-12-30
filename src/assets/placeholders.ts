@@ -516,7 +516,9 @@ export function optionalPicture(key: string): boolean {
   // Keep the original stills and procedural movement if a life strip is missing.
   if (isLifeStrip(key)) return true;
   // A ruined village, mill or watchtower (deeds.json raids): until its picture comes, the standing one, darkened, with rubble.
-  if (/^map_settlement_.+_ruin$/.test(key)) return true;
+  if (/^map_settlement_.+_(ruin|damaged|drowned|emptied)$/.test(key)) return true;
+  // A raid's dust, debris and fleeing people (raidShow.json): drawn in code until their pictures come.
+  if (key.startsWith('map_raid_') || key === 'map_villager_flee') return true;
   // MapScene uses each event marker's fallback from events.json if its PNG is unavailable.
   return /^(map_props_|map_patches_|map_clump_|map_landmark_|map_event_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
 }

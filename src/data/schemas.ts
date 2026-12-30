@@ -2037,7 +2037,7 @@ const soundLayerSchema = section({
 /** Moments that can have a sound (sounds.json cues); a new one needs code that plays it. */
 export const SOUND_CUES = {
   ui: ['button', 'seal', 'goOn', 'wait', 'meditate', 'lair', 'find', 'endTurn', 'refused', 'head', 'menuOpen', 'menuClose', 'ending'],
-  map: ['moved', 'mistExhaled', 'shrineOut', 'castleOpened', 'castleShut', 'rested', 'mutationGained', 'thresholdOpened', 'eggLaid', 'battleWon', 'findTaken', 'headLevelled', 'alertStage', 'climbed', 'newLand', 'landEntered'],
+  map: ['moved', 'mistExhaled', 'shrineOut', 'castleOpened', 'castleShut', 'rested', 'mutationGained', 'thresholdOpened', 'eggLaid', 'battleWon', 'findTaken', 'headLevelled', 'alertStage', 'climbed', 'newLand', 'landEntered', 'raidHit', 'raidCollapse', 'raidSplash', 'raidScream'],
   battle: ['headHits', 'hydraHurt', 'severed', 'regrown', 'cauterized', 'combo', 'skill', 'devoured', 'enemyKilled', 'brazierOut', 'flameDoused', 'flameOut', 'won', 'lost'],
 } as const;
 const cueList = <T extends readonly [string, ...string[]]>(names: T) => z.partialRecord(z.enum(names), z.string().min(1));

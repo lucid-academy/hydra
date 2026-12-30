@@ -524,12 +524,15 @@ export class RunController extends Phaser.Events.EventEmitter {
   }
 
   /** For `?raided=`: every village, mill and watchtower within 8 hexes of her raided so (deeds.json raids). Testing only. */
-  raidForTest(mark: RaidMark): void {
+  raidForTest(mark: RaidMark): Array<{ at: Hex; mark: RaidMark }> {
     const events: RunEvent[] = [];
     for (const tile of this.state.surface.map.tiles.values()) {
       if (tile.object?.kind !== 'settlement' || !this.rules.deeds.raids.settlements[tile.object.settlementId]) continue;
       if (hexDistance(tile.hex, this.state.hydra.position) <= 8) raidSettlement(this.state, tile.hex, mark, this.rules, events);
     }
+    const raids = events.flatMap((e) => (e.type === 'settlementRaided' ? [{ at: e.at, mark: e.mark }] : []));
+    const from = this.state.hydra.position;
+    return raids.sort((a, b) => hexDistance(a.at, from) - hexDistance(b.at, from));
   }
 
   /** For `?exposed=1`: no mist under her where she stands on the surface. Testing only. */

@@ -36,6 +36,8 @@ declare global {
       inspectableOnScreen?: () => InspectablePoint[];
       /** The map is still showing a move (the hydra walking, the view following it): taps now may land elsewhere. */
       mapBusy?: () => boolean;
+      /** With ?raided=...&raidShow=1: plays out the raid waiting (mapRaid.ts); false if none could start. */
+      playRaidShow?: () => boolean;
       /** How much the map scene draws: game objects in it, those shown, and those the camera skips as off screen. */
       /** The surface mist as drawn: misty hexes, wisps over them, marshy hexes under lasting mist. */
       mapMist?: () => { hexes: number; wisps: number; marsh: number };
@@ -144,6 +146,10 @@ export function exposeMapLoad(probe: () => { objects: number; shown: number; off
 
 export function exposeMapMist(probe: () => { hexes: number; wisps: number; marsh: number }): void {
   hooks().mapMist = probe;
+}
+
+export function exposeRaidShow(probe: () => boolean): void {
+  hooks().playRaidShow = probe;
 }
 
 export function exposeMapBusy(probe: () => boolean): void {

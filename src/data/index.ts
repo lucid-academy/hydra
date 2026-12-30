@@ -28,13 +28,14 @@ import headPagesJson from './headPages.json';
 import talentsJson from './talents.json';
 import madnessJson from './madness.json';
 import deedsJson from './deeds.json';
+import raidShowJson from './raidShow.json';
 import relicsJson from './relics.json';
 import propheciesJson from './prophecies.json';
 import codexJson from './codex.json';
 import tutorialJson from './tutorial.json';
 import { tutorialSchema, type TutorialData } from './tutorialSchemas';
 import { codexSchema, type CodexData } from './codexSchemas';
-import { deedsSchema, type DeedsData } from './deedsSchemas';
+import { deedsSchema, raidShowSchema, type DeedsData, type RaidShowData } from './deedsSchemas';
 import { madnessSchema, relicsSchema, propheciesSchema, type MadnessData, type RelicsData, type PropheciesData } from './stakesSchemas';
 import manifestJson from '../assets/manifest.json';
 import { battleProblems } from './battleChecks';
@@ -101,6 +102,7 @@ export interface GameData {
   talents: TalentsData;
   madness: MadnessData;
   deeds: DeedsData;
+  raidShow: RaidShowData;
   relics: RelicsData;
   prophecies: PropheciesData;
   codex: CodexData;
@@ -138,6 +140,7 @@ export function loadGameData(): GameData {
     talents: validateData('src/data/talents.json', talentsSchema, talentsJson),
     madness: validateData('src/data/madness.json', madnessSchema, madnessJson),
     deeds: validateData('src/data/deeds.json', deedsSchema, deedsJson),
+    raidShow: validateData('src/data/raidShow.json', raidShowSchema, raidShowJson),
     relics: validateData('src/data/relics.json', relicsSchema, relicsJson),
     prophecies: validateData('src/data/prophecies.json', propheciesSchema, propheciesJson),
     codex: validateData('src/data/codex.json', codexSchema, codexJson),

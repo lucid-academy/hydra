@@ -6,13 +6,13 @@
     "patrolAfter": ["trampled", "drowned", "emptied"],
     "ruins": {
       "village": {
-        "trampled": { "name": "Trampled Village", "text": "Roofs in the mud, doors in the roofs. The well still works. Nobody will use it." },
+        "trampled": { "name": "Trampled Village", "text": "Roofs in the mud, doors in the roofs. The steeple stands, out of habit. Nobody will ring it." },
         "drowned": { "name": "Drowned Village", "text": "The mist sits in the lanes as if it paid rent. A cart floats past the chapel, slowly, without a horse." },
         "emptied": { "name": "Emptied Village", "text": "Everyone left in good order. The tables are laid. The soup is cold and very polite about it." },
         "spared": { "name": "Spared Village", "text": "The doors are still barred. Someone has chalked a thank-you on one of them, then rubbed it out." }
       },
       "mill": {
-        "trampled": { "name": "Broken Mill", "text": "The sails lie in the field like a dropped hand of cards. Flour on everything, including the sky." },
+        "trampled": { "name": "Broken Mill", "text": "The wheel lies in the stream and turns for no one. Flour on everything, including the water." },
         "drowned": { "name": "Drowned Mill", "text": "The wheel turns in the mist and grinds nothing. It has never been happier." }
       },
       "watchtower": {
