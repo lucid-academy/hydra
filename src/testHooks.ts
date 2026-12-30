@@ -42,7 +42,7 @@ declare global {
       /** The surface mist as drawn: misty hexes, wisps over them, marshy hexes under lasting mist. */
       mapMist?: () => { hexes: number; wisps: number; marsh: number };
       mapLoad?: () => { objects: number; shown: number; offScreen: number };
-      /** The full-screen illustration currently playing, after any intervening biome vista. */
+      /** The full-screen illustration currently playing, after any intervening biome vista ("world:<id>" for a world event). */
       illustratedEvent?: () => string | null;
       /** The tutorial's guide: the page open (from 0), or null when it is closed. */
       guidePage?: () => number | null;

@@ -97,6 +97,8 @@ export class RunController extends Phaser.Events.EventEmitter {
   animating = false;
   /** The run's modifiers have been shown to the player. Only for the screen. */
   modifiersShown = false;
+  /** World events whose picture has played full screen in this run, each only the first time. Only for the screen. */
+  readonly worldEventPicturesShown = new Set<string>();
   /** A dialogue is on screen; the map and the HUD wait. Only for the screen. */
   talking = false;
 

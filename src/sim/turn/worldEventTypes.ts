@@ -79,6 +79,8 @@ export interface WorldEventRules {
   /** One of these is said by a head (of that class, or any head). */
   heads: ReadonlyArray<{ classId: string | null; text: string }>;
   sound: string | null;
+  /** Its picture (a manifest key), shown full screen when it happens, once the file exists. Only the look. */
+  picture: string;
   does: WorldEventDoes;
   /** Which of WORLD_EFFECTS it has, if any (worked out from `does`). */
   effect: WorldEffectKind | null;

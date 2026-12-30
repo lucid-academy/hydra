@@ -99,6 +99,15 @@ describe('world events: the data', () => {
   it('the Order comes only on the surface and the level with the lair', () => {
     for (const e of all.filter((x) => x.does.patrol)) for (const level of e.levels) expect([0, 1]).toContain(level);
   });
+
+  it('each has a picture in the manifest the size of an event band, event_world_<id> unless it names another', () => {
+    for (const rule of rules.worldEvents.events) {
+      expect(rule.picture, rule.id).toBe(all.find((e) => e.id === rule.id)?.picture ?? `event_world_${rule.id}`);
+      const image = data.manifest.images[rule.picture];
+      expect(image, rule.picture).toBeDefined();
+      expect([image?.width, image?.height], rule.picture).toEqual([336, 112]);
+    }
+  });
 });
 
 describe('world events: the rhythm', () => {
