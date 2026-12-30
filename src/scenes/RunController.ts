@@ -61,6 +61,8 @@ import {
   workThreshold,
   wormsHere,
   raidSettlement,
+  startQuests,
+  syncQuests,
 } from '../sim/turn';
 import type { BroodlingRole, Journey, OrderUnitKind, Reachable, RunEvent, RunRules, RunState, ShownDialogue, ShownLine, StoryFacts } from '../sim/turn';
 import { lineages } from './LineageKeeper';
@@ -455,9 +457,14 @@ export class RunController extends Phaser.Events.EventEmitter {
     return line ? { speaker: 'serpent', name: this.rules.story.speakerNames.serpent ?? '', classId: null, text: line.text } : null;
   }
 
-  /** For `?flags=`: story flags set from the start, as if earlier steps of a quest were done. Testing only. */
+  /**
+   * For `?flags=`: story flags set from the start, as if earlier steps of a quest were done (by her mother, for the
+   * givers' memory of her). The quest chains' sites go on the maps, and the journal takes them as known. Testing only.
+   */
   flagsForTest(flags: readonly string[]): void {
     for (const flag of flags) if (!this.state.story.flags.includes(flag)) this.state.story.flags.push(flag);
+    startQuests(this.state, this.rules);
+    syncQuests(this.state, this.rules, []);
   }
 
   /** For `?conditions=`: conditions on the hydra from the start, for a few turns. Testing only. */
