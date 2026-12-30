@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-30:** paczki 4, 5, 6 i 7 są w v2 (PR 106, 107, 138, 153). Czekają paczki 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-30:** paczki 4, 5, 6 i 7 są w v2 (PR 106, 107, 138, 153). Czekają paczki 8 (instrumenty Hushed, całe i zrujnowane) i 9 (najazd na wieś, młyn i wieżę, etapami do animacji), potem 11 (zagubieni ludzie Zakonu w głębinach). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -331,6 +331,37 @@ Separate pieces in **one row**, evenly spaced, each centred in its cell, magenta
 | `map_raid_debris` | 6 × (8 × 8) | Things that fly when a building breaks, same style as the buildings: 1. a clump of straw thatch, 2. a broken plank, 3. a charred beam end, 4. a stone, 5. a red roof tile, 6. a cart-wheel spoke. |
 | `map_raid_dust` | 6 frames of 32 × 24 | One cloud of grey-brown dust and splinters, from the burst (small, dense, low) through billowing (biggest) to thinning out and almost gone. Soft pixel clusters, no smooth gradient. |
 | `map_villager_flee` | 4 frames of 8 × 12 | A peasant running to the side (facing right), arms up, a simple run cycle; plain grey-brown clothes, no weapon. The game mirrors it for the other side. |
+
+## Paczka 11: zagubieni ludzie Zakonu w głębinach (2026-12-30)
+
+(Numer 10 jest zarezerwowany na paczkę o fizyce pieśni, którą dopisze inny wątek po OK Piotra.)
+
+**Why:** Piotr decided on 2026-12-30 that the Order lives only on the surface, -1 and -2. Deeper there are only its **lost** people: patrols that went too far down and small refuges where they stayed. The game already plays these events (`src/data/events.json`, PR 159) with stand-in pictures (`map_patrol`, `map_settlement_camp`). Read each event's text before drawing: **the picture must show what the text says.**
+
+The look: men and women of the Order of the Eternal Flame (same style, colours and pixel size as `public/images/map_patrol.png`), but worn out: tabards ragged, sooty and faded, armour dull, no fresh red. Few figures, nobody fighting, nobody marching. Magenta background, bottom middle on the ground, no ground drawn, the usual map camera. Physical sense as in `AGENTS.md`: a torch that is out gives no light, a lamp that burns lights only what is near it.
+
+### 11.1 Map figures (5 pictures)
+
+| Key | Size | Event(s) | Subject |
+|---|---|---|---|
+| `map_order_lostPatrol` | 26 × 30 | `lostPatrolAsh` | Four men-at-arms in sooty tabards standing in a tight circle round an unrolled map, the sergeant pointing at it with certainty, one torch guttering low. |
+| `map_order_ropedPatrol` | 26 × 30 | `lostPatrolChannels` | Three men of the Order sitting close on a narrow ledge, roped together at the waist, a dead torch laid beside them, one holding a candle stub. |
+| `map_order_outpostNine` | 30 × 30 | `lostPatrolQuarters` | A round Hushed doorway (pale grey-green stone, too tall and narrow) with a crooked plank nailed over it, painted with a flame and a few rough letters, a sergeant sitting on the step writing on a sheet of paper. Do not try to write readable text; a few dark strokes are enough. |
+| `map_order_measuringKnight` | 26 × 30 | `lostPatrolCity` | One very thin knight walking, a long knotted rope uncoiling behind him on the paving, a thick book under his arm. |
+| `map_order_lastKnight` | 26 × 30 | `lastKnight` | One knight sitting on a black rib of cooled lava, his armour sagging and dull from the heat, his helmet in his lap, faint red glow in the cracks under him. |
+
+### 11.2 Refuges (2 pictures)
+
+| Key | Size | Event | Subject |
+|---|---|---|---|
+| `map_order_refuge` | 32 × 26 | `oasisLastLamp` | A small camp of the lost: lean-tos of old tabards on sticks round one lamp on a stone (the only light, warm and small), a patch of pale mushrooms in tidy rows, a cupboard-sized wooden chapel with a painted flame on its door. Two or three seated figures at most. |
+| `map_order_refugeChapel` | 32 × 30 | `oasisQuietChapel` | A round Hushed house (as in pack 7, its tall narrow door) with a flame painted on its curved wall beside the door, a street bench carried in front of it, a bronze bell that is plainly not the Order's hanging from a crooked post. One kneeling brother. |
+
+### 11.3 Optional event bands (3 pictures, 3:1 like pack 2)
+
+`event_oasisLastLamp` (the camp at night round the one lamp, the dark huge around it), `event_lastKnight` (the knight on the lava rib, seen close, a field of slow red light behind), `event_lostPatrolQuarters` (the OUTPOST NINE plank over a round Hushed doorway, a candle inside, a stack of reports on a stone). Same format and light rules as the other `event_*` pictures; add their light to `src/data/eventScenes.json`.
+
+**Wiring (Astra):** add the keys to `src/assets/manifest.json` and set `mapFigure` of each event in `src/data/events.json` to its picture from the tables (`lostPatrolAsh` → `map_order_lostPatrol`, `lostPatrolChannels` → `map_order_ropedPatrol`, `lostPatrolQuarters` → `map_order_outpostNine`, `lostPatrolCity` → `map_order_measuringKnight`, `lastKnight` → `map_order_lastKnight`, `oasisLastLamp` → `map_order_refuge`, `oasisQuietChapel` → `map_order_refugeChapel`).
 
 ## Po każdej paczce (dla Piotra)
 
