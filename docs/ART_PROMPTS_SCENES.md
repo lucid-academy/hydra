@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-29:** paczki 4 i 5 są w v2 (PR 106 i 107). Czeka paczka 6 (poprawki po graniu Piotra, z mgłą na powierzchni), potem paczka 7 (miasto Hushed). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan na 2026-12-30:** paczki 4, 5 i 6 są w v2 (PR 106, 107, 138). Czeka paczka 7 (miasto Hushed) i paczka 8 (instrumenty Hushed, całe i zrujnowane). Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
 
 ---
 
@@ -237,6 +237,50 @@ Patches: 1. rubble spilled from a fallen front; 2. a spiral groove worn into the
 ### 7.5 Optional, only if there is time
 
 `discovery_hushedCity` (640 × 360, 16:9, edge to edge): the first sight of the whole city from a high gate: streets in rings, dark towers, total silence, turquoise light in a few windows far away. Same style as the other discovery pictures.
+
+## Paczka 8: instrumenty miasta Hushed, całe i zrujnowane (2026-12-30)
+
+**Order:** after pack 7. Same keys family as pack 7 (`map_clump_hushedCity_<name>`), so the city and the city editor can use them at once. Nothing here repeats pack 7 (no houses, no organ hall, no amphitheatre, no ring tower, no listening dome).
+
+**What Piotr wants:** more structures of the Hushed city, each in two versions, **whole** and **ruined by time**, so the city can mix working-looking streets with rubble. And above all, **physics**: the Hushed studied sound and built tools to catch, carry, amplify and record the song. Every structure below works by a real acoustic principle that people have also used (named in brackets, for you, not for the picture). The Hushed are not human, so the shapes may be stranger, larger and more serpentine than ours, with a little magic in the light, but the way each thing works must be believable at a glance.
+
+**Style references (open these files first):** for the look of the objects, `public/images/map_place_songMouth.png`, `map_place_humStone.png`, `map_place_hushedMask.png`, `map_place_overlook.png`, `map_event_old.png`, `map_clump_hushedRuins_aqueduct.png`, `map_clump_songChannels_brokenBridge.png`, `map_clump_songChannels_mouth.png`, `map_clump_hiveCathedrals_melted.png`. Same palette and finish: weathered grey-green stone with soft round edges, green-bronze (verdigris) metal with gilded bands of coiled-serpent knots, a few turquoise rune-lights, clean dark outlines, the usual three-quarter map camera. **Make them different from these, not copies.** For the mood (light and emptiness), `event_hushedFootnote.png` (Piotr's favourite), `event_channelEdge`, `event_firstHushedCity`, `event_hushedBalcony`, `event_hushedCarving`, `event_lastNote`: deep teal dark, one shaft of pale turquoise light, vast and silent.
+
+**Format, every picture:** **64 × 56** layout units, files at the density of `src/assets/density.ts`, magenta background, the **base flat across the full width** at the bottom (the game scales it to a city block and stands it on the block's front edge), no ground around it, no figures.
+
+**Ruined versions (`…Ruin`):** the same structure, still recognisable by its outline, after a very long time: parts fallen and lying **where they would fall** (under the break), roofs gone, dust and rubble drifted against it and half burying the lower part, bronze darker and flaking, no rune-light or only one weak spark. Not melted (Cinderkin damage is pack 7's `meltedHouse`). The base stays flat across the full width.
+
+### 8.1 The Listening Mirror: `map_clump_hushedCity_listeningMirror` + `…Ruin`
+*(acoustic mirror: a concave dish focuses faint far sound onto one point; 1920s coastal "listening ears")*
+A huge concave dish of smooth fitted stone, upright, tilted down towards the deep, on a stepped base. At its focus, on a bronze arm, a small stone seat with a curved ear-rest for one listener. Fine spiral grooves around the rim. **Ruin:** the dish split down the middle, the upper half fallen forwards in big curved slabs, the arm bent, the seat buried to its armrests.
+
+### 8.2 The Jar Wall: `map_clump_hushedCity_jarWall` + `…Ruin`
+*(Helmholtz resonators: jars set into walls, each tuned to one pitch; "echea" in Greek theatres)*
+A thick curved wall facing a square, with niches holding bronze jars **of graded sizes, from large at one end to small at the other**, mouths facing out, each niche shaped to its jar. Each jar is tuned to one note of the song, so the sizes have a purpose (not decoration). **Ruin:** the top of the wall fallen, half the jars rolled out and cracked at its foot, empty niches dark.
+
+### 8.3 The Singing Furnace: `map_clump_hushedCity_singingFurnace` + `…Ruin`
+*(thermoacoustics: heat at the lower end of a tube makes it sing on its own, the Rijke tube)*
+A low round stone hearth set over a crack in the floor that once breathed deep heat, a bronze grate on it, and above it a cluster of tall upright bronze tubes of different lengths, open at both ends, a glowing mesh visible inside the lower part of each. Heat made the tubes sing; the Hushed used the deep heat to make the song louder. A faint warm haze above the longest tube only. **Ruin:** cold and grey, the crack choked with ash, two tubes toppled across the hearth, the rest leaning.
+
+### 8.4 The Speaking Exchange: `map_clump_hushedCity_speakingExchange` + `…Ruin`
+*(speaking tubes and waveguides: sound travels far inside a pipe)*
+A round stone kiosk where many bronze pipes arrive from all sides, low along the ground and on short arches, and end in flared mouths at listening height around a central column, each mouth with a small carved sign above it. The pipes connect the kiosk to the rest of the city (they leave the picture at its sides). **Ruin:** the kiosk roof fallen in, pipes broken off short, open ends choked with dust, one mouth lying on the ground.
+
+### 8.5 The Sand Table: `map_clump_hushedCity_sandTable` + `…Ruin`
+*(Chladni figures: sand on a vibrating plate gathers into patterns that show the sound)*
+A wide round bronze plate on a central stone pillar under a small open canopy, a bell-mouthed horn below it pointing up at its centre, fine pale sand on the plate gathered into a clear star-and-ring pattern, low stone steps around it for observers. This is how the Hushed *saw* the song. **Ruin:** the canopy fallen, the plate tilted and half slid off the pillar, the sand spilled in a pale fan on the ground.
+
+### 8.6 The Whispering Vault: `map_clump_hushedCity_whisperingVault` + `…Ruin`
+*(whispering gallery: an elliptical vault carries a whisper from one focus to the other)*
+A long half-elliptical stone vault, open on the front like a shell, with one stone seat at each end, both facing the curved wall, far apart. Smooth inner surface, one serpent-knot band along its edge. **Ruin:** the middle of the vault collapsed into a heap of curved stones, the two seats still facing each other across the rubble.
+
+### 8.7 The Wind Harp Gate: `map_clump_hushedCity_windHarpGate` + `…Ruin`
+*(aeolian harp: a draught makes long strings sing)*
+A tall narrow gate in a passage where the deep air always moves, with long bronze strings stretched top to bottom across an empty frame beside the doorway, over a long wooden-and-bronze sounding box at the bottom. A soft blur on two strings shows them moving. **Ruin:** most strings snapped and hanging in curls, the frame leaning, the doorway half filled with drifted dust.
+
+### 8.8 The Groove Archive: `map_clump_hushedCity_grooveArchive` + `…Ruin`
+*(recording: a stylus cuts sound into a spiral groove; the phonautograph and the gramophone)*
+A squat round hall with an open front showing a great stone disc lying flat on a turning pedestal, a single fine spiral groove over its whole face, a bronze arm with a needle resting in the groove and a small horn on the arm. Two more discs stand on edge in slots in the back wall. This is where the Hushed kept the song (it explains the spiral grooves everywhere). **Ruin:** the roof gone, the big disc broken in three wedges, the arm snapped, discs in the back slots cracked.
 
 ## Po każdej paczce (dla Piotra)
 
