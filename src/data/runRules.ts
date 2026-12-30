@@ -478,6 +478,7 @@ export function storyRulesFrom(data: GameData): StoryRules {
     always: c.always === true,
     needsHead: c.needsHead ?? null,
     needsCondition: c.needsCondition ?? null,
+    needsHeads: c.needsHeads ?? 0,
     needsVerse: c.needsVerse ?? null,
     needsObsession: c.needsObsession ?? null,
     cost: { muck: c.cost?.muck ?? 0, moisture: c.cost?.moisture ?? 0, bones: c.cost?.bones ?? 0 },

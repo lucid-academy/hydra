@@ -60,6 +60,7 @@
     "why": {
       "needsHead": "Needs a {class} head.",
       "needsCondition": "Only while {condition}.",
+      "needsHeads": "Needs {count} heads. Come back when you have them.",
       "noMovement": "No moves left this turn.",
       "notYet": "Ready again on turn {turn}.",
       "done": "Already done."
@@ -73,6 +74,7 @@
     "continueButton": "Continue",
     "cost": "({cost})",
     "gamble": "(risky)",
+    "headsTag": "[{count} heads]",
     "cantAfford": "Not enough to pay.",
     "effects": {
       "alert": "Alert {n}",

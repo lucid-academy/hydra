@@ -8,6 +8,7 @@ import { Rng } from '../rng';
 import type {
   DialogueLineRules,
   DialogueRules,
+  EventChoiceRules,
   EventOutcome,
   EventRules,
   EventStage,
@@ -264,8 +265,20 @@ export function openEvent(state: RunState, at: Hex, eventId: string, rules: RunR
   const { story } = state;
   if (!story.seen.includes(eventId)) story.seen.push(eventId);
   const event = rules.story.events.find((e) => e.id === eventId);
-  const shown = event ? drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null }) : [];
+  const object = tileHere(state, at)?.object;
+  const waiting = object?.kind === 'event' || object?.kind === 'curio' ? object.waiting : undefined;
+  // Coming back to an unfinished site: what she could not take before, and the ways to walk away. Otherwise as drawn.
+  const shown = !event
+    ? []
+    : waiting
+      ? event.choices.flatMap((c, i) => (waiting.includes(i) || (isFreeChoice(c) && isEmptyOutcome(c.success)) ? [i] : []))
+      : drawShown(state, { choices: event.choices, drawChoices: event.drawChoices ?? null });
   state.pendingEvent = { at, eventId, path: [], shown, previous: null, result: null };
+  // Locked choices she can see (hidden ones, a verse or an obsession, she does not know to come back for).
+  state.pendingEvent.locked = shown.filter((i) => {
+    const check = canChooseEventOption(state, rules, i);
+    return !check.can && check.why !== 'needsVerse' && check.why !== 'needsObsession';
+  });
   events.push({ type: 'eventReached', at, eventId });
 }
 
@@ -358,19 +371,25 @@ function drawShown(state: RunState, stage: EventStage): number[] {
   return kept.sort((a, b) => a - b);
 }
 
-export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsCondition' | 'needsVerse' | 'needsObsession' | 'cost' | 'done' };
+export type EventChoiceCheck = { can: true } | { can: false; why: 'needsHead' | 'needsHeads' | 'needsCondition' | 'needsVerse' | 'needsObsession' | 'cost' | 'done' };
 
 export function canChooseEventOption(state: RunState, rules: RunRules, index: number): EventChoiceCheck {
   const pending = state.pendingEvent;
   const choice = currentEventStage(state, rules)?.choices[index];
   if (!choice || !pending || pending.result || !pending.shown.includes(index)) return { can: false, why: 'done' };
   if (choice.needsHead && !state.hydra.heads.some((h) => h.classId === choice.needsHead && h.hp > 0)) return { can: false, why: 'needsHead' };
+  if ((choice.needsHeads ?? 0) > state.hydra.heads.filter((h) => h.hp > 0).length) return { can: false, why: 'needsHeads' };
   if (choice.needsCondition && !state.hydra.conditions.some((c) => c.id === choice.needsCondition)) return { can: false, why: 'needsCondition' };
   if (choice.needsVerse && !knowsVerse(state, choice.needsVerse)) return { can: false, why: 'needsVerse' };
   if (choice.needsObsession && !hasObsession(state, choice.needsObsession)) return { can: false, why: 'needsObsession' };
   const { resources } = state;
   if (resources.muck < choice.cost.muck || resources.moisture < choice.cost.moisture || resources.bones < choice.cost.bones) return { can: false, why: 'cost' };
   return { can: true };
+}
+
+/** A choice anyone can take: nothing needed, nothing paid. */
+function isFreeChoice(c: EventChoiceRules): boolean {
+  return !c.needsHead && !c.needsCondition && !c.needsVerse && !c.needsObsession && !(c.needsHeads ?? 0) && c.cost.muck === 0 && c.cost.moisture === 0 && c.cost.bones === 0;
 }
 
 /** An outcome with its ranges rolled into plain numbers. */
@@ -421,8 +440,35 @@ export function chooseEventOption(state: RunState, rules: RunRules, index: numbe
   noteDiscovery(state, rules, event.id, events);
   checkProphecy(state, rules, events);
   const object = tileHere(state, pending.at)?.object;
-  if (object?.kind === 'event' || object?.kind === 'curio') object.done = true;
+  if (object?.kind === 'event' || object?.kind === 'curio') {
+    // Something left to come back for keeps the site (Piotr, 2026-12-30): walked away without anything happening, or
+    // a choice was locked (a head, nine heads, a cost). It stays on the map, unfinished, and offers that again.
+    const walkedAway = pending.path.length === 0 && isEmptyOutcome(choice.success) && (choice.failure === null || isEmptyOutcome(choice.failure));
+    const waiting = (pending.locked ?? []).filter((i) => !(pending.path.length === 0 && i === index));
+    if (walkedAway) delete object.waiting;
+    else if (waiting.length > 0) object.waiting = waiting;
+    else delete object.waiting;
+    object.done = !walkedAway && waiting.length === 0;
+  }
   return events;
+}
+
+/**
+ * An outcome that changes nothing: the hydra walks away. Choosing it leaves the site as it was, to come back to.
+ */
+export function isEmptyOutcome(o: EventOutcome): boolean {
+  const l = o.loot;
+  return (
+    l.muck === 0 && l.moisture === 0 && l.bones === 0 && o.alert === 0 && o.bodyHp === 0 && o.headsHp === 0 && o.condition === null && o.reveal === 0 &&
+    o.battle === null && o.setFlags.length === 0 && o.dialogue === null && o.newHead === null && !o.bore && !o.shaft && o.mutation === null &&
+    (o.fraying ?? 0) === 0 && (o.relic ?? null) === null && (o.then ?? null) === null && (o.lead ?? null) === null && Object.keys(o.ranges ?? {}).length === 0 && !hasOtherEffects(o)
+  );
+}
+
+/** Outcome fields added later than isEmptyOutcome knows (mercy, prophecy...): any of them counts as something happening. */
+function hasOtherEffects(o: EventOutcome): boolean {
+  const known = new Set(['text', 'loot', 'alert', 'bodyHp', 'headsHp', 'condition', 'reveal', 'battle', 'setFlags', 'dialogue', 'newHead', 'bore', 'shaft', 'mutation', 'fraying', 'relic', 'ranges', 'then', 'lead']);
+  return Object.entries(o).some(([k, v]) => !known.has(k) && v !== null && v !== undefined && v !== false && v !== 0 && !(Array.isArray(v) && v.length === 0));
 }
 
 /** Closes the event's panel (after its choice). A battle it started waits on the map. */
