@@ -40,6 +40,8 @@ export interface CodexSources {
   entries: Record<string, Omit<CodexEntry, 'id'>>;
   places: Record<string, { name: string; text: string; type?: string; biome?: string }>;
   thresholds: Record<string, { name: string; text: string }>;
+  /** What raided settlements say, by kind and raid mark (deeds.json raids.ruins). */
+  ruins?: Record<string, Partial<Record<string, { name: string; text: string }>>>;
   curios: Record<string, { biome: string; picture: number; event: string }>;
   events: ReadonlyArray<{ id: string; title: string; text: string }>;
   biomes: Record<string, { displayName: string; discoveryLine?: string }>;
@@ -92,6 +94,15 @@ export function buildCodex(src: CodexSources): CodexEntry[] {
       id: `threshold.${id}`, tab: 'things', name: t.name, picture: picture(`map_threshold_${id}`, `map_threshold_${id}_open`), on: [`threshold:${id}`],
       lines: [{ inspected: true, text: t.text }], chorus: [],
     });
+  }
+  for (const [kind, marks] of Object.entries(src.ruins ?? {})) {
+    for (const [mark, r] of Object.entries(marks)) {
+      if (!r) continue;
+      add({
+        id: `raided.${kind}.${mark}`, tab: 'lands', name: r.name, picture: picture(`map_settlement_${kind}_ruin`, `map_settlement_${kind}`),
+        on: [`raided:${kind}:${mark}`], lines: [{ inspected: true, text: r.text }], chorus: [],
+      });
+    }
   }
   for (const [id, c] of Object.entries(src.curios)) {
     if (id === '//') continue;
@@ -176,7 +187,7 @@ function objectKeys(object: MapObject | null, extras: HexExtras): string[] {
     case 'stairs':
       return object.shaft ? ['shaft'] : [object.down ? 'stairs:down' : 'stairs:up'];
     case 'settlement':
-      return [`settlement:${object.settlementId}`, 'settlement'];
+      return [...(object.raided ? [`raided:${object.settlementId}:${object.raided}`] : []), `settlement:${object.settlementId}`, 'settlement'];
     case 'find':
       return object.looted ? [] : ['find'];
     case 'remains':

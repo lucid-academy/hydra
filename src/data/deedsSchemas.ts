@@ -2,6 +2,7 @@
 // (GAME_DESIGN.md §5.6, §10.3). index.ts validates the file with this and cross-checks the names in it.
 
 import { z } from 'zod';
+import { RAID_MARKS } from '../sim/map/types';
 
 function section<T extends z.ZodRawShape>(shape: T) {
   return z.object({ ...shape, '//': z.string().optional() }).strict();
@@ -17,10 +18,13 @@ function entries<T extends z.ZodType>(value: T) {
 
 const name = z.string().min(1);
 export const DEEDS = ['harm', 'mercy'] as const;
+const ruinText = section({ name, text: name });
 
 export const deedsSchema = section({
   raids: section({
     drownedMistRadius: z.number().int().min(0),
+    patrolAfter: z.array(z.enum(RAID_MARKS)),
+    ruins: entries(section({ trampled: ruinText.optional(), drowned: ruinText.optional(), emptied: ruinText.optional(), spared: ruinText.optional() })),
     settlements: entries(section({ event: name, instead: z.array(section({ flag: name, event: name })).optional() })),
   }),
   races: entries(

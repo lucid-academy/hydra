@@ -2,7 +2,9 @@
 // flags worth remembering.
 
 import type { GameData } from '../data';
-import { buildCodex, indexByKey, type CodexEntry } from '../sim/codex';
+import { buildCodex, indexByKey, type CodexEntry, type CodexSources } from '../sim/codex';
+
+type CodexRuins = NonNullable<CodexSources['ruins']>;
 
 export interface CodexBook {
   entries: CodexEntry[];
@@ -22,6 +24,7 @@ export function codexBook(data: GameData): CodexBook {
     entries: data.codex.entries,
     places: data.world.places as unknown as Record<string, { name: string; text: string; type?: string; biome?: string }>,
     thresholds: data.world.thresholds as unknown as Record<string, { name: string; text: string }>,
+    ruins: data.deeds.raids.ruins as CodexRuins,
     curios: data.curios.curios,
     events: data.events.events,
     biomes: data.biomes.biomes,
