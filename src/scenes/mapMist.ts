@@ -35,6 +35,16 @@ const LOOK = {
   /** New mist flows in from a misty neighbour over this many ms; mist going away fades over this many. */
   flowInMs: 1100,
   fadeOutMs: 700,
+  /** The veil over the hydra while she stands in mist: wisps across her body, in front of her, swaying. */
+  veil: {
+    /** Height above her feet (her map picture is 32 tall), sideways offset, size, see-through at most. */
+    wisps: [
+      { up: 4, dx: -3, scale: 0.85, alpha: 0.8 },
+      { up: 13, dx: 4, scale: 0.75, alpha: 0.65 },
+      { up: 23, dx: -2, scale: 0.6, alpha: 0.35 },
+    ],
+    fadeMs: 600,
+  },
   /** Marshy ground under mist that never fades: how see-through, and how fast it comes. */
   marsh: { alpha: 0.85, fadeInMs: 1600 },
 } as const;
@@ -152,6 +162,9 @@ export class MapMist {
   /** Which way the wind pushes the mist now (screen units, length 1), or null when calm. */
   private wind: { x: number; y: number } | null = null;
   private drawnOnce = false;
+  private veilWisps: Phaser.GameObjects.Image[] = [];
+  /** How much the veil shows now (0 to 1), and whether she stands in mist. */
+  private veilShown = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -299,6 +312,34 @@ export class MapMist {
     }
   }
 
+  /**
+   * Every frame: the veil follows the hydra (`feet`: where her feet are, `depth`: hers), and shows while she stands in
+   * mist. The mist's own wisps lie low on the ground, so without this she would stand clear above them.
+   */
+  updateVeil(feet: { x: number; y: number }, depth: number, inMist: boolean, time: number, delta: number): void {
+    if (this.veilWisps.length === 0) {
+      this.veilWisps = LOOK.veil.wisps.map((spot, i) =>
+        this.scene.add.image(feet.x, feet.y, MIST_WISP_TEXTURE).setTint(color(LOOK.tint)).setScale(spot.scale).setFlipX(i % 2 === 1).setAlpha(0),
+      );
+    }
+    const step = delta / LOOK.veil.fadeMs;
+    this.veilShown = inMist ? Math.min(1, this.veilShown + step) : Math.max(0, this.veilShown - step);
+    const wind = this.wind;
+    LOOK.veil.wisps.forEach((spot, i) => {
+      const image = this.veilWisps[i]!;
+      image.setVisible(this.veilShown > 0);
+      if (this.veilShown <= 0) return;
+      const t = time / (LOOK.sway.periodMs[0] + i * 900) + i * 0.37;
+      // With wind the veil leans and ripples downwind; without, it sways round her.
+      const sway = wind ? wind.x * 3 + Math.sin(t * Math.PI * 4) * 1.5 : Math.sin(t * Math.PI * 2) * LOOK.sway.distance;
+      const breath = 0.8 + 0.2 * Math.sin(t * Math.PI * 2 * 1.3 + i);
+      image
+        .setPosition(feet.x + spot.dx + sway, feet.y - spot.up)
+        .setDepth(depth + 0.0001 * (i + 1))
+        .setAlpha(spot.alpha * breath * this.veilShown);
+    });
+  }
+
   /** Takes all the mist away at once (the hydra went below). */
   clear(): void {
     for (const mist of this.hexes.values()) {
@@ -308,6 +349,9 @@ export class MapMist {
     this.hexes.clear();
     for (const image of this.marsh.values()) image.destroy();
     this.marsh.clear();
+    this.veilWisps.forEach((image) => image.destroy());
+    this.veilWisps = [];
+    this.veilShown = 0;
     this.drawnOnce = false;
   }
 
