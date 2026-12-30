@@ -1,7 +1,7 @@
 {
   "//": "TODO(design): raids on the surface and the memory of the races (GAME_DESIGN.md §5.6, §10.3; Piotr's pick 2026-12-30, variant 3). Working values and texts by Claude; change them freely. Up there the hydra may rampage: stepping onto a village, a mill or a watchtower opens its raid (an event in events.json). Down below nothing is forbidden, but it costs more: lore and the goodwill of the factions. Event choices say what a race remembers with \"harm\": \"<race>\" or \"mercy\": \"<race>\" in their outcome, and a raid choice says what it leaves with \"raid\": \"trampled\" | \"drowned\" | \"emptied\" | \"spared\" (trampled and drowned are ruins; every mark means the raid is over).",
   "raids": {
-    "//": "settlements: for each kind of settlement in surface.json (camps and the castle stay shut), the event its raid opens (event), or, while one of the flags in instead is set, that one's event instead (the first that fits). A kind left out here can't be raided. drownedMistRadius: a drowned settlement keeps mist that never fades this many hexes round it (0 = only its own hex). patrolAfter: after a raid that leaves one of these marks, a patrol of the Order sets out from its nearest home (the castle or a camp) and walks to the place; there it goes on like any patrol. It comes on top of the Alert stage's patrols. TODO(design): working value. ruins: what a raided settlement says when the hydra looks closer (right click), by kind and mark. A mark left out keeps the standing settlement's text. Working texts by Claude. Lowering Fraying (the rampage calms the song) is in each raid choice's outcome: \"fraying\": -2.",
+    "//": "settlements: for each kind of settlement in surface.json (camps and the castle stay shut), the event its raid opens (event), or, while one of the flags in instead is set, that one's event instead (the first that fits). A kind left out here can't be raided. drownedMistRadius: a drowned settlement keeps mist that never fades this many hexes round it (0 = only its own hex). variants (Piotr 2026-12-30: not every raid is the same): other events for the same kind, each tried in order with its chance (0..1) when she arrives; the first that comes up opens instead of event. raidVillageBlows is a raid in steps (pick where to start and what finishes it, heads have their own blows); raidVillageWatch and raidWatchtowerManned start with a short battle. streak: a rampage. A raid within withinTurns turns of the last (0 = the same turn) adds to the streak, up to upTo; from the second raid each gives bones and muck times (streak - 1), fraying times (streak - 1) (negative calms the song), movementBack moves back; from scorchFrom the fields round it burn (only the look). TODO(design): all working values. patrolAfter: after a raid that leaves one of these marks, a patrol of the Order sets out from its nearest home (the castle or a camp) and walks to the place; there it goes on like any patrol. It comes on top of the Alert stage's patrols. TODO(design): working value. ruins: what a raided settlement says when the hydra looks closer (right click), by kind and mark. A mark left out keeps the standing settlement's text. Working texts by Claude. Lowering Fraying (the rampage calms the song) is in each raid choice's outcome: \"fraying\": -2.",
     "drownedMistRadius": 1,
     "patrolAfter": ["trampled", "drowned", "emptied"],
     "ruins": {
@@ -23,14 +23,19 @@
     "settlements": {
       "village": {
         "event": "raidVillage",
+        "variants": [
+          { "event": "raidVillageWatch", "chance": 0.2 },
+          { "event": "raidVillageBlows", "chance": 0.45 }
+        ],
         "instead": [
           { "flag": "villagesInDread", "event": "raidEmptyVillage" },
           { "flag": "villagesDoubt", "event": "raidDoubtingVillage" }
         ]
       },
       "mill": { "event": "raidMill" },
-      "watchtower": { "event": "raidWatchtower" }
-    }
+      "watchtower": { "event": "raidWatchtower", "variants": [{ "event": "raidWatchtowerManned", "chance": 0.3 }] }
+    },
+    "streak": { "withinTurns": 0, "upTo": 4, "bones": 2, "muck": 2, "fraying": -1, "movementBack": 2, "scorchFrom": 2 }
   },
   "races": {
     "//": "What each race remembers of the hydra over her life. steps: when the harm done to it (deed \"harm\") or the mercy shown (deed \"mercy\") reaches atLeast, these flags are set (flags.json; a flag of scope lineage is remembered by her daughters too) and this dialogue (dialogues.json, trigger eventOnly) is said, once. Flags then change events and lines (conditions flags / notFlags).",

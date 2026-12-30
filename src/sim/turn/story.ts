@@ -283,7 +283,7 @@ function sourceArrived(state: RunState, at: Hex, rules: RunRules, events: RunEve
 function settlementArrived(state: RunState, at: Hex, rules: RunRules, events: RunEvent[]): boolean {
   const object = tileHere(state, at)?.object;
   if (object?.kind !== 'settlement') return false;
-  const eventId = raidEventFor(state, object, rules);
+  const eventId = withRng(state.story, (rng) => raidEventFor(state, object, rules, () => rng.next()));
   if (!eventId || !rules.story.events.some((e) => e.id === eventId)) return false;
   openEvent(state, at, eventId, rules, events);
   return true;

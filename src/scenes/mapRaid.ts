@@ -40,6 +40,8 @@ export interface RaidStage {
   sound: (cue: 'raidHit' | 'raidCollapse' | 'raidSplash' | 'raidScream') => void;
   /** A seed for where the bits fly (the same raid looks the same each time). */
   seed: number;
+  /** Hex middles round it the fire runs out to (a rampage); empty: none. */
+  burning: ReadonlyArray<{ x: number; y: number }>;
 }
 
 /** Plays the raid that left `mark`; `done` when it is over (at once for a spared one). */
@@ -99,6 +101,13 @@ function trample(stage: RaidStage, rng: Phaser.Math.RandomDataGenerator, done: (
             if (last) {
               embers(stage, rng, t.embers);
               smoke(stage, rng, t.smokeMs);
+              for (const [i, at] of stage.burning.entries()) {
+                const field = { ...stage, x: at.x, feet: at.y + 4 };
+                scene.time.delayedCall(150 + i * 120, () => {
+                  embers(field, rng, Math.ceil(t.embers / 2));
+                  smoke(field, rng, t.smokeMs * 0.6);
+                });
+              }
               scene.tweens.add({ targets: hydra, x: restX, duration: t.hitMs * 0.5, ease: 'Sine.easeOut' });
               scene.time.delayedCall(Math.max(show.endMs, t.smokeMs * 0.6), done);
             } else blow();

@@ -2343,6 +2343,74 @@
       ]
     },
     {
+      "id": "raidVillageBlows",
+      "title": "Village",
+      "byLeadOnly": true,
+      "//": "A raid in steps (deeds.json raids.settlements.village.variants, GAME_DESIGN.md §5.6 Najazd z akcją): where she starts, then what finishes it. Heads have their own blows; drawChoices keeps each raid a little different.",
+      "text": "The village has seen you coming down the hill and is doing what villages do: shutting things. Shutters, gates, a henhouse. The bell on its post swings a little in the wind, as if it were thinking about it.",
+      "choices": [
+        {"text": "Start with the granary.", "always": true, "outcome": {"text": "The granary goes over with a long sigh of grain. Sparrows arrive from nowhere to see what happened. You stand in a drift of next winter.", "muck": [3, 6], "alert": 2,
+              "then": {"drawChoices": 3, "choices": [
+                {"text": "Bring the body down on what is left.", "always": true, "outcome": {"text": "You lie down on the rest of the village. It is a short, flat argument, and you win it. The heads go quiet all at once, like a room when the bell stops.", "bones": [2, 4], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Drown what is left.", "cost": {"moisture": 4}, "outcome": {"text": "You breathe into the well until the lanes fill up. The rest of the village sits down in the water with great dignity and stays there. The mist will keep it company.", "bones": [1, 2], "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+                {"text": "Pull the steeple down by its bell rope.", "needsHead": "strangler", "outcome": {"text": "The Strangler finds the rope and pulls. The bell rings once, for the first time in years, and then the steeple comes down on top of it. Everyone for three valleys hears it. That was rather the point.", "bones": [3, 5], "alert": 6, "fraying": -3, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Let the Screamer clear the lanes.", "needsHead": "screamer", "outcome": {"text": "One long note. Whoever was still hiding stops hiding, and leaves. The village stands empty behind you, roofless in places, with its doors swinging.", "muck": [1, 3], "alert": 1, "fraying": -1, "raid": "emptied", "harm": "villagers"}},
+                {"text": "Leave the rest standing.", "outcome": {"text": "Half a village is a lesson. You walk off and let it think about it. It will be talking about you for a generation, in a lowered voice.", "fraying": -1, "raid": "trampled"}}
+              ]}}},
+        {"text": "Start with the pigsties.", "needsHead": "biter", "outcome": {"text": "The Biter has been looking at the pigsties since the hill. It is over quickly, and the pigs are over quicker. The other heads complain that nobody asked them.", "bones": [3, 5], "alert": 2,
+              "then": {"drawChoices": 3, "choices": [
+                {"text": "Bring the body down on what is left.", "always": true, "outcome": {"text": "You lie down on the rest of the village. It is a short, flat argument, and you win it. The heads go quiet all at once, like a room when the bell stops.", "bones": [2, 4], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Drown what is left.", "cost": {"moisture": 4}, "outcome": {"text": "You breathe into the well until the lanes fill up. The rest of the village sits down in the water with great dignity and stays there. The mist will keep it company.", "bones": [1, 2], "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+                {"text": "Pull the steeple down by its bell rope.", "needsHead": "strangler", "outcome": {"text": "The Strangler finds the rope and pulls. The bell rings once, for the first time in years, and then the steeple comes down on top of it. Everyone for three valleys hears it. That was rather the point.", "bones": [3, 5], "alert": 6, "fraying": -3, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Let the Screamer clear the lanes.", "needsHead": "screamer", "outcome": {"text": "One long note. Whoever was still hiding stops hiding, and leaves. The village stands empty behind you, roofless in places, with its doors swinging.", "muck": [1, 3], "alert": 1, "fraying": -1, "raid": "emptied", "harm": "villagers"}},
+                {"text": "Leave the rest standing.", "outcome": {"text": "Half a village is a lesson. You walk off and let it think about it. It will be talking about you for a generation, in a lowered voice.", "fraying": -1, "raid": "trampled"}}
+              ]}}},
+        {"text": "Start with the smokehouse.", "needsHead": "glutton", "outcome": {"text": "The Glutton goes through the smokehouse roof and does not come out for some time. When it does it is glossy and silent. The smokehouse is a shape in the ground.", "bodyHp": 20, "alert": 2,
+              "then": {"drawChoices": 3, "choices": [
+                {"text": "Bring the body down on what is left.", "always": true, "outcome": {"text": "You lie down on the rest of the village. It is a short, flat argument, and you win it. The heads go quiet all at once, like a room when the bell stops.", "bones": [2, 4], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Drown what is left.", "cost": {"moisture": 4}, "outcome": {"text": "You breathe into the well until the lanes fill up. The rest of the village sits down in the water with great dignity and stays there. The mist will keep it company.", "bones": [1, 2], "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+                {"text": "Pull the steeple down by its bell rope.", "needsHead": "strangler", "outcome": {"text": "The Strangler finds the rope and pulls. The bell rings once, for the first time in years, and then the steeple comes down on top of it. Everyone for three valleys hears it. That was rather the point.", "bones": [3, 5], "alert": 6, "fraying": -3, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Let the Screamer clear the lanes.", "needsHead": "screamer", "outcome": {"text": "One long note. Whoever was still hiding stops hiding, and leaves. The village stands empty behind you, roofless in places, with its doors swinging.", "muck": [1, 3], "alert": 1, "fraying": -1, "raid": "emptied", "harm": "villagers"}},
+                {"text": "Leave the rest standing.", "outcome": {"text": "Half a village is a lesson. You walk off and let it think about it. It will be talking about you for a generation, in a lowered voice.", "fraying": -1, "raid": "trampled"}}
+              ]}}},
+        {"text": "Start with the church.", "outcome": {"text": "The church is small and red and it comes down in two pieces, the steeple last, as if it had wanted to see. Somewhere a clerk of the Order begins a very long report.", "bones": [1, 2], "alert": 5, "fraying": -1,
+              "then": {"drawChoices": 3, "choices": [
+                {"text": "Bring the body down on what is left.", "always": true, "outcome": {"text": "You lie down on the rest of the village. It is a short, flat argument, and you win it. The heads go quiet all at once, like a room when the bell stops.", "bones": [2, 4], "alert": 3, "fraying": -2, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Drown what is left.", "cost": {"moisture": 4}, "outcome": {"text": "You breathe into the well until the lanes fill up. The rest of the village sits down in the water with great dignity and stays there. The mist will keep it company.", "bones": [1, 2], "alert": 2, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+                {"text": "Pull the steeple down by its bell rope.", "needsHead": "strangler", "outcome": {"text": "The Strangler finds the rope and pulls. The bell rings once, for the first time in years, and then the steeple comes down on top of it. Everyone for three valleys hears it. That was rather the point.", "bones": [3, 5], "alert": 6, "fraying": -3, "raid": "trampled", "harm": "villagers"}},
+                {"text": "Let the Screamer clear the lanes.", "needsHead": "screamer", "outcome": {"text": "One long note. Whoever was still hiding stops hiding, and leaves. The village stands empty behind you, roofless in places, with its doors swinging.", "muck": [1, 3], "alert": 1, "fraying": -1, "raid": "emptied", "harm": "villagers"}},
+                {"text": "Leave the rest standing.", "outcome": {"text": "Half a village is a lesson. You walk off and let it think about it. It will be talking about you for a generation, in a lowered voice.", "fraying": -1, "raid": "trampled"}}
+              ]}}},
+        {"text": "Leave it for now.", "always": true, "outcome": {"text": "The heads agree to come back later. The shutters stay shut, just in case."}}
+      ],
+      "drawChoices": 3
+    },
+    {
+      "id": "raidVillageWatch",
+      "title": "Guarded Village",
+      "byLeadOnly": true,
+      "//": "A raid that starts with a battle (deeds.json raids.settlements.village.variants; Piotr's choice C, 2026-12-30): the Order keeps a watch here. battle: villageWatch (enemies.json).",
+      "text": "This village has a watch. Two men-at-arms of the Order stand in the lane with their pikes crossed, and a boy with a torch behind them who would very much like to be somewhere else. The villagers watch from the windows to see how the tithe is being spent.",
+      "choices": [
+        {"text": "Go through them.", "always": true, "outcome": {"text": "The watch holds the lane like men who have been told to. Behind them the village waits to see who wins, which is the most honest thing it has done all year.", "bones": [2, 4], "muck": [3, 6], "alert": 5, "fraying": -2, "battle": "villageWatch", "raid": "trampled", "harm": "villagers"}},
+        {"text": "Scream the lane empty.", "needsHead": "screamer", "outcome": {"text": "The watch is brave for almost a whole second. The pikes are left behind, still crossed, leaning on each other. The village follows the watch out over the fields.", "muck": [1, 3], "alert": 2, "fraying": -1, "raid": "emptied", "harm": "villagers"}},
+        {"text": "Drown the lane under them.", "cost": {"moisture": 5}, "outcome": {"text": "The lane fills to the knee, then to the belt. The watch retreats with dignity, then without. The village goes down into the water behind them.", "alert": 3, "fraying": -2, "raid": "drowned", "harm": "villagers"}},
+        {"text": "Leave them their lane.", "always": true, "outcome": {"text": "The watch does not lower its pikes until you are out of sight. Tonight it will drink to its own courage, and nobody will contradict it."}}
+      ]
+    },
+    {
+      "id": "raidWatchtowerManned",
+      "title": "Manned Watchtower",
+      "byLeadOnly": true,
+      "//": "A watchtower with its watch at home (deeds.json raids.settlements.watchtower.variants; choice C). battle: towerWatch.",
+      "text": "This tower is watching. A crossbowman leans over the rail and shouts something about trespass, and a man-at-arms at the foot of the ladder repeats it, a little later and less sure.",
+      "choices": [
+        {"text": "Pull it down with them in it.", "always": true, "outcome": {"text": "The crossbowman gets one bolt off and one apology. Then the tower and its watch come down together, and the watch is the first to get up.", "muck": [3, 5], "alert": 6, "fraying": -2, "battle": "towerWatch", "raid": "trampled"}},
+        {"text": "Wait under the tower until they climb down.", "needsHead": "tender", "outcome": {"text": "The Tender hums to them, kindly, for an hour. They climb down, very carefully, and walk away backwards. You take the tower apart at leisure.", "muck": [2, 4], "alert": 2, "fraying": -1, "raid": "trampled"}},
+        {"text": "Leave it.", "always": true, "outcome": {"text": "The crossbowman watches you go, all the way, and writes it all down."}}
+      ]
+    },
+    {
       "id": "raidMill",
       "title": "Watermill",
       "byLeadOnly": true,

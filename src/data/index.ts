@@ -301,7 +301,7 @@ function storyProblems(data: GameData): string[] {
   }
   for (const m of Object.values(data.events.markers ?? {})) if (typeof m !== 'string' && m.whenEmpty) leadTargets.add(m.whenEmpty);
   // And the raids of the surface's settlements (deeds.json raids).
-  for (const r of Object.values(data.deeds?.raids.settlements ?? {})) for (const e of [r.event, ...(r.instead ?? []).map((x) => x.event)]) leadTargets.add(e);
+  for (const r of Object.values(data.deeds?.raids.settlements ?? {})) for (const e of [r.event, ...(r.variants ?? []).map((v) => v.event), ...(r.instead ?? []).map((x) => x.event)]) leadTargets.add(e);
   for (const e of data.events.events) eachEventChoice(e.choices, (_c, _at, outcomes) => outcomes.forEach(([, o]) => o.lead && leadTargets.add(o.lead.event)));
   data.events.events.forEach((e, i) => {
     const path = `events.${i} (${e.id})`;
@@ -713,6 +713,7 @@ function deedsProblems(data: Partial<GameData>): string[] {
     for (const [i, e] of [raid.event, ...(raid.instead ?? []).map((x) => x.event)].entries()) {
       if (eventIds && !eventIds.includes(e)) where('deeds.json', `raids.settlements.${id}${i === 0 ? '.event' : `.instead.${i - 1}.event`}`, `unknown event "${e}"`);
     }
+    for (const [i, v] of (raid.variants ?? []).entries()) if (eventIds && !eventIds.includes(v.event)) where('deeds.json', `raids.settlements.${id}.variants.${i}.event`, `unknown event "${v.event}"`);
     for (const [i, x] of (raid.instead ?? []).entries()) if (flagIds && !flagIds.includes(x.flag)) where('deeds.json', `raids.settlements.${id}.instead.${i}.flag`, `unknown flag "${x.flag}" (flags.json)`);
   }
   for (const [race, r] of Object.entries(deeds.races)) {

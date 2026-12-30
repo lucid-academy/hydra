@@ -34,6 +34,7 @@
     "lastSeenOne": "a turn ago",
     "lastSeenNow": "this turn",
     "messengerEaten": "+{bones} Bones. Alert {alert}.",
+    "raidStreak": "Rampage, {n} in a row: +{bones} Bones, +{muck} Muck, +{moves} moves.",
     "messengerEscaped": "Alert +{n}.",
     "headLevelled": "{name} is now level {level}. It will not stop mentioning it.",
     "directions": {

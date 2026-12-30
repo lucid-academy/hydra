@@ -168,6 +168,8 @@ const RAID_LOOK = { ruinTint: 0x5e524a, drownedTint: 0x5a6e74, emptiedTint: 0xb4
 const multiplyTint = (a: number, b: number) =>
   (((((a >> 16) & 255) * ((b >> 16) & 255)) / 255) << 16) | (((((a >> 8) & 255) * ((b >> 8) & 255)) / 255) << 8) | ((((a & 255) * (b & 255)) / 255) | 0);
 /** Trampled and drowned settlements are ruins; emptied and spared ones still stand. */
+/** Burnt fields round a settlement that fell in a rampage. */
+const SCORCH = { alpha: 0.7 } as const;
 const isRuin = (object: Extract<MapObject, { kind: 'settlement' }>) => object.raided === 'trampled' || object.raided === 'drowned';
 const DEPTH = { ground: 0, shadow: 1, darkness: 2, decal: 4, mark: 5, standing: 10, reachOver: 20, light: 29, glow: 30, hint: 40 } as const;
 /**
@@ -971,7 +973,7 @@ export class MapScene extends Phaser.Scene {
         : object?.kind === 'mistSource' && object.awake
           ? `${key}#awake`
           : object?.kind === 'settlement' && object.raided
-            ? `${key}#${object.raided}`
+            ? `${key}#${object.raided}${object.scorched ? '#scorched' : ''}`
             : key;
     if (drawn === view.objectKey) return;
     view.object?.destroy();
@@ -1048,6 +1050,7 @@ export class MapScene extends Phaser.Scene {
     if (object.kind === 'sporeBed' || (object.kind === 'passage' && object.made === 'chimney')) light(palette.underground.bioluminescence, 0.6, 0.4, 10);
     if (object.kind === 'settlement' && object.settlementId === 'camp') light(palette.order.orange, 0.5, 0.5, 4);
     if (object.kind === 'settlement' && object.raided) this.drawRaided(view, object, key, x, feet);
+    if (object.kind === 'settlement' && object.raided && object.scorched) this.drawScorched(view);
     this.growObject(view);
   }
 
@@ -1074,6 +1077,25 @@ export class MapScene extends Phaser.Scene {
     }
     image.setFrame(RUIN_FRAME);
     view.objectExtras.push(this.add.image(x, feet + 1, 'map_ruin_rubble').setOrigin(0.5, 1).setDepth(this.standingDepth(feet + 1)));
+  }
+
+  /** The fields round a settlement that fell in a rampage, burnt black (deeds.json raids.streak scorchFrom). */
+  private drawScorched(view: HexView): void {
+    const rng = new Rng(this.hexSeed(view.tile.hex) >>> 0);
+    for (const h of [view.tile.hex, ...hexNeighbors(view.tile.hex)]) {
+      const tile = this.shown.tiles.get(hexKey(h));
+      if (!tile || (tile.object && !hexEquals(h, view.tile.hex))) continue;
+      const { x, y } = hexToPixel(LAYOUT, h);
+      for (let i = 0; i < 3; i++) {
+        const width = 12 + rng.next() * 14;
+        view.objectExtras.push(
+          this.add.image(x + (rng.next() - 0.5) * 22, y + (rng.next() - 0.5) * 12, SHADOW_TEXTURE)
+            .setScale(width / SHADOW_TEXTURE_WIDTH, (width * 0.5) / SHADOW_TEXTURE_WIDTH)
+            .setAlpha(SCORCH.alpha * (0.6 + rng.next() * 0.4))
+            .setDepth(DEPTH.decal),
+        );
+      }
+    }
   }
 
   /** What a hex shows: a settlement whose raid is still to be played out stands as it was. */
@@ -1113,6 +1135,8 @@ export class MapScene extends Phaser.Scene {
         hasPicture: (picture) => hasPicture(this, data, picture),
         sound: (cue) => playCue(this, 'map', cue),
         seed: this.hexSeed(raid.at),
+        // In a rampage the fire runs out into the fields round it.
+        burning: view.tile.object?.kind === 'settlement' && view.tile.object.scorched ? hexNeighbors(raid.at).map((h) => hexToPixel(LAYOUT, h)) : [],
       },
       raid.mark,
       () => {

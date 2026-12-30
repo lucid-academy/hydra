@@ -856,6 +856,7 @@ export const textSchema = z
       lastSeenNow: z.string().min(1),
       // After a messenger is eaten (order.json eatenLines): {bones} gained, {alert} the change, e.g. "-3".
       messengerEaten: z.string().min(1),
+      raidStreak: z.string().min(1),
       // After a messenger got away (order.json escaped): {n} the Alert gained.
       messengerEscaped: z.string().min(1),
       // A head went up a level: {name}, {level}.
