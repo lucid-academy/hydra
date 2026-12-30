@@ -1,7 +1,8 @@
 // The dialogue screen, in the style of Hades (GAME_DESIGN.md §11): the game dims, the one who speaks shows as a large
 // painted portrait (heads on the left, Old Mother Toad on the right), their name on a plate, and the line types itself
 // out letter by letter. A tap (or Space, Enter) shows the whole line, the next tap the next line; some dialogues end
-// with answers to pick. The Great Serpent has no portrait: his words are centred, in italics, as if from everywhere.
+// with answers to pick. The Great Serpent has no portrait: his words are centred, in italics, as if from everywhere,
+// and a low bell tolls the next group of the count in the song with each of his lines (theCount.json, §1).
 // Nor has an ancestress speaking through the hydra's sleep (her mother, when a new generation hatches).
 // It shows the run's queued dialogues one after another, then closes and lets the map carry on.
 
@@ -9,6 +10,9 @@ import * as Phaser from 'phaser';
 import { SCREEN } from '../scaling';
 import { color, getContext } from '../scenes/context';
 import { requireRun } from '../scenes/RunController';
+import { bellGroups } from '../scenes/theCount';
+import { playSound } from '../audio/SoundBoard';
+import { depthNow } from '../sim/turn';
 import type { RunController } from '../scenes/RunController';
 import { SceneKey } from '../scenes/sceneKeys';
 import { fitScreenCamera } from '../scenes/view';
@@ -29,6 +33,8 @@ const SERPENT_COLOR = '#7fe0d6';
 const ANCESTOR_COLOR = '#c8b0f0';
 const TOAD_COLOR = '#b8c870';
 const GRAND_MASTER_COLOR = '#f0c040';
+/** How many of the Serpent's lines the bell has counted under (in the game's registry, for the whole session). */
+const BELL_COUNTED = 'theCount.bellCounted';
 
 type Slot = 'left' | 'right';
 
@@ -53,6 +59,8 @@ export class DialogueScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private choiceButtons: Button[] = [];
   private closing = false;
+  /** The bell tolling the count under one of the Serpent's lines. */
+  private tolls: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super(SceneKey.Dialogue);
@@ -67,6 +75,7 @@ export class DialogueScene extends Phaser.Scene {
     this.standing = { left: null, right: null };
     this.choiceButtons = [];
     this.closing = false;
+    this.tolls = null;
 
     // The dimmer takes every tap, so nothing below reacts while the dialogue is on.
     // Wider than the screen, for windows of another shape (the map shows round the 640×360 screen there).
@@ -128,6 +137,10 @@ export class DialogueScene extends Phaser.Scene {
   private show(index: number): void {
     this.index = index;
     const line = this.lines[index]!;
+    // A count still tolling under the line before stops with it.
+    this.tolls?.remove();
+    this.tolls = null;
+    this.tweens.killTweensOf(this.box);
     const { heads } = getContext(this).data;
     // A voice without a portrait, from everywhere: the Serpent, or an ancestress in a dream.
     const serpent = line.speaker === 'serpent' || line.speaker === 'ancestor';
@@ -155,6 +168,7 @@ export class DialogueScene extends Phaser.Scene {
     const nameRight = this.name.x + (serpent ? this.name.width / 2 : this.name.width);
     this.role.setX(slot === 'right' ? this.name.x - this.name.width - 6 : nameRight + 6).setOrigin(slot === 'right' ? 1 : 0, 1);
     this.box.setStrokeStyle(1, color(plateColor), serpent ? 0.6 : 0.8);
+    if (line.speaker === 'serpent') this.tollTheCount(color(plateColor));
 
     this.words
       .setFontFamily(FONT.story)
@@ -164,6 +178,34 @@ export class DialogueScene extends Phaser.Scene {
       .setOrigin(serpent ? 0.5 : 0, 0)
       .setX(serpent ? SCREEN.width / 2 : left);
     this.type(line.text);
+  }
+
+  /**
+   * The Serpent speaks: a low bell tolls the next group of the count (two, three, five...), and the plate round his
+   * words flares with each toll, so the count shows with the sound off too. The count goes on from line to line, and
+   * deeper down it reaches larger groups (theCount.json).
+   */
+  private tollTheCount(plate: number): void {
+    const { theCount } = getContext(this).data;
+    const groups = bellGroups(theCount, depthNow(this.run.state));
+    const told = (this.registry.get(BELL_COUNTED) as number | undefined) ?? 0;
+    this.registry.set(BELL_COUNTED, told + 1);
+    const group = groups[told % groups.length]!;
+    const gapMs = theCount.bell.secondsBetween * 1000;
+    const toll = (): void => {
+      playSound(this, theCount.bell.sound);
+      this.tweens.killTweensOf(this.box);
+      this.box.setStrokeStyle(2, plate, 1);
+      this.tweens.add({
+        targets: this.box,
+        strokeAlpha: 0.6,
+        duration: gapMs * 0.8,
+        ease: 'Quad.easeOut',
+        onComplete: () => this.box.setStrokeStyle(1, plate, 0.6),
+      });
+    };
+    toll();
+    if (group > 1) this.tolls = this.time.addEvent({ delay: gapMs, repeat: group - 2, callback: toll });
   }
 
   /**

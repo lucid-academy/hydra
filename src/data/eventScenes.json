@@ -2,6 +2,9 @@
   "//": "Event pictures (event_<id>) open full screen for holdMs before the event page, with living light: the same effects as mapEffects.json (src/scenes/depthMotion.ts), in pixels of the picture file (672x224). A picture with no entry here still opens full screen, just still. Codex pages are found by meeting their event and kept in the Book of Places across lineages. TODO(design): which event finds which page, the titles and captions are Claude's drafts (2026-12-29).",
   "holdMs": 4200,
   "scenes": {
+    "event_countingSquare": [
+      {"//": "The Counting Square (GAME_DESIGN.md §5.1): the game draws the slabs' lamps on the blank square of the picture, counted for real (src/scenes/countingSquare.ts). x, y: the square's top-left corner, size: its side, in pixels of the picture; side: slabs a side; start: the number on the middle slab. A new picture: move x, y and size onto its square.", "effect": "countingSquare", "x": 248, "y": 6, "size": 176, "side": 41, "start": 41}
+    ],
     "event_visitDrownedChapel": [
       {"effect": "beam", "x": 162, "y": 0, "toX": 260, "toY": 109, "width": 39, "colour": "#a4fff3", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
       {"effect": "shimmer", "x": 236, "y": 160, "bars": 4, "gap": 5, "width": 13, "sway": 8},

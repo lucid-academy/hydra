@@ -3,9 +3,12 @@
 // MapLife applies the image's origin, scale, facing, visibility and phase at 10 fps.
 import type * as Phaser from 'phaser';
 import type { MapEffect, MapEffectsData } from '../data/schemas';
+import { countingSquareMotion } from './countingSquare';
+import { ringsAt, type HornCount } from './theCount';
 
 type Ink = Phaser.GameObjects.Graphics;
-type Detail = (g: Ink, frame: number) => void;
+/** Draws one frame: `frame` may be shifted per picture (so neighbours don't pulse together); `clock` is the same everywhere. */
+type Detail = (g: Ink, frame: number, clock?: number) => void;
 
 function glow(g: Ink, x: number, y: number, r: number, colour: number, strength: number): void {
   for (let i = 7; i > 0; i--) {
@@ -56,18 +59,29 @@ function steam(g: Ink, f: number, x: number, y: number, reach: number, jet = 0, 
 
 // The song leaving a Hushed horn: faint turquoise rings that open from the mouth along `angle` (radians, 0 = right,
 // -PI/2 = up), grow and fade, slow as a held note. No steam, no particles: it is sound, so it barely shows.
+function songRing(g: Ink, age: number, x: number, y: number, reach: number, angle: number): void {
+  const r = reach * (0.12 + 0.88 * age);
+  const cx = x + Math.cos(angle) * r * 0.55;
+  const cy = y + Math.sin(angle) * r * 0.55;
+  const alpha = Math.sin(Math.PI * Math.min(1, age * 1.6 + 0.1)) * 0.6 * (1 - age * 0.5);
+  g.lineStyle(3, 0x9ff5e8, alpha).beginPath().arc(cx, cy, r * 0.5, angle - 0.75, angle + 0.75).strokePath();
+  g.lineStyle(2, 0xe2fff9, alpha * 0.6).beginPath().arc(cx, cy, r * 0.5 - 3, angle - 0.5, angle + 0.5).strokePath();
+}
+
 function song(g: Ink, f: number, x: number, y: number, reach: number, angle: number): void {
   const RINGS = 3;
-  for (let i = 0; i < RINGS; i++) {
-    const age = (f / 34 + i / RINGS) % 1;
-    const r = reach * (0.12 + 0.88 * age);
-    const cx = x + Math.cos(angle) * r * 0.55;
-    const cy = y + Math.sin(angle) * r * 0.55;
-    const alpha = Math.sin(Math.PI * age) * 0.55;
-    g.lineStyle(3, 0x9ff5e8, alpha).beginPath().arc(cx, cy, r * 0.5, angle - 0.75, angle + 0.75).strokePath();
-    g.lineStyle(2, 0xe2fff9, alpha * 0.6).beginPath().arc(cx, cy, r * 0.5 - 3, angle - 0.5, angle + 0.5).strokePath();
-  }
+  for (let i = 0; i < RINGS; i++) songRing(g, (f / 34 + i / RINGS) % 1, x, y, reach, angle);
   glow(g, x, y, reach * 0.22, 0x68efe2, 0.25 + 0.15 * Math.sin(f * 0.18));
+}
+
+// With the count (theCount.json, GAME_DESIGN.md §1): every horn on the map rings on the same beats, one ring a beat,
+// two, three, five, seven, eleven, thirteen, with a pause after each group, and its mouth flares on each beat.
+function countedSong(g: Ink, clock: number, x: number, y: number, reach: number, angle: number, horns: HornCount): void {
+  const rings = ringsAt(horns, clock);
+  for (const age of rings) songRing(g, age, x, y, reach, angle);
+  const youngest = rings.length > 0 ? Math.min(...rings) : 1;
+  const flare = youngest < 0.25 ? 1 - youngest / 0.25 : 0;
+  glow(g, x, y, reach * (0.2 + 0.08 * flare), 0x68efe2, 0.18 + 0.5 * flare);
 }
 
 // Build the course once, stepping by distance instead of by vertex. Broad,
@@ -228,7 +242,7 @@ function motes(g: Ink, f: number, x: number, y: number, width: number, height: n
 
 const colour = (hex: string): number => parseInt(hex.slice(1), 16);
 
-function one(e: MapEffect): Detail {
+function one(e: MapEffect, horns?: HornCount): Detail {
   const later = e.delay ?? 0;
   switch (e.effect) {
     case 'glow': {
@@ -256,7 +270,10 @@ function one(e: MapEffect): Detail {
         };
       }
       return (g, f) => steam(g, f + later, e.x, e.y, e.reach, e.jet);
-    case 'song': return (g, f) => song(g, f + later, e.x, e.y, e.reach, e.angle);
+    case 'song':
+      // Counting horns keep the same clock everywhere, so all the horns in sight ring together.
+      if (horns) return (g, f, clock) => countedSong(g, clock ?? f, e.x, e.y, e.reach, e.angle, horns);
+      return (g, f) => song(g, f + later, e.x, e.y, e.reach, e.angle);
     case 'draught': return (g, f) => draught(g, f + later, e.x, e.y, e.radius);
     case 'signal': return (g, f) => signal(g, f + later, e.x, e.y, e.radius);
     case 'drip': return (g, f) => drip(g, f + later, e.x, e.y, e.drop);
@@ -278,23 +295,27 @@ function one(e: MapEffect): Detail {
     }
     case 'candles': return (g, f) => candles(g, f + later, e.at);
     case 'lampGust': return (g, f) => lampGust(g, f + later, e.lamps, e.delayStep);
+    case 'countingSquare': {
+      const square = countingSquareMotion(e.x, e.y, e.size, e.side, e.start);
+      return (g, f) => square(g, f - later);
+    }
   }
 }
 
-/** The drawing for any list of effects (also used for the event scenes). */
-export function compile(effects: readonly MapEffect[]): Detail {
-  const parts = effects.map(one);
-  return (g, f) => { for (const draw of parts) draw(g, f); };
+/** The drawing for any list of effects (also used for the event scenes). With `horns`, the horns ring the count. */
+export function compile(effects: readonly MapEffect[], horns?: HornCount): Detail {
+  const parts = effects.map((e) => one(e, horns));
+  return (g, f, clock) => { for (const draw of parts) draw(g, f, clock); };
 }
 
 // Built once per effect list: lava courses are sampled up front.
 const built = new WeakMap<readonly MapEffect[], Detail>();
 
 /** The motion over one picture, or over one frame of a strip (Phaser numbers strip frames from zero). */
-export function depthMotion(data: MapEffectsData, key: string, frame: number): Detail | undefined {
+export function depthMotion(data: MapEffectsData, key: string, frame: number, horns?: HornCount): Detail | undefined {
   const effects = data.pictures[key] ?? data.strips[key]?.[String(frame)];
   if (!effects) return undefined;
   let draw = built.get(effects);
-  if (!draw) built.set(effects, draw = compile(effects));
+  if (!draw) built.set(effects, draw = compile(effects, horns));
   return draw;
 }

@@ -459,6 +459,19 @@ const SHOTS = [
     await page.waitForTimeout(900);
   } },
   { name: 'song-room', query: '?seed=123&scene=map&event=roomWithNoEcho&depth=5&obsessions=countsThings&fraying=12', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
+  // The Counting Square: the game counts its lamps (src/scenes/countingSquare.ts); the scene ends on the line of forty.
+  { name: 'song-countingSquare-scene', query: '?scene=map&seed=123&eventScene=1&event=countingSquare&depth=6', viewport: DESKTOP, scene: 'map', clock: true, act: async (page) => {
+    const points = await page.evaluate(() => window.__hydra.reachableOnScreen());
+    const target = points.find((p) => p.object === 'event');
+    if (!target) throw new Error('No event site next to the hydra');
+    await goTo(page, target);
+    await page.waitForFunction(() => window.__hydra.illustratedEvent() === 'countingSquare', null, { timeout: 30000 });
+    // Game time, frame by frame (software drawing is slower than the scene): the lamps wake, then the line runs.
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(new Date(now + 50));
+    await page.clock.runFor(3300);
+  } },
+  { name: 'song-countingSquare-map', query: '?seed=123&scene=map&event=countingSquare&depth=6&zoom=1.6', viewport: DESKTOP, scene: 'map', act: readThrough },
   { name: 'song-warmShaft', query: '?seed=123&scene=map&event=warmShaft&depth=4', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'stakes-chances', query: '?seed=123&scene=map&event=paleRing&relics=hushedBell', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'event-pedlar', query: '?seed=123&scene=map&event=pedlarOfWrongNotes', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
