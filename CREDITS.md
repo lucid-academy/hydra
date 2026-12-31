@@ -38,19 +38,14 @@
 
 ## Fonts
 
-- The game in HD writes with three fonts under the SIL Open Font License 1.1, downloaded from Google Fonts and kept unchanged in `public/fonts/`, each with its licence beside it:
+- The game writes with two fonts, the "Pieczęć" set (since 2026-12-31), under the SIL Open Font License 1.1, downloaded from the Google Fonts repository (github.com/google/fonts) and kept unchanged in `public/fonts/`, each with its licence beside it:
+  - Cinzel by Natanael Gama (`Cinzel[wght].ttf`, `OFL-Cinzel.txt`);
+  - Crimson Pro by Jacques Le Bailly (`CrimsonPro[wght].ttf`, `CrimsonPro-Italic[wght].ttf`, `OFL-CrimsonPro.txt`).
+- The game's earlier fonts, the "Księga" set (2026-10-06 to 2026-12-31), still shown with `?fonts=book` (`src/ui/fonts.ts`) and by the city editor page; SIL Open Font License 1.1, downloaded from Google Fonts and kept unchanged in `public/fonts/`, each with its licence beside it:
   - IM Fell English SC by Igino Marini (`IMFellEnglishSC-Regular.ttf`, `OFL-IMFellEnglishSC.txt`);
   - Alegreya by Juan Pablo del Peral, Huerta Tipográfica (`Alegreya-Regular.ttf`, `Alegreya-Italic.ttf`, `OFL-Alegreya.txt`);
   - Alegreya Sans by Juan Pablo del Peral, Huerta Tipográfica (`AlegreyaSans-Regular.ttf`, `OFL-AlegreyaSans.txt`).
-- Cinzel and Crimson Pro (SIL Open Font License 1.1), loaded from Google Fonts. Only the dialogue demo page (`public/dialogue-demo/`) uses them, not the game.
-- Font sets to try (`?fonts=order|seal|scribe`, `src/ui/fonts.ts`), proposals for a new look: fonts under the SIL Open Font License 1.1, downloaded from the Google Fonts repository (github.com/google/fonts) and kept unchanged in `public/fonts/preview/`, each with its licence beside it. They load only when a set is asked for; the ones not picked will go:
-  - Grenze Gotisch by Omnibus-Type (`GrenzeGotisch[wght].ttf`, `OFL-GrenzeGotisch.txt`);
-  - Vollkorn by Friedrich Althausen (`Vollkorn[wght].ttf`, `Vollkorn-Italic[wght].ttf`, `OFL-Vollkorn.txt`);
-  - Cinzel by Natanael Gama (`Cinzel[wght].ttf`, `OFL-Cinzel.txt`);
-  - Crimson Pro by Jacques Le Bailly (`CrimsonPro[wght].ttf`, `CrimsonPro-Italic[wght].ttf`, `OFL-CrimsonPro.txt`);
-  - Almendra SC by Ana Sanfelippo (`AlmendraSC-Regular.ttf`, `OFL-AlmendraSC.txt`);
-  - Fondamento by Astigmatic (`Fondamento-Regular.ttf`, `Fondamento-Italic.ttf`, `OFL-Fondamento.txt`);
-  - Caudex by Hjort Nidudsson (`Caudex-Regular.ttf`, `OFL-Caudex.txt`).
+- The dialogue demo page (`public/dialogue-demo/`) loads Cinzel and Crimson Pro (SIL Open Font License 1.1) from Google Fonts.
 
 ## Libraries
 

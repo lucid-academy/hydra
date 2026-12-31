@@ -1,35 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { FONT, FONT_SETS, fontSetFrom, headingCase, inCapitals } from '../src/ui/fonts';
+import { FONT, FONT_SETS, fontSetFrom, inCapitals } from '../src/ui/fonts';
 
 /** The font files the game ships (only their names are read). */
 const SHIPPED = new Set(Object.keys(import.meta.glob('../public/fonts/**/*.ttf')).map((path) => path.replace('../public/', '')));
 
-/** The family a role asks for first, without quotes ("'Order Title', Georgia, serif" -> "Order Title"). */
+/** The family a role asks for first, without quotes ("'Seal Title', Georgia, serif" -> "Seal Title"). */
 const firstFamily = (stack: string): string => stack.split(',')[0]!.trim().replace(/^'|'$/g, '');
 
 describe('font sets', () => {
-  it('picks the set named by ?fonts=, and the game’s own for anything else', () => {
-    expect(fontSetFrom('?fonts=order')).toBe('order');
-    expect(fontSetFrom('?seed=123&fonts=seal')).toBe('seal');
-    expect(fontSetFrom('?fonts=scribe')).toBe('scribe');
-    expect(fontSetFrom('?fonts=comic')).toBe('book');
-    expect(fontSetFrom('?fonts=toString')).toBe('book');
-    expect(fontSetFrom('')).toBe('book');
+  it('writes in "Pieczęć" (Cinzel, Crimson Pro), and in the earlier "Księga" only when ?fonts=book asks', () => {
+    expect(fontSetFrom('')).toBe('seal');
+    expect(fontSetFrom('?seed=123&fonts=book')).toBe('book');
+    expect(fontSetFrom('?fonts=seal')).toBe('seal');
+    expect(fontSetFrom('?fonts=order')).toBe('seal');
+    expect(fontSetFrom('?fonts=toString')).toBe('seal');
   });
 
-  it('writes in the game’s own set without a browser address, headings in capitals', () => {
-    expect(FONT).toEqual(FONT_SETS.book.fonts);
+  it('uses the game’s own set without a browser address, headings in capitals', () => {
+    expect(FONT).toEqual(FONT_SETS.seal.fonts);
+    expect(FONT.title).toContain('Seal Title');
     expect(inCapitals('Fraying')).toBe('FRAYING');
     expect(inCapitals('HYDRA')).toBe('HYDRA');
-  });
-
-  it('keeps a gothic set’s headings as words (blackletter capitals in a row cannot be read)', () => {
-    expect(FONT_SETS.order.capitals).toBe(false);
-    expect(headingCase('Fraying', false)).toBe('Fraying');
-    expect(headingCase('A Tremor', false)).toBe('A Tremor');
-    expect(headingCase('HYDRA', false)).toBe('Hydra');
-    expect(headingCase('WORLD EVENTS', false)).toBe('World Events');
-    expect(headingCase('End Turn', true)).toBe('END TURN');
   });
 
   for (const [id, set] of Object.entries(FONT_SETS)) {

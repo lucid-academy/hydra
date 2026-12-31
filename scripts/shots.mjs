@@ -898,8 +898,8 @@ async function stepOntoPassage(page) {
 }
 
 const OUT_DIR = 'docs/screens';
-// `HYDRA_FONTS=order npm run shots -- title` adds ?fonts=order (src/ui/fonts.ts) to every shot and saves it as
-// title-fonts-order.png, to compare font sets on the same screens.
+// `HYDRA_FONTS=book npm run shots -- title` adds ?fonts=book (src/ui/fonts.ts) to every shot and saves it as
+// title-fonts-book.png, to compare font sets on the same screens.
 const FONTS = process.env.HYDRA_FONTS ?? '';
 await mkdir(OUT_DIR, { recursive: true });
 
