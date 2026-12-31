@@ -68,7 +68,7 @@ function matches(e) {
 
 // The whole picture inside its box: small pixel art stays sharp when enlarged, big pictures are shrunk smoothly.
 function pic(a, box) {
-  return h('span', {class: 'pic'}, h('img', {class: Math.max(a.w, a.h) < box * (window.devicePixelRatio || 1) ? 'px' : null, src: `img/${a.n}.webp`, alt: a.key, loading: 'lazy'}));
+  return h('span', {class: 'pic'}, h('img', {class: Math.max(a.w, a.h) < box * (window.devicePixelRatio || 1) ? 'px' : null, src: a.src || `img/${a.n}.webp`, alt: a.key, loading: 'lazy'}));
 }
 function thumb(p, size) {
   const a = artByN[p.n];
@@ -251,7 +251,7 @@ function openArt(n) {
   const cat = S.data.cats.find(c => c.id === a.cat);
   $('aWhere').textContent = cat ? cat.label : '';
   $('aTitle').textContent = `#${a.n} · ${a.key}`;
-  $('aImg').className = Math.max(a.w, a.h) <= 256 ? 'px' : ''; $('aImg').src = `img/${a.n}.webp`; $('aImg').alt = a.key;
+  $('aImg').className = Math.max(a.w, a.h) <= 256 ? 'px' : ''; $('aImg').src = a.src || `img/${a.n}.webp`; $('aImg').alt = a.key;
   $('aInfo').textContent = `${a.w}×${a.h} px` + (a.frames ? ` · arkusz, ${a.frames} klatek (klatki liczone od 0)` : '');
   const uses = a.uses.map(id => entryById[id]).filter(Boolean);
   $('aUses').replaceChildren(...(uses.length ? [h('span', {class: 'where'}, 'Używana we wpisach: ')].concat(uses.map(e => h('a', {class: 'ref', onclick: () => { $('artDlg').close(); openEntry(e.id); }}, e.title))) : []));

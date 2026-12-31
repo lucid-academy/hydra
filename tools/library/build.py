@@ -212,6 +212,8 @@ mad = load('madness.json')
 collection('inne', 'Szaleństwo: obsesje', 'obsession', mad['obsessions'], True, source='src/data/madness.json')
 
 # ---------- images ----------
+import base64
+FILE_PICTURES = 480  # pictures 1..480 are files img/<n>.webp; later ones are inlined (artifact file limit 512)
 os.makedirs(os.path.join(OUT, 'img'), exist_ok=True)
 art = []
 for k in order:
@@ -226,7 +228,12 @@ for k in order:
         if big > 1000:
             im = im.resize((round(w * 1000 / big), round(h * 1000 / big)), Image.LANCZOS)
         im.save(dst, 'WEBP', quality=82, method=4, lossless=big <= 200)
-    art.append({'n': n, 'key': k, 'cat': cat_of(k), 'w': w, 'h': h, 'frames': v.get('frames'), 'uses': uses.get(k, [])})
+    entry = {'n': n, 'key': k, 'cat': cat_of(k), 'w': w, 'h': h, 'frames': v.get('frames'), 'uses': uses.get(k, [])}
+    # An artifact version holds at most 512 files, so pictures past FILE_PICTURES ride inside data.json.
+    if n > FILE_PICTURES:
+        with open(dst, 'rb') as f:
+            entry['src'] = 'data:image/webp;base64,' + base64.b64encode(f.read()).decode('ascii')
+    art.append(entry)
 
 # ---------- the game's own UI pictures, for the page's look ----------
 UI = {'seal_lore': 'ui_seal_meditate', 'seal_grafiki': 'ui_seal_zoomIn', 'seal_walka': 'ui_seal_find', 'seal_talenty': 'ui_seal_talents',
