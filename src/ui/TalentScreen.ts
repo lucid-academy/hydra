@@ -14,6 +14,7 @@ import type { RunController } from '../scenes/RunController';
 import { SCREEN } from '../scaling';
 import { canEvolve, canLearnVerse, talentsOf } from '../sim/turn';
 import { FONT, inCapitals } from './fonts';
+import { fitWidth } from './fitText';
 import { hasArt, plate } from './metalwork';
 import { fillText, mutationEffects, mutationName, mutationWords } from './mutationText';
 import { playCue } from '../audio/SoundBoard';
@@ -37,7 +38,9 @@ const SONG = {
   cx: PANEL.left + 200,
   cy: PANEL.top + 181,
   node: 9,
-  rowLabelX: 36,
+  /** The depth's name and price, centred between the band's left end and the first strand (Cinzel is wide). */
+  rowLabelX: 52,
+  rowLabelWidth: 76,
   headY: 54,
   rows: [92, 150, 208, 266],
   columns: [114, 190, 266],
@@ -317,7 +320,8 @@ export class TalentScreen {
       g.fillStyle(reached ? 0x3a2f66 : 0x15112a, reached ? 0.55 : 0.5).fillRoundedRect(left, y - 24, right - left, 48, 8);
       g.lineStyle(1, reached ? 0x8a76c8 : 0x2e2650, 0.8).strokeRoundedRect(left, y - 24, right - left, 48, 8);
       const cost = data.talents.song.ringCosts[i] ?? 0;
-      this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y - 6, levelShortName(data.depths, i + 1), { fontFamily: FONT.title, fontSize: '10px', color: reached ? '#e3dbff' : '#8f86b0', ...EDGE.song }).setOrigin(0.5));
+      const name = scene.add.text(PANEL.left + SONG.rowLabelX, y - 6, levelShortName(data.depths, i + 1), { fontFamily: FONT.title, fontSize: '10px', color: reached ? '#e3dbff' : '#8f86b0', ...EDGE.song }).setOrigin(0.5);
+      this.add(fitWidth(name, SONG.rowLabelWidth, 10));
       this.add(scene.add.text(PANEL.left + SONG.rowLabelX, y + 11, fillText(words['ringCost']!, { cost }), { fontFamily: FONT.text, fontSize: '8px', color: reached ? '#c9b8ff' : '#7d7499', ...EDGE.song }).setOrigin(0.5));
     });
 
