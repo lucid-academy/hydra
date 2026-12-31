@@ -173,6 +173,7 @@ Wszystko z 2026-12-23, po grze w v2, chyba że podano inną datę **[brak w GD]*
 - 2026-10-04, karta: hydra w **brązie z okładki**, a świat zostaje zimny (§13).
 - 2026-10-05, karta: **HD**, czyli pixel art ostry w rozdzielczości ekranu (§13, §15). Od 2026-10-21 HD jest jedynym trybem.
 - 2026-10-06, karta: krój **„Księga”** (IM Fell English SC, Alegreya, Alegreya Sans). Czcionki na licencji OFL są wyjątkiem od zasady CC0 (§13, `CLAUDE.md`).
+- 2026-12-31, karta (odpowiedź „b”, drugi zestaw): krój **„Pieczęć”** (Cinzel, Crimson Pro) zamiast „Księgi”, w całej grze. Piotr chciał nowej czcionki wszędzie, pod klimat (§13). „Księga” zostaje do porównania pod `?fonts=book`.
 - 2026-10-06, karta: **bez palety**. Kolory grafik zostają takie, jak narysował GPT, a do palety wracamy po wszystkich głowach i Zakonie (§13).
 - 2026-10-06, „ok” bez uwag do próbnej partii (tułów, Biter, Man-at-Arms, hydra na mapie, oddział Zakonu). Dalej prompty na resztę głów i Zakonu.
 - 2026-11-07: grafika bliżej Songs of Conquest. Piotr może zrobić dużo więcej grafik terenu i miejsc (§13).
@@ -227,6 +228,7 @@ Z powodem, jeśli Piotr go podał. „Nie wybrane” znaczy, że Piotr wybrał i
 - 2026-10-04, hydra zimna jak podziemia albo brąz z patyną: jest brąz z okładki.
 - 2026-10-04, mapa „Większa płaska” albo „Warstwy od razu”: są pierścienie, ale nierówne.
 - 2026-10-06, kroje Piksel, Gotyk i systemowe: jest „Księga”.
+- 2026-12-31, zestawy „Zakon” (gotycki Grenze Gotisch z Vollkornem) i „Kronikarz” (Almendra SC, Fondamento, Caudex): jest „Pieczęć”. Kroje pixelowe Claude odrzucił już przy wybieraniu propozycji: gryzą się z malowanymi portretami i tytułem, a długie teksty lore czyta się nimi ciężko.
 - 2026-10-06, paleta z okładki albo z okładki i gry. Powód (§13): paleta okładki zabierała podziemiom turkus i fiolet, a rycerzom czerwone płaszcze, a pełniejsza zdejmowała z głów kolory klas.
 - 2026-10-23, warianty 2 w M2a (sześć klas od startu, odrost 6 s, od razu słabsze nowe głowy): na razie nie.
 - 2026-12-22, mapy głębszych poziomów o połowę mniejsze. Powód: skala zostaje taka sama, w razie potrzeby poziomy wczytują się osobno.

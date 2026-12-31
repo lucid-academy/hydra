@@ -1,11 +1,11 @@
 // The game's typefaces in one place, so a new font is a change here and nowhere else (stage "Wygląd mapy").
-// The game writes in the "Księga" fonts (GAME_DESIGN.md §13): IM Fell English SC, Alegreya and Alegreya Sans,
-// loaded from public/fonts/ (OFL, licences beside the files, CREDITS.md).
+// The game writes in the "Pieczęć" fonts (GAME_DESIGN.md §13, Piotr's pick of 2026-12-31): Cinzel, letters cut in
+// stone like the seals and the title's HYDRA, and Crimson Pro, a clear book face. Files in public/fonts/ (OFL,
+// licences beside the files, CREDITS.md).
 //
-// ?fonts=order|seal|scribe tries another set on any URL (a look to try, not a test: the saved game still loads).
-// The sets are proposals for Piotr to pick from (thread "Wybierz klimatyczne czcionki do gry"); their files sit in
-// public/fonts/preview/ and only load when asked for. TODO(design): once he picks, that set becomes FONT and the
-// others go.
+// ?fonts=book shows the game in the fonts it had before, "Księga" (chosen 2026-10-06), to compare or to go back:
+// a look to try, not a test, so the saved game still loads. Going back for good = 'book' in fontSetFrom below.
+// Only the set in use is loaded.
 
 export interface Fonts {
   /** Names and headings: places, shrines and blessings, biomes, the end of a battle, the title screen. */
@@ -29,15 +29,28 @@ interface Face {
 interface FontSet {
   fonts: Fonts;
   faces: readonly Face[];
-  /** Headings the game writes in capitals stay so (false for a gothic face: blackletter capitals in a row can't be read). */
-  capitals: boolean;
 }
 
 const SERIF = 'Georgia, serif';
-const PREVIEW = 'fonts/preview/';
 
 export const FONT_SETS = {
-  /** "Księga", the fonts chosen on 2026-10-06: an old printed book. */
+  /** "Pieczęć", the game's fonts since 2026-12-31: Cinzel for names and headings, Crimson Pro for the rest. */
+  seal: {
+    fonts: {
+      title: `'Seal Title', ${SERIF}`,
+      story: `'Seal Story', ${SERIF}`,
+      text: `'Seal Text', ${SERIF}`,
+      callout: `'Seal Callout', ${SERIF}`,
+    },
+    faces: [
+      { family: 'Seal Title', file: 'fonts/Cinzel[wght].ttf', weight: '600' },
+      { family: 'Seal Callout', file: 'fonts/Cinzel[wght].ttf', weight: '800' },
+      { family: 'Seal Story', file: 'fonts/CrimsonPro[wght].ttf', weight: '500' },
+      { family: 'Seal Story', file: 'fonts/CrimsonPro-Italic[wght].ttf', style: 'italic', weight: '500' },
+      { family: 'Seal Text', file: 'fonts/CrimsonPro[wght].ttf', weight: '600' },
+    ],
+  },
+  /** "Księga", the fonts of 2026-10-06 to 2026-12-31: an old printed book. */
   book: {
     fonts: {
       title: `'IM Fell English SC', ${SERIF}`,
@@ -51,60 +64,6 @@ export const FONT_SETS = {
       { family: 'Alegreya', file: 'fonts/Alegreya-Italic.ttf', style: 'italic' },
       { family: 'Alegreya Sans', file: 'fonts/AlegreyaSans-Regular.ttf' },
     ],
-    capitals: true,
-  },
-  /** "Zakon": the Order's chronicle. Gothic headings (Grenze Gotisch), a sturdy old book for the rest (Vollkorn). */
-  order: {
-    fonts: {
-      title: `'Order Title', ${SERIF}`,
-      story: `'Order Story', ${SERIF}`,
-      text: `'Order Text', ${SERIF}`,
-      callout: `'Order Callout', ${SERIF}`,
-    },
-    faces: [
-      { family: 'Order Title', file: `${PREVIEW}GrenzeGotisch[wght].ttf`, weight: '600' },
-      { family: 'Order Callout', file: `${PREVIEW}GrenzeGotisch[wght].ttf`, weight: '700' },
-      { family: 'Order Story', file: `${PREVIEW}Vollkorn[wght].ttf`, weight: '400' },
-      { family: 'Order Story', file: `${PREVIEW}Vollkorn-Italic[wght].ttf`, style: 'italic', weight: '400' },
-      { family: 'Order Text', file: `${PREVIEW}Vollkorn[wght].ttf`, weight: '500' },
-    ],
-    capitals: false,
-  },
-  /** "Pieczęć": letters cut in stone like the seals and the title's HYDRA (Cinzel), a clear book face (Crimson Pro). */
-  seal: {
-    fonts: {
-      title: `'Seal Title', ${SERIF}`,
-      story: `'Seal Story', ${SERIF}`,
-      text: `'Seal Text', ${SERIF}`,
-      callout: `'Seal Callout', ${SERIF}`,
-    },
-    faces: [
-      { family: 'Seal Title', file: `${PREVIEW}Cinzel[wght].ttf`, weight: '600' },
-      { family: 'Seal Callout', file: `${PREVIEW}Cinzel[wght].ttf`, weight: '800' },
-      { family: 'Seal Story', file: `${PREVIEW}CrimsonPro[wght].ttf`, weight: '500' },
-      { family: 'Seal Story', file: `${PREVIEW}CrimsonPro-Italic[wght].ttf`, style: 'italic', weight: '500' },
-      { family: 'Seal Text', file: `${PREVIEW}CrimsonPro[wght].ttf`, weight: '600' },
-    ],
-    capitals: true,
-  },
-  /**
-   * "Kronikarz": a scribe's hand, like the codex pages. Calligraphic small caps (Almendra SC), stories in a
-   * pen-written hand (Fondamento), the small print in a plain manuscript book face with clear numbers (Caudex).
-   */
-  scribe: {
-    fonts: {
-      title: `'Scribe Title', ${SERIF}`,
-      story: `'Scribe Story', ${SERIF}`,
-      text: `'Scribe Text', ${SERIF}`,
-      callout: `'Scribe Title', ${SERIF}`,
-    },
-    faces: [
-      { family: 'Scribe Title', file: `${PREVIEW}AlmendraSC-Regular.ttf` },
-      { family: 'Scribe Story', file: `${PREVIEW}Fondamento-Regular.ttf` },
-      { family: 'Scribe Story', file: `${PREVIEW}Fondamento-Italic.ttf`, style: 'italic' },
-      { family: 'Scribe Text', file: `${PREVIEW}Caudex-Regular.ttf` },
-    ],
-    capitals: true,
   },
 } as const satisfies Record<string, FontSet>;
 
@@ -113,7 +72,7 @@ export type FontSetId = keyof typeof FONT_SETS;
 /** The set the URL asks for with ?fonts= (any other value, or none: the game's own). */
 export function fontSetFrom(search: string): FontSetId {
   const asked = new URLSearchParams(search).get('fonts')?.trim() ?? '';
-  return Object.hasOwn(FONT_SETS, asked) ? (asked as FontSetId) : 'book';
+  return Object.hasOwn(FONT_SETS, asked) ? (asked as FontSetId) : 'seal';
 }
 
 const chosen: FontSet = FONT_SETS[fontSetFrom(typeof location === 'undefined' ? '' : location.search)];
@@ -121,17 +80,11 @@ const chosen: FontSet = FONT_SETS[fontSetFrom(typeof location === 'undefined' ? 
 export const FONT: Fonts = chosen.fonts;
 
 /**
- * A heading in the title font: in capitals where that font reads well so; a gothic face writes words instead, as
- * written ("Fraying") or, for a word in capitals, with only its first letter big ("HYDRA" -> "Hydra").
+ * A heading in the title font, in capitals. One place decides how headings are written, so a font that reads
+ * badly in capitals (a gothic one, tried in 2026-12) changes this and not every screen.
  */
 export function inCapitals(text: string): string {
-  return headingCase(text, chosen.capitals);
-}
-
-/** inCapitals for a set that does (true) or doesn't (false) write headings in capitals. */
-export function headingCase(text: string, capitals: boolean): string {
-  if (capitals) return text.toUpperCase();
-  return text === text.toUpperCase() ? text.toLowerCase().replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase()) : text;
+  return text.toUpperCase();
 }
 
 /**

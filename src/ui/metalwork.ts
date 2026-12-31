@@ -67,13 +67,21 @@ export function bezel(scene: Phaser.Scene, width: number, height: number, primar
     c.scale((x - 1.65) / x, (y - 1.65) / y);
     c.lineWidth = 0.34;
     c.stroke(edge);
-    c.fillStyle = c.strokeStyle;
-    for (const sign of [-1, 1]) {
-      c.save();
-      c.scale(sign, 1);
-      c.fill(new Path2D('M31 0 L34 -2.4 L38 0 L34 2.4 Z M27 0 L29 -0.65 L31 0 L29 0.65 Z'));
-      c.restore();
-    }
+  });
+}
+
+/** How wide a primary button's gilt fitting is (the Button puts one either side of its label). */
+export const FITTING_WIDTH = 12;
+
+/**
+ * A primary button's gilt fitting: a small and a big diamond pointing away from the label, its inner tip at the
+ * picture's left edge. The Button places one each side of the label (the left one flipped) and hides both when a
+ * long label leaves no room, so the fittings never sit on the letters, whatever the font.
+ */
+export function bezelFitting(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  return plate(scene, 'hud_bezel_fitting', FITTING_WIDTH, 6, c => {
+    c.fillStyle = gilt(c, -10, 10);
+    c.fill(new Path2D('M-2 0 L1 -2.1 L5 0 L1 2.1 Z M-6 0 L-4 -0.55 L-2 0 L-4 0.55 Z'));
   });
 }
 
