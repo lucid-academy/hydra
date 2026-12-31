@@ -175,7 +175,25 @@
     ],
     "event_oneCoilCheckpoint": [
       {"effect": "lantern", "x": 120, "y": 56, "size": 0.8}
-    ]
+    ],
+    "event_world_bogBelch": [{"effect": "glow", "x": 304, "y": 84, "radius": 56, "radiusPulse": 6, "colour": "#ecff9b", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_brineSeep": [{"effect": "glow", "x": 352, "y": 104, "radius": 56, "radiusPulse": 6, "colour": "#ffb3a4", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_candleStubs": [{"effect": "glow", "x": 408, "y": 152, "radius": 56, "radiusPulse": 6, "colour": "#ffc164", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_censerProcession": [{"effect": "glow", "x": 376, "y": 60, "radius": 56, "radiusPulse": 6, "colour": "#ffb466", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_cryptNiche": [{"effect": "glow", "x": 220, "y": 70, "radius": 56, "radiusPulse": 6, "colour": "#fff1bd", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_discordantProcession": [{"effect": "glow", "x": 428, "y": 80, "radius": 56, "radiusPulse": 6, "colour": "#ffbb45", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_distantSermon": [{"effect": "glow", "x": 352, "y": 160, "radius": 56, "radiusPulse": 6, "colour": "#ffc648", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_farEcho": [{"effect": "glow", "x": 456, "y": 68, "radius": 56, "radiusPulse": 6, "colour": "#81fff0", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_highWater": [{"effect": "glow", "x": 260, "y": 70, "radius": 56, "radiusPulse": 6, "colour": "#bbfff1", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_hymnThroughRock": [{"effect": "glow", "x": 336, "y": 68, "radius": 56, "radiusPulse": 6, "colour": "#ffa13a", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_mushroomGlow": [{"effect": "glow", "x": 172, "y": 160, "radius": 56, "radiusPulse": 6, "colour": "#e3b1ff", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_orderBells": [{"effect": "glow", "x": 444, "y": 60, "radius": 56, "radiusPulse": 6, "colour": "#ffb560", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_picksInTheRock": [{"effect": "glow", "x": 380, "y": 128, "radius": 56, "radiusPulse": 6, "colour": "#ffb457", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_riverFog": [{"effect": "glow", "x": 424, "y": 108, "radius": 56, "radiusPulse": 6, "colour": "#bae0ff", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_rootsHeave": [{"effect": "glow", "x": 268, "y": 60, "radius": 56, "radiusPulse": 6, "colour": "#ffd678", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_tremor": [{"effect": "glow", "x": 132, "y": 70, "radius": 56, "radiusPulse": 6, "colour": "#aeffe8", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_ventBreath": [{"effect": "glow", "x": 384, "y": 144, "radius": 56, "radiusPulse": 6, "colour": "#ffeb83", "strength": 0.22, "pulse": 0.14, "speed": 0.2}],
+    "event_world_wallGives": [{"effect": "glow", "x": 400, "y": 60, "radius": 56, "radiusPulse": 6, "colour": "#99f6ff", "strength": 0.22, "pulse": 0.14, "speed": 0.2}]
   },
   "codex": {
     "codex_cinderTunnel": {"event": "meltedTunnel", "title": "On Tunnels Not Dug", "caption": "Round, glassed, straight as a ruler. No tool marks. No spoil heap. Something ate its way through."},

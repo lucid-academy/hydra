@@ -859,6 +859,13 @@ const SHOTS = [
     await page.keyboard.press('Enter');
     await waitForWorldEventCard(page, false);
   } },
+  // A world event with its own picture (pack 12) opens full screen first, the first time it happens.
+  ...[['tremor', 1]].map(([id, depth]) => (
+    { name: 'world-event-scene-' + id, query: `?seed=5&scene=map&near=muck&eventScene=1&depth=${depth}&worldEvent=warn:${id}`, viewport: DESKTOP, scene: 'map', act: async (page) => {
+      await waitForWorldEventCard(page, true);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(2500);
+    } })),
   { name: 'world-event-test-panel', query: '?seed=5&scene=map', viewport: DESKTOP, scene: 'map', act: async (page) => {
     await readThrough(page);
     await page.keyboard.press('F2');
