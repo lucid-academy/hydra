@@ -230,12 +230,17 @@ function beam(g: Ink, f: number, x: number, y: number, toX: number, toY: number,
   }
 }
 
-// Dust in the air, drifting and catching light, then fading.
-function motes(g: Ink, f: number, x: number, y: number, width: number, height: number, count: number, c: number, rise: number): void {
+// Airborne dust drifts continuously. Dust on stone jumps together on a pulse
+// and falls back to the same ledge, with a little variation in flight time.
+function motes(g: Ink, f: number, e: Extract<MapEffect, { effect: 'motes' }>, c: number): void {
+  const { x, y, width, height, count, rise = 0, drift = 0, jump = 0 } = e;
   for (let i = 0; i < count; i++) {
-    const age = (f / (40 + (i % 5) * 9) + i * 0.137) % 1;
-    const u = Math.round(x + ((i * 37) % 100) / 100 * width + Math.sin(f * 0.05 + i) * 4);
-    const v = Math.round(y + ((i * 61) % 100) / 100 * height - rise * age);
+    const age = jump ? (f % 22) / (9 + i % 6) : (f / (40 + (i % 5) * 9) + i * 0.137) % 1;
+    if (age >= 1) continue;
+    const lift = jump * 4 * age * (1 - age);
+    const sway = jump ? 0 : Math.sin(f * 0.05 + i) * 4;
+    const u = Math.round(x + ((i * 37) % 100) / 100 * width + sway + drift * age);
+    const v = Math.round(y + ((i * 61) % 100) / 100 * height - rise * age - lift);
     g.fillStyle(c, Math.sin(Math.PI * age) * 0.8).fillRect(u, v, 2, 2);
   }
 }
@@ -291,7 +296,7 @@ function one(e: MapEffect, horns?: HornCount): Detail {
     }
     case 'motes': {
       const c = colour(e.colour);
-      return (g, f) => motes(g, f + later, e.x, e.y, e.width, e.height, e.count, c, e.rise ?? 0);
+      return (g, f) => motes(g, f + later, e, c);
     }
     case 'candles': return (g, f) => candles(g, f + later, e.at);
     case 'lampGust': return (g, f) => lampGust(g, f + later, e.lamps, e.delayStep);

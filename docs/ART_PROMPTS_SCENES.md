@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2026-12-31 (16:45 UTC):** paczki 4–11 są w v2. Z paczki 12 w v2 jest 18 scen (Claude wgrał je z folderu obrazków Codexa: całe 12.1 bez `puffball` oraz `ventBreath`). Czeka: `event_world_puffball` (purchawka z wyraźnym trzonem, żeby nie wyglądała jak jajo) i reszta 12.2. Gra już pokazuje każdy kadr `event_<id>` jako scenę na cały ekran z żywym światłem (`src/data/eventScenes.json`) i odkłada go do Księgi miejsc, więc każdy nowy obraz od razu tam trafi.
+**Stan paczki 12** — wszystkie 30 zdarzeń świata ma ilustracje 672×224 i animowane światło. Do pierwszych 18 obrazów zaimportowanych przez Claude’a z folderu Codexa doszła purchawka z wyraźnym trzonem i 11 scen z głębin. W galerii `gallery/#world` przycisk „Play scene” otwiera wybrane zdarzenie. Zdarzenia świata nie trafiają do Księgi miejsc.
 
 ---
 

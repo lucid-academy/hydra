@@ -1,4 +1,6 @@
 // The art catalogue is independent of the run. Only links into the game load Phaser.
+import { worldScenes } from './worldScenes.js';
+
 // TODO(design): names and descriptions follow depths.json and the biome discovery pages.
 const lands = {
   cultMines: {
@@ -58,7 +60,8 @@ const lands = {
 
 const chapters = {
   ...lands, instruments: { name: 'Instruments' }, discordant: { name: 'The Discordant' }, passages: { name: 'Passages' },
-  encounters: { name: 'Encounters' }, events: { name: 'Events' }, song: { name: 'The Count' }, codex: { name: 'Codex' },
+  encounters: { name: 'Encounters' }, events: { name: 'Events' }, world: { name: 'World events' },
+  song: { name: 'The Count' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
   raids: { name: 'Raids' }, lost: { name: 'The Lost Order' }, playtest: { name: 'Playtest' },
 };
@@ -173,6 +176,20 @@ function showCount() {
     map_landmark_countingSquare: 'The Counting Square',
   }, 3);
   section('Where dust settles', { map_patches_stillDust: 'Spores, ash and salt' }, 1, 'wide');
+}
+
+function showWorld() {
+  for (const [heading, hint, levels] of [
+    ['Above ground', 'Open a scene to see the event happen at the start of a turn.', [0]],
+    ['The upper dark', 'Water, stone, roots and the people who listen.', [1, 2]],
+    ['Ash and the channels', 'Watch the grit and the water.', [3, 4]],
+    ['Below the channels', 'Empty streets, then a hall full of sleepers.', [5, 6, 7]],
+  ]) {
+    sceneGroup(heading, hint, worldScenes.filter(scene => levels.includes(scene.level)).map(scene => ({
+      ...scene, action: 'Play scene',
+      label: scene.level === 0 ? 'Surface' : Object.values(lands).find(l => l.level === scene.level)?.name ?? 'Upper Dark',
+    })));
+  }
 }
 
 function showEvents() {
@@ -587,6 +604,7 @@ function render() {
   if (id === 'surface') showSurface();
   if (id === 'events') showEvents();
   if (id === 'song') showCount();
+  if (id === 'world') showWorld();
   if (id === 'playtest') showPlaytest();
   if (id === 'raids') showRaids();
   if (id === 'talents') showTalents();

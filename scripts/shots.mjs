@@ -4,6 +4,7 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
+import { worldScenes } from '../public/gallery/worldScenes.js';
 
 const DESKTOP = { width: 1280, height: 720 };
 
@@ -849,6 +850,13 @@ const SHOTS = [
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
   } },
+  ...worldScenes.map(({ id, query }) => ({
+    name: 'world-scene-' + id, query: '?' + query, viewport: DESKTOP, scene: 'map',
+    act: async (page) => {
+      await page.waitForFunction(id => window.__hydra.illustratedEvent?.() === 'world:' + id, id, { timeout: 30000 });
+      await page.waitForTimeout(1400);
+    },
+  })),
   // World events (worldEvents.json): a tremor announced (the card up top, clear of the grit falling on the spot),
   // then a turn later the tunnel comes down; the test panel's controls for them.
   { name: 'world-event-warning', query: '?seed=5&scene=map&near=muck&worldEvent=warn:tremor', viewport: DESKTOP, scene: 'map', act: async (page) => {

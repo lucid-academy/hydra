@@ -503,5 +503,17 @@
  "501": "event_world_rootsHeave",
  "502": "event_world_tremor",
  "503": "event_world_ventBreath",
- "504": "event_world_wallGives"
+ "504": "event_world_wallGives",
+ "505": "event_world_ashFall",
+ "506": "event_world_channelSwell",
+ "507": "event_world_cinderkinNear",
+ "508": "event_world_cityWind",
+ "509": "event_world_heatBloom",
+ "510": "event_world_hiveHum",
+ "511": "event_world_hiveShift",
+ "512": "event_world_hornWakes",
+ "513": "event_world_oldGrease",
+ "514": "event_world_puffball",
+ "515": "event_world_ruinSettles",
+ "516": "event_world_songSwell"
 }
