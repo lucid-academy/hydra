@@ -2092,7 +2092,11 @@ export const mapEffectSchema = z.discriminatedUnion('effect', [
   section({ effect: z.literal('shimmer'), ...fxBase, bars: z.number().int().positive(), gap: z.number(), width: z.number().positive(), sway: z.number() }),
   section({ effect: z.literal('glyphRing'), ...fxBase, radiusX: z.number().positive(), radiusY: z.number().positive() }),
   section({ effect: z.literal('beam'), ...fxBase, toX: pixel, toY: pixel, width: z.number().positive(), colour: fxColour, strength: z.number().min(0), pulse: z.number().optional(), speed: z.number().optional() }),
-  section({ effect: z.literal('motes'), ...fxBase, width: z.number().positive(), height: z.number().positive(), count: z.number().int().positive(), colour: fxColour, rise: z.number().optional() }),
+  section({
+    effect: z.literal('motes'), ...fxBase, width: z.number().positive(), height: z.number().positive(),
+    count: z.number().int().positive(), colour: fxColour, rise: z.number().optional(),
+    drift: pixel.optional(), jump: z.number().positive().optional(),
+  }),
   section({ effect: z.literal('lava'), width: z.number().positive(), speed: z.number(), path: z.array(z.tuple([pixel, pixel])).min(2), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('candles'), at: z.array(z.tuple([pixel, pixel])).min(1), delay: z.number().min(0).optional() }),
   section({ effect: z.literal('lampGust'), lamps: z.array(z.tuple([pixel, pixel, z.number().positive()])).min(1), delayStep: z.number(), delay: z.number().min(0).optional() }),

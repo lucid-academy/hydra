@@ -29,6 +29,8 @@ Współrzędne w `src/data/mapEffects.json` odnoszą się do plików 256×224 px
 
 Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowego pliku 672×224. Współrzędne liczymy od lewego górnego rogu.
 
+W efekcie `motes` parametr `rise` określa drogę drobin w górę (wartość ujemna oznacza opadanie), a `drift` w prawo (ujemny w lewo). Opcjonalny `jump` podaje wysokość wspólnego podskoku pyłu na kamieniu. Pył wraca na półkę, po czym czeka na kolejny impuls. Wszystkie trzy odległości podajemy w pikselach pliku.
+
 | Obraz | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | `event_streetOfInstruments` | kod, światło i kurz w warsztacie Hushed | 1 | 336×112 | 10 | otwór nad imadłem | światło w dół w prawo, kurz opada | jest |
@@ -42,6 +44,7 @@ Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowe
 | `event_lastNote` | kod, pył i refleks na masce | 1 | 336×112 | 10 | snop światła, czoło maski | w dół | jest |
 | `event_shedCarapace` | kod, żar i drżenie rozgrzanego powietrza | 1 | 336×112 | 10 | rozcięta krawędź pancerza | w górę | jest |
 | `event_risingDraught` | kod, pył niesiony przez ciąg powietrza | 1 | 336×112 | 10 | krawędź szybu | w górę wzdłuż wstążki | jest |
+| `event_world_*` (30 zdarzeń) | kod, światło, odbicia, pył i żar | 1 | 336×112 | 10 | źródła światła, półki, szczeliny, tafla wody | popiół opada, zarodniki ulatują, pył podskakuje od dźwięku lub płynie z przeciągiem | jest |
 
 ## Tułów hydry: battle_body
 

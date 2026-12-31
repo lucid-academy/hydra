@@ -920,6 +920,8 @@ Map pictures on magenta, bottom middle on the ground, the map camera. `event_cou
 
 ## World events at the start of a turn (pack 12, 2026-12-30)
 
+The [source paintings](../art/raw/v2/worldEvents/) go through the event importer. Open `gallery/#world` for direct links or run `npm run shots -- world-scene-` after a build. The gallery and screenshot runner share the same starting positions in `public/gallery/worldScenes.js` so events such as a breach have suitable terrain nearby.
+
 [Scenes, pack 12](ART_PROMPTS_SCENES.md) gives each world event (`src/data/worldEvents.json`, `GAME_DESIGN.md` §10) its own picture. The first time an event happens in a run, its picture opens full screen like an event scene (`src/ui/eventScene.ts`), with living light from `src/data/eventScenes.json` under the same key, and its card follows; later times show only the card. The test panel's Happen now (F2, Map, World events) opens the picture every time. An event uses `event_world_<id>` unless its `picture` field names another key. Until a key has a file (`"file": null` in the manifest), the event shows only its card. World-event pictures do not go into the Book of Places.
 
 | Key | Layout | PNG per frame | Frames |
