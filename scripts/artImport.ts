@@ -71,7 +71,7 @@ export function ruleFor(key: string): ImportRule {
   }
   const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
     || /^map_(mist_source_.+|bog|fungal_chimney|spore_bed|bellows)$/.test(key)
-    || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_)/.test(key);
+    || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_|order_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };
 }
 

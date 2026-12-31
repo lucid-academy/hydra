@@ -39,7 +39,7 @@ export function mapObjectScale(key: string, growth: number): number {
   if (key === 'map_landmark_hushedRuins') return 0.45 * Math.min(growth, 1.08);
   if (key === 'map_lair' || key.startsWith('map_threshold_')) return 1;
   if (key.startsWith('map_landmark_')) return 0.72 * Math.min(growth, 1.08);
-  if (key.startsWith('map_place_') || key.startsWith('map_settlement_')) return Math.min(growth, 1.15);
+  if (key.startsWith('map_place_') || key.startsWith('map_settlement_') || key.startsWith('map_order_')) return Math.min(growth, 1.15);
   if (key.startsWith('map_encounter_') || key === 'map_expedition' || key === 'map_great_burning') return 0.82 * Math.min(growth, 1.3);
   if (key === 'map_patrol' || key === 'map_relight') return 0.9 * Math.min(growth, 1.36);
   if (key === 'map_shrine' || key === 'map_passage' || key === 'map_passage_light') return 0.86 * Math.min(growth, 1.26);

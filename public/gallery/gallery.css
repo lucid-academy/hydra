@@ -76,6 +76,7 @@ h3::after { content: ''; height: 1px; background: var(--line); flex: 1; }
 .event-grid a { padding: 12px 0; color: var(--gold); white-space: nowrap; }
 .event-grid a:hover { color: #fff3cc; }
 .vista .event-art, #large.event-art { height: auto; aspect-ratio: 3/1; }
+.vista .lost-figure { height: 220px; padding: 8px; }
 .vista .generation-art, #large.generation-art { height: auto; aspect-ratio: 16/5; }
 .image-viewport { overflow-x: auto; overscroll-behavior-x: contain; }
 #large.event-art { min-width: min(672px, 180dvh); max-height: calc(90dvh - 60px); }

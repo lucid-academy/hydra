@@ -15,6 +15,16 @@
     "map_clump_songChannels_buriedHouse": [
       {"effect":"glint", "x":69, "y":58, "width":6, "height":3, "colour":"#c2ffdf", "strength":0.29, "pulse":0.25, "speed":0.19}
     ],
+    "map_order_lostPatrol": [
+      {"effect":"candles", "at":[[61,78]]}
+    ],
+    "map_order_refuge": [
+      {"effect":"lantern", "x":124, "y":146, "size":0.76}
+    ],
+    "map_order_lastKnight": [
+      {"effect":"glow", "x":53, "y":198, "radius":19, "colour":"#ff4a19", "strength":0.28, "pulse":0.16, "speed":0.19},
+      {"effect":"glow", "x":66, "y":216, "radius":14, "colour":"#fe6834", "strength":0.32, "pulse":0.17, "speed":0.19, "phase":0.53}
+    ],
     "map_clump_songChannels_pipeRun": [
       {"effect":"glint", "x":107, "y":143, "width":9, "height":2, "colour":"#ffdc87", "strength":0.36, "pulse":0.32, "speed":0.25}
     ],
