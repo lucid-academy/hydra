@@ -2,6 +2,8 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
+**Stan na 2026-12-31 (22:30 UTC):** paczki 4–12 są w v2. Teraz paczka 13 (20 zdarzeń pierwszego poziomu), potem 14 (zleceniodawcy, napady na wioski, powierzchnia).
+
 **Stan paczki 12** — wszystkie 30 zdarzeń świata ma ilustracje 672×224 i animowane światło. Do pierwszych 18 obrazów zaimportowanych przez Claude’a z folderu Codexa doszła purchawka z wyraźnym trzonem i 11 scen z głębin. W galerii `gallery/#world` przycisk „Play scene” otwiera wybrane zdarzenie. Zdarzenia świata nie trafiają do Księgi miejsc.
 
 ---
@@ -480,6 +482,90 @@ The look: men and women of the Order of the Eternal Flame (same style, colours a
 | `event_world_hiveShift` | -7 (Hive Cathedrals) | Inside a hive of cooled black lava: a wall of honeycomb cells has just slumped and split open into a new passage, fresh cracks running up into the dark, loose cells tumbling, warm orange glow from beyond. Do not show what turned over: only the wall it moved. |
 | `event_world_hiveHum` | -7 | The dark of the hive, and for a moment every cell wall glows dull orange at once: tiers of galleries and cells revealed far and wide, and below, a great hall full of Cinderkin asleep in their cells, curled and softly glowing. Vast scale, all in one pulse of light. |
 | `event_world_heatBloom` | -7 | Close to a hive wall of black lava honeycomb glowing dull red from inside, heat shimmer rising off it; in the nearest open cell, one Cinderkin curled asleep like a cat. Warm, still, comfortable. |
+
+## Paczka 13: najczęstsze zdarzenia pierwszego poziomu (2026-12-31)
+
+**Why:** 162 of the 202 events in `src/data/events.json` still show only text, and 104 of them are on the first level (-1), where the player spends most of every run. Piotr agreed on 2026-12-31 to fill the ones the player meets most often first. The 16 events below have no biome condition, so they turn up anywhere on -1; the last 4 cover several biomes each. The game is ready: an `event_<id>` picture opens the event full screen with living light, then sits at the top of the event page, and goes into the Book of Places. **Read each event's `title` and `text` before drawing: the picture shows the moment the text describes, nothing more.**
+
+**Rules for this pack:** the deadpan humour is in the text, never in the picture: draw it straight and serious, the joke lands when the player reads. The Order of the Eternal Flame wears red and white (as `map_patrol` and `event_lostPatrolQuarters`); the Discordant have candles, chalk, rope and cloth, never instruments; nothing on -1 looks Hushed (no horns, no bronze, no serpent knots). Events without a biome must fit any -1 biome, so keep the rock neutral (dark wet stone, a little mud), no biome's own plants or salt unless the text has them. People only where the text has them, few and small, faces simple. No hydra (at most a shadow or one neck at the bottom edge), hydra eggs are pale, no rails, no readable text or digits (a plaque or sign is a few dark strokes). Physical sense as in `AGENTS.md`.
+
+**Format:** as pack 12: event band **336×112 layout units, 672×224 px**, the `docs/ART_PROMPTS_LIFE.md` 2.1 shared block plus the pack 5 line, one light source in one place. Add each key to `src/assets/manifest.json` (`{ "file": "images/event_<id>.png", "width": 336, "height": 112 }`) and its light to `src/data/eventScenes.json` (pixels of the file). To see one: `?scene=map&eventScene=1&event=<id>`.
+
+### 13.1 Anywhere on -1 (16 pictures)
+
+| Key | Subject |
+|---|---|
+| `event_noviceChecklist` | A young novice of the Order, alone in a cave, a long paper checklist unrolled down to his boots, patting his habit for a pencil, a small lantern on a rock beside him. |
+| `event_certifiedRelic` | A small wooden box on a rock ledge, sealed with red wax, its lid ajar; inside on straw a single small grey bone and a folded certificate with a big wax seal. One candle stub beside it. |
+| `event_groaningRock` | A low cave, the ceiling cracked across, a thin trickle of grit and pebbles falling from the crack onto a little heap; one big slab above sagging a finger's width, nothing fallen yet. |
+| `event_theDrummer` | A ragged man-at-arms sitting on a stone in the dark, beating a round shield laid flat across his knees with a bone, his helmet beside him, a guttering torch stuck in a crack. |
+| `event_nineCandles` | On the floor a circle of nine unlit candles round a clay bowl of fish heads, a scrap of paper weighted with a pebble; one thin shaft of light from a hole above. |
+| `event_chalkWarning` | A smooth rock wall with a big chalk drawing: a one-headed serpent, and next to it a many-headed shape crossed out with heavy strokes; a line of chalk capitals below as strokes only; fresh chalk dust and a dropped chalk stub on the floor. |
+| `event_warmCrack` | A crack in the rock glowing faint dull red inside, the stone round it dry where the rest of the cave is wet; heat shimmer, no steam. (Cinderkin eat heat, but none is seen.) |
+| `event_titheBox` | A heavy iron box bolted to the rock with four bolts, a slot in its lid and a padlock, a short row of embossed letters on the lid as strokes; a lamp niche above it, empty. |
+| `event_lostPilgrim` | A thin pilgrim of the Order in a dirty white robe sitting against the wall, holding the last candle stub, a few wick ends at his feet; he looks up the dark tunnel. |
+| `event_pillarOfSalt` | A man in a monk's habit made entirely of white-grey salt, caught mid-step, holding a salt lantern; a small plaque at his feet; salt crust round his feet on the floor. |
+| `event_oldSkull` | A huge skull half sunk in black mud, with more than two eye sockets in a row and long serpent teeth; not human, not a dragon; water standing in one socket. |
+| `event_emptyEgg` | Half of an enormous pale eggshell, big as a cauldron, lying open in dry mud, the other half in pieces; old claw marks in the mud leading away. Pale, never green. |
+| `event_deadLetterBox` | A wooden post where three tunnels meet, a box nailed to it so stuffed with letters that the lid won't shut, letters fallen into the mud below, cobwebs across the slot. |
+| `event_stillPool` | A perfectly still black pool in a quiet cave, one drop hanging from a stalactite above it, the reflection of the cave roof exact in the water. Nothing else. |
+| `event_regulationFortyOne` | A wooden pit prop with a notice nailed to it, stamped with three red wax seals; behind it a narrow wooden footbridge over a dark gap. No people. |
+| `event_pedlarOfWrongNotes` | A pedlar with a two-wheeled handcart piled with junk (pots, a birdcage, rope, a mirror), tin scraps hanging from his wide hat, a small bell on the cart; a lantern on a pole. |
+
+### 13.2 Several biomes (4 pictures)
+
+| Key | Biomes | Subject |
+|---|---|---|
+| `event_paleRing` | Fungal Deeps, Root Tangle, Flooded Caves | A perfect ring of pale mushrooms on a dark floor; inside the ring the dust is smooth and untouched, outside it is scuffed; faint cold light from the caps. |
+| `event_oldWallow` | Flooded Caves, Root Tangle, Fungal Deeps | A wide hollow of black mud gone soft and glossy as velvet, its rim worn smooth, a huge body-shaped dent in it, old scrape marks on the walls at shoulder height of something big. |
+| `event_reflectionWithHeads` | Flooded Caves, Lair Swamp | Still black water in the foreground; in it the reflection of several hydra heads on long necks rising from one body, seen from behind the real ones at the bottom edge, which are fewer. Only the reflection is clear. |
+| `event_mushroomPickers` | Fungal Deeps, Root Tangle | Two novices of the Order picking mushrooms with long wooden tongs, many wicker baskets with paper labels round them, one short list on a board. |
+
+## Paczka 14: zleceniodawcy zadań, napady na wioski i powierzchnia (2026-12-31)
+
+**Why:** the quest journal (`src/data/quests.json`, `GAME_DESIGN.md` §10.4) shows each chain's giver as a picture, and most givers borrow other figures (`map_patrol`, `map_cultists_ninefold`, `map_event_old`). Village raids (`deeds.json`, `GAME_DESIGN.md` §5.6) and the surface events still show only text, and Piotr wants raids to feel like real destruction. Read each event's text and each chain's `//` note before drawing.
+
+### 14.1 Quest givers (6 map figures)
+
+Same look and format as pack 11.1: **26×30 layout units** (52×60 px), magenta background, bottom middle on the ground, no ground drawn, the usual map camera, same pixel size as `public/images/map_patrol.png`. One figure each, clear at small size: it also shows at 30 px in the journal.
+
+| Key | Chain(s) | Subject |
+|---|---|---|
+| `map_quest_precentor` | `ninthNeck`, `wayDown` | The Precentor of the Ninefold: a tall cultist in layered grey-green cloth, a rope belt with nine knots, holding a long staff with a small painted banner of nine necks. Candles, no instruments. |
+| `map_quest_osgar` | `swampTithe` | Brother Osgar, Collector of Tithes: a stout brother of the Order in red and white, a ledger under one arm, an iron strongbox at his feet, a quill behind his ear. |
+| `map_quest_hild` | `lastLamp` | Sister Hild of the Last Lamp: a worn sister of the Order in a faded, sooty habit holding up one small oil lamp, the only light. |
+| `map_quest_ledgeBrother` | `lettersBelow` | A lost brother sitting on a narrow rock ledge, legs dangling, writing a letter on his knee, a bundle of letters tied with string beside him, a candle stub. |
+| `map_quest_surveyors` | `survey` | Three surveyors of the Order round a lantern on the ground, one holding a big map, one a measuring chain, one a red-painted stake. |
+| `map_quest_toad` | `toadsShelf` | Old Mother Toad (look at `public/images/portrait_oldMotherToad.png`) sitting beside a crooked wooden shelf of jars and odd found things. |
+
+**Wiring (Astra):** add the keys to the manifest, set each chain's `picture` in `src/data/quests.json`, and where the chain's first event stands on the map, set that event's `mapFigure` in `src/data/events.json` too. Chains with a giver that already has art: `otherMirror` → `map_clump_hushedCity_listeningMirror`, `silentSong` → keep `map_event_old` unless a carving figure looks better.
+
+### 14.2 Village raids (8 event bands)
+
+Format and light rules as pack 13 (672×224, `eventScenes.json`). The moment **before** the hydra strikes, seen from her side: the village or tower ahead, at most a shadow or one neck at the bottom edge. The surface is roughly medieval: thatch, timber, stone, no glass windows, no rails. Match the map pictures of `public/images/map_raid_*` and the village art.
+
+| Key | Subject |
+|---|---|
+| `event_raidVillage` | A village of thatched cottages round a well at dusk, a bell on a post nobody rings, shutters closed, a thin line of candlelight through one shutter. |
+| `event_raidEmptyVillage` | The same kind of village empty by day: doors open, cold hearths, a spoon in a pot on a table seen through a door; at the mist's edge a goat tied to a post beside three loaves and a slate. |
+| `event_raidDoubtingVillage` | Villagers standing in the lane with arms folded, one man in front explaining to them with his back to the viewer, gesturing. |
+| `event_raidVillageBlows` | A village seen from a hilltop, people shutting shutters, gates and a henhouse in a hurry; the bell on its post tilting a little in the wind. |
+| `event_raidVillageWatch` | A village lane with two men-at-arms of the Order, pikes crossed, a frightened boy with a torch behind them, faces at the windows. |
+| `event_raidWatchtowerManned` | A timber watchtower on a hill, a crossbowman leaning over the rail and shouting, a man-at-arms at the foot of the ladder. |
+| `event_raidMill` | A watermill by a river, the wheel turning in the current, sacks by the door, the miller asleep on a sack. (A watermill has a wheel, not sails.) |
+| `event_raidWatchtower` | An empty timber watchtower on its hill, the ladder pulled up inside, a notice nailed to the post. |
+
+### 14.3 Surface events and the survey (7 event bands)
+
+| Key | Subject |
+|---|---|
+| `event_scarecrowOfTheOrder` | A scarecrow in a red and white tabard in a ploughed field, a stern face painted on its sack head, crows sitting on its arms. |
+| `event_villageWell` | A stone well at a village edge, a wooden bucket on a rope, a painted board nailed to it (strokes only). |
+| `event_pilgrimsOnTheRoad` | Three pilgrims in white with lanterns walking a country road toward a small stone shrine with a flame, singing. |
+| `event_emptyField` | A ploughed field under a wide open sky, nothing else; the emptiness is the point. |
+| `event_surveyStake` | A red-painted wooden stake in a cave floor, a measuring chain lying from it into the dark, a small sign on it. |
+| `event_surveyors` | Three surveyors of the Order round a lantern, arguing over a big map held upside down; one looks up and writes. |
+| `event_surveyOffice` | A camp table alone in the dark: inkpot, sealing wax, a seal, a stack of forms, a small sign; one candle. |
 
 ## Po każdej paczce (dla Piotra)
 
