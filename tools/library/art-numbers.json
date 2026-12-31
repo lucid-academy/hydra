@@ -475,5 +475,15 @@
  "473": "map_landmark_countingSquare",
  "474": "map_place_feltRoom",
  "475": "map_place_stillLine",
- "476": "map_patches_stillDust"
+ "476": "map_patches_stillDust",
+ "477": "event_lastKnight",
+ "478": "event_lostPatrolQuarters",
+ "479": "event_oasisLastLamp",
+ "480": "map_order_lastKnight",
+ "481": "map_order_lostPatrol",
+ "482": "map_order_measuringKnight",
+ "483": "map_order_outpostNine",
+ "484": "map_order_refuge",
+ "485": "map_order_refugeChapel",
+ "486": "map_order_ropedPatrol"
 }
