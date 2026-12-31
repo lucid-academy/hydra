@@ -367,6 +367,7 @@ const SHOTS = [
     ['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5],
     ['visitDrownedChapel', 1], ['visitSunkenOak', 1], ['visitOssuaryCathedral', 1], ['visitSaltSaint', 1],
     ['visitMotherCap', 1], ['visitSilentBell', 1], ['visitHushedStair', 1], ['coldMachine', 3],
+    ['oasisLastLamp', 3], ['lostPatrolQuarters', 5], ['lastKnight', 7],
     ['lastNote', 3], ['hushedCarving', 3], ['threeNotes', 2], ['shedCarapace', 3], ['risingDraught', 4],
   ].map(([event, depth]) => ({
     name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
@@ -380,6 +381,13 @@ const SHOTS = [
       await page.waitForFunction(id => window.__hydra.illustratedEvent() === id, event, { timeout: 30000 });
       await page.waitForTimeout(1400);
     },
+  })),
+  ...[
+    ['lostPatrolAsh', 3], ['lostPatrolChannels', 4], ['lostPatrolQuarters', 5], ['lostPatrolCity', 6],
+    ['lastKnight', 7], ['oasisLastLamp', 3], ['oasisQuietChapel', 5],
+  ].map(([event, depth]) => ({
+    name: 'lost-order-' + event, viewport: DESKTOP, scene: 'map', act: readThrough,
+    query: '?scene=map&seed=123&event=' + event + '&depth=' + depth + '&zoom=2.2',
   })),
   { name: 'book-places', query: '?scene=places&book=places&all=1', viewport: DESKTOP, scene: 'places' },
   { name: 'book-codex', query: '?scene=places&book=codex&all=1', viewport: DESKTOP, scene: 'places' },

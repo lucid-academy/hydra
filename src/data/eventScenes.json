@@ -52,6 +52,22 @@
       {"effect": "shimmer", "x": 236, "y": 160, "bars": 4, "gap": 5, "width": 13, "sway": 8},
       {"effect": "glow", "x": 319, "y": 185, "radius": 16, "colour": "#ffb247", "strength": 0.18, "pulse": 0.13, "speed": 0.32}
     ],
+    "event_oasisLastLamp": [
+      {"effect":"lantern", "x":325, "y":147, "size":0.76},
+      {"effect":"glow", "x":325, "y":148, "radius":64, "radiusPulse":8, "colour":"#ff8b25", "strength":0.24, "pulse":0.14, "speed":0.43},
+      {"effect":"glint", "x":329, "y":112, "width":8, "height":2, "colour":"#ffe1a3", "strength":0.35, "pulse":0.31, "speed":0.43}
+    ],
+    "event_lostPatrolQuarters": [
+      {"effect":"candles", "at":[[380,134]]},
+      {"effect":"glow", "x":380, "y":132, "radius":48, "colour":"#ffa43d", "strength":0.2, "pulse":0.16, "speed":0.59},
+      {"effect":"shimmer", "x":377, "y":203, "bars":3, "gap":5, "width":11, "sway":4}
+    ],
+    "event_lastKnight": [
+      {"effect":"glow", "x":476, "y":43, "radius":35, "radiusPulse":6, "colour":"#ff521b", "strength":0.32, "pulse":0.21, "speed":0.15},
+      {"effect":"lava", "path":[[490,30],[465,33],[478,39],[501,43],[465,45],[449,50],[427,54],[401,53],[385,57]], "width":3, "speed":1.4},
+      {"effect":"heatHaze", "x":479, "y":44, "reach":39},
+      {"effect":"glint", "x":362, "y":70, "width":6, "height":2, "colour":"#ffc36d", "strength":0.27, "pulse":0.26, "speed":0.15}
+    ],
     "event_visitSunkenOak": [
       {"effect": "beam", "x": 238, "y": 31, "toX": 270, "toY": 116, "width": 40, "colour": "#ffedac", "strength": 0.16, "pulse": 0.055, "speed": 0.065},
       {"effect": "motes", "x": 235, "y": 35, "width": 51, "height": 69, "count": 13, "colour": "#fff2ba", "rise": -21}

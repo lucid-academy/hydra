@@ -32,6 +32,8 @@ Położenia efektów w `src/data/eventScenes.json` są podane w pikselach gotowe
 | Obraz | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | `event_streetOfInstruments` | kod, światło i kurz w warsztacie Hushed | 1 | 336×112 | 10 | otwór nad imadłem | światło w dół w prawo, kurz opada | jest |
+| `event_oasisLastLamp`, `event_lostPatrolQuarters` | kod, lampa przy misce i świeca przy raportach | 1 | 336×112 | 10 | knoty | światło rozchodzi się po kamieniu, odbicie drży w wodzie | jest |
+| `event_lastKnight` | kod, lawa i drżenie gorącego powietrza | 1 | 336×112 | 10 | szczelina za rycerzem | lawa płynie w lewo, powietrze unosi się nad nią | jest |
 | `event_visitDrownedChapel`, `event_visitSunkenOak` | kod, snop światła, odbicia w wodzie, pył | 1 | 336×112 | 10 | strop, tafla przy wieży, korzenie | promień z góry, odblaski na boki | jest |
 | `event_visitOssuaryCathedral`, `event_visitSaltSaint`, `event_threeNotes` | kod, migotanie świecy i odbita poświata | 1 | 336×112 | 10 | knot | płomień w górę | jest |
 | `event_visitMotherCap` | kod, światło pod kapeluszem i zarodniki | 1 | 336×112 | 10 | blaszki po obu stronach trzonu | w dół | jest |

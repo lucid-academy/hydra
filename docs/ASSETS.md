@@ -155,6 +155,10 @@ Small things that make each biome feel different. They do nothing in the game. E
 
 All objects: 1 frame, anchor at the feet (bottom middle) unless noted, transparent background.
 
+## Lost patrols and refuges
+
+The seven `map_order_*` figures in [lostOrder](../art/raw/v2/lostOrder/) stand on their bottom centre at 8× density. The patrols and knights use 26×30 boxes, Outpost Nine 30×30, the lamp camp 32×26 and the chapel 32×30. Each named site uses its own `mapFigure` in `events.json`. The last lamp, the outpost and the last knight also have 336×112 event paintings at 2× density.
+
 ## Map thresholds: map_threshold_<id>, map_threshold_<id>_open
 
 Thresholds are the few ways through the rock bands between the rings of the world (`GAME_DESIGN.md` §9.3, `src/data/world.json`). Each has two images: **closed** (it blocks the tunnel; the hydra has to deal with it) and **open** (what is left once it is dealt with). 1 frame each, transparent background.
