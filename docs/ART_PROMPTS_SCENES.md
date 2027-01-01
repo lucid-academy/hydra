@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2027-01-01 (20:20 UTC):** paczki 4–14 są w v2 (ostatnio PR 187). Do poprawy: `event_reflectionWithHeads` (hydra ma być odbiciem w wodzie, do góry nogami, a nie stać w stawie).
+**Stan na 2027-01-01 (22:40 UTC):** paczki 4–14 są w v2. Teraz paczka 15 (26 zdarzeń krain pierwszego poziomu). Do wgrania: poprawione `event_reflectionWithHeads` (hydra jako odbicie w wodzie, do góry nogami).
 
 **Stan paczki 12** — wszystkie 30 zdarzeń świata ma ilustracje 672×224 i animowane światło. Do pierwszych 18 obrazów zaimportowanych przez Claude’a z folderu Codexa doszła purchawka z wyraźnym trzonem i 11 scen z głębin. W galerii `gallery/#world` przycisk „Play scene” otwiera wybrane zdarzenie. Zdarzenia świata nie trafiają do Księgi miejsc.
 
@@ -566,6 +566,68 @@ Format and light rules as pack 13 (672×224, `eventScenes.json`). The moment **b
 | `event_surveyStake` | A red-painted wooden stake in a cave floor, a measuring chain lying from it into the dark, a small sign on it. |
 | `event_surveyors` | Three surveyors of the Order round a lantern, arguing over a big map held upside down; one looks up and writes. |
 | `event_surveyOffice` | A camp table alone in the dark: inkpot, sealing wax, a seal, a stack of forms, a small sign; one candle. |
+
+## Paczka 15: zdarzenia krain pierwszego poziomu (2027-01-01)
+
+**Why:** after pack 13 the events of -1 that still show only text are mostly the ones tied to one land. Each land should make the player curious about what comes next (Piotr, 2026-12-29), and these pictures are what the player meets on entering it. Same rules as pack 13: read each event's `title` and `text` in `src/data/events.json` first, draw the moment the text describes, straight and serious (the joke is in the words), the Order in red and white, nothing Hushed on -1, no readable text (signs and notices are dark strokes), no hydra except at most a shadow or a neck at the bottom edge, no rails, physical sense as in `AGENTS.md`. **Each land has its own look: match that land's textures and landmark already in the game** (`public/images/texture_ground_<land>_*`, `map_landmark_<land>`, its discovery card), so the player knows where they are from the picture alone. Sound is never drawn: show what it moves.
+
+**Format:** as pack 13: event band **336×112 layout units, 672×224 px**, the `docs/ART_PROMPTS_LIFE.md` 2.1 shared block plus the pack 5 line, one light source, key in `src/assets/manifest.json`, light in `src/data/eventScenes.json`. To see one: `?scene=map&eventScene=1&event=<id>`.
+
+### 15.1 Flooded Caves (3)
+
+| Key | Subject |
+|---|---|
+| `event_drownedBell` | Clear green water in a flooded gallery seen half above, half below the surface; under the water a bronze bell of the Order hanging from a sunken beam, tilted by the current, a trail of fine silt drifting off it. |
+| `event_eelsInSession` | Shallow dark water over pale stones, about forty eels lying in a neat ring with their heads inward, one in the middle raised a little above the water. |
+| `event_floatingLedger` | A fat swollen ledger with a leather cover floating on slow black water between rocks, pages fanned and wavy, a thin line of foam behind it showing the current. |
+
+### 15.2 Root Tangle (3)
+
+| Key | Subject |
+|---|---|
+| `event_rootConfessional` | A young novice in a red and white habit wedged into a knot of thick roots, kneeling, hands together, a thin root curling round the side of his head. |
+| `event_hangingPods` | Thick roots overhead, fat seed pods hanging from them on stalks, each the size of a head and a different muted colour (ochre, plum, moss, rust), one pod with a faint glow inside. |
+| `event_knottedPrayers` | A root tunnel leading away, red and white ribbons of the Order tied to the roots every few yards, getting fewer further in, the last one far off in the dark. |
+
+### 15.3 Old Crypts (4)
+
+| Key | Subject |
+|---|---|
+| `event_ossuaryAudit` | A crypt wall of stacked skulls and long bones in neat rows; in front of it a friar of the Order on a stool with an abacus on his knee and a thick ledger, a candle on a skull. |
+| `event_epitaphsForSale` | A gravedigger asleep sitting against a pile of blank headstones, a chisel still in his hand, a mallet on the ground, one stone with a few fresh strokes. |
+| `event_sealedSarcophagus` | A stone sarcophagus in a niche, its lid bound with heavy chains and a padlock, a wax-sealed notice on the lid; small scratches round the lid's edge. |
+| `event_unmarkedGrave` | A small grave with a plain stone and no name, very tidy: fresh flowers, a swept step, a little sign on a stick; the crypt round it dusty and untouched. |
+
+### 15.4 Salt Mines (7)
+
+| Key | Subject |
+|---|---|
+| `event_strangeSalt` | A vein of salt glittering blue-green across a grey-white wall, one stretch of it licked glassy smooth; a sign of the Order nailed beside it. |
+| `event_saltExcise` | A clerk of the Order at a folding desk in the middle of a salt gallery, a sign on a stand beside him, a stack of forms, scales for weighing salt. |
+| `event_brineSpring` | Clear water welling up through a crack in a white salt floor, a small round pool with salt crust at its rim, a thin string of bubbles rising in it. |
+| `event_lastShift` | The end of an old gallery, a thin miner on his knees scraping at the salt face with bare hands, a broken pick handle on the floor, a lamp nearly out. |
+| `event_theSaltCount` | A clerk of the Order at a folding desk in the dark, a small heap of salt, picking up one grain with tweezers, a huge ledger open, stacks of filled ledgers round him. |
+| `event_saltLick` | A block of salt on a worn floor, licked into a smooth shape that is almost a face with several long snouts; tongue marks in the salt. |
+| `event_echoShaft` | An old square shaft dropping into the salt, a wooden rim, a frayed rope hanging into the black; grains of salt trickling from the edge, nothing else. |
+
+### 15.5 Fungal Deeps (4)
+
+| Key | Subject |
+|---|---|
+| `event_sporeCommunion` | A hollow filled with soft blue light where spores hang so thick they turn in slow spirals, tall pale mushrooms round the edge. No sound drawn, only the spirals of spores. |
+| `event_capThatTrades` | A mushroom as tall as a man with a broad striped cap like a shop awning, small trinkets and shells hanging from the cap's rim on threads. No face, no mouth. |
+| `event_slowKnight` | A knight of the Order in full armour walking, one foot lifted, pale fungal threads growing out of his visor and gauntlets, a trail of mushrooms sprouting in his footprints behind him. |
+| `event_sleepingCap` | A huge mushroom as tall as a cart breathing out a slow soft puff of spores from under its cap, the gills rising and falling, a carpet of spores on the ground round it. |
+
+### 15.6 Several lands and anywhere (5)
+
+| Key | Lands | Subject |
+|---|---|---|
+| `event_choirOfOne` | Old Crypts, Salt Mines | A skeleton in a faded choir robe standing in a burial niche, jaw open, dust blowing through the niche past it (the moving air is what sings). |
+| `event_litLamp` | Salt Mines, Old Crypts | A miner's oil lamp burning on a peg in an empty gallery, a small oil can on the floor below it, fresh drips on the rock, nobody. |
+| `event_ninefoldGardener` | Root Tangle, Flooded Caves, Fungal Deeps | A thin old woman in grey-green cloth with shears, training living roots into a tall shape with nine long necks, a rope belt with nine knots. |
+| `event_cinderSwarm` | anywhere on -1 | A swarm of tiny glowing insects of hot rock, each a grain of rice, seeping out of a crack and settling on the wall in a patch of dull orange dots; heat shimmer, no steam, no flames. |
+| `event_oneCoilRegards` | anywhere on -1 | A rope stretched across a tunnel with a single knot in it; hanging from it a long shed snake skin with several necks, all cut off but one; a note pinned to the rope. |
 
 ## Po każdej paczce (dla Piotra)
 
