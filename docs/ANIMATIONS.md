@@ -44,6 +44,7 @@ W efekcie `motes` parametr `rise` określa drogę drobin w górę (wartość uje
 | `event_lastNote` | kod, pył i refleks na masce | 1 | 336×112 | 10 | snop światła, czoło maski | w dół | jest |
 | `event_shedCarapace` | kod, żar i drżenie rozgrzanego powietrza | 1 | 336×112 | 10 | rozcięta krawędź pancerza | w górę | jest |
 | `event_risingDraught` | kod, pył niesiony przez ciąg powietrza | 1 | 336×112 | 10 | krawędź szybu | w górę wzdłuż wstążki | jest |
+| Zdarzenia na poziomie −1 (paczka 13, 20 obrazów) | kod, kurz, cienie, odbicia i żar | 1 | 336×112 | 10 | szczeliny, lampy, powierzchnia wody | gruz opada, ciepło się unosi, refleksy zmieniają jasność | jest |
 | `event_world_*` (30 zdarzeń) | kod, światło, odbicia, pył i żar | 1 | 336×112 | 10 | źródła światła, półki, szczeliny, tafla wody | popiół opada, zarodniki ulatują, pył podskakuje od dźwięku lub płynie z przeciągiem | jest |
 
 ## Tułów hydry: battle_body

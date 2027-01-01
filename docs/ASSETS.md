@@ -918,6 +918,10 @@ Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full scr
 
 Map pictures on magenta, bottom middle on the ground, the map camera. `event_countingSquare` is the one picture seen straight down: Astra paints the square blank, and the game draws its 41 × 41 slabs and lamps from the real spiral (`src/scenes/countingSquare.ts`), at the corner and size given in the `countingSquare` effect of `src/data/eventScenes.json` (pixels of the file). Keep that square in the upper 180 px. Where a prompt counts strokes, lines, teeth or pipes, count them before import: the number is part of a puzzle.
 
+## Encounters under the swamp (Scenes 13)
+
+The [twenty upper cave paintings](../art/raw/v2/upperCaves/) use the same event format as the depths. Each `event_<id>` is one opaque 672×224 PNG displayed at 336×112 layout units. Light and particles use file pixels in `src/data/eventScenes.json`. These encounters open on a full-screen scene, then keep the illustration above the choices. Find them in the first two groups of `gallery/#events` or run `npm run shots -- event-scene-nineCandles` after a build.
+
 ## World events at the start of a turn (pack 12, 2026-12-30)
 
 The [source paintings](../art/raw/v2/worldEvents/) go through the event importer. Open `gallery/#world` for direct links or run `npm run shots -- world-scene-` after a build. The gallery and screenshot runner share the same starting positions in `public/gallery/worldScenes.js` so events such as a breach have suitable terrain nearby.

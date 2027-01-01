@@ -197,6 +197,30 @@ function showEvents() {
     sceneGroup(heading, 'Open a map and step onto the event marker.', rows.map(eventCard));
   }
 
+  onMap('Under the swamp', [
+    [1, 'noviceChecklist', 'A Novice with a Checklist', 'A novice searches his habit for a pencil. His checklist reaches his boots.'],
+    [1, 'certifiedRelic', 'A Certified Relic', 'A bone lies on straw beside a folded certificate.'],
+    [1, 'groaningRock', 'Groaning Rock', 'The roof sheds a little grit. A much larger piece still holds.'],
+    [1, 'theDrummer', 'The Drummer', 'A man beats a shield laid flat across his knees.'],
+    [1, 'nineCandles', 'Nine Candles', 'Nine cold wicks surround an offering of fish heads.'],
+    [1, 'chalkWarning', 'A Warning in Chalk', 'A lone serpent survives the chalk strokes that cross out its rival.'],
+    [1, 'warmCrack', 'A Warm Crack', 'Only the stones next to the red seam are dry.'],
+    [1, 'titheBox', 'The Tithe Box', 'An iron collection box stands below an empty lamp niche.'],
+    [1, 'lostPilgrim', 'A Lost Pilgrim', 'A pilgrim sits against the wall beside the remains of his candles.'],
+    [1, 'pillarOfSalt', 'A Pillar of Salt', 'A brother made of salt holds a lantern made of the same.'],
+    [1, 'oldSkull', 'An Old Skull', 'Water has collected in one of the skull’s many eye sockets.'],
+    [1, 'emptyEgg', 'An Empty Egg', 'A trail runs away from a broken shell in the mud.'],
+    [1, 'deadLetterBox', 'The Dead Letter Box', 'Webs stretch over a box too full to close.'],
+    [1, 'stillPool', 'A Still Pool', 'A single drop hangs above a perfect reflection.'],
+    [1, 'regulationFortyOne', 'Regulation Forty-One', 'A notice with three seals hangs by a narrow footbridge.'],
+    [1, 'pedlarOfWrongNotes', 'The Pedlar of Wrong Notes', 'Tin hangs from a pedlar’s hat above a cart full of curiosities.'],
+  ]);
+  onMap('Mud, water and pale caps', [
+    [1, 'paleRing', 'A Ring of Pale Caps', 'The dust inside a ring of mushrooms lies untouched.'],
+    [1, 'oldWallow', 'An Old Wallow', 'Something large has worn a hollow in the mud.'],
+    [1, 'reflectionWithHeads', 'A Reflection', 'The water reflects more heads than lean over it.'],
+    [1, 'mushroomPickers', 'The Mushroom Pickers', 'Two novices handle the mushrooms with long wooden tongs.'],
+  ]);
   onMap('Places', [
     [1, 'visitDrownedChapel', 'The Drowned Chapel', 'A bell tower rises from black water. The rest of the chapel is below.'],
     [1, 'visitSunkenOak', 'The Sunken Oak', 'An oak hangs by its roots from a hole in the cave roof. Its crown has taken to the mud.'],

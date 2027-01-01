@@ -363,6 +363,11 @@ const SHOTS = [
   })),
   // An illustrated event opens full screen with living light before its page (eventScenes.json).
   ...[
+    ['noviceChecklist', 1], ['certifiedRelic', 1], ['groaningRock', 1], ['theDrummer', 1],
+    ['nineCandles', 1], ['chalkWarning', 1], ['warmCrack', 1], ['titheBox', 1],
+    ['lostPilgrim', 1], ['pillarOfSalt', 1], ['oldSkull', 1], ['emptyEgg', 1],
+    ['deadLetterBox', 1], ['stillPool', 1], ['regulationFortyOne', 1], ['pedlarOfWrongNotes', 1],
+    ['paleRing', 1], ['oldWallow', 1], ['reflectionWithHeads', 1], ['mushroomPickers', 1],
     ['chalkTally', 1], ['drawingFloor', 3], ['twoWheels', 3], ['stillLine', 3], ['standingWater', 4],
     ['openPipes', 5], ['roomWithNoEcho', 5], ['warmShaft', 4], ['notOurs', 5],
     ['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5],

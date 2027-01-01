@@ -42,10 +42,17 @@ it('lifts dust off a ledge and blows loose particles along the draught', () => {
   expect(marks.at(-1)?.[1]).toBe(90);
 });
 
-it.each([...worldPictures])('ships %s as a full-width scene with light', async key => {
+const upperCaves = [
+  'noviceChecklist', 'certifiedRelic', 'groaningRock', 'theDrummer', 'nineCandles',
+  'chalkWarning', 'warmCrack', 'titheBox', 'lostPilgrim', 'pillarOfSalt',
+  'oldSkull', 'emptyEgg', 'deadLetterBox', 'stillPool', 'regulationFortyOne',
+  'pedlarOfWrongNotes', 'paleRing', 'oldWallow', 'reflectionWithHeads', 'mushroomPickers',
+].map(id => 'event_' + id);
+
+it.each([...worldPictures, ...upperCaves])('ships %s as a full-width scene with light', async key => {
   const file = 'images/' + key + '.png';
   expect(manifest.images[key]).toMatchObject({ file, width: 336, height: 112 });
-  expect(await sharp('public/' + file).metadata()).toMatchObject({ width: 672, height: 224 });
+  expect(await sharp('public/' + file).metadata()).toMatchObject({ format: 'png', width: 672, height: 224 });
   expect(eventScenes.scenes[key]?.length).toBeGreaterThan(0);
 });
 
