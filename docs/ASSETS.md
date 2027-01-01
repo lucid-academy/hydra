@@ -887,6 +887,19 @@ Use the ordinary magenta cutout for bronze seals and the nine bottom-centred map
 
 Put tileable source images in [materials](../art/raw/v2/materials/). The importer joins matching edges across both axes for floors, roofs and mist, horizontally for walls. Keep individual objects on separate sprite sheets. To redraw one prop or patch, keep its original shared sheet and add an isolated magenta `<key>_frameN.png` under [scenes](../art/raw/v2/scenes/). Give `npm run art --` the base key. Frames start at 1. The importer fits each replacement to the old bounds after establishing the sheet scale.
 
+## Quest givers and encounters on the road (Scenes 14)
+
+The [source paintings](../art/raw/v2/questsAndRaids/) cover six journal figures and fifteen event scenes. The gallery collects them under `#quests`.
+
+| Keys | Layout | PNG | Placement |
+|---|---|---|---|
+| `map_quest_precentor`, `map_quest_osgar`, `map_quest_hild`, `map_quest_ledgeBrother`, `map_quest_surveyors`, `map_quest_toad` | 26×30 | 52×60 | Bottom centre on transparent ground. The journal shows the same figure at 30 px. |
+| Eight `event_raid*` pictures | 336×112 | 672×224 | The approach to each settlement, before the raid. |
+| `event_scarecrowOfTheOrder`, `event_villageWell`, `event_pilgrimsOnTheRoad`, `event_emptyField` | 336×112 | 672×224 | Surface events. |
+| `event_surveyStake`, `event_surveyors`, `event_surveyOffice` | 336×112 | 672×224 | Three stages of the survey underground. |
+
+`quests.json` chooses the journal picture for each chain. Named sites use `mapFigure` in the event or quest scene. Old Mother Toad gives her errands in the lair. The listening mirrors reuse the Hushed dish. The Last Lamp shows Sister Hild while the later refuge uses the camp. The wax seal keeps its separate procedural drawing.
+
 ## Event scenes and the Book of Places (2026-12-29)
 
 [Scenes, pack 5](ART_PROMPTS_SCENES.md) adds the following opaque, centre-cropped images. The [originals](../art/raw/v2/scenes/) keep the subject and light source near the middle of the event strip. The nest and ceiling fissure sit on opposite sides of the lineage heading.
@@ -917,6 +930,10 @@ Every `event_<id>` picture (336×112 units, 672×224 px) now also opens full scr
 | `map_patches_stillDust` | 40×20 | 240×120 | 6 |
 
 Map pictures on magenta, bottom middle on the ground, the map camera. `event_countingSquare` is the one picture seen straight down: Astra paints the square blank, and the game draws its 41 × 41 slabs and lamps from the real spiral (`src/scenes/countingSquare.ts`), at the corner and size given in the `countingSquare` effect of `src/data/eventScenes.json` (pixels of the file). Keep that square in the upper 180 px. Where a prompt counts strokes, lines, teeth or pipes, count them before import: the number is part of a puzzle.
+
+## Encounters under the swamp (Scenes 13)
+
+The [twenty upper cave paintings](../art/raw/v2/upperCaves/) use the same event format as the depths. Each `event_<id>` is one opaque 672×224 PNG displayed at 336×112 layout units. Light and particles use file pixels in `src/data/eventScenes.json`. These encounters open on a full-screen scene, then keep the illustration above the choices. Find them in the first two groups of `gallery/#events` or run `npm run shots -- event-scene-nineCandles` after a build.
 
 ## World events at the start of a turn (pack 12, 2026-12-30)
 

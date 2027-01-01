@@ -2,10 +2,13 @@
 
 ## Graphics
 
+- The [six quest figures and fifteen raid, surface and survey scenes](art/raw/v2/questsAndRaids/) were made with OpenAI ImageGen in Codex for [Scenes, pack 14](docs/ART_PROMPTS_SCENES.md).
+
 - [The Count, the places of silence and the Counting Square](art/raw/v2/song/) were made with OpenAI ImageGen in Codex for [Scenes, pack 10](docs/ART_PROMPTS_SCENES.md). Pixel layers drawn to measured coordinates supply the chalk marks, ash, water peaks, gears and tuned pipes. The game lights the spiral.
 
 - The [surface raid stages and animation strips](art/raw/v2/raids/) use OpenAI ImageGen in Codex and pixel registration over the existing village, mill and watchtower sprites for [Scenes, pack 9](docs/ART_PROMPTS_SCENES.md).
 - The seven [lost Order figures and three event scenes](art/raw/v2/lostOrder/) were made with OpenAI ImageGen in Codex for [Scenes, pack 11](docs/ART_PROMPTS_SCENES.md).
+- The twenty [first-level event illustrations](art/raw/v2/upperCaves/) were made with OpenAI ImageGen in Codex for [Scenes, pack 13](docs/ART_PROMPTS_SCENES.md).
 - The thirty [world event scenes](art/raw/v2/worldEvents/) were made with OpenAI ImageGen in Codex for [Scenes, pack 12](docs/ART_PROMPTS_SCENES.md). Claude imported the first eighteen from the Codex image folder.
 
 - The [Hushed City architecture and buried quarters](art/raw/v2/city/) and five [city materials](art/raw/v2/materials/) were made with OpenAI ImageGen in Codex for [Scenes, pack 7](docs/ART_PROMPTS_SCENES.md). Piotr’s [architectural studies](art/concept/codex/) informed the listening chambers, bridges and skyline.

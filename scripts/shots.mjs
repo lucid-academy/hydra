@@ -363,6 +363,11 @@ const SHOTS = [
   })),
   // An illustrated event opens full screen with living light before its page (eventScenes.json).
   ...[
+    ['noviceChecklist', 1], ['certifiedRelic', 1], ['groaningRock', 1], ['theDrummer', 1],
+    ['nineCandles', 1], ['chalkWarning', 1], ['warmCrack', 1], ['titheBox', 1],
+    ['lostPilgrim', 1], ['pillarOfSalt', 1], ['oldSkull', 1], ['emptyEgg', 1],
+    ['deadLetterBox', 1], ['stillPool', 1], ['regulationFortyOne', 1], ['pedlarOfWrongNotes', 1],
+    ['paleRing', 1], ['oldWallow', 1], ['reflectionWithHeads', 1], ['mushroomPickers', 1],
     ['chalkTally', 1], ['drawingFloor', 3], ['twoWheels', 3], ['stillLine', 3], ['standingWater', 4],
     ['openPipes', 5], ['roomWithNoEcho', 5], ['warmShaft', 4], ['notOurs', 5],
     ['hushedFootnote', 3], ['channelEdge', 4], ['cinderEggs', 3], ['streetOfInstruments', 5],
@@ -370,6 +375,10 @@ const SHOTS = [
     ['visitMotherCap', 1], ['visitSilentBell', 1], ['visitHushedStair', 1], ['coldMachine', 3],
     ['oasisLastLamp', 3], ['lostPatrolQuarters', 5], ['lastKnight', 7],
     ['lastNote', 3], ['hushedCarving', 3], ['threeNotes', 2], ['shedCarapace', 3], ['risingDraught', 4],
+    ['raidVillage', 1], ['raidEmptyVillage', 1], ['raidDoubtingVillage', 1], ['raidVillageBlows', 1],
+    ['raidVillageWatch', 1], ['raidWatchtowerManned', 1], ['raidMill', 1], ['raidWatchtower', 1],
+    ['scarecrowOfTheOrder', 1], ['villageWell', 1], ['pilgrimsOnTheRoad', 1], ['emptyField', 1],
+    ['surveyStake', 1], ['surveyors', 1], ['surveyOffice', 1],
   ].map(([event, depth]) => ({
     name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
     query: '?scene=map&seed=123&eventScene=1&event=' + event + '&depth=' + depth,
@@ -410,6 +419,13 @@ const SHOTS = [
   } },
   // Quest chains (quests.json): a giver, an heiress greeted for her mother, a locked choice that waits for a thing on
   // Toad's shelf, the wax seal over a step's site with the line under the prophecy, the journal and a chain's page.
+  ...[
+    ['overzealousCamp', 2], ['titheAssessment', 1], ['oasisLastLamp', 3],
+    ['lettersLedge', 4], ['surveyors', 1], ['mirrorFirst', 5],
+  ].map(([event, depth]) => ({
+    name: 'quest-site-' + event, viewport: DESKTOP, scene: 'map', act: readThrough,
+    query: '?scene=map&seed=123&event=' + event + '&depth=' + depth + '&zoom=2.2' + (depth === 1 ? '&near=muck' : ''),
+  })),
   { name: 'quest-giver', query: '?seed=123&scene=map&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'quest-heiress', query: '?seed=123&scene=map&flags=titheMet&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'quest-locked', query: '?seed=123&scene=map&depth=3&flags=lampRequisition&event=lampReturn', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },

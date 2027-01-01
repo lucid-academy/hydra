@@ -2,6 +2,137 @@
   "//": "Event pictures (event_<id>) open full screen for holdMs before the event page, with living light: the same effects as mapEffects.json (src/scenes/depthMotion.ts), in pixels of the picture file (672x224). A picture with no entry here still opens full screen, just still. Codex pages are found by meeting their event and kept in the Book of Places across lineages. TODO(design): which event finds which page, the titles and captions are Claude's drafts (2026-12-29).",
   "holdMs": 4200,
   "scenes": {
+    "event_noviceChecklist": [
+      {"effect":"glow", "x":246, "y":112, "radius":46, "colour":"#ffb42c", "strength":0.42, "pulse":0.3, "speed":0.49, "radiusPulse":9},
+      {"effect":"glint", "x":246, "y":112, "width":5, "height":11, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.89},
+      {"effect":"glint", "x":257, "y":192, "width":15, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.45},
+      {"effect":"glint", "x":262, "y":201, "width":9, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.54, "delay":3}
+    ],
+    "event_lostPilgrim": [
+      {"effect":"beam", "x":223, "y":0, "toX":309, "toY":83, "width":37, "colour":"#a8ede8", "strength":0.15, "pulse":0.07, "speed":0.095},
+      {"effect":"motes", "x":255, "y":32, "width":49, "height":41, "count":10, "colour":"#d7e8d6", "rise":-32},
+      {"effect":"glint", "x":198, "y":176, "width":12, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.2},
+      {"effect":"glint", "x":240, "y":204, "width":9, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.25, "delay":9}
+    ],
+    "event_oldSkull": [
+      {"effect":"beam", "x":159, "y":1, "toX":227, "toY":67, "width":30, "colour":"#a8ede8", "strength":0.15, "pulse":0.073, "speed":0.11},
+      {"effect":"motes", "x":173, "y":17, "width":25, "height":26, "count":8, "colour":"#d5ebe6", "rise":-20},
+      {"effect":"glint", "x":293, "y":129, "width":20, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.24},
+      {"effect":"glint", "x":293, "y":135, "width":9, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.24, "delay":7},
+      {"effect":"glint", "x":293, "y":176, "width":12, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.24, "delay":15}
+    ],
+    "event_nineCandles": [
+      {"effect":"beam", "x":198, "y":0, "toX":312, "toY":111, "width":41, "colour":"#ffe8b1", "strength":0.125, "pulse":0.061, "speed":0.092},
+      {"effect":"motes", "x":251, "y":39, "width":35, "height":43, "count":12, "colour":"#f1e7c9", "rise":-16, "drift":12},
+      {"effect":"glint", "x":234, "y":127, "width":12, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.19}
+    ],
+    "event_chalkWarning": [
+      {"effect":"beam", "x":546, "y":1, "toX":471, "toY":86, "width":42, "colour":"#d7f0e2", "strength":0.14, "pulse":0.079, "speed":0.12},
+      {"effect":"motes", "x":366, "y":113, "width":58, "height":27, "count":13, "colour":"#e1dfc8", "rise":-53},
+      {"effect":"glint", "x":452, "y":191, "width":9, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19}
+    ],
+    "event_reflectionWithHeads": [
+      {"effect":"glow", "x":333, "y":26, "radius":25, "colour":"#86fae9", "strength":0.29, "pulse":0.21, "speed":0.128},
+      {"effect":"glint", "x":335, "y":45, "width":19, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19},
+      {"effect":"glint", "x":338, "y":52, "width":10, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":11},
+      {"effect":"glint", "x":232, "y":152, "width":44, "height":2, "colour":"#63bab9", "strength":0.26, "pulse":0.23, "speed":0.2},
+      {"effect":"glint", "x":418, "y":152, "width":29, "height":2, "colour":"#63bab9", "strength":0.25, "pulse":0.24, "speed":0.2, "delay":13},
+      {"effect":"glint", "x":336, "y":212, "width":15, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":8}
+    ],
+    "event_certifiedRelic": [
+      {"effect":"glow", "x":481, "y":88, "radius":52, "colour":"#ffa830", "strength":0.37, "pulse":0.28, "speed":0.45, "radiusPulse":9},
+      {"effect":"glint", "x":481, "y":88, "width":5, "height":14, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.93},
+      {"effect":"glint", "x":387, "y":95, "width":5, "height":3, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.45},
+      {"effect":"glint", "x":307, "y":104, "width":10, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.45, "delay":4}
+    ],
+    "event_groaningRock": [
+      {"effect":"beam", "x":93, "y":20, "toX":280, "toY":158, "width":58, "colour":"#def7e1", "strength":0.12, "pulse":0.06, "speed":0.12},
+      {"effect":"motes", "x":312, "y":79, "width":6, "height":6, "count":14, "colour":"#eadcca", "rise":-84},
+      {"effect":"motes", "x":292, "y":143, "width":39, "height":25, "count":11, "colour":"#d7cdb5", "rise":-11, "delay":4, "drift":9},
+      {"effect":"glint", "x":217, "y":175, "width":16, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.22}
+    ],
+    "event_theDrummer": [
+      {"effect":"glow", "x":450, "y":38, "radius":31, "colour":"#ff912a", "strength":0.42, "pulse":0.3, "speed":0.54, "radiusPulse":6},
+      {"effect":"glint", "x":449, "y":38, "width":7, "height":17, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.97},
+      {"effect":"motes", "x":444, "y":36, "width":13, "height":7, "count":6, "colour":"#ffc056", "rise":35, "drift":9},
+      {"effect":"glint", "x":344, "y":99, "width":10, "height":3, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.54},
+      {"effect":"glint", "x":414, "y":211, "width":12, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.54, "delay":2}
+    ],
+    "event_warmCrack": [
+      {"effect":"glow", "x":306, "y":146, "radius":44, "colour":"#fa4925", "strength":0.33, "pulse":0.26, "speed":0.17},
+      {"effect":"glow", "x":425, "y":96, "radius":39, "colour":"#fa4925", "strength":0.34, "pulse":0.28, "speed":0.17, "phase":1.3},
+      {"effect":"heatHaze", "x":310, "y":142, "reach":63},
+      {"effect":"heatHaze", "x":428, "y":97, "reach":46},
+      {"effect":"glint", "x":349, "y":187, "width":13, "height":2, "colour":"#ff7950", "strength":0.4, "pulse":0.38, "speed":0.18}
+    ],
+    "event_titheBox": [
+      {"effect":"beam", "x":176, "y":0, "toX":275, "toY":111, "width":41, "colour":"#bcdeda", "strength":0.14, "pulse":0.073, "speed":0.091},
+      {"effect":"motes", "x":207, "y":35, "width":40, "height":44, "count":12, "colour":"#deede0", "rise":-30},
+      {"effect":"glint", "x":282, "y":105, "width":6, "height":5, "colour":"#fcfff0", "strength":0.4, "pulse":0.38, "speed":0.17},
+      {"effect":"glint", "x":239, "y":185, "width":13, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":7}
+    ],
+    "event_emptyEgg": [
+      {"effect":"beam", "x":146, "y":1, "toX":229, "toY":86, "width":47, "colour":"#eee8cb", "strength":0.14, "pulse":0.062, "speed":0.1},
+      {"effect":"motes", "x":173, "y":24, "width":49, "height":47, "count":19, "colour":"#efe3c7", "rise":-37},
+      {"effect":"glint", "x":219, "y":70, "width":6, "height":3, "colour":"#fff6df", "strength":0.4, "pulse":0.38, "speed":0.2}
+    ],
+    "event_deadLetterBox": [
+      {"effect":"beam", "x":454, "y":0, "toX":364, "toY":81, "width":35, "colour":"#c7e6d9", "strength":0.14, "pulse":0.072, "speed":0.089},
+      {"effect":"motes", "x":389, "y":19, "width":32, "height":28, "count":12, "colour":"#e1ebdd", "rise":-29, "drift":-14},
+      {"effect":"glint", "x":369, "y":75, "width":7, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.18},
+      {"effect":"glint", "x":442, "y":182, "width":12, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.22}
+    ],
+    "event_regulationFortyOne": [
+      {"effect":"beam", "x":395, "y":0, "toX":313, "toY":94, "width":48, "colour":"#ede7c1", "strength":0.13, "pulse":0.061, "speed":0.096},
+      {"effect":"motes", "x":330, "y":19, "width":43, "height":33, "count":12, "colour":"#f9ebce", "rise":-30, "drift":-11},
+      {"effect":"glint", "x":272, "y":124, "width":3, "height":3, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.16},
+      {"effect":"glint", "x":394, "y":193, "width":10, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.18},
+      {"effect":"glint", "x":355, "y":208, "width":7, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.23}
+    ],
+    "event_oldWallow": [
+      {"effect":"beam", "x":562, "y":0, "toX":448, "toY":86, "width":42, "colour":"#c7e4dc", "strength":0.17, "pulse":0.071, "speed":0.11},
+      {"effect":"motes", "x":460, "y":36, "width":37, "height":32, "count":8, "colour":"#cdede9", "rise":-15},
+      {"effect":"glint", "x":470, "y":75, "width":25, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19},
+      {"effect":"glint", "x":445, "y":116, "width":14, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":7},
+      {"effect":"glint", "x":485, "y":162, "width":20, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":14}
+    ],
+    "event_paleRing": [
+      {"effect":"glow", "x":342, "y":154, "radius":38, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "radiusPulse":4},
+      {"effect":"glow", "x":230, "y":133, "radius":34, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":0.17, "radiusPulse":4},
+      {"effect":"glow", "x":188, "y":97, "radius":28, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":0.34, "radiusPulse":4},
+      {"effect":"glow", "x":243, "y":55, "radius":26, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":0.51, "radiusPulse":4},
+      {"effect":"glow", "x":316, "y":42, "radius":21, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":0.68, "radiusPulse":4},
+      {"effect":"glow", "x":418, "y":52, "radius":24, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":0.8500000000000001, "radiusPulse":4},
+      {"effect":"glow", "x":479, "y":94, "radius":29, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":1.02, "radiusPulse":4},
+      {"effect":"glow", "x":459, "y":125, "radius":32, "colour":"#e1f4dd", "strength":0.29, "pulse":0.21, "speed":0.133, "phase":1.1900000000000002, "radiusPulse":4}
+    ],
+    "event_stillPool": [
+      {"effect":"glow", "x":246, "y":27, "radius":26, "colour":"#abffe1", "strength":0.28, "pulse":0.19, "speed":0.16},
+      {"effect":"glow", "x":246, "y":201, "radius":22, "colour":"#abffe1", "strength":0.18, "pulse":0.13, "speed":0.16},
+      {"effect":"glint", "x":339, "y":104, "width":4, "height":4, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.24},
+      {"effect":"glint", "x":339, "y":136, "width":4, "height":4, "colour":"#a8ede8", "strength":0.26, "pulse":0.23, "speed":0.24}
+    ],
+    "event_pedlarOfWrongNotes": [
+      {"effect":"glow", "x":327, "y":42, "radius":34, "colour":"#ffb33a", "strength":0.42, "pulse":0.3, "speed":0.49, "radiusPulse":6},
+      {"effect":"glint", "x":327, "y":43, "width":5, "height":11, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.71},
+      {"effect":"glint", "x":276, "y":82, "width":3, "height":7, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.49},
+      {"effect":"glint", "x":341, "y":184, "width":15, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.49, "delay":2},
+      {"effect":"glint", "x":343, "y":201, "width":9, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.49, "delay":3}
+    ],
+    "event_pillarOfSalt": [
+      {"effect":"beam", "x":211, "y":1, "toX":309, "toY":113, "width":54, "colour":"#fff3d4", "strength":0.16, "pulse":0.06, "speed":0.113},
+      {"effect":"motes", "x":243, "y":23, "width":45, "height":46, "count":16, "colour":"#f4efd6", "rise":-31},
+      {"effect":"glint", "x":282, "y":64, "width":5, "height":4, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.18},
+      {"effect":"glint", "x":252, "y":182, "width":10, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.2, "delay":9},
+      {"effect":"glint", "x":306, "y":157, "width":4, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.24, "delay":6}
+    ],
+    "event_mushroomPickers": [
+      {"effect":"glow", "x":325, "y":124, "radius":44, "colour":"#e68dff", "strength":0.33, "pulse":0.23, "speed":0.19},
+      {"effect":"glow", "x":401, "y":97, "radius":23, "colour":"#e68dff", "strength":0.28, "pulse":0.21, "speed":0.19, "phase":1.55},
+      {"effect":"glow", "x":271, "y":130, "radius":18, "colour":"#e68dff", "strength":0.27, "pulse":0.19, "speed":0.19, "phase":-1.7},
+      {"effect":"glint", "x":326, "y":193, "width":15, "height":2, "colour":"#efacf4", "strength":0.4, "pulse":0.38, "speed":0.19},
+      {"effect":"motes", "x":302, "y":111, "width":59, "height":39, "count":9, "colour":"#e1aae4", "rise":36}
+    ],
     "event_chalkTally": [
       {"effect":"glow", "x":150, "y":94, "radius":34, "colour":"#ff9933", "strength":0.3, "pulse":0.17, "speed":0.57},
       {"effect":"glint", "x":150, "y":96, "width":4, "height":11, "colour":"#fff6b8", "strength":0.48, "pulse":0.34, "speed":1.1}
@@ -51,6 +182,107 @@
       {"effect": "beam", "x": 162, "y": 0, "toX": 260, "toY": 109, "width": 39, "colour": "#a4fff3", "strength": 0.14, "pulse": 0.055, "speed": 0.065},
       {"effect": "shimmer", "x": 236, "y": 160, "bars": 4, "gap": 5, "width": 13, "sway": 8},
       {"effect": "glow", "x": 319, "y": 185, "radius": 16, "colour": "#ffb247", "strength": 0.18, "pulse": 0.13, "speed": 0.32}
+    ],
+    "event_raidVillage": [
+      {"effect":"glow", "x":435, "y":119, "radius":29, "colour":"#ffac46", "strength":0.36, "pulse":0.25, "speed":0.48, "radiusPulse":6},
+      {"effect":"glint", "x":435, "y":119, "width":2, "height":29, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.94},
+      {"effect":"glow", "x":435, "y":148, "radius":23, "colour":"#ffac46", "strength":0.26, "pulse":0.18, "speed":0.48},
+      {"effect":"glint", "x":425, "y":186, "width":17, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.48, "delay":1},
+      {"effect":"glint", "x":432, "y":206, "width":9, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.48, "delay":7}
+    ],
+    "event_raidEmptyVillage": [
+      {"effect":"glow", "x":395, "y":145, "radius":49, "colour":"#ffe8b1", "strength":0.19, "pulse":0.12, "speed":0.17},
+      {"effect":"glint", "x":460, "y":174, "width":10, "height":3, "colour":"#ffdf98", "strength":0.22, "pulse":0.21, "speed":0.17, "delay":3},
+      {"effect":"glint", "x":447, "y":60, "width":8, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.17, "delay":1},
+      {"effect":"glint", "x":319, "y":167, "width":10, "height":2, "colour":"#c9e8ef", "strength":0.4, "pulse":0.38, "speed":0.38},
+      {"effect":"glint", "x":279, "y":209, "width":14, "height":2, "colour":"#c9e8ef", "strength":0.4, "pulse":0.38, "speed":0.38, "delay":6}
+    ],
+    "event_raidDoubtingVillage": [
+      {"effect":"glow", "x":288, "y":64, "radius":43, "colour":"#ffdf98", "strength":0.22, "pulse":0.17, "speed":0.19},
+      {"effect":"glint", "x":207, "y":42, "width":6, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":2},
+      {"effect":"glint", "x":190, "y":179, "width":11, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.35},
+      {"effect":"glint", "x":191, "y":195, "width":18, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.35, "delay":6}
+    ],
+    "event_raidVillageBlows": [
+      {"effect":"glow", "x":375, "y":29, "radius":26, "colour":"#ff882d", "strength":0.31, "pulse":0.23, "speed":0.18},
+      {"effect":"glint", "x":305, "y":54, "width":9, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.28, "delay":4},
+      {"effect":"glint", "x":350, "y":191, "width":13, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.45},
+      {"effect":"glint", "x":402, "y":201, "width":10, "height":2, "colour":"#c9e8ef", "strength":0.4, "pulse":0.38, "speed":0.45, "delay":6}
+    ],
+    "event_raidVillageWatch": [
+      {"effect":"glow", "x":357, "y":74, "radius":45, "colour":"#ffac46", "strength":0.42, "pulse":0.29, "speed":0.49, "radiusPulse":8},
+      {"effect":"glint", "x":357, "y":74, "width":5, "height":14, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":1.08},
+      {"effect":"sparks", "x":357, "y":71, "height":29, "count":4},
+      {"effect":"glint", "x":346, "y":176, "width":15, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.48, "delay":1},
+      {"effect":"glint", "x":347, "y":195, "width":24, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.48, "delay":3},
+      {"effect":"glint", "x":345, "y":217, "width":12, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.48, "delay":6}
+    ],
+    "event_raidWatchtowerManned": [
+      {"effect":"glow", "x":154, "y":49, "radius":38, "colour":"#ff882d", "strength":0.36, "pulse":0.21, "speed":0.17, "radiusPulse":6},
+      {"effect":"glint", "x":154, "y":49, "width":15, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.17},
+      {"effect":"glint", "x":496, "y":133, "width":12, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":3},
+      {"effect":"glint", "x":480, "y":139, "width":8, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":8}
+    ],
+    "event_raidMill": [
+      {"effect":"glow", "x":429, "y":140, "radius":15, "colour":"#ffdf98", "strength":0.22, "pulse":0.15, "speed":0.19},
+      {"effect":"glint", "x":530, "y":162, "width":20, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.42},
+      {"effect":"glint", "x":503, "y":183, "width":16, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.42, "delay":8},
+      {"effect":"glint", "x":474, "y":203, "width":24, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.42, "delay":15},
+      {"effect":"glint", "x":438, "y":181, "width":9, "height":3, "colour":"#c9e8ef", "strength":0.4, "pulse":0.38, "speed":0.75, "delay":2},
+      {"effect":"motes", "x":414, "y":173, "width":40, "height":9, "count":12, "colour":"#c9e8ef", "rise":-4, "drift":-13, "jump":7}
+    ],
+    "event_raidWatchtower": [
+      {"effect":"glow", "x":152, "y":50, "radius":38, "colour":"#ff882d", "strength":0.36, "pulse":0.21, "speed":0.17, "radiusPulse":6},
+      {"effect":"glint", "x":152, "y":50, "width":15, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.17},
+      {"effect":"glint", "x":496, "y":133, "width":12, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":3},
+      {"effect":"glint", "x":480, "y":139, "width":8, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":8}
+    ],
+    "event_scarecrowOfTheOrder": [
+      {"effect":"glow", "x":156, "y":98, "radius":72, "colour":"#ff882d", "strength":0.36, "pulse":0.23, "speed":0.16, "radiusPulse":8},
+      {"effect":"glint", "x":156, "y":98, "width":17, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.16},
+      {"effect":"glint", "x":300, "y":106, "width":5, "height":2, "colour":"#ffdf98", "strength":0.26, "pulse":0.22, "speed":0.16, "delay":3}
+    ],
+    "event_villageWell": [
+      {"effect":"glow", "x":495, "y":100, "radius":66, "colour":"#ff882d", "strength":0.32, "pulse":0.2, "speed":0.17, "radiusPulse":6},
+      {"effect":"glint", "x":495, "y":100, "width":14, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.17},
+      {"effect":"glint", "x":488, "y":201, "width":17, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.35},
+      {"effect":"glint", "x":495, "y":211, "width":12, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.35, "delay":6}
+    ],
+    "event_pilgrimsOnTheRoad": [
+      {"effect":"glow", "x":492, "y":83, "radius":39, "colour":"#ffac46", "strength":0.43, "pulse":0.29, "speed":0.52, "radiusPulse":7},
+      {"effect":"glint", "x":492, "y":83, "width":6, "height":14, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":1.17},
+      {"effect":"sparks", "x":492, "y":80, "height":20, "count":4},
+      {"effect":"glow", "x":241, "y":141, "radius":17, "colour":"#ffac46", "strength":0.37, "pulse":0.26, "speed":0.39, "radiusPulse":3},
+      {"effect":"glow", "x":294, "y":149, "radius":17, "colour":"#ffac46", "strength":0.37, "pulse":0.26, "speed":0.39, "phase":2, "radiusPulse":3},
+      {"effect":"glow", "x":358, "y":144, "radius":17, "colour":"#ffac46", "strength":0.37, "pulse":0.26, "speed":0.39, "phase":4, "radiusPulse":3},
+      {"effect":"glint", "x":443, "y":152, "width":23, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.45},
+      {"effect":"glint", "x":296, "y":181, "width":16, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":5},
+      {"effect":"glint", "x":353, "y":174, "width":11, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39, "delay":10},
+      {"effect":"glint", "x":237, "y":173, "width":9, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.39}
+    ],
+    "event_emptyField": [
+      {"effect":"glow", "x":347, "y":102, "radius":62, "colour":"#ff882d", "strength":0.37, "pulse":0.23, "speed":0.14, "radiusPulse":11},
+      {"effect":"glint", "x":347, "y":102, "width":22, "height":3, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.14}
+    ],
+    "event_surveyStake": [
+      {"effect":"beam", "x":159, "y":0, "toX":258, "toY":163, "width":60, "colour":"#a8ede8", "strength":0.15, "pulse":0.08, "speed":0.14},
+      {"effect":"motes", "x":191, "y":66, "width":56, "height":75, "count":10, "colour":"#c9e8ef", "rise":-16, "drift":4},
+      {"effect":"glint", "x":323, "y":169, "width":9, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.29},
+      {"effect":"glint", "x":417, "y":156, "width":6, "height":2, "colour":"#c9e8ef", "strength":0.4, "pulse":0.38, "speed":0.29, "delay":5},
+      {"effect":"glint", "x":248, "y":199, "width":15, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.34, "delay":4}
+    ],
+    "event_surveyors": [
+      {"effect":"glow", "x":324, "y":172, "radius":38, "colour":"#ffac46", "strength":0.43, "pulse":0.3, "speed":0.43, "radiusPulse":7},
+      {"effect":"glint", "x":324, "y":172, "width":5, "height":13, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.87},
+      {"effect":"glint", "x":326, "y":202, "width":18, "height":2, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.43, "delay":2},
+      {"effect":"glint", "x":320, "y":214, "width":11, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.43, "delay":5}
+    ],
+    "event_surveyOffice": [
+      {"effect":"glow", "x":418, "y":38, "radius":31, "colour":"#ffac46", "strength":0.42, "pulse":0.31, "speed":0.55, "radiusPulse":5},
+      {"effect":"glint", "x":418, "y":38, "width":5, "height":13, "colour":"#ffe8b1", "strength":0.4, "pulse":0.38, "speed":0.89},
+      {"effect":"glow", "x":406, "y":121, "radius":35, "colour":"#ffac46", "strength":0.21, "pulse":0.15, "speed":0.55},
+      {"effect":"glint", "x":410, "y":179, "width":15, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.55, "delay":2},
+      {"effect":"glint", "x":411, "y":192, "width":9, "height":2, "colour":"#ffdf98", "strength":0.4, "pulse":0.38, "speed":0.55, "delay":5}
     ],
     "event_oasisLastLamp": [
       {"effect":"lantern", "x":325, "y":147, "size":0.76},

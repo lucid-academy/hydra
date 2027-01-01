@@ -15,6 +15,22 @@
     "map_clump_songChannels_buriedHouse": [
       {"effect":"glint", "x":69, "y":58, "width":6, "height":3, "colour":"#c2ffdf", "strength":0.29, "pulse":0.25, "speed":0.19}
     ],
+    "map_quest_precentor": [
+      {"effect":"glow", "x":34.5, "y":22, "radius":7, "colour":"#ffad42", "strength":0.41, "pulse":0.29, "speed":0.49, "radiusPulse":1.5},
+      {"effect":"glint", "x":34.5, "y":22, "width":1, "height":2, "colour":"#fff7c0", "strength":0.55, "pulse":0.42, "speed":1.17}
+    ],
+    "map_quest_hild": [
+      {"effect":"glow", "x":47.5, "y":9.5, "radius":9, "colour":"#ff8e27", "strength":0.48, "pulse":0.32, "speed":0.43, "radiusPulse":2},
+      {"effect":"glint", "x":47.5, "y":9.5, "width":1.5, "height":3, "colour":"#fff4b2", "strength":0.57, "pulse":0.41, "speed":1.03}
+    ],
+    "map_quest_ledgeBrother": [
+      {"effect":"glow", "x":41, "y":24.5, "radius":8, "colour":"#ff9927", "strength":0.4, "pulse":0.32, "speed":0.42, "radiusPulse":1.6},
+      {"effect":"glint", "x":41, "y":24.5, "width":1, "height":2, "colour":"#fff7c0", "strength":0.54, "pulse":0.4, "speed":0.93}
+    ],
+    "map_quest_surveyors": [
+      {"effect":"glow", "x":26, "y":56, "radius":10, "colour":"#ff9426", "strength":0.44, "pulse":0.32, "speed":0.37, "radiusPulse":2},
+      {"effect":"glint", "x":26, "y":56, "width":1.5, "height":3, "colour":"#fff7c0", "strength":0.56, "pulse":0.4, "speed":0.83}
+    ],
     "map_order_lostPatrol": [
       {"effect":"candles", "at":[[61,78]]}
     ],

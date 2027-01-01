@@ -63,7 +63,7 @@ const chapters = {
   encounters: { name: 'Encounters' }, events: { name: 'Events' }, world: { name: 'World events' },
   song: { name: 'The Count' }, codex: { name: 'Codex' },
   talents: { name: 'Talents' }, life: { name: 'Life' }, surface: { name: 'Surface' },
-  raids: { name: 'Raids' }, lost: { name: 'The Lost Order' }, playtest: { name: 'Playtest' },
+  raids: { name: 'Raids' }, quests: { name: 'Quests' }, lost: { name: 'The Lost Order' }, playtest: { name: 'Playtest' },
 };
 const ids = Object.keys(chapters);
 const main = document.querySelector('main');
@@ -94,7 +94,8 @@ function plate(key, name, layout = '', description = '') {
   if (key.startsWith('event_')) image.classList.add('event-art');
   if (key.startsWith('map_order_')) image.classList.add('lost-figure');
   if (key.startsWith('scene_generationEnd')) image.classList.add('generation-art');
-  if (layout === 'talent-icon' || layout === 'seal') image.classList.add('small-icon');
+  if (layout === 'quest-giver') image.height = 30;
+  if (layout === 'talent-icon' || layout === 'seal' || layout === 'quest-giver') image.classList.add('small-icon');
   button.append(image);
   if (layout !== 'vista' && layout !== 'instrument') button.append(name);
   button.onclick = () => {
@@ -151,7 +152,8 @@ function eventCard([level, id, title, description]) {
   const label = Object.values(lands).find(land => land.level === level)?.name ?? 'Upper Dark';
   return {
     key: 'event_' + id, title, description, label, action: 'Open map',
-    query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '' : '&depth=' + level),
+    // At the lair its foreground reeds can hide the adjacent event marker.
+    query: `scene=map&seed=123&eventScene=1&event=${id}` + (level === 1 ? '&near=muck&zoom=1.65' : '&depth=' + level),
   };
 }
 
@@ -197,6 +199,30 @@ function showEvents() {
     sceneGroup(heading, 'Open a map and step onto the event marker.', rows.map(eventCard));
   }
 
+  onMap('Under the swamp', [
+    [1, 'noviceChecklist', 'A Novice with a Checklist', 'A novice searches his habit for a pencil. His checklist reaches his boots.'],
+    [1, 'certifiedRelic', 'A Certified Relic', 'A bone lies on straw beside a folded certificate.'],
+    [1, 'groaningRock', 'Groaning Rock', 'The roof sheds a little grit. A much larger piece still holds.'],
+    [1, 'theDrummer', 'The Drummer', 'A man beats a shield laid flat across his knees.'],
+    [1, 'nineCandles', 'Nine Candles', 'Nine cold wicks surround an offering of fish heads.'],
+    [1, 'chalkWarning', 'A Warning in Chalk', 'A lone serpent survives the chalk strokes that cross out its rival.'],
+    [1, 'warmCrack', 'A Warm Crack', 'Only the stones next to the red seam are dry.'],
+    [1, 'titheBox', 'The Tithe Box', 'An iron collection box stands below an empty lamp niche.'],
+    [1, 'lostPilgrim', 'A Lost Pilgrim', 'A pilgrim sits against the wall beside the remains of his candles.'],
+    [1, 'pillarOfSalt', 'A Pillar of Salt', 'A brother made of salt holds a lantern made of the same.'],
+    [1, 'oldSkull', 'An Old Skull', 'Water has collected in one of the skull’s many eye sockets.'],
+    [1, 'emptyEgg', 'An Empty Egg', 'A trail runs away from a broken shell in the mud.'],
+    [1, 'deadLetterBox', 'The Dead Letter Box', 'Webs stretch over a box too full to close.'],
+    [1, 'stillPool', 'A Still Pool', 'A single drop hangs above a perfect reflection.'],
+    [1, 'regulationFortyOne', 'Regulation Forty-One', 'A notice with three seals hangs by a narrow footbridge.'],
+    [1, 'pedlarOfWrongNotes', 'The Pedlar of Wrong Notes', 'Tin hangs from a pedlar’s hat above a cart full of curiosities.'],
+  ]);
+  onMap('Mud, water and pale caps', [
+    [1, 'paleRing', 'A Ring of Pale Caps', 'The dust inside a ring of mushrooms lies untouched.'],
+    [1, 'oldWallow', 'An Old Wallow', 'Something large has worn a hollow in the mud.'],
+    [1, 'reflectionWithHeads', 'A Reflection', 'The water reflects more heads than lean over it.'],
+    [1, 'mushroomPickers', 'The Mushroom Pickers', 'Two novices handle the mushrooms with long wooden tongs.'],
+  ]);
   onMap('Places', [
     [1, 'visitDrownedChapel', 'The Drowned Chapel', 'A bell tower rises from black water. The rest of the chapel is below.'],
     [1, 'visitSunkenOak', 'The Sunken Oak', 'An oak hangs by its roots from a hole in the cave roof. Its crown has taken to the mud.'],
@@ -259,6 +285,39 @@ function showRaids() {
     section(title, images, Object.keys(images).length, 'raid-stage');
   }
   section('In motion', { map_raid_debris: 'Flying debris', map_raid_dust: 'Dust settling', map_villager_flee: 'A head start' }, 1, 'wide');
+}
+
+function showQuests() {
+  section('In the quest journal', {
+    map_quest_precentor: 'The Precentor', map_quest_osgar: 'Brother Osgar', map_quest_hild: 'Sister Hild',
+    map_quest_ledgeBrother: 'The Brother on the Ledge', map_quest_surveyors: 'The Surveyors', map_quest_toad: 'Old Mother Toad',
+  }, 6, 'quest-giver');
+
+  // The marker on the opening map previews the surface scenes as well.
+  function surfaceCards(label, rows) {
+    return rows.map(row => ({ ...eventCard([1, ...row]), label }));
+  }
+  sceneGroup('Before the raid', 'Open a map and step onto the event marker.', surfaceCards('Surface raid', [
+    ['raidVillage', 'Village', 'A slit of candlelight shines through the shutters by the well.'],
+    ['raidEmptyVillage', 'Empty Village', 'The doors stand open. A goat waits by three loaves and a slate.'],
+    ['raidDoubtingVillage', 'Doubting Village', 'A man turns his back on the marsh to explain it to his neighbours.'],
+    ['raidVillageBlows', 'Village', 'The villagers shut the gate and the henhouse. A hen is still outside.'],
+    ['raidVillageWatch', 'Guarded Village', 'A boy holds a torch behind two crossed pikes. Faces watch from the windows.'],
+    ['raidWatchtowerManned', 'Manned Watchtower', 'A crossbowman calls down to a guard at the foot of the ladder.'],
+    ['raidMill', 'Watermill', 'The current turns the wheel while the miller sleeps against the sacks.'],
+    ['raidWatchtower', 'Watchtower', 'A notice keeps watch at the foot of an empty tower.'],
+  ]));
+  sceneGroup('Beyond the village', 'The Order has left instructions at the well.', surfaceCards('Surface', [
+    ['scarecrowOfTheOrder', 'A Scarecrow in a Tabard', 'Two crows perch on a scarecrow in the Order’s colours.'],
+    ['villageWell', 'The Village Well', 'A wooden bucket hangs beside a notice on the well.'],
+    ['pilgrimsOnTheRoad', 'Pilgrims on the Road', 'Three lanterns light the road to a Flame Shrine.'],
+    ['emptyField', 'A Field', 'Furrows run all the way to the horizon.'],
+  ]));
+  sceneGroup('The Subterranean Survey', 'The map is upside down. The measurements stand.', [
+    [1, 'surveyStake', 'A Surveyor’s Stake', 'A measuring chain leads from a red stake into the dark.'],
+    [1, 'surveyors', 'The Surveyors', 'Two surveyors dispute the map by lantern light. A third looks up from his notes.'],
+    [1, 'surveyOffice', 'The Survey Office', 'A candle burns beside a seal and a stack of forms on an unattended table.'],
+  ].map(eventCard));
 }
 
 function showPlaytest() {
@@ -607,6 +666,7 @@ function render() {
   if (id === 'world') showWorld();
   if (id === 'playtest') showPlaytest();
   if (id === 'raids') showRaids();
+  if (id === 'quests') showQuests();
   if (id === 'talents') showTalents();
   if (id === 'discordant') {
     section('Voices of the Discordant', { dialogue_waker: 'Brother Aldous', dialogue_ninefold: 'Sister Maud', dialogue_oneCoil: 'Warden Thessaly' }, 3, 'portrait');

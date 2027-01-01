@@ -1,6 +1,7 @@
 // A vignette of the actual site, at the edge of a page from the Book.
 // Both the shrine and the place panel use it. Neither changes the map or the run.
 import type * as Phaser from 'phaser';
+import { isQuestFigure } from '../assets/density';
 import { SCREEN } from '../scaling';
 
 export interface LocationArt {
@@ -34,8 +35,10 @@ const EVENT_ART: Readonly<Record<string, string>> = {
   raidMill: 'map_settlement_mill', raidWatchtower: 'map_settlement_watchtower', raidWatchtowerManned: 'map_settlement_watchtower',
 };
 
-export function eventArt(id: string, biome: string): LocationArt {
-  return { biome, figure: EVENT_ART[id], panorama: 'event_' + id };
+export function eventArt(id: string, biome: string, mapFigure?: string | null): LocationArt {
+  // Keep the giver in sight when the meeting has no painted panorama of its own.
+  const giver = mapFigure && isQuestFigure(mapFigure) ? mapFigure : undefined;
+  return { biome, figure: EVENT_ART[id] ?? giver, panorama: 'event_' + id };
 }
 
 const PAGE_WIDTH = 592;
@@ -85,9 +88,12 @@ function paint(scene: Phaser.Scene, c: Ink, art: LocationArt, w: number, h: numb
     const toad = art.figure === 'dialogue_oldMotherToad';
     const stairs = art.figure === 'map_passage';
     const lake = art.figure === 'map_place_brineLake';
+    const giver = isQuestFigure(art.figure);
     // Let the steps and the near bank run off the bottom of the picture.
     const top = stairs ? figure.height * 0.73 : 0;
-    const size = stairs || lake ? pictureWidth * 1.15 / figure.width
+    // Keep journal sprites sharp at a whole pixel multiple on the 2× page canvas.
+    const size = giver ? Math.min(5, Math.floor(h * 1.4 / figure.height)) / 2
+      : stairs || lake ? pictureWidth * 1.15 / figure.width
       : Math.min(pictureWidth * (toad ? 1 : 0.77) / figure.width, h * 0.8 / figure.height);
     const width = figure.width * size;
     const height = (figure.height - top) * size;
@@ -102,6 +108,7 @@ function paint(scene: Phaser.Scene, c: Ink, art: LocationArt, w: number, h: numb
     c.shadowColor = '#020405';
     c.shadowBlur = 24;
     c.shadowOffsetY = 10;
+    if (giver) c.imageSmoothingEnabled = false;
     c.drawImage(figure, 0, top, figure.width, figure.height - top, centre - width / 2 - (toad ? 26 : 0), bottom - height, width, height);
   }
   c.restore();

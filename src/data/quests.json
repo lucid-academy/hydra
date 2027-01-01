@@ -43,7 +43,7 @@
       "id": "ninthNeck",
       "title": "The Ninth Neck",
       "giver": "the Precentor of the Ninefold",
-      "picture": "map_cultists_ninefold",
+      "picture": "map_quest_precentor",
       "start": [{ "event": "overzealousCamp", "level": 2, "rings": [1], "begins": "ninthNeckCounted" }],
       "steps": [
         {
@@ -108,7 +108,7 @@
       "id": "swampTithe",
       "title": "The Swamp Tithe",
       "giver": "Brother Osgar, Collector of Tithes",
-      "picture": "map_messenger",
+      "picture": "map_quest_osgar",
       "start": [{ "event": "titheAssessment", "level": 1, "rings": [1, 2], "begins": "titheMet" }],
       "steps": [
         {
@@ -179,7 +179,7 @@
       "id": "lastLamp",
       "title": "The Last Lamp",
       "giver": "Sister Hild of the Last Lamp",
-      "picture": "map_settlement_camp",
+      "picture": "map_quest_hild",
       "steps": [
         {
           "id": "asked",
@@ -242,7 +242,7 @@
       "id": "lettersBelow",
       "title": "Letters from Below",
       "giver": "a Brother on a ledge",
-      "picture": "map_patrol",
+      "picture": "map_quest_ledgeBrother",
       "start": [{ "event": "lettersLedge", "level": 4, "rings": [2, 3], "begins": "lettersMet" }],
       "steps": [
         {
@@ -297,7 +297,7 @@
       "id": "otherMirror",
       "title": "The Other Mirror",
       "giver": "a listening mirror",
-      "picture": "map_event_old",
+      "picture": "map_clump_hushedCity_listeningMirror",
       "start": [{ "event": "mirrorFirst", "level": 5, "rings": [2, 3], "begins": "mirrorFound" }],
       "steps": [
         {
@@ -348,7 +348,7 @@
       "id": "toadsShelf",
       "title": "Toad's Shelf",
       "giver": "Old Mother Toad",
-      "picture": "portrait_oldMotherToad",
+      "picture": "map_quest_toad",
       "steps": [
         {
           "id": "asked",
@@ -454,7 +454,7 @@
       "id": "survey",
       "title": "The Subterranean Survey",
       "giver": "the Order's surveyors",
-      "picture": "map_patrol",
+      "picture": "map_quest_surveyors",
       "steps": [
         {
           "id": "stake",
@@ -486,7 +486,7 @@
       "id": "wayDown",
       "title": "The Way Down",
       "giver": "the Precentor of the Ninefold",
-      "picture": "map_cultists_ninefold",
+      "picture": "map_quest_precentor",
       "steps": [
         {
           "id": "heard",
@@ -513,7 +513,7 @@
         "title": "The Banner of Nine Necks",
         "text": "Behind the Overzealous camp, on poles taller than the Brothers, hangs the banner: nine necks on red cloth, a few painted in, the rest in a lighter colour, waiting. The Precentor stands under it with a pot of paint. 'For later,' she says. 'Come back when you have them. We have plenty of paint.'",
         "byLeadOnly": true,
-        "mapFigure": "map_cultists_ninefold",
+        "mapFigure": "map_quest_precentor",
         "conditions": { "levels": [2], "notFlags": ["ninthNeckFive", "ninthNeckEaten"] },
         "choices": [
           {
@@ -543,7 +543,7 @@
         "title": "The Seventh Neck",
         "text": "The banner again: five necks dark, four still pale. The choir has been practising. 'Seven,' says the Precentor, 'is when the rite can be sung. Six is when it can be hummed. Nobody wants it hummed.'",
         "byLeadOnly": true,
-        "mapFigure": "map_cultists_ninefold",
+        "mapFigure": "map_quest_precentor",
         "conditions": { "levels": [2], "notFlags": ["ninthNeckSeven", "ninthNeckEaten"] },
         "choices": [
           {
@@ -603,7 +603,7 @@
         "title": "Brother Osgar, Collector of Tithes",
         "text": "A Brother in a clean tabard, with a ledger, a measuring rope and no visible fear. He has measured the swamp. He has measured you, approximately. 'One tenth of everything,' he says. 'Muck, moisture, bones. Heads are assessed separately.'",
         "byLeadOnly": true,
-        "mapFigure": "map_messenger",
+        "mapFigure": "map_quest_osgar",
         "conditions": { "levels": [1], "notFlags": ["titheAppealed", "tithePaid", "titheEaten"] },
         "choices": [
           {
@@ -764,7 +764,7 @@
         "title": "Back at the Last Lamp",
         "text": "The lamp is smaller than when you left it. Sister Hild is reading her requisition again, as if it might have changed. Nobody else looks at you; they are all looking at the flame.",
         "byLeadOnly": true,
-        "mapFigure": "map_settlement_camp",
+        "mapFigure": "map_quest_hild",
         "conditions": { "levels": [3], "flags": ["lampRequisition"], "notFlags": ["lampLit", "lampDark"] },
         "choices": [
           {
@@ -810,7 +810,7 @@
         "title": "By the Last Lamp",
         "text": "The lamp burns. Someone has kept a place for you at the edge of the light, and swept it.",
         "byLeadOnly": true,
-        "mapFigure": "map_settlement_camp",
+        "mapFigure": "map_order_refuge",
         "conditions": { "levels": [3], "flags": ["lampLit"] },
         "choices": [
           {
@@ -845,7 +845,7 @@
         "title": "The Brother on the Ledge",
         "text": "On a ledge above the channel sits a Brother of the Order who stopped climbing some time ago. He is thin, polite and not going anywhere. In his lap lies a bundle of letters tied with tabard thread. The top one reads: To Mother, at Hollin's Ford, if the Flame permits.",
         "byLeadOnly": true,
-        "mapFigure": "map_patrol",
+        "mapFigure": "map_quest_ledgeBrother",
         "conditions": { "levels": [4], "notFlags": ["lettersTaken", "lettersLost"] },
         "choices": [
           {
@@ -904,7 +904,7 @@
         "title": "The Candle",
         "text": "The ledge. The Brother is where you left him, and further away than that. Put the candle where he is.",
         "byLeadOnly": true,
-        "mapFigure": "map_patrol",
+        "mapFigure": "map_quest_ledgeBrother",
         "conditions": { "levels": [4], "flags": ["lettersDelivered"], "notFlags": ["lettersCandle"] },
         "choices": [
           {
@@ -923,7 +923,7 @@
         "title": "A Listening Mirror",
         "text": "A stone dish taller than you, polished smooth inside, turned on its stand to face across the whole quarter. Stand in its focus and you hear a whisper, cut off in the middle of a word. It is half of something. The other half is wherever it is pointing.",
         "byLeadOnly": true,
-        "mapFigure": "map_event_old",
+        "mapFigure": "map_clump_hushedCity_listeningMirror",
         "conditions": { "levels": [5], "notFlags": ["mirrorHeard", "mirrorBroken"] },
         "choices": [
           {
@@ -950,7 +950,7 @@
         "title": "The Other Mirror",
         "text": "The other dish, facing back the way you came, choked with fungus and fallen stone. Whatever it hears, it hears through a mouthful.",
         "byLeadOnly": true,
-        "mapFigure": "map_event_old",
+        "mapFigure": "map_clump_hushedCity_listeningMirror",
         "conditions": { "levels": [5], "flags": ["mirrorHeard"], "notFlags": ["mirrorCleaned"] },
         "choices": [
           {
@@ -971,7 +971,7 @@
         "title": "Two Mirrors",
         "text": "You stand in the focus of the first dish again. Across the quarter the second one, clean now, faces you. This time the whisper is whole.",
         "byLeadOnly": true,
-        "mapFigure": "map_event_old",
+        "mapFigure": "map_clump_hushedCity_listeningMirror",
         "conditions": { "levels": [5], "flags": ["mirrorCleaned"], "notFlags": ["mirrorWhole"] },
         "choices": [
           {

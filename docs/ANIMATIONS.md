@@ -34,6 +34,10 @@ W efekcie `motes` parametr `rise` określa drogę drobin w górę (wartość uje
 | Obraz | Jak | Klatki | Rozmiar | fps | Zaczepienie | Kierunki | Stan |
 |---|---|---|---|---|---|---|---|
 | `event_streetOfInstruments` | kod, światło i kurz w warsztacie Hushed | 1 | 336×112 | 10 | otwór nad imadłem | światło w dół w prawo, kurz opada | jest |
+| `map_quest_precentor`, `map_quest_hild`, `map_quest_ledgeBrother`, `map_quest_surveyors` | kod, płomyki i poświata | 1 | 26×30 | 10 | knot świecy, lampki lub latarni | migotanie na mapie wokół knota | jest |
+| `event_raid*` (8 scen) | kod, odblaski, iskry, rozbryzgi | 1 | 336×112 | 10 | szczelina w okiennicy, pochodnia, rzeka | iskry w górę, woda spod koła z nurtem w lewo | jest |
+| Strach na wróble, studnia, pielgrzymi i pole | kod, poświata i odbicia | 1 | 336×112 | 10 | zachodzące słońce, płomień w kapliczce, latarnie | światła odbijają się na mokrej drodze | jest |
+| `event_surveyStake`, `event_surveyors`, `event_surveyOffice` | kod, snop światła, pył i płomienie | 1 | 336×112 | 10 | palik, latarnia i świeca | pył opada, odblaski biegną wzdłuż łańcucha | jest |
 | `event_oasisLastLamp`, `event_lostPatrolQuarters` | kod, lampa przy misce i świeca przy raportach | 1 | 336×112 | 10 | knoty | światło rozchodzi się po kamieniu, odbicie drży w wodzie | jest |
 | `event_lastKnight` | kod, lawa i drżenie gorącego powietrza | 1 | 336×112 | 10 | szczelina za rycerzem | lawa płynie w lewo, powietrze unosi się nad nią | jest |
 | `event_visitDrownedChapel`, `event_visitSunkenOak` | kod, snop światła, odbicia w wodzie, pył | 1 | 336×112 | 10 | strop, tafla przy wieży, korzenie | promień z góry, odblaski na boki | jest |
@@ -44,6 +48,7 @@ W efekcie `motes` parametr `rise` określa drogę drobin w górę (wartość uje
 | `event_lastNote` | kod, pył i refleks na masce | 1 | 336×112 | 10 | snop światła, czoło maski | w dół | jest |
 | `event_shedCarapace` | kod, żar i drżenie rozgrzanego powietrza | 1 | 336×112 | 10 | rozcięta krawędź pancerza | w górę | jest |
 | `event_risingDraught` | kod, pył niesiony przez ciąg powietrza | 1 | 336×112 | 10 | krawędź szybu | w górę wzdłuż wstążki | jest |
+| Zdarzenia na poziomie −1 (paczka 13, 20 obrazów) | kod, kurz, cienie, odbicia i żar | 1 | 336×112 | 10 | szczeliny, lampy, powierzchnia wody | gruz opada, ciepło się unosi, refleksy zmieniają jasność | jest |
 | `event_world_*` (30 zdarzeń) | kod, światło, odbicia, pył i żar | 1 | 336×112 | 10 | źródła światła, półki, szczeliny, tafla wody | popiół opada, zarodniki ulatują, pył podskakuje od dźwięku lub płynie z przeciągiem | jest |
 
 ## Tułów hydry: battle_body
