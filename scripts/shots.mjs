@@ -370,6 +370,10 @@ const SHOTS = [
     ['visitMotherCap', 1], ['visitSilentBell', 1], ['visitHushedStair', 1], ['coldMachine', 3],
     ['oasisLastLamp', 3], ['lostPatrolQuarters', 5], ['lastKnight', 7],
     ['lastNote', 3], ['hushedCarving', 3], ['threeNotes', 2], ['shedCarapace', 3], ['risingDraught', 4],
+    ['raidVillage', 1], ['raidEmptyVillage', 1], ['raidDoubtingVillage', 1], ['raidVillageBlows', 1],
+    ['raidVillageWatch', 1], ['raidWatchtowerManned', 1], ['raidMill', 1], ['raidWatchtower', 1],
+    ['scarecrowOfTheOrder', 1], ['villageWell', 1], ['pilgrimsOnTheRoad', 1], ['emptyField', 1],
+    ['surveyStake', 1], ['surveyors', 1], ['surveyOffice', 1],
   ].map(([event, depth]) => ({
     name: 'event-scene-' + event, viewport: DESKTOP, scene: 'map',
     query: '?scene=map&seed=123&eventScene=1&event=' + event + '&depth=' + depth,
@@ -410,6 +414,13 @@ const SHOTS = [
   } },
   // Quest chains (quests.json): a giver, an heiress greeted for her mother, a locked choice that waits for a thing on
   // Toad's shelf, the wax seal over a step's site with the line under the prophecy, the journal and a chain's page.
+  ...[
+    ['overzealousCamp', 2], ['titheAssessment', 1], ['oasisLastLamp', 3],
+    ['lettersLedge', 4], ['surveyors', 1], ['mirrorFirst', 5],
+  ].map(([event, depth]) => ({
+    name: 'quest-site-' + event, viewport: DESKTOP, scene: 'map', act: readThrough,
+    query: '?scene=map&seed=123&event=' + event + '&depth=' + depth + '&zoom=2.2' + (depth === 1 ? '&near=muck' : ''),
+  })),
   { name: 'quest-giver', query: '?seed=123&scene=map&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'quest-heiress', query: '?seed=123&scene=map&flags=titheMet&event=titheAssessment', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },
   { name: 'quest-locked', query: '?seed=123&scene=map&depth=3&flags=lampRequisition&event=lampReturn', viewport: DESKTOP, scene: 'map', act: stepOntoEvent },

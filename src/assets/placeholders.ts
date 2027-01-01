@@ -4,7 +4,7 @@
 import { color } from '../scenes/context';
 import { Rng } from '../sim/rng';
 import { BODY_FOOT, TILE } from './battleArt';
-import { isLifeStrip } from './density';
+import { isLifeStrip, isQuestFigure } from './density';
 import { fillHex, hexRowSpans } from './drawing';
 import type { PlaceholderDrawer } from './drawing';
 import { mapPlaceholderDrawers, mapPlaceholderFor } from './mapPlaceholders';
@@ -522,7 +522,7 @@ export function optionalPicture(key: string): boolean {
   // A raid's dust, debris and fleeing people (raidShow.json): drawn in code until their pictures come.
   if (key.startsWith('map_raid_') || key === 'map_villager_flee') return true;
   // MapScene uses each event marker's fallback from events.json if its PNG is unavailable.
-  return /^(map_props_|map_patches_|map_clump_|map_landmark_|map_event_|map_order_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
+  return isQuestFigure(key) || /^(map_props_|map_patches_|map_clump_|map_landmark_|map_event_|map_order_|discovery_)/.test(key) || key === 'map_current' || key === 'map_corridor';
 }
 
 /** The placeholder for a manifest key: a fixed one, or one made from a biome's colours (map_ground_*, map_rock_*, battle_tile_*). */

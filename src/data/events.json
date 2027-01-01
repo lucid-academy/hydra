@@ -231,6 +231,7 @@
     {
       "id": "hushedCarving",
       "title": "A Carving in the Rock",
+      "mapFigure": "map_event_old",
       "marker": "old",
       "quest": "The Silent Song",
       "weight": 3,
@@ -297,6 +298,7 @@
     {
       "id": "surveyors",
       "title": "The Surveyors",
+      "mapFigure": "map_quest_surveyors",
       "marker": "people",
       "quest": "The Subterranean Survey",
       "priority": 5,
@@ -912,7 +914,7 @@
       "text": "A whole camp of the Ninefold, and they have been expecting you. There is bunting. There is a choir. There is a banner with nine necks on it, and someone has painted in the necks you don't have yet, hopefully, in a lighter colour.",
       "once": true,
       "byLeadOnly": true,
-      "mapFigure": "map_cultists_ninefold",
+      "mapFigure": "map_quest_precentor",
       "conditions": {"levels": [2], "notFlags": ["ninefoldAfraid"]},
       "choices": [
         {"text": "Accept the offerings.", "outcome": {"text": "They bring everything they have. Then they bring things borrowed from each other. Somebody brings a chair. You do not need a chair. You accept the chair.", "bodyHp": 60, "headsHp": 20, "muck": [15, 25], "moisture": [10, 15], "setFlags": ["ninefoldFriend"]}},
@@ -2320,7 +2322,7 @@
       "//": "TODO(design): Claude's draft of 2026-12-30 (Piotr: the Order only up to the Discordant workings; deeper only lost patrols, refuges and events). Placed by depths.json sites.",
       "id": "oasisLastLamp",
       "title": "The Last Lamp",
-      "mapFigure": "map_order_refuge",
+      "mapFigure": "map_quest_hild",
       "byLeadOnly": true,
       "text": "A camp of the Order's lost, a dozen men and women in what is left of their tabards, round one lamp they keep burning with whatever burns. They have a garden of pale mushrooms, a rota, and a chapel the size of a cupboard. Nobody up there knows they are alive. They have decided that is a kind of holiness.",
       "conditions": {"levels": [3, 4]},
