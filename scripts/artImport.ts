@@ -6,7 +6,7 @@
 // Shrinking is pixel-art friendly: each game pixel takes the most common colour of the block of pixels it covers,
 // so there are no blurred in-between colours.
 
-import { isLifeStrip } from '../src/assets/density';
+import { isLifeStrip, isQuestFigure } from '../src/assets/density';
 
 export interface Picture {
   width: number;
@@ -69,7 +69,7 @@ export function ruleFor(key: string): ImportRule {
     if (classHead[2]) return { fit: 'sprite', grey: false, parts: [{ key, align: 'top-right' }] };
     return { fit: 'sprite', grey: false, parts: [{ key, align: 'bottom' }, { key: `${key}_jaw`, align: 'top-right' }] };
   }
-  const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key)
+  const stands = STANDING.test(key) || STANDING_THRESHOLD.test(key) || isQuestFigure(key)
     || /^map_(mist_source_.+|bog|fungal_chimney|spore_bed|bellows)$/.test(key)
     || /^map_(cultists(?:_|$)|stairs_|passage_cinderShaft|trace_|cinderkin(?:_|$)|cinder_shaft$|event_|order_)/.test(key);
   return { fit: 'sprite', grey: TINTED.test(key), parts: [{ key, align: stands ? 'bottom' : 'center' }] };

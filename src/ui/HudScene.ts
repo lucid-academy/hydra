@@ -1590,7 +1590,7 @@ export class HudScene extends Phaser.Scene {
       const priced = (cost: Loot) => this.lootText(cost).replace(/\+/g, '');
       const said = (o: EventOutcome) => [o.text, this.effectsText(o)].filter((part) => part).join(' ');
       return {
-        art: eventArt(event.id, event.conditions.biomes?.[0] ?? tileHere(state, state.hydra.position)!.biome),
+        art: eventArt(event.id, event.conditions.biomes?.[0] ?? tileHere(state, state.hydra.position)!.biome, event.mapFigure),
         kind: event.quest ? fill(words.questKind, { quest: event.quest }) : tileHere(state, state.pendingEvent.at)?.object?.kind === 'settlement' ? words.raidKind : words.kind,
         name: event.title,
         // A later scene of the event: what came of the last choice leads on. A giver who remembers her mother says so first.

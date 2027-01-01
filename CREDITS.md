@@ -2,6 +2,8 @@
 
 ## Graphics
 
+- The [six quest figures and fifteen raid, surface and survey scenes](art/raw/v2/questsAndRaids/) were made with OpenAI ImageGen in Codex for [Scenes, pack 14](docs/ART_PROMPTS_SCENES.md).
+
 - [The Count, the places of silence and the Counting Square](art/raw/v2/song/) were made with OpenAI ImageGen in Codex for [Scenes, pack 10](docs/ART_PROMPTS_SCENES.md). Pixel layers drawn to measured coordinates supply the chalk marks, ash, water peaks, gears and tuned pipes. The game lights the spiral.
 
 - The [surface raid stages and animation strips](art/raw/v2/raids/) use OpenAI ImageGen in Codex and pixel registration over the existing village, mill and watchtower sprites for [Scenes, pack 9](docs/ART_PROMPTS_SCENES.md).
