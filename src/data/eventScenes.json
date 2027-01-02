@@ -35,9 +35,9 @@
       {"effect":"glow", "x":333, "y":26, "radius":25, "colour":"#86fae9", "strength":0.29, "pulse":0.21, "speed":0.128},
       {"effect":"glint", "x":335, "y":45, "width":19, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19},
       {"effect":"glint", "x":338, "y":52, "width":10, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":11},
-      {"effect":"glint", "x":232, "y":152, "width":44, "height":2, "colour":"#63bab9", "strength":0.26, "pulse":0.23, "speed":0.2},
-      {"effect":"glint", "x":418, "y":152, "width":29, "height":2, "colour":"#63bab9", "strength":0.25, "pulse":0.24, "speed":0.2, "delay":13},
-      {"effect":"glint", "x":336, "y":212, "width":15, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":8}
+      {"effect":"glint", "x":275, "y":138, "width":38, "height":1, "colour":"#63bab9", "strength":0.26, "pulse":0.23, "speed":0.2},
+      {"effect":"glint", "x":389, "y":137, "width":29, "height":1, "colour":"#63bab9", "strength":0.25, "pulse":0.24, "speed":0.2, "delay":13},
+      {"effect":"glint", "x":336, "y":205, "width":15, "height":2, "colour":"#a8ede8", "strength":0.4, "pulse":0.38, "speed":0.19, "delay":8}
     ],
     "event_certifiedRelic": [
       {"effect":"glow", "x":481, "y":88, "radius":52, "colour":"#ffa830", "strength":0.37, "pulse":0.28, "speed":0.45, "radiusPulse":9},
