@@ -2,7 +2,7 @@
 
 **Dla Piotra:** wystarczy dać Astrze link do tego pliku. Paczka 4 to poprawki obrazków, które wyglądają dobrze, ale nie mają sensu. Paczka 5 to nowe kadry w stylu „Hushed Footnote”: miejsca na mapie, ważne wydarzenia głębin i ekran śmierci pokolenia. Najpierw paczka 4, potem 5.
 
-**Stan na 2027-01-01 (22:40 UTC):** paczki 4–14 są w v2. Teraz paczka 15 (26 zdarzeń krain pierwszego poziomu). Do wgrania: poprawione `event_reflectionWithHeads` (hydra jako odbicie w wodzie, do góry nogami).
+**Stan na 2027-01-02 (19:10 UTC):** paczki 4–14 i poprawione `event_reflectionWithHeads` są w v2. Czekają paczka 15 (26 zdarzeń krain pierwszego poziomu) i paczka 16 (24 znaleziska).
 
 **Stan paczki 12** — wszystkie 30 zdarzeń świata ma ilustracje 672×224 i animowane światło. Do pierwszych 18 obrazów zaimportowanych przez Claude’a z folderu Codexa doszła purchawka z wyraźnym trzonem i 11 scen z głębin. W galerii `gallery/#world` przycisk „Play scene” otwiera wybrane zdarzenie. Zdarzenia świata nie trafiają do Księgi miejsc.
 
@@ -628,6 +628,41 @@ Format and light rules as pack 13 (672×224, `eventScenes.json`). The moment **b
 | `event_ninefoldGardener` | Root Tangle, Flooded Caves, Fungal Deeps | A thin old woman in grey-green cloth with shears, training living roots into a tall shape with nine long necks, a rope belt with nine knots. |
 | `event_cinderSwarm` | anywhere on -1 | A swarm of tiny glowing insects of hot rock, each a grain of rice, seeping out of a crack and settling on the wall in a patch of dull orange dots; heat shimmer, no steam, no flames. |
 | `event_oneCoilRegards` | anywhere on -1 | A rope stretched across a tunnel with a single knot in it; hanging from it a long shed snake skin with several necks, all cut off but one; a note pinned to the rope. |
+
+## Paczka 16: znaleziska (2027-01-02)
+
+**Why:** the finds ("curios", `src/data/curios.json`, `GAME_DESIGN.md` §10) are small glowing things on the map that the player clicks often; each opens an event (`curio<Name>` in `src/data/events.json`) that still shows only text. **The map already shows each find as one frame of its land's prop sheet** (`curios.json` `picture` = frame number of `public/images/map_props_<biome>.png`): look at that frame first and draw the same object seen close, so the player recognises what they clicked. Then read the event's `text` and draw exactly that moment.
+
+**Rules:** as packs 13 and 15 (straight and serious, no readable text, no hydra but a shadow or a neck at the bottom edge, physical sense as in `AGENTS.md`). The land's look from its textures and landmark. One object is the subject: close, in the middle, lit by one light; the land around it dim. Nothing Hushed above -3; below it the Hushed appear only as their things, never as figures. Cinderkin things as in `event_lonelyCinderkin`. No rails anywhere (the spilled cart is a wooden hand cart with wheels, its ruts in the floor). Hydra eggs are pale, but `curioOldSpawn` is **somebody else's** egg, so it is green, and must not look like the hydra's.
+
+**Format:** as pack 13: event band **336×112 layout units, 672×224 px**, one light source, key `event_curio<Name>` in `src/assets/manifest.json`, light in `src/data/eventScenes.json`. To see one: `?scene=map&eventScene=1&event=curio<Name>&depth=<level>`.
+
+| Key | Land (level) | Subject |
+|---|---|---|
+| `event_curioOldSpawn` | Lair Swamp (-1) | One green egg the size of a head half sunk in swamp mud, its shell slightly translucent, a dark shape curled inside. |
+| `event_curioDrownedHelmet` | Flooded Caves (-1) | A knight's helmet half sunk in shallow water, the plume rotted to a bare stalk, a small crab looking out of the visor. |
+| `event_curioLampLilies` | Flooded Caves (-1) | Lilies giving off soft light on black water; under the leaves pale fish hanging still, lit from above. |
+| `event_curioGiantAcorn` | Root Tangle (-1) | A cracked acorn the size of a barrel among roots, lined inside with warm brown fur like a nest. |
+| `event_curioRootAmber` | Root Tangle (-1) | A root with a bead of amber as big as an egg, light through it showing a tiny armoured figure caught inside. |
+| `event_curioBeetleHeap` | Root Tangle (-1) | A heap of black beetles asleep, backs shining like wet slate, in a hollow between roots. |
+| `event_curioFuneralUrn` | Old Crypts (-1) | A tall urn with a wax-sealed lid on a crypt shelf, a painted band round its belly of small figures in a line handing a bright thing on, the last to a snake. |
+| `event_curioUnreadStone` | Old Crypts (-1) | A worn gravestone leaning toward the dark, its old lines smoothed away, one line freshly and crookedly re-cut (strokes only). |
+| `event_curioOpenCoffin` | Old Crypts (-1) | A stone coffin with its lid slid half off, empty inside; on the underside of the lid a faint scratched map of passages. |
+| `event_curioSpilledCart` | Salt Mines (-1) | A wooden hand cart on its side, a fan of pink salt across the floor, its wheel ruts ending a hand's width before it. |
+| `event_curioSaltSacks` | Salt Mines (-1) | Three tied sacks of salt with paper labels, leaning against the gallery wall. |
+| `event_curioStuckPick` | Salt Mines (-1) | A pickaxe sunk to the eye in a vein of pink salt, its handle worn smooth and dark by hands. |
+| `event_curioPuffball` | Fungal Deeps (-1) | A puffball as big as a sheep on a short thick stalk, taut, a thin smoke of spores leaking from a split in its top, the air round it tinted. |
+| `event_curioCrackedPod` | Fungal Deeps (-1) | A seed pod split open, packed with small green lights like eggs in a nest. |
+| `event_curioLichenStone` | Fungal Deeps (-1) | A boulder covered in yellow lichen growing in spirals and lattices. |
+| `event_curioBedroll` | Cult Mines (-2) | A bedroll on bare rock, a tin cup beside it with a drop on its rim, scales clumsily embroidered on the blanket. |
+| `event_curioMarkedStones` | Cult Mines (-2) | A cairn of flat stones, each scratched with a coil sign, some with a line through, one with a ring of small eyes. |
+| `event_curioHushedPipe` | Ash Veins (-3) | A length of green-bronze pipe lying in grey ash, too fine for human work, a row of small dials along it, each needle at a different angle. |
+| `event_curioBreathingVent` | Ash Veins (-3) | A crack in the floor breathing warm air, the ash round it set in many fine concentric rings; heat shimmer, no steam. |
+| `event_curioMeltedHelmet` | Hive Cathedrals (-7) | A knight's helmet slumped like wax into glassy black rock, visor fused shut, a faint red glow in the rock under it. |
+| `event_curioLarvaClutch` | Hive Cathedrals (-7) | Fat glowing orange larvae, each the size of a loaf, in a cradle of glassy rock, heat shimmer above them. |
+| `event_curioCoilIdol` | Hushed Ruins (-5) | A headless stone serpent coiled nine times on a plinth worn smooth by hands, seen from the one side where the coils make a perfect spiral. |
+| `event_curioStopperedBottle` | Hushed Ruins (-5) | A bottle of clouded glass, stoppered and wax-sealed, lying on rubble, a soft shape inside caught mid-movement. |
+| `event_curioGauge` | Hushed Ruins (-5) | A brass gauge on a stub of pipe, glass whole, needle near the end of the scale at a mark shaped like a small closed eye. |
 
 ## Po każdej paczce (dla Piotra)
 
